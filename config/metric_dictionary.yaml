@@ -1,0 +1,255 @@
+# Metric dictionary — visible to the agent
+# Engine: DuckDB. Table schemas match the 7 BigQuery thelook_ecommerce tables.
+# scripts/build_cases.py uses these SQL templates directly to produce the gold, so definitions match the gold exactly.
+version: 2
+engine: duckdb
+tables: [users, orders, order_items, products, inventory_items, distribution_centers, events]
+
+time:
+  granularity: week
+  week_start: monday            # date_trunc('week', ts) in DuckDB = ISO week, Monday start
+  timezone: UTC                 # timestamps are naive UTC
+  week_expression: "CAST(date_trunc('week', {time_column}) AS DATE)"
+
+anomaly_definition:
+  description: A metric is anomalous when it changes by more than 5% relative to the mean of the last 8 periods.
+  baseline_periods: 8
+  baseline: Arithmetic mean of the weekly values of the 8 complete weeks immediately before the current week (current week excluded).
+  change_rate: (current_value - baseline_8p_mean) / baseline_8p_mean
+  threshold: 0.05
+  rule: anomaly_exists = ABS(change_rate) > 0.05
+  direction: up if change_rate > 0 else down
+  notes:
+    - Ratio metrics (return_rate / cancel_rate / conversion_rate ...) also use the relative change; the pp change is reported in addition.
+    - The week-over-week change (vs the previous week) is descriptive only and is not used to decide anomalies; the previous week itself may be affected by calendar events (see business_calendar.yaml).
+
+attribution:
+  description: Attribution method (basis of the gold main_driver)
+  additive_metrics: >
+    contribution_share = (member current value - member 8-week mean) / (total current value - total 8-week mean).
+    main_driver = the dimension member that moves in the same direction as the total and has the largest contribution_share.
+  ratio_metrics: >
+    Shift-share decomposition: total change of the ratio = sum(rate_effect) + sum(mix_effect).
+    rate_effect_i = w_cur_i * (r_cur_i - r_base_i); mix_effect_i = (w_cur_i - w_base_i) * (r_base_i - R_base),
+    where w is the member's share of the denominator. effect_share = (rate_effect_i + mix_effect_i) / total change.
+    If the summed mix effect dominates, root_cause_type = mix_shift (Simpson's-paradox type).
+  revenue_identity: revenue = orders x units_per_order x avg_unit_price  (aov = units_per_order x avg_unit_price)
+
+grains:
+  order_item:
+    from: |-
+      order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+    time_column: oi.created_at
+    dimensions:
+      country: u.country
+      traffic_source: u.traffic_source
+      gender: u.gender
+      department: p.department
+      category: p.category
+      brand: p.brand
+      distribution_center: dc.name
+  order:
+    from: |-
+      orders o
+        JOIN users u ON u.id = o.user_id
+    time_column: o.created_at
+    dimensions:
+      country: u.country
+      traffic_source: u.traffic_source
+      gender: u.gender
+      num_of_item: CAST(o.num_of_item AS VARCHAR)
+  session:
+    from: |-
+      (SELECT session_id,
+              MIN(created_at) AS session_start,
+              ANY_VALUE(user_id) AS user_id,
+              ANY_VALUE(browser) AS browser,
+              ANY_VALUE(traffic_source) AS session_source,
+              MAX(CASE WHEN event_type = 'cart' THEN 1 ELSE 0 END) AS has_cart,
+              MAX(CASE WHEN event_type = 'purchase' THEN 1 ELSE 0 END) AS has_purchase
+         FROM events
+        GROUP BY session_id) s
+        LEFT JOIN users u ON u.id = s.user_id
+    time_column: s.session_start
+    dimensions:
+      country: u.country
+      traffic_source: u.traffic_source
+      session_source: s.session_source
+      browser: s.browser
+
+metrics:
+  revenue:
+    label: Revenue (GMV)
+    type: additive
+    unit: money
+    grain: order_item
+    numerator: SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END)
+    definition: Sum of sale_price of items in non-cancelled orders (returned items included; see return_rate for returns), bucketed by order time oi.created_at.
+  units:
+    label: Units sold
+    type: additive
+    unit: count
+    grain: order_item
+    numerator: COUNT(CASE WHEN oi.status <> 'Cancelled' THEN 1 END)
+    definition: Number of non-cancelled order_items rows.
+  orders:
+    label: Orders
+    type: additive
+    unit: count
+    grain: order
+    numerator: COUNT(CASE WHEN o.status <> 'Cancelled' THEN 1 END)
+    definition: Number of non-cancelled orders, bucketed by orders.created_at.
+  aov:
+    label: Average order value (AOV)
+    type: ratio
+    unit: money
+    grain: order_item
+    numerator: SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END)
+    denominator: COUNT(DISTINCT CASE WHEN oi.status <> 'Cancelled' THEN oi.order_id END)
+    allowed_dimensions: [country, traffic_source, gender]
+    definition: revenue / non-cancelled orders. Can only be split by order-level dimensions.
+  units_per_order:
+    label: Units per order
+    type: ratio
+    unit: decimal
+    grain: order_item
+    numerator: COUNT(CASE WHEN oi.status <> 'Cancelled' THEN 1 END)
+    denominator: COUNT(DISTINCT CASE WHEN oi.status <> 'Cancelled' THEN oi.order_id END)
+    allowed_dimensions: [country, traffic_source, gender]
+    definition: units / non-cancelled orders.
+  avg_unit_price:
+    label: Average unit price
+    type: ratio
+    unit: money
+    grain: order_item
+    numerator: SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END)
+    denominator: COUNT(CASE WHEN oi.status <> 'Cancelled' THEN 1 END)
+    definition: revenue / units.
+  return_rate:
+    label: Return rate
+    type: ratio
+    unit: rate
+    grain: order_item
+    numerator: COUNT(CASE WHEN oi.status = 'Returned' THEN 1 END)
+    denominator: COUNT(CASE WHEN oi.status <> 'Cancelled' THEN 1 END)
+    definition: Returned items / non-cancelled items, by order-week cohort (fulfilment outcomes are fully observed in the snapshot; see business_calendar.yaml).
+  cancel_rate:
+    label: Order cancellation rate
+    type: ratio
+    unit: rate
+    grain: order
+    numerator: COUNT(CASE WHEN o.status = 'Cancelled' THEN 1 END)
+    denominator: COUNT(*)
+    definition: Cancelled orders / all orders.
+  avg_ship_days:
+    label: Average shipping time (days, order -> shipped)
+    type: ratio
+    unit: days
+    grain: order_item
+    numerator: SUM(CASE WHEN oi.shipped_at IS NOT NULL THEN date_diff('second', oi.created_at, oi.shipped_at) END) / 86400.0
+    denominator: COUNT(oi.shipped_at)
+    definition: Average days from order to shipment for shipped items; can be split by the item's distribution center (distribution_center).
+  avg_delivery_days:
+    label: Average delivery time (days, order -> delivered)
+    type: ratio
+    unit: days
+    grain: order_item
+    numerator: SUM(CASE WHEN oi.delivered_at IS NOT NULL THEN date_diff('second', oi.created_at, oi.delivered_at) END) / 86400.0
+    denominator: COUNT(oi.delivered_at)
+    definition: Average days from order to delivery for delivered items.
+  sessions:
+    label: Sessions (traffic)
+    type: additive
+    unit: count
+    grain: session
+    numerator: COUNT(*)
+    definition: Distinct session_id in events, bucketed by the time of the session's first event.
+  purchase_sessions:
+    label: Purchase sessions
+    type: additive
+    unit: count
+    grain: session
+    numerator: SUM(s.has_purchase)
+    definition: Sessions that contain a purchase event (one purchase session per order).
+  conversion_rate:
+    label: Session conversion rate
+    type: ratio
+    unit: rate
+    grain: session
+    numerator: SUM(s.has_purchase)
+    denominator: COUNT(*)
+    definition: Purchase sessions / sessions.
+  cart_rate:
+    label: Add-to-cart rate
+    type: ratio
+    unit: rate
+    grain: session
+    numerator: SUM(s.has_cart)
+    denominator: COUNT(*)
+    definition: Sessions with a cart event / sessions.
+  cart_to_purchase_rate:
+    label: Cart-to-purchase rate
+    type: ratio
+    unit: rate
+    grain: session
+    numerator: SUM(s.has_purchase)
+    denominator: SUM(s.has_cart)
+    definition: Purchase sessions / sessions with a cart event (checkout conversion).
+
+dimension_labels:
+  country: country
+  traffic_source: acquisition channel (users.traffic_source)
+  session_source: session source (events.traffic_source)
+  browser: browser
+  gender: gender
+  department: department (Men/Women)
+  category: category
+  brand: brand
+  distribution_center: distribution center
+  num_of_item: items per order
+
+glossary:
+  countries:
+    note: Brazil is spelled in Portuguese ('Brasil') in thelook.
+    aliases:   # natural-language name -> value in users.country
+      Brazil: Brasil
+      US / USA / America: United States
+      China: China
+      Korea / South Korea: South Korea
+      Germany: Germany
+      UK / Britain: United Kingdom
+      France: France
+      Spain: Spain
+      Japan: Japan
+      Australia: Australia
+      Belgium: Belgium
+      Poland: Poland
+  channels:
+    note: Orders / revenue are attributed by the user's acquisition channel users.traffic_source; traffic / conversion by the session source events.traffic_source. The two enumerations map one to one.
+    mapping:   # users.traffic_source -> events.traffic_source
+      Search: Adwords      # Google / search ads
+      Facebook: Facebook
+      Email: Email
+      Organic: Organic     # organic traffic
+      Display: YouTube     # display ads / YouTube
+    aliases:
+      google: {users.traffic_source: Search, events.traffic_source: Adwords}
+      youtube: {users.traffic_source: Display, events.traffic_source: YouTube}
+  departments:
+    menswear / men's: Men
+    womenswear / women's: Women
+  metrics:
+    revenue / GMV / sales: revenue
+    orders / order count / order volume: orders
+    AOV / average order value / basket value: aov
+    units / items sold: units
+    return rate: return_rate
+    cancellation rate / cancel rate: cancel_rate
+    conversion rate / CVR: conversion_rate
+    add-to-cart rate: cart_rate
+    shipping time / handling time: avg_ship_days
+    delivery time: avg_delivery_days
+    traffic / sessions / visits: sessions

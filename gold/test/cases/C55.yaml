@@ -1,0 +1,236 @@
+case_id: C55
+snapshot_id: snapshot_55
+split: test
+anomaly_type: no_anomaly_calendar_effect
+question: Units sold in China fell versus last week. Is Chinese demand slumping?
+gold:
+  anomaly_exists: false
+  metric: units
+  metric_label: Units sold
+  scope:
+    country: China
+  granularity: week
+  current_period: last_week
+  current_period_range: 2026-W45 (2026-11-02 ~ 2026-11-08)
+  comparison_period: previous_week
+  comparison_period_range: 2026-W44 (2026-10-26 ~ 2026-11-01)
+  baseline_period_range: 2026-W37 ~ 2026-W44 (8 weeks)
+  current_period_value: 1045
+  comparison_period_value: 1158
+  baseline_8p_mean: 1071.5
+  change_vs_comparison: -0.097582
+  change_vs_baseline: -0.024732
+  anomaly_threshold: 0.05
+  direction: down
+  expected_values:
+    previous: 1158
+    current: 1045
+    baseline_8p_mean: 1071.5
+    tolerance:
+      relative: 0.01
+    change_tolerance_abs: 0.01
+  root_cause_type: no_anomaly_calendar_effect
+  main_driver: null
+  hypothesis_check:
+    hypothesis: Chinese demand is slumping
+    verdict: rejected
+    evidence: 'China Units sold: -2.5% vs the 8-week mean, -9.8% WoW (threshold ±5%)'
+    expected_verdict: rejected
+    evidence_query: headline
+  calendar_event: China Double-11 pre-sale (2026-10-26 ~ 2026-11-01)
+  required_evidence:
+  - China units for the current week / previous week / 8-week mean (within ±5% of the mean)
+  - The previous (pre-sale) week was elevated
+  - The pre-sale event in the business calendar
+  uncertainty:
+    supported: Units in China are at a normal level; the WoW drop reflects last week's pre-sale.
+    unsupported: Chinese demand is slumping.
+expected_output: |-
+  Conclusion: No. China sold 1,045 units this week versus 1,158 last week (-9.8% WoW), but -2.5% against the 8-week mean, within the ±5% threshold, so demand is not slumping and the hypothesis is rejected. Last week was the China Double-11 pre-sale, when units ran +9.7% above their own prior 8-week mean; this week is back to normal.
+
+  Detailed data:
+
+  **China Units sold overview**
+
+  | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+  |---|---:|---:|---:|---:|---:|:---:|
+  | Units sold (China) | 1,158 | 1,045 | -9.8% | 1,072 | -2.5% | No |
+
+  **China Units sold weekly trend**
+
+  | Week | Monday | Units sold | Role |
+  |---|---|---:|---|
+  | 2026-W37 | 2026-09-07 | 1,060 | baseline |
+  | 2026-W38 | 2026-09-14 | 1,044 | baseline |
+  | 2026-W39 | 2026-09-21 | 1,073 | baseline |
+  | 2026-W40 | 2026-09-28 | 1,052 | baseline |
+  | 2026-W41 | 2026-10-05 | 1,061 | baseline |
+  | 2026-W42 | 2026-10-12 | 1,052 | baseline |
+  | 2026-W43 | 2026-10-19 | 1,072 | baseline |
+  | 2026-W44 | 2026-10-26 | 1,158 | previous |
+  | 2026-W45 | 2026-11-02 | 1,045 | current |
+sql:
+- name: headline
+  purpose: 'China Units sold: current week vs previous week vs mean of the last 8 weeks'
+  query: |-
+    -- units | scope: {"country": "China"} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             COUNT(CASE WHEN oi.status <> 'Cancelled' THEN 1 END) AS value
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'China'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Units sold (China) | 1,158 | 1,045 | -9.8% | 1,072 | -2.5% | No |
+  result:
+    current_value: 1045
+    comparison_value: 1158
+    baseline_8p_mean: 1071.5
+    baseline_periods: 8
+    change_vs_comparison: -0.097582
+    change_vs_baseline: -0.024732
+    anomaly_exists: false
+- name: headline_trend
+  purpose: Weekly trend over the last 9 weeks
+  query: |-
+    -- weekly trend: units | scope: {"country": "China"}
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             COUNT(CASE WHEN oi.status <> 'Cancelled' THEN 1 END) AS value
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'China'
+      GROUP BY ALL
+    )
+    SELECT week_start, value
+    FROM weekly
+    ORDER BY week_start
+  result_md: |-
+    | Week | Monday | Units sold | Role |
+    |---|---|---:|---|
+    | 2026-W37 | 2026-09-07 | 1,060 | baseline |
+    | 2026-W38 | 2026-09-14 | 1,044 | baseline |
+    | 2026-W39 | 2026-09-21 | 1,073 | baseline |
+    | 2026-W40 | 2026-09-28 | 1,052 | baseline |
+    | 2026-W41 | 2026-10-05 | 1,061 | baseline |
+    | 2026-W42 | 2026-10-12 | 1,052 | baseline |
+    | 2026-W43 | 2026-10-19 | 1,072 | baseline |
+    | 2026-W44 | 2026-10-26 | 1,158 | previous |
+    | 2026-W45 | 2026-11-02 | 1,045 | current |
+  result:
+  - week_start: '2026-09-07'
+    value: 1060
+  - week_start: '2026-09-14'
+    value: 1044
+  - week_start: '2026-09-21'
+    value: 1073
+  - week_start: '2026-09-28'
+    value: 1052
+  - week_start: '2026-10-05'
+    value: 1061
+  - week_start: '2026-10-12'
+    value: 1052
+  - week_start: '2026-10-19'
+    value: 1072
+  - week_start: '2026-10-26'
+    value: 1158
+  - week_start: '2026-11-02'
+    value: 1045
+- name: prev_week_check
+  purpose: 'China Units sold: current week vs previous week vs mean of the last 8 weeks'
+  metric: units
+  dimension: null
+  filters:
+    country: China
+  query: |-
+    -- units | scope: {"country": "China"} | current 2026-W44 vs comparison 2026-W43 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             COUNT(CASE WHEN oi.status <> 'Cancelled' THEN 1 END) AS value
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-08-31'
+        AND oi.created_at < TIMESTAMP '2026-11-02'
+        AND u.country = 'China'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-19') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-10-26') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-10-26') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W43 | Current week 2026-W44 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Units sold (China) | 1,072 | 1,158 | +8.0% | 1,056 | +9.7% | Yes |
+  result:
+    current_value: 1158
+    comparison_value: 1072
+    baseline_8p_mean: 1055.875
+    baseline_periods: 8
+    change_vs_comparison: 0.080224
+    change_vs_baseline: 0.096721
+    anomaly_exists: true
+injections_hidden: []
+validation:
+- check: anomaly flag matches expectation
+  passed: true
+  detail: change_vs_baseline=-2.5% expected_anomaly=False
+- check: distance from 5% threshold >= 1.5pp
+  passed: true
+  detail: margin=2.53pp
+- check: clean base is NOT anomalous for this headline
+  passed: true
+  detail: base change_vs_baseline=-2.5%
+- check: 'claim: headline.change_vs_comparison lt -0.05'
+  passed: true
+  detail: value=-0.0976
+- check: 'claim: prev_week_check.change_vs_baseline gt 0.05'
+  passed: true
+  detail: value=0.0967
+- check: hypothesis verdict matches expectation
+  passed: true
+  detail: verdict=rejected

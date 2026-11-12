@@ -1,0 +1,507 @@
+case_id: C17
+snapshot_id: snapshot_17
+split: train
+anomaly_type: funnel_conversion_drop
+question: Why did the site-wide conversion rate fall this week?
+gold:
+  anomaly_exists: true
+  metric: conversion_rate
+  metric_label: Session conversion rate
+  scope: all
+  granularity: week
+  current_period: last_week
+  current_period_range: 2026-W45 (2026-11-02 ~ 2026-11-08)
+  comparison_period: previous_week
+  comparison_period_range: 2026-W44 (2026-10-26 ~ 2026-11-01)
+  baseline_period_range: 2026-W37 ~ 2026-W44 (8 weeks)
+  current_period_value: 0.260694
+  comparison_period_value: 0.283715
+  baseline_8p_mean: 0.283402
+  change_vs_comparison: -0.08114
+  change_vs_baseline: -0.080125
+  anomaly_threshold: 0.05
+  direction: down
+  expected_values:
+    previous: 0.283715
+    current: 0.260694
+    baseline_8p_mean: 0.283402
+    tolerance:
+      absolute: 0.005
+    change_tolerance_abs: 0.01
+  root_cause_type: funnel_conversion_drop
+  main_driver:
+    dimension: browser
+    value: Firefox
+    metric: conversion_rate
+    evidence_query: cvr_by_browser
+    comparison_rate: 0.284047
+    current_rate: 0.170605
+    baseline_rate: 0.283549
+    change_vs_comparison: -0.399376
+    change_vs_baseline: -0.398322
+    rate_effect: -0.022594
+    mix_effect: 0.0
+    effect_share: 0.994937
+    baseline_weight: 0.200009
+    current_weight: 0.200046
+    share: 0.994937
+    effect_type: rate
+    is_top: true
+    explanation: Firefox checkout conversion fell by about 40%; other browsers and the traffic mix are unchanged.
+  hypothesis_check: null
+  calendar_event: null
+  required_evidence:
+  - Site-wide conversion rate for the current week / previous week / 8-week mean
+  - Conversion and cart-to-purchase rate by browser (Firefox collapses, others stable)
+  - Rate vs mix decomposition (a rate effect, not a mix shift)
+  uncertainty:
+    supported: The conversion decline is concentrated in Firefox's checkout step.
+    unsupported: A Firefox browser update broke the payment form (cause not observable).
+expected_output: |-
+  Conclusion: The site-wide session conversion rate is 26.07% this week versus 28.37% last week, -8.0% against the 8-week mean of 28.34%, which is an anomalous decline. It is concentrated in Firefox: Firefox conversion fell from 28.35% (8-week mean) to 17.06% and its cart-to-purchase rate from 49.69% to 29.81%, explaining 99.5% of the decline. The decline is a rate effect (100.0% of the change), not a traffic-mix shift; Chrome conversion is flat (-0.1%).
+
+  Detailed data:
+
+  **Site-wide Session conversion rate overview**
+
+  | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+  |---|---:|---:|---:|---:|---:|:---:|
+  | Session conversion rate (Site-wide) | 28.37% | 26.07% | -8.1% | 28.34% | -8.0% | Yes |
+
+  **Site-wide Session conversion rate by browser (current week vs previous week vs 8-week mean)**
+
+  | browser | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Denominator share (mean → current) | Rate effect | Mix effect | Contribution share |
+  |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+  | Firefox | 28.40% | 17.06% | -39.9% | 28.35% | -39.8% | 20.0% → 20.0% | -2.26pp | +0.00pp | 99.5% |
+  | Chrome | 28.39% | 28.31% | -0.3% | 28.34% | -0.1% | 50.0% → 50.0% | -0.01pp | -0.00pp | 0.7% |
+  | Safari | 28.32% | 28.40% | +0.3% | 28.33% | +0.2% | 20.0% → 20.0% | +0.01pp | -0.00pp | -0.6% |
+  | IE | 28.38% | 28.18% | -0.7% | 28.33% | -0.5% | 5.0% → 5.0% | -0.01pp | +0.00pp | 0.3% |
+  | Other | 28.22% | 28.28% | +0.2% | 28.33% | -0.2% | 5.0% → 5.0% | -0.00pp | -0.00pp | 0.1% |
+  | **Total** |  |  |  |  |  |  | -2.27pp | -0.00pp | 100.0% |
+
+  **Site-wide Cart-to-purchase rate by browser (current week vs previous week vs 8-week mean)**
+
+  | browser | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Denominator share (mean → current) | Rate effect | Mix effect | Contribution share |
+  |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+  | Firefox | 49.47% | 29.81% | -39.7% | 49.69% | -40.0% | 20.0% → 20.1% | -4.00pp | -0.00pp | 100.9% |
+  | Safari | 49.51% | 49.95% | +0.9% | 49.65% | +0.6% | 20.0% → 20.0% | +0.06pp | +0.00pp | -1.5% |
+  | Chrome | 49.75% | 49.84% | +0.2% | 49.74% | +0.2% | 50.0% → 49.8% | +0.05pp | -0.00pp | -1.2% |
+  | Other | 50.80% | 48.81% | -3.9% | 49.72% | -1.8% | 5.0% → 5.1% | -0.05pp | +0.00pp | 1.2% |
+  | IE | 50.79% | 49.19% | -3.2% | 49.70% | -1.0% | 5.0% → 5.0% | -0.03pp | -0.00pp | 0.6% |
+  | **Total** |  |  |  |  |  |  | -3.96pp | -0.00pp | 100.0% |
+sql:
+- name: headline
+  purpose: 'Site-wide Session conversion rate: current week vs previous week vs mean of the last 8 weeks'
+  query: |-
+    -- conversion_rate | scope: {} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', s.session_start) AS DATE) AS week_start,
+             SUM(s.has_purchase) AS num,
+             COUNT(*) AS den
+      FROM (SELECT session_id,
+              MIN(created_at) AS session_start,
+              ANY_VALUE(user_id) AS user_id,
+              ANY_VALUE(browser) AS browser,
+              ANY_VALUE(traffic_source) AS session_source,
+              MAX(CASE WHEN event_type = 'cart' THEN 1 ELSE 0 END) AS has_cart,
+              MAX(CASE WHEN event_type = 'purchase' THEN 1 ELSE 0 END) AS has_purchase
+         FROM events
+        GROUP BY session_id) s
+        LEFT JOIN users u ON u.id = s.user_id
+      WHERE s.session_start >= TIMESTAMP '2026-09-07'
+        AND s.session_start < TIMESTAMP '2026-11-09'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, num / NULLIF(den, 0) AS value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Session conversion rate (Site-wide) | 28.37% | 26.07% | -8.1% | 28.34% | -8.0% | Yes |
+  result:
+    current_value: 0.260694
+    comparison_value: 0.283715
+    baseline_8p_mean: 0.283402
+    baseline_periods: 8
+    change_vs_comparison: -0.08114
+    change_vs_baseline: -0.080125
+    anomaly_exists: true
+- name: headline_trend
+  purpose: Weekly trend over the last 9 weeks
+  query: |-
+    -- weekly trend: conversion_rate | scope: {}
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', s.session_start) AS DATE) AS week_start,
+             SUM(s.has_purchase) AS num,
+             COUNT(*) AS den
+      FROM (SELECT session_id,
+              MIN(created_at) AS session_start,
+              ANY_VALUE(user_id) AS user_id,
+              ANY_VALUE(browser) AS browser,
+              ANY_VALUE(traffic_source) AS session_source,
+              MAX(CASE WHEN event_type = 'cart' THEN 1 ELSE 0 END) AS has_cart,
+              MAX(CASE WHEN event_type = 'purchase' THEN 1 ELSE 0 END) AS has_purchase
+         FROM events
+        GROUP BY session_id) s
+        LEFT JOIN users u ON u.id = s.user_id
+      WHERE s.session_start >= TIMESTAMP '2026-09-07'
+        AND s.session_start < TIMESTAMP '2026-11-09'
+      GROUP BY ALL
+    )
+    SELECT week_start, num / NULLIF(den, 0) AS value
+    FROM weekly
+    ORDER BY week_start
+  result_md: |-
+    | Week | Monday | Session conversion rate | Role |
+    |---|---|---:|---|
+    | 2026-W37 | 2026-09-07 | 28.33% | baseline |
+    | 2026-W38 | 2026-09-14 | 28.35% | baseline |
+    | 2026-W39 | 2026-09-21 | 28.34% | baseline |
+    | 2026-W40 | 2026-09-28 | 28.31% | baseline |
+    | 2026-W41 | 2026-10-05 | 28.33% | baseline |
+    | 2026-W42 | 2026-10-12 | 28.36% | baseline |
+    | 2026-W43 | 2026-10-19 | 28.33% | baseline |
+    | 2026-W44 | 2026-10-26 | 28.37% | previous |
+    | 2026-W45 | 2026-11-02 | 26.07% | current |
+  result:
+  - week_start: '2026-09-07'
+    value: 0.283258
+  - week_start: '2026-09-14'
+    value: 0.283497
+  - week_start: '2026-09-21'
+    value: 0.283403
+  - week_start: '2026-09-28'
+    value: 0.283142
+  - week_start: '2026-10-05'
+    value: 0.283287
+  - week_start: '2026-10-12'
+    value: 0.283592
+  - week_start: '2026-10-19'
+    value: 0.28332
+  - week_start: '2026-10-26'
+    value: 0.283715
+  - week_start: '2026-11-02'
+    value: 0.260694
+- name: cvr_by_browser
+  purpose: Site-wide Session conversion rate by browser
+  metric: conversion_rate
+  dimension: browser
+  filters: {}
+  query: |-
+    -- conversion_rate by browser | scope: {} | 2026-W45 vs 2026-W44 vs mean of 8 prior weeks
+    -- shift-share: total change = sum(rate_effect) + sum(mix_effect)
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', s.session_start) AS DATE) AS week_start,
+             s.browser AS member,
+             SUM(s.has_purchase) AS num,
+             COUNT(*) AS den
+      FROM (SELECT session_id,
+              MIN(created_at) AS session_start,
+              ANY_VALUE(user_id) AS user_id,
+              ANY_VALUE(browser) AS browser,
+              ANY_VALUE(traffic_source) AS session_source,
+              MAX(CASE WHEN event_type = 'cart' THEN 1 ELSE 0 END) AS has_cart,
+              MAX(CASE WHEN event_type = 'purchase' THEN 1 ELSE 0 END) AS has_purchase
+         FROM events
+        GROUP BY session_id) s
+        LEFT JOIN users u ON u.id = s.user_id
+      WHERE s.session_start >= TIMESTAMP '2026-09-07'
+        AND s.session_start < TIMESTAMP '2026-11-09'
+      GROUP BY ALL
+    ), pm AS (
+      SELECT member,
+             COALESCE(SUM(num) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS num_p,
+             COALESCE(SUM(den) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS den_p,
+             COALESCE(SUM(num) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS num_c,
+             COALESCE(SUM(den) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS den_c,
+             COALESCE(SUM(num) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS num_b,
+             COALESCE(SUM(den) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS den_b
+      FROM weekly
+      GROUP BY member
+    ), tot AS (
+      SELECT SUM(num_c) AS n_c, SUM(den_c) AS d_c, SUM(num_b) AS n_b, SUM(den_b) AS d_b FROM pm
+    ), decomp AS (
+      SELECT pm.member,
+             num_p / NULLIF(den_p, 0) AS comparison_rate,
+             num_c / NULLIF(den_c, 0) AS current_rate,
+             num_b / NULLIF(den_b, 0) AS baseline_rate,
+             den_c AS current_denominator,
+             den_b / tot.d_b AS baseline_weight,
+             den_c / tot.d_c AS current_weight,
+             COALESCE((den_c / tot.d_c) * (num_c / NULLIF(den_c, 0) - num_b / NULLIF(den_b, 0)), 0) AS rate_effect,
+             COALESCE((den_c / tot.d_c - den_b / tot.d_b) * (num_b / NULLIF(den_b, 0) - tot.n_b / tot.d_b), 0) AS mix_effect
+      FROM pm, tot
+    )
+    SELECT member,
+           comparison_rate,
+           current_rate,
+           current_rate / NULLIF(comparison_rate, 0) - 1 AS change_vs_comparison,
+           baseline_rate,
+           current_rate / NULLIF(baseline_rate, 0) - 1 AS change_vs_baseline,
+           current_denominator,
+           baseline_weight,
+           current_weight,
+           rate_effect,
+           mix_effect,
+           rate_effect + mix_effect AS total_effect,
+           (rate_effect + mix_effect) / NULLIF(SUM(rate_effect + mix_effect) OVER (), 0) AS effect_share
+    FROM decomp
+    ORDER BY ABS(rate_effect + mix_effect) DESC
+  result_md: |-
+    | browser | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Denominator share (mean → current) | Rate effect | Mix effect | Contribution share |
+    |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+    | Firefox | 28.40% | 17.06% | -39.9% | 28.35% | -39.8% | 20.0% → 20.0% | -2.26pp | +0.00pp | 99.5% |
+    | Chrome | 28.39% | 28.31% | -0.3% | 28.34% | -0.1% | 50.0% → 50.0% | -0.01pp | -0.00pp | 0.7% |
+    | Safari | 28.32% | 28.40% | +0.3% | 28.33% | +0.2% | 20.0% → 20.0% | +0.01pp | -0.00pp | -0.6% |
+    | IE | 28.38% | 28.18% | -0.7% | 28.33% | -0.5% | 5.0% → 5.0% | -0.01pp | +0.00pp | 0.3% |
+    | Other | 28.22% | 28.28% | +0.2% | 28.33% | -0.2% | 5.0% → 5.0% | -0.00pp | -0.00pp | 0.1% |
+    | **Total** |  |  |  |  |  |  | -2.27pp | -0.00pp | 100.0% |
+  result:
+  - member: Firefox
+    comparison_rate: 0.284047
+    current_rate: 0.170605
+    change_vs_comparison: -0.399376
+    baseline_rate: 0.283549
+    change_vs_baseline: -0.398322
+    current_denominator: 1735.0
+    baseline_weight: 0.200009
+    current_weight: 0.200046
+    rate_effect: -0.022594
+    mix_effect: 0.0
+    total_effect: -0.022594
+    effect_share: 0.994937
+  - member: Chrome
+    comparison_rate: 0.283937
+    current_rate: 0.28311
+    change_vs_comparison: -0.002911
+    baseline_rate: 0.283407
+    change_vs_baseline: -0.001047
+    current_denominator: 4334.0
+    baseline_weight: 0.499993
+    current_weight: 0.499712
+    rate_effect: -0.000148
+    mix_effect: -0.0
+    total_effect: -0.000148
+    effect_share: 0.006531
+  - member: Safari
+    comparison_rate: 0.283176
+    current_rate: 0.283986
+    change_vs_comparison: 0.002861
+    baseline_rate: 0.283302
+    change_vs_baseline: 0.002414
+    current_denominator: 1736.0
+    baseline_weight: 0.19998
+    current_weight: 0.200161
+    rate_effect: 0.000137
+    mix_effect: -0.0
+    total_effect: 0.000137
+    effect_share: -0.006028
+  - member: IE
+    comparison_rate: 0.283814
+    current_rate: 0.281755
+    change_vs_comparison: -0.007253
+    baseline_rate: 0.283252
+    change_vs_baseline: -0.005284
+    current_denominator: 433.0
+    baseline_weight: 0.050017
+    current_weight: 0.049925
+    rate_effect: -7.5e-05
+    mix_effect: 0.0
+    total_effect: -7.5e-05
+    effect_share: 0.00329
+  - member: Other
+    comparison_rate: 0.282222
+    current_rate: 0.282759
+    change_vs_comparison: 0.001901
+    baseline_rate: 0.283333
+    change_vs_baseline: -0.002028
+    current_denominator: 435.0
+    baseline_weight: 0.050002
+    current_weight: 0.050156
+    rate_effect: -2.9e-05
+    mix_effect: -0.0
+    total_effect: -2.9e-05
+    effect_share: 0.00127
+- name: c2p_by_browser
+  purpose: Site-wide Cart-to-purchase rate by browser
+  metric: cart_to_purchase_rate
+  dimension: browser
+  filters: {}
+  query: |-
+    -- cart_to_purchase_rate by browser | scope: {} | 2026-W45 vs 2026-W44 vs mean of 8 prior weeks
+    -- shift-share: total change = sum(rate_effect) + sum(mix_effect)
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', s.session_start) AS DATE) AS week_start,
+             s.browser AS member,
+             SUM(s.has_purchase) AS num,
+             SUM(s.has_cart) AS den
+      FROM (SELECT session_id,
+              MIN(created_at) AS session_start,
+              ANY_VALUE(user_id) AS user_id,
+              ANY_VALUE(browser) AS browser,
+              ANY_VALUE(traffic_source) AS session_source,
+              MAX(CASE WHEN event_type = 'cart' THEN 1 ELSE 0 END) AS has_cart,
+              MAX(CASE WHEN event_type = 'purchase' THEN 1 ELSE 0 END) AS has_purchase
+         FROM events
+        GROUP BY session_id) s
+        LEFT JOIN users u ON u.id = s.user_id
+      WHERE s.session_start >= TIMESTAMP '2026-09-07'
+        AND s.session_start < TIMESTAMP '2026-11-09'
+      GROUP BY ALL
+    ), pm AS (
+      SELECT member,
+             COALESCE(SUM(num) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS num_p,
+             COALESCE(SUM(den) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS den_p,
+             COALESCE(SUM(num) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS num_c,
+             COALESCE(SUM(den) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS den_c,
+             COALESCE(SUM(num) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS num_b,
+             COALESCE(SUM(den) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS den_b
+      FROM weekly
+      GROUP BY member
+    ), tot AS (
+      SELECT SUM(num_c) AS n_c, SUM(den_c) AS d_c, SUM(num_b) AS n_b, SUM(den_b) AS d_b FROM pm
+    ), decomp AS (
+      SELECT pm.member,
+             num_p / NULLIF(den_p, 0) AS comparison_rate,
+             num_c / NULLIF(den_c, 0) AS current_rate,
+             num_b / NULLIF(den_b, 0) AS baseline_rate,
+             den_c AS current_denominator,
+             den_b / tot.d_b AS baseline_weight,
+             den_c / tot.d_c AS current_weight,
+             COALESCE((den_c / tot.d_c) * (num_c / NULLIF(den_c, 0) - num_b / NULLIF(den_b, 0)), 0) AS rate_effect,
+             COALESCE((den_c / tot.d_c - den_b / tot.d_b) * (num_b / NULLIF(den_b, 0) - tot.n_b / tot.d_b), 0) AS mix_effect
+      FROM pm, tot
+    )
+    SELECT member,
+           comparison_rate,
+           current_rate,
+           current_rate / NULLIF(comparison_rate, 0) - 1 AS change_vs_comparison,
+           baseline_rate,
+           current_rate / NULLIF(baseline_rate, 0) - 1 AS change_vs_baseline,
+           current_denominator,
+           baseline_weight,
+           current_weight,
+           rate_effect,
+           mix_effect,
+           rate_effect + mix_effect AS total_effect,
+           (rate_effect + mix_effect) / NULLIF(SUM(rate_effect + mix_effect) OVER (), 0) AS effect_share
+    FROM decomp
+    ORDER BY ABS(rate_effect + mix_effect) DESC
+  result_md: |-
+    | browser | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Denominator share (mean → current) | Rate effect | Mix effect | Contribution share |
+    |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+    | Firefox | 49.47% | 29.81% | -39.7% | 49.69% | -40.0% | 20.0% → 20.1% | -4.00pp | -0.00pp | 100.9% |
+    | Safari | 49.51% | 49.95% | +0.9% | 49.65% | +0.6% | 20.0% → 20.0% | +0.06pp | +0.00pp | -1.5% |
+    | Chrome | 49.75% | 49.84% | +0.2% | 49.74% | +0.2% | 50.0% → 49.8% | +0.05pp | -0.00pp | -1.2% |
+    | Other | 50.80% | 48.81% | -3.9% | 49.72% | -1.8% | 5.0% → 5.1% | -0.05pp | +0.00pp | 1.2% |
+    | IE | 50.79% | 49.19% | -3.2% | 49.70% | -1.0% | 5.0% → 5.0% | -0.03pp | -0.00pp | 0.6% |
+    | **Total** |  |  |  |  |  |  | -3.96pp | -0.00pp | 100.0% |
+  result:
+  - member: Firefox
+    comparison_rate: 0.494676
+    current_rate: 0.298087
+    change_vs_comparison: -0.39741
+    baseline_rate: 0.496916
+    change_vs_baseline: -0.400126
+    current_denominator: 993.0
+    baseline_weight: 0.200181
+    current_weight: 0.200931
+    rate_effect: -0.039951
+    mix_effect: -0.0
+    total_effect: -0.039951
+    effect_share: 1.009321
+  - member: Safari
+    comparison_rate: 0.495146
+    current_rate: 0.499493
+    change_vs_comparison: 0.008781
+    baseline_rate: 0.496474
+    change_vs_baseline: 0.006081
+    current_denominator: 987.0
+    baseline_weight: 0.200156
+    current_weight: 0.199717
+    rate_effect: 0.000603
+    mix_effect: 0.0
+    total_effect: 0.000603
+    effect_share: -0.015239
+  - member: Chrome
+    comparison_rate: 0.49747
+    current_rate: 0.498375
+    change_vs_comparison: 0.00182
+    baseline_rate: 0.497403
+    change_vs_baseline: 0.001956
+    current_denominator: 2462.0
+    baseline_weight: 0.499685
+    current_weight: 0.498179
+    rate_effect: 0.000485
+    mix_effect: -0.0
+    total_effect: 0.000484
+    effect_share: -0.012231
+  - member: Other
+    comparison_rate: 0.508
+    current_rate: 0.488095
+    change_vs_comparison: -0.039183
+    baseline_rate: 0.497226
+    change_vs_baseline: -0.018364
+    current_denominator: 252.0
+    baseline_weight: 0.049976
+    current_weight: 0.050992
+    rate_effect: -0.000466
+    mix_effect: 0.0
+    total_effect: -0.000465
+    effect_share: 0.01176
+  - member: IE
+    comparison_rate: 0.507937
+    current_rate: 0.491935
+    change_vs_comparison: -0.031502
+    baseline_rate: 0.496976
+    change_vs_baseline: -0.010142
+    current_denominator: 248.0
+    baseline_weight: 0.050001
+    current_weight: 0.050182
+    rate_effect: -0.000253
+    mix_effect: -0.0
+    total_effect: -0.000253
+    effect_share: 0.006391
+injections_hidden:
+- op: conversion_change
+  week: '2026-11-02'
+  filters:
+    browser: Firefox
+  factor: 0.6
+validation:
+- check: anomaly flag matches expectation
+  passed: true
+  detail: change_vs_baseline=-8.0% expected_anomaly=True
+- check: distance from 5% threshold >= 1.5pp
+  passed: true
+  detail: margin=3.01pp
+- check: clean base is NOT anomalous for this headline
+  passed: true
+  detail: base change_vs_baseline=-0.1%
+- check: expected driver is the top contributor
+  passed: true
+  detail: top=Firefox
+- check: driver explains >= 50% of the change
+  passed: true
+  detail: share=99.5%
+- check: 'claim: cvr_by_browser[Chrome].change_vs_baseline abs_lt 0.02'
+  passed: true
+  detail: value=-0.0010
+- check: 'claim: cvr_by_browser.rate_share gt 0.8'
+  passed: true
+  detail: value=1.0000

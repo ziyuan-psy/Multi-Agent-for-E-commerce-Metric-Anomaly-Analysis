@@ -1,0 +1,1128 @@
+case_id: C30
+snapshot_id: snapshot_30
+split: train
+anomaly_type: price_drop
+question: Why did womenswear (Women) revenue drop this week?
+gold:
+  anomaly_exists: true
+  metric: revenue
+  metric_label: Revenue (GMV)
+  scope:
+    department: Women
+  granularity: week
+  current_period: last_week
+  current_period_range: 2026-W45 (2026-11-02 ~ 2026-11-08)
+  comparison_period: previous_week
+  comparison_period_range: 2026-W44 (2026-10-26 ~ 2026-11-01)
+  baseline_period_range: 2026-W37 ~ 2026-W44 (8 weeks)
+  current_period_value: 78947.19
+  comparison_period_value: 92306.61
+  baseline_8p_mean: 87189.54625
+  change_vs_comparison: -0.144729
+  change_vs_baseline: -0.094534
+  anomaly_threshold: 0.05
+  direction: down
+  expected_values:
+    previous: 92306.61
+    current: 78947.19
+    baseline_8p_mean: 87189.54625
+    tolerance:
+      relative: 0.01
+    change_tolerance_abs: 0.01
+  root_cause_type: price_drop
+  main_driver:
+    dimension: category
+    value: Jeans
+    metric: revenue
+    evidence_query: by_category
+    comparison_value: 9670.62
+    current_value: 1876.08
+    baseline_8p_mean: 8999.2625
+    change_vs_comparison: -0.806002
+    change_vs_baseline: -0.79153
+    contribution_share: 0.864217
+    contribution_share_wow: 0.583449
+    share: 0.864217
+    is_top: true
+    explanation: Women's Jeans sold at about 80% off (possible pricing error); units are unchanged.
+  hypothesis_check: null
+  calendar_event: null
+  required_evidence:
+  - Women revenue for the current week / previous week / 8-week mean
+  - Women revenue by category (Jeans explains most of the decline)
+  - Women's Jeans units flat, average selling price sharply down
+  uncertainty:
+    supported: The decline comes from the selling price of women's Jeans.
+    unsupported: The Jeans price was set incorrectly by mistake (likely but not provable).
+expected_output: |-
+  Conclusion: Women department revenue is $78,947 this week versus $92,307 last week (-14.5% WoW), -9.5% against the 8-week mean, which is an anomalous decline. It is concentrated in Jeans, which accounts for 86.4% of the decline: women's Jeans units are normal (+3.6%) but the average selling price fell from $104.79 to $21.08 (-79.9%), which looks like a deep markdown or a pricing error.
+
+  Detailed data:
+
+  **Women department Revenue (GMV) overview**
+
+  | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+  |---|---:|---:|---:|---:|---:|:---:|
+  | Revenue (GMV) (Women department) | $92,307 | $78,947 | -14.5% | $87,190 | -9.5% | Yes |
+
+  **Women department Revenue (GMV) by category (current week vs previous week vs 8-week mean)**
+
+  | category | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Contribution share (vs mean) |
+  |---|---:|---:|---:|---:|---:|---:|
+  | Jeans | $9,671 | $1,876 | -80.6% | $8,999 | -79.2% | 86.4% |
+  | Intimates | $9,105 | $7,951 | -12.7% | $8,607 | -7.6% | 8.0% |
+  | Jumpsuits & Rompers | $759 | $300 | -60.4% | $639 | -53.0% | 4.1% |
+  | Sleep & Lounge | $6,546 | $6,007 | -8.2% | $6,304 | -4.7% | 3.6% |
+  | Tops & Tees | $2,680 | $2,971 | +10.9% | $2,687 | +10.6% | -3.4% |
+  | Blazers & Jackets | $6,908 | $6,903 | -0.1% | $6,619 | +4.3% | -3.4% |
+  | Accessories | $2,138 | $2,455 | +14.8% | $2,178 | +12.7% | -3.4% |
+  | Swim | $5,778 | $5,352 | -7.4% | $5,563 | -3.8% | 2.6% |
+  | Outerwear & Coats | $6,653 | $6,278 | -5.6% | $6,465 | -2.9% | 2.3% |
+  | Pants & Capris | $2,514 | $2,505 | -0.4% | $2,647 | -5.4% | 1.7% |
+  | Plus | $2,740 | $2,691 | -1.8% | $2,567 | +4.8% | -1.5% |
+  | Maternity | $4,174 | $3,806 | -8.8% | $3,923 | -3.0% | 1.4% |
+  | **Total** | $92,307 | $78,947 | -14.5% | $87,190 | -9.5% | 100.0% |
+  | … (10 more rows omitted) | | | | | | |
+sql:
+- name: headline
+  purpose: 'Women department Revenue (GMV): current week vs previous week vs mean of the last 8 weeks'
+  query: |-
+    -- revenue | scope: {"department": "Women"} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS value
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND p.department = 'Women'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Revenue (GMV) (Women department) | $92,307 | $78,947 | -14.5% | $87,190 | -9.5% | Yes |
+  result:
+    current_value: 78947.19
+    comparison_value: 92306.61
+    baseline_8p_mean: 87189.54625
+    baseline_periods: 8
+    change_vs_comparison: -0.144729
+    change_vs_baseline: -0.094534
+    anomaly_exists: true
+- name: headline_trend
+  purpose: Weekly trend over the last 9 weeks
+  query: |-
+    -- weekly trend: revenue | scope: {"department": "Women"}
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS value
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND p.department = 'Women'
+      GROUP BY ALL
+    )
+    SELECT week_start, value
+    FROM weekly
+    ORDER BY week_start
+  result_md: |-
+    | Week | Monday | Revenue (GMV) | Role |
+    |---|---|---:|---|
+    | 2026-W37 | 2026-09-07 | $85,368 | baseline |
+    | 2026-W38 | 2026-09-14 | $87,637 | baseline |
+    | 2026-W39 | 2026-09-21 | $85,245 | baseline |
+    | 2026-W40 | 2026-09-28 | $88,329 | baseline |
+    | 2026-W41 | 2026-10-05 | $84,602 | baseline |
+    | 2026-W42 | 2026-10-12 | $86,006 | baseline |
+    | 2026-W43 | 2026-10-19 | $88,023 | baseline |
+    | 2026-W44 | 2026-10-26 | $92,307 | previous |
+    | 2026-W45 | 2026-11-02 | $78,947 | current |
+  result:
+  - week_start: '2026-09-07'
+    value: 85368.01
+  - week_start: '2026-09-14'
+    value: 87636.99
+  - week_start: '2026-09-21'
+    value: 85245.39
+  - week_start: '2026-09-28'
+    value: 88328.7
+  - week_start: '2026-10-05'
+    value: 84601.88
+  - week_start: '2026-10-12'
+    value: 86005.66
+  - week_start: '2026-10-19'
+    value: 88023.13
+  - week_start: '2026-10-26'
+    value: 92306.61
+  - week_start: '2026-11-02'
+    value: 78947.19
+- name: by_category
+  purpose: Women department Revenue (GMV) by category
+  metric: revenue
+  dimension: category
+  filters:
+    department: Women
+  query: |-
+    -- revenue by category | scope: {"department": "Women"} | 2026-W45 vs 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             p.category AS member,
+             SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS value
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND p.department = 'Women'
+      GROUP BY ALL
+    ), pm AS (
+      SELECT member,
+             COALESCE(SUM(value) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS comparison_value,
+             COALESCE(SUM(value) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS current_value,
+             COALESCE(SUM(value) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS baseline_8p_mean
+      FROM weekly
+      GROUP BY member
+    )
+    SELECT member,
+           comparison_value,
+           current_value,
+           current_value / NULLIF(comparison_value, 0) - 1 AS change_vs_comparison,
+           baseline_8p_mean,
+           current_value / NULLIF(baseline_8p_mean, 0) - 1 AS change_vs_baseline,
+           current_value - baseline_8p_mean AS delta_vs_baseline,
+           (current_value - baseline_8p_mean) / NULLIF(SUM(current_value - baseline_8p_mean) OVER (), 0) AS contribution_share,
+           (current_value - comparison_value) / NULLIF(SUM(current_value - comparison_value) OVER (), 0) AS contribution_share_wow,
+           current_value / NULLIF(SUM(current_value) OVER (), 0) AS current_share
+    FROM pm
+    ORDER BY ABS(current_value - baseline_8p_mean) DESC
+  result_md: |-
+    | category | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Contribution share (vs mean) |
+    |---|---:|---:|---:|---:|---:|---:|
+    | Jeans | $9,671 | $1,876 | -80.6% | $8,999 | -79.2% | 86.4% |
+    | Intimates | $9,105 | $7,951 | -12.7% | $8,607 | -7.6% | 8.0% |
+    | Jumpsuits & Rompers | $759 | $300 | -60.4% | $639 | -53.0% | 4.1% |
+    | Sleep & Lounge | $6,546 | $6,007 | -8.2% | $6,304 | -4.7% | 3.6% |
+    | Tops & Tees | $2,680 | $2,971 | +10.9% | $2,687 | +10.6% | -3.4% |
+    | Blazers & Jackets | $6,908 | $6,903 | -0.1% | $6,619 | +4.3% | -3.4% |
+    | Accessories | $2,138 | $2,455 | +14.8% | $2,178 | +12.7% | -3.4% |
+    | Swim | $5,778 | $5,352 | -7.4% | $5,563 | -3.8% | 2.6% |
+    | Outerwear & Coats | $6,653 | $6,278 | -5.6% | $6,465 | -2.9% | 2.3% |
+    | Pants & Capris | $2,514 | $2,505 | -0.4% | $2,647 | -5.4% | 1.7% |
+    | Plus | $2,740 | $2,691 | -1.8% | $2,567 | +4.8% | -1.5% |
+    | Maternity | $4,174 | $3,806 | -8.8% | $3,923 | -3.0% | 1.4% |
+    | **Total** | $92,307 | $78,947 | -14.5% | $87,190 | -9.5% | 100.0% |
+    | … (10 more rows omitted) | | | | | | |
+  result:
+  - member: Jeans
+    comparison_value: 9670.62
+    current_value: 1876.08
+    change_vs_comparison: -0.806002
+    baseline_8p_mean: 8999.2625
+    change_vs_baseline: -0.79153
+    delta_vs_baseline: -7123.1825
+    contribution_share: 0.864217
+    contribution_share_wow: 0.583449
+    current_share: 0.023764
+  - member: Intimates
+    comparison_value: 9105.04
+    current_value: 7950.81
+    change_vs_comparison: -0.126768
+    baseline_8p_mean: 8607.39875
+    change_vs_baseline: -0.076282
+    delta_vs_baseline: -656.58875
+    contribution_share: 0.07966
+    contribution_share_wow: 0.086398
+    current_share: 0.10071
+  - member: Jumpsuits & Rompers
+    comparison_value: 759.05
+    current_value: 300.43
+    change_vs_comparison: -0.604203
+    baseline_8p_mean: 639.275
+    change_vs_baseline: -0.530046
+    delta_vs_baseline: -338.845
+    contribution_share: 0.04111
+    contribution_share_wow: 0.034329
+    current_share: 0.003805
+  - member: Sleep & Lounge
+    comparison_value: 6546.33
+    current_value: 6006.54
+    change_vs_comparison: -0.082457
+    baseline_8p_mean: 6304.185
+    change_vs_baseline: -0.047214
+    delta_vs_baseline: -297.645
+    contribution_share: 0.036112
+    contribution_share_wow: 0.040405
+    current_share: 0.076083
+  - member: Tops & Tees
+    comparison_value: 2679.72
+    current_value: 2971.21
+    change_vs_comparison: 0.108776
+    baseline_8p_mean: 2686.94375
+    change_vs_baseline: 0.105795
+    delta_vs_baseline: 284.26625
+    contribution_share: -0.034488
+    contribution_share_wow: -0.021819
+    current_share: 0.037635
+  - member: Blazers & Jackets
+    comparison_value: 6908.26
+    current_value: 6903.2
+    change_vs_comparison: -0.000732
+    baseline_8p_mean: 6619.1275
+    change_vs_baseline: 0.042917
+    delta_vs_baseline: 284.0725
+    contribution_share: -0.034465
+    contribution_share_wow: 0.000379
+    current_share: 0.087441
+  - member: Accessories
+    comparison_value: 2137.97
+    current_value: 2454.66
+    change_vs_comparison: 0.148126
+    baseline_8p_mean: 2177.58875
+    change_vs_baseline: 0.127238
+    delta_vs_baseline: 277.07125
+    contribution_share: -0.033616
+    contribution_share_wow: -0.023705
+    current_share: 0.031092
+  - member: Swim
+    comparison_value: 5777.68
+    current_value: 5351.58
+    change_vs_comparison: -0.073749
+    baseline_8p_mean: 5563.3125
+    change_vs_baseline: -0.038059
+    delta_vs_baseline: -211.7325
+    contribution_share: 0.025688
+    contribution_share_wow: 0.031895
+    current_share: 0.067787
+  - member: Outerwear & Coats
+    comparison_value: 6652.69
+    current_value: 6278.01
+    change_vs_comparison: -0.05632
+    baseline_8p_mean: 6465.04625
+    change_vs_baseline: -0.02893
+    delta_vs_baseline: -187.03625
+    contribution_share: 0.022692
+    contribution_share_wow: 0.028046
+    current_share: 0.079522
+  - member: Pants & Capris
+    comparison_value: 2514.43
+    current_value: 2504.92
+    change_vs_comparison: -0.003782
+    baseline_8p_mean: 2647.05625
+    change_vs_baseline: -0.053696
+    delta_vs_baseline: -142.13625
+    contribution_share: 0.017245
+    contribution_share_wow: 0.000712
+    current_share: 0.031729
+  - member: Plus
+    comparison_value: 2740.31
+    current_value: 2690.92
+    change_vs_comparison: -0.018024
+    baseline_8p_mean: 2567.08875
+    change_vs_baseline: 0.048238
+    delta_vs_baseline: 123.83125
+    contribution_share: -0.015024
+    contribution_share_wow: 0.003697
+    current_share: 0.034085
+  - member: Maternity
+    comparison_value: 4173.85
+    current_value: 3806.37
+    change_vs_comparison: -0.088043
+    baseline_8p_mean: 3923.48125
+    change_vs_baseline: -0.029849
+    delta_vs_baseline: -117.11125
+    contribution_share: 0.014208
+    contribution_share_wow: 0.027507
+    current_share: 0.048214
+  - member: Suits
+    comparison_value: 2582.24
+    current_value: 2141.61
+    change_vs_comparison: -0.170639
+    baseline_8p_mean: 2028.915
+    change_vs_baseline: 0.055544
+    delta_vs_baseline: 112.695
+    contribution_share: -0.013673
+    contribution_share_wow: 0.032983
+    current_share: 0.027127
+  - member: Fashion Hoodies & Sweatshirts
+    comparison_value: 3767.8
+    current_value: 3549.12
+    change_vs_comparison: -0.058039
+    baseline_8p_mean: 3660.6075
+    change_vs_baseline: -0.030456
+    delta_vs_baseline: -111.4875
+    contribution_share: 0.013526
+    contribution_share_wow: 0.016369
+    current_share: 0.044956
+  - member: Leggings
+    comparison_value: 2842.49
+    current_value: 2743.09
+    change_vs_comparison: -0.034969
+    baseline_8p_mean: 2850.725
+    change_vs_baseline: -0.037757
+    delta_vs_baseline: -107.635
+    contribution_share: 0.013059
+    contribution_share_wow: 0.00744
+    current_share: 0.034746
+  - member: Dresses
+    comparison_value: 4932.77
+    current_value: 4702.21
+    change_vs_comparison: -0.04674
+    baseline_8p_mean: 4615.9875
+    change_vs_baseline: 0.018679
+    delta_vs_baseline: 86.2225
+    contribution_share: -0.010461
+    contribution_share_wow: 0.017258
+    current_share: 0.059561
+  - member: Shorts
+    comparison_value: 2915.4
+    current_value: 2836.23
+    change_vs_comparison: -0.027156
+    baseline_8p_mean: 2921.395
+    change_vs_baseline: -0.029152
+    delta_vs_baseline: -85.165
+    contribution_share: 0.010333
+    contribution_share_wow: 0.005926
+    current_share: 0.035926
+  - member: Active
+    comparison_value: 6809.55
+    current_value: 5901.05
+    change_vs_comparison: -0.133416
+    baseline_8p_mean: 5845.30625
+    change_vs_baseline: 0.009536
+    delta_vs_baseline: 55.74375
+    contribution_share: -0.006763
+    contribution_share_wow: 0.068004
+    current_share: 0.074747
+  - member: Skirts
+    comparison_value: 1548.45
+    current_value: 1384.84
+    change_vs_comparison: -0.10566
+    baseline_8p_mean: 1440.17625
+    change_vs_baseline: -0.038423
+    delta_vs_baseline: -55.33625
+    contribution_share: 0.006714
+    contribution_share_wow: 0.012247
+    current_share: 0.017541
+  - member: Socks & Hosiery
+    comparison_value: 1397.89
+    current_value: 1301.33
+    change_vs_comparison: -0.069076
+    baseline_8p_mean: 1327.38875
+    change_vs_baseline: -0.019632
+    delta_vs_baseline: -26.05875
+    contribution_share: 0.003162
+    contribution_share_wow: 0.007228
+    current_share: 0.016484
+  - member: Clothing Sets
+    comparison_value: 405.97
+    current_value: 402.0
+    change_vs_comparison: -0.009779
+    baseline_8p_mean: 414.51
+    change_vs_baseline: -0.03018
+    delta_vs_baseline: -12.51
+    contribution_share: 0.001518
+    contribution_share_wow: 0.000297
+    current_share: 0.005092
+  - member: Sweaters
+    comparison_value: 5438.1
+    current_value: 4890.98
+    change_vs_comparison: -0.100609
+    baseline_8p_mean: 4884.76875
+    change_vs_baseline: 0.001272
+    delta_vs_baseline: 6.21125
+    contribution_share: -0.000754
+    contribution_share_wow: 0.040954
+    current_share: 0.061953
+- name: units_by_category
+  purpose: Women department Units sold by category
+  metric: units
+  dimension: category
+  filters:
+    department: Women
+  query: |-
+    -- units by category | scope: {"department": "Women"} | 2026-W45 vs 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             p.category AS member,
+             COUNT(CASE WHEN oi.status <> 'Cancelled' THEN 1 END) AS value
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND p.department = 'Women'
+      GROUP BY ALL
+    ), pm AS (
+      SELECT member,
+             COALESCE(SUM(value) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS comparison_value,
+             COALESCE(SUM(value) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS current_value,
+             COALESCE(SUM(value) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS baseline_8p_mean
+      FROM weekly
+      GROUP BY member
+    )
+    SELECT member,
+           comparison_value,
+           current_value,
+           current_value / NULLIF(comparison_value, 0) - 1 AS change_vs_comparison,
+           baseline_8p_mean,
+           current_value / NULLIF(baseline_8p_mean, 0) - 1 AS change_vs_baseline,
+           current_value - baseline_8p_mean AS delta_vs_baseline,
+           (current_value - baseline_8p_mean) / NULLIF(SUM(current_value - baseline_8p_mean) OVER (), 0) AS contribution_share,
+           (current_value - comparison_value) / NULLIF(SUM(current_value - comparison_value) OVER (), 0) AS contribution_share_wow,
+           current_value / NULLIF(SUM(current_value) OVER (), 0) AS current_share
+    FROM pm
+    ORDER BY ABS(current_value - baseline_8p_mean) DESC
+  result_md: |-
+    | category | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Contribution share (vs mean) |
+    |---|---:|---:|---:|---:|---:|---:|
+    | Intimates | 248 | 226 | -8.9% | 234 | -3.4% | 50.0% |
+    | Fashion Hoodies & Sweatshirts | 93 | 82 | -11.8% | 89 | -7.6% | 42.2% |
+    | Plus | 78 | 77 | -1.3% | 73 | +5.8% | -26.6% |
+    | Jumpsuits & Rompers | 15 | 12 | -20.0% | 16 | -23.2% | 22.7% |
+    | Tops & Tees | 81 | 83 | +2.5% | 80 | +4.2% | -21.1% |
+    | Pants & Capris | 61 | 59 | -3.3% | 62 | -5.4% | 21.1% |
+    | Jeans | 89 | 89 | +0.0% | 86 | +3.6% | -19.5% |
+    | Maternity | 90 | 84 | -6.7% | 87 | -3.4% | 18.8% |
+    | Leggings | 61 | 54 | -11.5% | 57 | -5.1% | 18.0% |
+    | Shorts | 81 | 80 | -1.2% | 83 | -3.3% | 17.2% |
+    | Dresses | 96 | 95 | -1.0% | 93 | +2.3% | -13.3% |
+    | Sleep & Lounge | 89 | 83 | -6.7% | 85 | -2.2% | 11.7% |
+    | **Total** | 1,648 | 1,567 | -4.9% | 1,583 | -1.0% | 100.0% |
+    | … (10 more rows omitted) | | | | | | |
+  result:
+  - member: Intimates
+    comparison_value: 248.0
+    current_value: 226.0
+    change_vs_comparison: -0.08871
+    baseline_8p_mean: 234.0
+    change_vs_baseline: -0.034188
+    delta_vs_baseline: -8.0
+    contribution_share: 0.5
+    contribution_share_wow: 0.271605
+    current_share: 0.144225
+  - member: Fashion Hoodies & Sweatshirts
+    comparison_value: 93.0
+    current_value: 82.0
+    change_vs_comparison: -0.11828
+    baseline_8p_mean: 88.75
+    change_vs_baseline: -0.076056
+    delta_vs_baseline: -6.75
+    contribution_share: 0.421875
+    contribution_share_wow: 0.135802
+    current_share: 0.052329
+  - member: Plus
+    comparison_value: 78.0
+    current_value: 77.0
+    change_vs_comparison: -0.012821
+    baseline_8p_mean: 72.75
+    change_vs_baseline: 0.058419
+    delta_vs_baseline: 4.25
+    contribution_share: -0.265625
+    contribution_share_wow: 0.012346
+    current_share: 0.049138
+  - member: Jumpsuits & Rompers
+    comparison_value: 15.0
+    current_value: 12.0
+    change_vs_comparison: -0.2
+    baseline_8p_mean: 15.625
+    change_vs_baseline: -0.232
+    delta_vs_baseline: -3.625
+    contribution_share: 0.226562
+    contribution_share_wow: 0.037037
+    current_share: 0.007658
+  - member: Tops & Tees
+    comparison_value: 81.0
+    current_value: 83.0
+    change_vs_comparison: 0.024691
+    baseline_8p_mean: 79.625
+    change_vs_baseline: 0.042386
+    delta_vs_baseline: 3.375
+    contribution_share: -0.210938
+    contribution_share_wow: -0.024691
+    current_share: 0.052967
+  - member: Pants & Capris
+    comparison_value: 61.0
+    current_value: 59.0
+    change_vs_comparison: -0.032787
+    baseline_8p_mean: 62.375
+    change_vs_baseline: -0.054108
+    delta_vs_baseline: -3.375
+    contribution_share: 0.210938
+    contribution_share_wow: 0.024691
+    current_share: 0.037652
+  - member: Jeans
+    comparison_value: 89.0
+    current_value: 89.0
+    change_vs_comparison: 0.0
+    baseline_8p_mean: 85.875
+    change_vs_baseline: 0.03639
+    delta_vs_baseline: 3.125
+    contribution_share: -0.195312
+    contribution_share_wow: -0.0
+    current_share: 0.056796
+  - member: Maternity
+    comparison_value: 90.0
+    current_value: 84.0
+    change_vs_comparison: -0.066667
+    baseline_8p_mean: 87.0
+    change_vs_baseline: -0.034483
+    delta_vs_baseline: -3.0
+    contribution_share: 0.1875
+    contribution_share_wow: 0.074074
+    current_share: 0.053606
+  - member: Leggings
+    comparison_value: 61.0
+    current_value: 54.0
+    change_vs_comparison: -0.114754
+    baseline_8p_mean: 56.875
+    change_vs_baseline: -0.050549
+    delta_vs_baseline: -2.875
+    contribution_share: 0.179688
+    contribution_share_wow: 0.08642
+    current_share: 0.034461
+  - member: Shorts
+    comparison_value: 81.0
+    current_value: 80.0
+    change_vs_comparison: -0.012346
+    baseline_8p_mean: 82.75
+    change_vs_baseline: -0.033233
+    delta_vs_baseline: -2.75
+    contribution_share: 0.171875
+    contribution_share_wow: 0.012346
+    current_share: 0.051053
+  - member: Dresses
+    comparison_value: 96.0
+    current_value: 95.0
+    change_vs_comparison: -0.010417
+    baseline_8p_mean: 92.875
+    change_vs_baseline: 0.02288
+    delta_vs_baseline: 2.125
+    contribution_share: -0.132812
+    contribution_share_wow: 0.012346
+    current_share: 0.060625
+  - member: Sleep & Lounge
+    comparison_value: 89.0
+    current_value: 83.0
+    change_vs_comparison: -0.067416
+    baseline_8p_mean: 84.875
+    change_vs_baseline: -0.022091
+    delta_vs_baseline: -1.875
+    contribution_share: 0.117188
+    contribution_share_wow: 0.074074
+    current_share: 0.052967
+  - member: Skirts
+    comparison_value: 37.0
+    current_value: 36.0
+    change_vs_comparison: -0.027027
+    baseline_8p_mean: 34.5
+    change_vs_baseline: 0.043478
+    delta_vs_baseline: 1.5
+    contribution_share: -0.09375
+    contribution_share_wow: 0.012346
+    current_share: 0.022974
+  - member: Active
+    comparison_value: 69.0
+    current_value: 68.0
+    change_vs_comparison: -0.014493
+    baseline_8p_mean: 66.625
+    change_vs_baseline: 0.020638
+    delta_vs_baseline: 1.375
+    contribution_share: -0.085938
+    contribution_share_wow: 0.012346
+    current_share: 0.043395
+  - member: Suits
+    comparison_value: 23.0
+    current_value: 20.0
+    change_vs_comparison: -0.130435
+    baseline_8p_mean: 18.75
+    change_vs_baseline: 0.066667
+    delta_vs_baseline: 1.25
+    contribution_share: -0.078125
+    contribution_share_wow: 0.037037
+    current_share: 0.012763
+  - member: Sweaters
+    comparison_value: 81.0
+    current_value: 75.0
+    change_vs_comparison: -0.074074
+    baseline_8p_mean: 73.75
+    change_vs_baseline: 0.016949
+    delta_vs_baseline: 1.25
+    contribution_share: -0.078125
+    contribution_share_wow: 0.074074
+    current_share: 0.047862
+  - member: Swim
+    comparison_value: 89.0
+    current_value: 84.0
+    change_vs_comparison: -0.05618
+    baseline_8p_mean: 84.875
+    change_vs_baseline: -0.010309
+    delta_vs_baseline: -0.875
+    contribution_share: 0.054688
+    contribution_share_wow: 0.061728
+    current_share: 0.053606
+  - member: Accessories
+    comparison_value: 79.0
+    current_value: 76.0
+    change_vs_comparison: -0.037975
+    baseline_8p_mean: 75.5
+    change_vs_baseline: 0.006623
+    delta_vs_baseline: 0.5
+    contribution_share: -0.03125
+    contribution_share_wow: 0.037037
+    current_share: 0.0485
+  - member: Blazers & Jackets
+    comparison_value: 53.0
+    current_value: 55.0
+    change_vs_comparison: 0.037736
+    baseline_8p_mean: 55.5
+    change_vs_baseline: -0.009009
+    delta_vs_baseline: -0.5
+    contribution_share: 0.03125
+    contribution_share_wow: -0.024691
+    current_share: 0.035099
+  - member: Socks & Hosiery
+    comparison_value: 70.0
+    current_value: 67.0
+    change_vs_comparison: -0.042857
+    baseline_8p_mean: 67.375
+    change_vs_baseline: -0.005566
+    delta_vs_baseline: -0.375
+    contribution_share: 0.023438
+    contribution_share_wow: 0.037037
+    current_share: 0.042757
+  - member: Outerwear & Coats
+    comparison_value: 60.0
+    current_value: 58.0
+    change_vs_comparison: -0.033333
+    baseline_8p_mean: 58.375
+    change_vs_baseline: -0.006424
+    delta_vs_baseline: -0.375
+    contribution_share: 0.023438
+    contribution_share_wow: 0.024691
+    current_share: 0.037013
+  - member: Clothing Sets
+    comparison_value: 5.0
+    current_value: 4.0
+    change_vs_comparison: -0.2
+    baseline_8p_mean: 4.375
+    change_vs_baseline: -0.085714
+    delta_vs_baseline: -0.375
+    contribution_share: 0.023438
+    contribution_share_wow: 0.012346
+    current_share: 0.002553
+- name: aup_by_category
+  purpose: Women department Average unit price by category
+  metric: avg_unit_price
+  dimension: category
+  filters:
+    department: Women
+  query: |-
+    -- avg_unit_price by category | scope: {"department": "Women"} | 2026-W45 vs 2026-W44 vs mean of 8 prior weeks
+    -- shift-share: total change = sum(rate_effect) + sum(mix_effect)
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             p.category AS member,
+             SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS num,
+             COUNT(CASE WHEN oi.status <> 'Cancelled' THEN 1 END) AS den
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND p.department = 'Women'
+      GROUP BY ALL
+    ), pm AS (
+      SELECT member,
+             COALESCE(SUM(num) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS num_p,
+             COALESCE(SUM(den) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS den_p,
+             COALESCE(SUM(num) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS num_c,
+             COALESCE(SUM(den) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS den_c,
+             COALESCE(SUM(num) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS num_b,
+             COALESCE(SUM(den) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS den_b
+      FROM weekly
+      GROUP BY member
+    ), tot AS (
+      SELECT SUM(num_c) AS n_c, SUM(den_c) AS d_c, SUM(num_b) AS n_b, SUM(den_b) AS d_b FROM pm
+    ), decomp AS (
+      SELECT pm.member,
+             num_p / NULLIF(den_p, 0) AS comparison_rate,
+             num_c / NULLIF(den_c, 0) AS current_rate,
+             num_b / NULLIF(den_b, 0) AS baseline_rate,
+             den_c AS current_denominator,
+             den_b / tot.d_b AS baseline_weight,
+             den_c / tot.d_c AS current_weight,
+             COALESCE((den_c / tot.d_c) * (num_c / NULLIF(den_c, 0) - num_b / NULLIF(den_b, 0)), 0) AS rate_effect,
+             COALESCE((den_c / tot.d_c - den_b / tot.d_b) * (num_b / NULLIF(den_b, 0) - tot.n_b / tot.d_b), 0) AS mix_effect
+      FROM pm, tot
+    )
+    SELECT member,
+           comparison_rate,
+           current_rate,
+           current_rate / NULLIF(comparison_rate, 0) - 1 AS change_vs_comparison,
+           baseline_rate,
+           current_rate / NULLIF(baseline_rate, 0) - 1 AS change_vs_baseline,
+           current_denominator,
+           baseline_weight,
+           current_weight,
+           rate_effect,
+           mix_effect,
+           rate_effect + mix_effect AS total_effect,
+           (rate_effect + mix_effect) / NULLIF(SUM(rate_effect + mix_effect) OVER (), 0) AS effect_share
+    FROM decomp
+    ORDER BY ABS(rate_effect + mix_effect) DESC
+  result_md: |-
+    | category | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Denominator share (mean → current) | Rate effect | Mix effect | Contribution share |
+    |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+    | Jeans | $108.66 | $21.08 | -80.6% | $104.79 | -79.9% | 5.4% → 5.7% | -4.75 | +0.13 | 98.5% |
+    | Blazers & Jackets | $130.34 | $125.51 | -3.7% | $119.26 | +5.2% | 3.5% → 3.5% | +0.22 | +0.00 | -4.7% |
+    | Intimates | $36.71 | $35.18 | -4.2% | $36.78 | -4.4% | 14.8% → 14.4% | -0.23 | +0.07 | 3.5% |
+    | Fashion Hoodies & Sweatshirts | $40.51 | $43.28 | +6.8% | $41.25 | +4.9% | 5.6% → 5.2% | +0.11 | +0.05 | -3.4% |
+    | Accessories | $27.06 | $32.30 | +19.3% | $28.84 | +12.0% | 4.8% → 4.9% | +0.17 | -0.02 | -3.1% |
+    | Sleep & Lounge | $73.55 | $72.37 | -1.6% | $74.28 | -2.6% | 5.4% → 5.3% | -0.10 | -0.01 | 2.4% |
+    | Swim | $64.92 | $63.71 | -1.9% | $65.55 | -2.8% | 5.4% → 5.4% | -0.10 | -0.00 | 2.1% |
+    | Skirts | $41.85 | $38.47 | -8.1% | $41.74 | -7.8% | 2.2% → 2.3% | -0.08 | -0.02 | 1.9% |
+    | Jumpsuits & Rompers | $50.60 | $25.04 | -50.5% | $40.91 | -38.8% | 1.0% → 0.8% | -0.12 | +0.03 | 1.9% |
+    | Outerwear & Coats | $110.88 | $108.24 | -2.4% | $110.75 | -2.3% | 3.7% → 3.7% | -0.09 | +0.01 | 1.8% |
+    | Plus | $35.13 | $34.95 | -0.5% | $35.29 | -1.0% | 4.6% → 4.9% | -0.02 | -0.06 | 1.7% |
+    | Tops & Tees | $33.08 | $35.80 | +8.2% | $33.74 | +6.1% | 5.0% → 5.3% | +0.11 | -0.06 | -1.1% |
+    | **Total** |  |  |  |  |  |  | -4.96 | +0.26 | 100.0% |
+    | … (10 more rows omitted) | | | | | | | | | |
+  result:
+  - member: Jeans
+    comparison_rate: 108.658652
+    current_rate: 21.079551
+    change_vs_comparison: -0.806002
+    baseline_rate: 104.794905
+    change_vs_baseline: -0.798849
+    current_denominator: 89.0
+    baseline_weight: 0.054248
+    current_weight: 0.056796
+    rate_effect: -4.754733
+    mix_effect: 0.126685
+    total_effect: -4.628048
+    effect_share: 0.9852
+  - member: Blazers & Jackets
+    comparison_rate: 130.344528
+    current_rate: 125.512727
+    change_vs_comparison: -0.037069
+    baseline_rate: 119.263559
+    change_vs_baseline: 0.052398
+    current_denominator: 55.0
+    baseline_weight: 0.03506
+    current_weight: 0.035099
+    rate_effect: 0.219339
+    mix_effect: 0.002497
+    total_effect: 0.221836
+    effect_share: -0.047224
+  - member: Intimates
+    comparison_rate: 36.713871
+    current_rate: 35.180575
+    change_vs_comparison: -0.041763
+    baseline_rate: 36.783755
+    change_vs_baseline: -0.043584
+    current_denominator: 226.0
+    baseline_weight: 0.147821
+    current_weight: 0.144225
+    rate_effect: -0.231218
+    mix_effect: 0.065788
+    total_effect: -0.16543
+    effect_share: 0.035216
+  - member: Fashion Hoodies & Sweatshirts
+    comparison_rate: 40.513978
+    current_rate: 43.281951
+    change_vs_comparison: 0.068321
+    baseline_rate: 41.246282
+    change_vs_baseline: 0.049354
+    current_denominator: 82.0
+    baseline_weight: 0.056064
+    current_weight: 0.052329
+    rate_effect: 0.106525
+    mix_effect: 0.051666
+    total_effect: 0.158191
+    effect_share: -0.033675
+  - member: Accessories
+    comparison_rate: 27.062911
+    current_rate: 32.298158
+    change_vs_comparison: 0.193447
+    baseline_rate: 28.842235
+    change_vs_baseline: 0.119822
+    current_denominator: 76.0
+    baseline_weight: 0.047694
+    current_weight: 0.0485
+    rate_effect: 0.167613
+    mix_effect: -0.021148
+    total_effect: 0.146465
+    effect_share: -0.031179
+  - member: Sleep & Lounge
+    comparison_rate: 73.55427
+    current_rate: 72.367952
+    change_vs_comparison: -0.016128
+    baseline_rate: 74.276112
+    change_vs_baseline: -0.02569
+    current_denominator: 83.0
+    baseline_weight: 0.053617
+    current_weight: 0.052967
+    rate_effect: -0.10107
+    mix_effect: -0.012461
+    total_effect: -0.113531
+    effect_share: 0.024168
+  - member: Swim
+    comparison_rate: 64.917753
+    current_rate: 63.709286
+    change_vs_comparison: -0.018615
+    baseline_rate: 65.547128
+    change_vs_baseline: -0.028038
+    current_denominator: 84.0
+    baseline_weight: 0.053617
+    current_weight: 0.053606
+    rate_effect: -0.098519
+    mix_effect: -0.000114
+    total_effect: -0.098633
+    effect_share: 0.020997
+  - member: Skirts
+    comparison_rate: 41.85
+    current_rate: 38.467778
+    change_vs_comparison: -0.080818
+    baseline_rate: 41.744239
+    change_vs_baseline: -0.078489
+    current_denominator: 36.0
+    baseline_weight: 0.021794
+    current_weight: 0.022974
+    rate_effect: -0.075273
+    mix_effect: -0.015732
+    total_effect: -0.091004
+    effect_share: 0.019373
+  - member: Jumpsuits & Rompers
+    comparison_rate: 50.603333
+    current_rate: 25.035833
+    change_vs_comparison: -0.505253
+    baseline_rate: 40.9136
+    change_vs_baseline: -0.38808
+    current_denominator: 12.0
+    baseline_weight: 0.00987
+    current_weight: 0.007658
+    rate_effect: -0.121591
+    mix_effect: 0.031341
+    total_effect: -0.09025
+    effect_share: 0.019212
+  - member: Outerwear & Coats
+    comparison_rate: 110.878167
+    current_rate: 108.241552
+    change_vs_comparison: -0.023779
+    baseline_rate: 110.750257
+    change_vs_baseline: -0.022652
+    current_denominator: 58.0
+    baseline_weight: 0.036876
+    current_weight: 0.037013
+    rate_effect: -0.092856
+    mix_effect: 0.007639
+    total_effect: -0.085217
+    effect_share: 0.018141
+  - member: Plus
+    comparison_rate: 35.132179
+    current_rate: 34.947013
+    change_vs_comparison: -0.005271
+    baseline_rate: 35.286443
+    change_vs_baseline: -0.009619
+    current_denominator: 77.0
+    baseline_weight: 0.045957
+    current_weight: 0.049138
+    rate_effect: -0.016679
+    mix_effect: -0.062968
+    total_effect: -0.079647
+    effect_share: 0.016955
+  - member: Tops & Tees
+    comparison_rate: 33.082963
+    current_rate: 35.797711
+    change_vs_comparison: 0.082059
+    baseline_rate: 33.744976
+    change_vs_baseline: 0.060831
+    current_denominator: 83.0
+    baseline_weight: 0.0503
+    current_weight: 0.052967
+    rate_effect: 0.108728
+    mix_effect: -0.056905
+    total_effect: 0.051823
+    effect_share: -0.011032
+  - member: Sweaters
+    comparison_rate: 67.137037
+    current_rate: 65.213067
+    change_vs_comparison: -0.028657
+    baseline_rate: 66.234153
+    change_vs_baseline: -0.015416
+    current_denominator: 75.0
+    baseline_weight: 0.046589
+    current_weight: 0.047862
+    rate_effect: -0.048871
+    mix_effect: 0.014205
+    total_effect: -0.034666
+    effect_share: 0.00738
+  - member: Suits
+    comparison_rate: 112.271304
+    current_rate: 107.0805
+    change_vs_comparison: -0.046234
+    baseline_rate: 108.2088
+    change_vs_baseline: -0.010427
+    current_denominator: 20.0
+    baseline_weight: 0.011845
+    current_weight: 0.012763
+    rate_effect: -0.014401
+    mix_effect: 0.048808
+    total_effect: 0.034407
+    effect_share: -0.007324
+  - member: Shorts
+    comparison_rate: 35.992593
+    current_rate: 35.452875
+    change_vs_comparison: -0.014995
+    baseline_rate: 35.303867
+    change_vs_baseline: 0.004221
+    current_denominator: 80.0
+    baseline_weight: 0.052274
+    current_weight: 0.051053
+    rate_effect: 0.007607
+    mix_effect: 0.024149
+    total_effect: 0.031756
+    effect_share: -0.00676
+  - member: Leggings
+    comparison_rate: 46.598197
+    current_rate: 50.797963
+    change_vs_comparison: 0.090127
+    baseline_rate: 50.122637
+    change_vs_baseline: 0.013473
+    current_denominator: 54.0
+    baseline_weight: 0.035929
+    current_weight: 0.034461
+    rate_effect: 0.023272
+    mix_effect: 0.007275
+    total_effect: 0.030547
+    effect_share: -0.006503
+  - member: Maternity
+    comparison_rate: 46.376111
+    current_rate: 45.313929
+    change_vs_comparison: -0.022904
+    baseline_rate: 45.097486
+    change_vs_baseline: 0.004799
+    current_denominator: 84.0
+    baseline_weight: 0.054959
+    current_weight: 0.053606
+    rate_effect: 0.011603
+    mix_effect: 0.013508
+    total_effect: 0.02511
+    effect_share: -0.005345
+  - member: Dresses
+    comparison_rate: 51.383021
+    current_rate: 49.496947
+    change_vs_comparison: -0.036706
+    baseline_rate: 49.701077
+    change_vs_baseline: -0.004107
+    current_denominator: 95.0
+    baseline_weight: 0.05867
+    current_weight: 0.060625
+    rate_effect: -0.012375
+    mix_effect: -0.010514
+    total_effect: -0.022889
+    effect_share: 0.004873
+  - member: Pants & Capris
+    comparison_rate: 41.220164
+    current_rate: 42.456271
+    change_vs_comparison: 0.029988
+    baseline_rate: 42.437776
+    change_vs_baseline: 0.000436
+    current_denominator: 59.0
+    baseline_weight: 0.039403
+    current_weight: 0.037652
+    rate_effect: 0.000696
+    mix_effect: 0.02214
+    total_effect: 0.022837
+    effect_share: -0.004861
+  - member: Socks & Hosiery
+    comparison_rate: 19.969857
+    current_rate: 19.422836
+    change_vs_comparison: -0.027392
+    baseline_rate: 19.701503
+    change_vs_baseline: -0.014144
+    current_denominator: 67.0
+    baseline_weight: 0.042562
+    current_weight: 0.042757
+    rate_effect: -0.011915
+    mix_effect: -0.006908
+    total_effect: -0.018823
+    effect_share: 0.004007
+  - member: Clothing Sets
+    comparison_rate: 81.194
+    current_rate: 100.5
+    change_vs_comparison: 0.237776
+    baseline_rate: 94.745143
+    change_vs_baseline: 0.06074
+    current_denominator: 4.0
+    baseline_weight: 0.002764
+    current_weight: 0.002553
+    rate_effect: 0.01469
+    mix_effect: -0.008373
+    total_effect: 0.006317
+    effect_share: -0.001345
+  - member: Active
+    comparison_rate: 98.68913
+    current_rate: 86.780147
+    change_vs_comparison: -0.120672
+    baseline_rate: 87.734428
+    change_vs_baseline: -0.010877
+    current_denominator: 68.0
+    baseline_weight: 0.042088
+    current_weight: 0.043395
+    rate_effect: -0.041411
+    mix_effect: 0.042688
+    total_effect: 0.001277
+    effect_share: -0.000272
+injections_hidden:
+- op: price_change
+  week: '2026-11-02'
+  filters:
+    department: Women
+    category: Jeans
+  factor: 0.2
+validation:
+- check: anomaly flag matches expectation
+  passed: true
+  detail: change_vs_baseline=-9.5% expected_anomaly=True
+- check: distance from 5% threshold >= 1.5pp
+  passed: true
+  detail: margin=4.45pp
+- check: clean base is NOT anomalous for this headline
+  passed: true
+  detail: base change_vs_baseline=-0.8%
+- check: expected driver is the top contributor
+  passed: true
+  detail: top=Jeans
+- check: driver explains >= 50% of the change
+  passed: true
+  detail: share=86.4%
+- check: 'claim: units_by_category[Jeans].change_vs_baseline abs_lt 0.1'
+  passed: true
+  detail: value=0.0364

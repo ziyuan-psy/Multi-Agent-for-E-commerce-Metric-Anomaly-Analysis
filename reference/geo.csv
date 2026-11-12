@@ -1,0 +1,118 @@
+country,city,state,postal_code,latitude,longitude,weight
+Australia,Sydney,New South Wales,2170,-33.9335,150.9187,20
+Australia,Sydney,New South Wales,2145,-33.8147,150.9538,14
+Australia,Mandurah,Western Australia,6210,-32.5473,115.7178,13
+Australia,Cocoroc,Victoria,3030,-37.9133,144.6297,11
+Australia,Melbourne,Victoria,3073,-37.7120,145.0069,11
+Australia,Sydney,New South Wales,2176,-33.8710,150.8841,11
+Australia,Sydney,New South Wales,2153,-33.7551,150.9756,10
+Australia,Gold Coast,Queensland,4215,-27.9659,153.4016,9
+Australia,Great Sandy Strait,Queensland,4655,-25.3851,152.8725,9
+Australia,Gundaroo,New South Wales,2620,-35.5104,149.1555,9
+Belgium,Schaerbeek,Brussels,1030,50.8618,4.3862,20
+Belgium,Anderlecht,Brussels,1070,50.8289,4.2929,17
+Belgium,Brussels,Brussels,1000,50.8420,4.3659,17
+Belgium,Liège,Wallonia,4000,50.6326,5.5652,13
+Belgium,Ghent,Flanders,9000,51.0651,3.7256,12
+Belgium,Ixelles,Brussels,1050,50.8223,4.3767,12
+Belgium,Sint-Niklaas,Flanders,9100,51.1708,4.1622,11
+Belgium,Genk,Flanders,3600,50.9672,5.4948,9
+Belgium,Jette,Brussels,1090,50.8818,4.3213,9
+Belgium,La Louvière,Wallonia,7100,50.4674,4.1778,9
+Brasil,São Paulo,São Paulo,02675-031,-23.4726,-46.7466,450
+Brasil,Brasília,Distrito Federal,70297-400,-15.8268,-47.9226,349
+Brasil,Salvador,Bahia,40301-110,-12.6290,-38.6999,266
+Brasil,Salvador,Bahia,40301-155,-12.9734,-38.4920,190
+Brasil,Duque de Caxias,Rio de Janeiro,25213-005,-22.7245,-43.2869,99
+Brasil,Curitiba,Paraná,81020-490,-25.5031,-49.3314,98
+Brasil,Belém,Pará,68447-000,-1.4909,-48.6117,88
+Brasil,Duque de Caxias,Rio de Janeiro,25265-008,-22.7245,-43.2869,86
+Brasil,Parauapebas,Pará,68515-000,-6.1549,-50.4863,85
+Brasil,Curitiba,Paraná,82590-300,-25.4460,-49.2466,81
+China,Dongguan,Fujian,361006,24.5095,118.1006,131
+China,Dongguan,Guangdong,518172,22.7164,114.2390,82
+China,Shenzhen,Hebei,71051,38.8668,115.4801,78
+China,Shenzhen,Jilin,132001,43.8496,126.6119,77
+China,Shenzhen,Zhejiang,325299,27.7729,120.6446,76
+China,Shenzhen,Guangdong,523850,22.8263,113.7858,74
+China,Yinchuan,Guangdong,518024,22.5916,114.1003,74
+China,Shenzhen,Sichuan,610504,30.7531,104.0450,73
+China,Baoding,Guangdong,523900,22.8105,113.6835,71
+China,Jilin,Guangdong,518109,22.6662,114.0052,68
+France,Paris,Île-de-France,75015,48.8401,2.2929,27
+France,Paris,Île-de-France,75013,48.8284,2.3623,26
+France,Paris,Île-de-France,75019,48.8871,2.3848,24
+France,Brest,Bretagne,29200,48.4001,-4.5023,21
+France,Paris,Île-de-France,75020,48.8634,2.4012,21
+France,Toulouse,Occitanie,31200,43.6381,1.4385,20
+France,Toulouse,Occitanie,31400,43.5699,1.4633,19
+France,Paris,Île-de-France,75014,48.8292,2.3266,18
+France,Paris,Île-de-France,75017,48.8873,2.3068,17
+France,Paris,Île-de-France,75011,48.8591,2.3800,17
+Germany,Berlin,Berlin,13125,52.6313,13.4805,12
+Germany,Eschweiler,Nordrhein-Westfalen,52249,50.8284,6.2698,12
+Germany,Hamburg,Hamburg,21129,53.5218,9.8485,12
+Germany,Königswinter,Nordrhein-Westfalen,53639,50.7009,7.2588,12
+Germany,Oberursel (Taunus),Hessen,61440,50.2093,8.5547,12
+Germany,München,Bayern,81929,48.1607,11.6640,11
+Germany,Coburg,Bayern,96450,50.2640,10.9642,9
+Germany,Erkrath,Nordrhein-Westfalen,40699,51.2174,6.9278,9
+Germany,Frechen,Nordrhein-Westfalen,50226,50.9136,6.7841,9
+Germany,Köln,Nordrhein-Westfalen,51147,50.8686,7.1074,9
+Japan,Tokyo,Tokyo,135-0063,35.6304,139.7921,9
+Japan,Tokyo,Tokyo,157-0067,35.6293,139.5952,7
+Japan,Tokyo,Tokyo,154-0002,35.6362,139.6793,7
+Japan,Tokyo,Tokyo,135-0064,35.6153,139.7823,7
+Japan,Tokyo,Tokyo,135-0061,35.6506,139.7892,7
+Japan,Tokyo,Tokyo,136-0071,35.6990,139.8304,7
+Japan,Tokyo,Tokyo,134-0088,35.6658,139.8567,7
+Japan,Yokohama City,Kanagawa,234-0054,35.3729,139.5823,7
+Japan,Akashi-shi,Hyogo,674-0051,34.6973,134.9466,6
+Japan,Saitama,Saitama,351-0115,35.7995,139.6206,6
+Poland,Bogatynia,Dolnośląskie,59-920,51.2215,15.7270,100
+Poland,Gorzów Wielkopolski,Lubuskie,66-400,52.3801,15.3341,85
+Poland,Schwedt/Oder,Zachodniopomorskie,74-100,52.9817,14.6983,25
+Poland,Żagań,Lubuskie,68-100,51.6567,15.0489,17
+Poland,Zgorzelec,Dolnośląskie,59-900,51.1293,15.0237,8
+Poland,Ziltendorf,Lubuskie,69-100,52.3605,14.9184,7
+Poland,Mierzyn,Zachodniopomorskie,72-003,53.4851,14.3944,3
+South Korea,Seoul,Seoul,151-015,37.4647,126.9357,31
+South Korea,Seoul,Seoul,157-010,37.5406,126.8474,23
+South Korea,Seoul,Seoul,139-200,37.6720,127.0695,22
+South Korea,Seoul,Seoul,151-050,37.4772,126.9538,21
+South Korea,Busan,Busan,607-060,35.2140,129.0680,19
+South Korea,Gwangju City,Gyeonggi-do,464-860,37.3968,127.3110,19
+South Korea,Yongin City,Gyeonggi-do,446-913,37.3095,127.1070,19
+South Korea,Seoul,Seoul,132-040,37.6477,127.0441,18
+South Korea,Anyang City,Gyeonggi-do,430-010,37.3899,126.9168,17
+South Korea,Seoul,Seoul,158-070,37.5153,126.8569,17
+Spain,Madrid,Comunidad de Madrid,28042,40.4747,-3.5735,31
+Spain,Madrid,Comunidad de Madrid,28021,40.3395,-3.6941,26
+Spain,Barcelona,Cataluña,08030,41.4376,2.1959,18
+Spain,Alcalá de Henares,Comunidad de Madrid,28806,40.5069,-3.3970,15
+Spain,Madrid,Comunidad de Madrid,28031,40.3757,-3.6031,15
+Spain,Torrejón de Ardoz,Comunidad de Madrid,28850,40.4700,-3.4578,15
+Spain,Barcelona,Cataluña,08040,41.3342,2.1326,14
+Spain,Madrid,Comunidad de Madrid,28050,40.4988,-3.6624,14
+Spain,San Fernando,Andalucía,11100,36.4552,-6.2003,14
+Spain,Castellón de la Plana,Comunidad Valenciana,12004,40.0179,-0.0269,13
+United Kingdom,Croydon,England,CR0,51.3655,-0.0656,17
+United Kingdom,Bristol,England,BS16,51.4902,-2.4909,16
+United Kingdom,Brighton,England,BN2,50.8272,-0.0741,15
+United Kingdom,Bathgate,Scotland,EH48,55.9049,-3.6839,14
+United Kingdom,Cheadle Hulme,England,SK8,53.3787,-2.2078,14
+United Kingdom,Hove,England,BN3,50.8421,-0.1811,14
+United Kingdom,Leicester,England,LE2,52.6027,-1.0956,14
+United Kingdom,Cardiff,Wales,CF14,51.5305,-3.1951,13
+United Kingdom,Maidenhead,England,SL6,51.5188,-0.7406,13
+United Kingdom,Doncaster,England,DN4,53.5039,-1.1172,12
+United States,McDonough,Georgia,30252,33.4722,-84.0636,18
+United States,Sugar Land,Texas,77479,29.5668,-95.6334,18
+United States,Chicago,Illinois,60623,41.8479,-87.7182,17
+United States,Interlaken,California,95076,36.9391,-121.7487,17
+United States,Wheaton-Glenmont,Maryland,20906,39.0873,-77.0558,17
+United States,New York,New York,11204,40.6186,-73.9849,16
+United States,Lawrenceville,Georgia,30044,33.9218,-84.0693,16
+United States,El Paso,Texas,79936,31.7762,-106.2978,15
+United States,Hayward,California,94544,37.6336,-122.0550,15
+United States,Jurupa Valley,California,92509,34.0030,-117.4456,15

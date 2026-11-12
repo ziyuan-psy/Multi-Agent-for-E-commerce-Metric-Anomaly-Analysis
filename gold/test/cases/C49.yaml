@@ -1,0 +1,418 @@
+case_id: C49
+snapshot_id: snapshot_49
+split: test
+anomaly_type: no_anomaly
+question: Belgium's return rate jumped this week. Is the site-wide return rate abnormal?
+gold:
+  anomaly_exists: false
+  metric: return_rate
+  metric_label: Return rate
+  scope: all
+  granularity: week
+  current_period: last_week
+  current_period_range: 2026-W45 (2026-11-02 ~ 2026-11-08)
+  comparison_period: previous_week
+  comparison_period_range: 2026-W44 (2026-10-26 ~ 2026-11-01)
+  baseline_period_range: 2026-W37 ~ 2026-W44 (8 weeks)
+  current_period_value: 0.084583
+  comparison_period_value: 0.078371
+  baseline_8p_mean: 0.082226
+  change_vs_comparison: 0.079272
+  change_vs_baseline: 0.028675
+  anomaly_threshold: 0.05
+  direction: up
+  expected_values:
+    previous: 0.078371
+    current: 0.084583
+    baseline_8p_mean: 0.082226
+    tolerance:
+      absolute: 0.005
+    change_tolerance_abs: 0.01
+  root_cause_type: no_anomaly
+  main_driver: null
+  hypothesis_check: null
+  calendar_event: null
+  required_evidence:
+  - Site-wide return rate for the current week / previous week / 8-week mean (within ±5%)
+  - Return rate by country (Belgium is up but is a very small share of items)
+  uncertainty:
+    supported: Belgium's return rate rose, but Belgium is too small to move the site-wide rate; the site-wide rate is normal.
+    unsupported: The site-wide return rate is abnormal.
+expected_output: |-
+  Conclusion: No. The site-wide return rate is 8.46% this week versus 7.84% last week, +2.9% against the 8-week mean of 8.22%, within the ±5% threshold. Belgium's return rate did rise sharply (10.10% → 33.33%), but Belgium is only 1.2% of items, so it does not make the site-wide rate anomalous.
+
+  Detailed data:
+
+  **Site-wide Return rate overview**
+
+  | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+  |---|---:|---:|---:|---:|---:|:---:|
+  | Return rate (Site-wide) | 7.84% | 8.46% | +7.9% | 8.22% | +2.9% | No |
+
+  **Site-wide Return rate by country (current week vs previous week vs 8-week mean)**
+
+  | country | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Denominator share (mean → current) | Rate effect | Mix effect | Contribution share |
+  |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+  | Belgium | 8.57% | 33.33% | +288.9% | 10.10% | +229.9% | 1.1% → 1.2% | +0.29pp | +0.00pp | 122.5% |
+  | Brasil | 7.63% | 7.34% | -3.7% | 8.19% | -10.3% | 14.6% → 14.8% | -0.12pp | -0.00pp | -52.4% |
+  | Germany | 5.43% | 5.15% | -5.1% | 7.71% | -33.3% | 4.1% → 4.3% | -0.11pp | -0.00pp | -47.4% |
+  | United Kingdom | 9.22% | 10.96% | +18.9% | 8.93% | +22.7% | 4.5% → 4.7% | +0.09pp | +0.00pp | 40.3% |
+  | China | 8.38% | 8.42% | +0.5% | 8.14% | +3.4% | 34.1% → 33.4% | +0.09pp | +0.00pp | 39.3% |
+  | South Korea | 5.39% | 8.28% | +53.7% | 6.83% | +21.3% | 5.3% → 5.4% | +0.08pp | -0.00pp | 32.5% |
+  | United States | 7.36% | 7.98% | +8.5% | 8.17% | -2.3% | 22.7% → 22.8% | -0.04pp | -0.00pp | -18.1% |
+  | Australia | 9.09% | 8.20% | -9.8% | 10.11% | -18.9% | 2.1% → 1.9% | -0.04pp | -0.00pp | -17.1% |
+  | Japan | 7.69% | 7.89% | +2.6% | 9.11% | -13.3% | 2.4% → 2.4% | -0.03pp | +0.00pp | -12.3% |
+  | Poland | 22.22% | 16.67% | -25.0% | 13.25% | +25.8% | 0.3% → 0.4% | +0.01pp | +0.00pp | 6.6% |
+  | France | 9.27% | 8.97% | -3.3% | 8.74% | +2.6% | 4.7% → 4.6% | +0.01pp | -0.00pp | 4.2% |
+  | Spain | 7.03% | 7.87% | +12.0% | 7.77% | +1.4% | 4.0% → 4.1% | +0.00pp | -0.00pp | 1.8% |
+  | **Total** |  |  |  |  |  |  | +0.24pp | +0.00pp | 100.0% |
+sql:
+- name: headline
+  purpose: 'Site-wide Return rate: current week vs previous week vs mean of the last 8 weeks'
+  query: |-
+    -- return_rate | scope: {} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             COUNT(CASE WHEN oi.status = 'Returned' THEN 1 END) AS num,
+             COUNT(CASE WHEN oi.status <> 'Cancelled' THEN 1 END) AS den
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, num / NULLIF(den, 0) AS value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Return rate (Site-wide) | 7.84% | 8.46% | +7.9% | 8.22% | +2.9% | No |
+  result:
+    current_value: 0.084583
+    comparison_value: 0.078371
+    baseline_8p_mean: 0.082226
+    baseline_periods: 8
+    change_vs_comparison: 0.079272
+    change_vs_baseline: 0.028675
+    anomaly_exists: false
+- name: headline_trend
+  purpose: Weekly trend over the last 9 weeks
+  query: |-
+    -- weekly trend: return_rate | scope: {}
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             COUNT(CASE WHEN oi.status = 'Returned' THEN 1 END) AS num,
+             COUNT(CASE WHEN oi.status <> 'Cancelled' THEN 1 END) AS den
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+      GROUP BY ALL
+    )
+    SELECT week_start, num / NULLIF(den, 0) AS value
+    FROM weekly
+    ORDER BY week_start
+  result_md: |-
+    | Week | Monday | Return rate | Role |
+    |---|---|---:|---|
+    | 2026-W37 | 2026-09-07 | 8.16% | baseline |
+    | 2026-W38 | 2026-09-14 | 8.53% | baseline |
+    | 2026-W39 | 2026-09-21 | 8.33% | baseline |
+    | 2026-W40 | 2026-09-28 | 8.36% | baseline |
+    | 2026-W41 | 2026-10-05 | 8.16% | baseline |
+    | 2026-W42 | 2026-10-12 | 8.19% | baseline |
+    | 2026-W43 | 2026-10-19 | 8.22% | baseline |
+    | 2026-W44 | 2026-10-26 | 7.84% | previous |
+    | 2026-W45 | 2026-11-02 | 8.46% | current |
+  result:
+  - week_start: '2026-09-07'
+    value: 0.081626
+  - week_start: '2026-09-14'
+    value: 0.085319
+  - week_start: '2026-09-21'
+    value: 0.08328
+  - week_start: '2026-09-28'
+    value: 0.083571
+  - week_start: '2026-10-05'
+    value: 0.0816
+  - week_start: '2026-10-12'
+    value: 0.081873
+  - week_start: '2026-10-19'
+    value: 0.082166
+  - week_start: '2026-10-26'
+    value: 0.078371
+  - week_start: '2026-11-02'
+    value: 0.084583
+- name: by_country
+  purpose: Site-wide Return rate by country
+  metric: return_rate
+  dimension: country
+  filters: {}
+  query: |-
+    -- return_rate by country | scope: {} | 2026-W45 vs 2026-W44 vs mean of 8 prior weeks
+    -- shift-share: total change = sum(rate_effect) + sum(mix_effect)
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             u.country AS member,
+             COUNT(CASE WHEN oi.status = 'Returned' THEN 1 END) AS num,
+             COUNT(CASE WHEN oi.status <> 'Cancelled' THEN 1 END) AS den
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+      GROUP BY ALL
+    ), pm AS (
+      SELECT member,
+             COALESCE(SUM(num) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS num_p,
+             COALESCE(SUM(den) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS den_p,
+             COALESCE(SUM(num) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS num_c,
+             COALESCE(SUM(den) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS den_c,
+             COALESCE(SUM(num) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS num_b,
+             COALESCE(SUM(den) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS den_b
+      FROM weekly
+      GROUP BY member
+    ), tot AS (
+      SELECT SUM(num_c) AS n_c, SUM(den_c) AS d_c, SUM(num_b) AS n_b, SUM(den_b) AS d_b FROM pm
+    ), decomp AS (
+      SELECT pm.member,
+             num_p / NULLIF(den_p, 0) AS comparison_rate,
+             num_c / NULLIF(den_c, 0) AS current_rate,
+             num_b / NULLIF(den_b, 0) AS baseline_rate,
+             den_c AS current_denominator,
+             den_b / tot.d_b AS baseline_weight,
+             den_c / tot.d_c AS current_weight,
+             COALESCE((den_c / tot.d_c) * (num_c / NULLIF(den_c, 0) - num_b / NULLIF(den_b, 0)), 0) AS rate_effect,
+             COALESCE((den_c / tot.d_c - den_b / tot.d_b) * (num_b / NULLIF(den_b, 0) - tot.n_b / tot.d_b), 0) AS mix_effect
+      FROM pm, tot
+    )
+    SELECT member,
+           comparison_rate,
+           current_rate,
+           current_rate / NULLIF(comparison_rate, 0) - 1 AS change_vs_comparison,
+           baseline_rate,
+           current_rate / NULLIF(baseline_rate, 0) - 1 AS change_vs_baseline,
+           current_denominator,
+           baseline_weight,
+           current_weight,
+           rate_effect,
+           mix_effect,
+           rate_effect + mix_effect AS total_effect,
+           (rate_effect + mix_effect) / NULLIF(SUM(rate_effect + mix_effect) OVER (), 0) AS effect_share
+    FROM decomp
+    ORDER BY ABS(rate_effect + mix_effect) DESC
+  result_md: |-
+    | country | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Denominator share (mean → current) | Rate effect | Mix effect | Contribution share |
+    |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+    | Belgium | 8.57% | 33.33% | +288.9% | 10.10% | +229.9% | 1.1% → 1.2% | +0.29pp | +0.00pp | 122.5% |
+    | Brasil | 7.63% | 7.34% | -3.7% | 8.19% | -10.3% | 14.6% → 14.8% | -0.12pp | -0.00pp | -52.4% |
+    | Germany | 5.43% | 5.15% | -5.1% | 7.71% | -33.3% | 4.1% → 4.3% | -0.11pp | -0.00pp | -47.4% |
+    | United Kingdom | 9.22% | 10.96% | +18.9% | 8.93% | +22.7% | 4.5% → 4.7% | +0.09pp | +0.00pp | 40.3% |
+    | China | 8.38% | 8.42% | +0.5% | 8.14% | +3.4% | 34.1% → 33.4% | +0.09pp | +0.00pp | 39.3% |
+    | South Korea | 5.39% | 8.28% | +53.7% | 6.83% | +21.3% | 5.3% → 5.4% | +0.08pp | -0.00pp | 32.5% |
+    | United States | 7.36% | 7.98% | +8.5% | 8.17% | -2.3% | 22.7% → 22.8% | -0.04pp | -0.00pp | -18.1% |
+    | Australia | 9.09% | 8.20% | -9.8% | 10.11% | -18.9% | 2.1% → 1.9% | -0.04pp | -0.00pp | -17.1% |
+    | Japan | 7.69% | 7.89% | +2.6% | 9.11% | -13.3% | 2.4% → 2.4% | -0.03pp | +0.00pp | -12.3% |
+    | Poland | 22.22% | 16.67% | -25.0% | 13.25% | +25.8% | 0.3% → 0.4% | +0.01pp | +0.00pp | 6.6% |
+    | France | 9.27% | 8.97% | -3.3% | 8.74% | +2.6% | 4.7% → 4.6% | +0.01pp | -0.00pp | 4.2% |
+    | Spain | 7.03% | 7.87% | +12.0% | 7.77% | +1.4% | 4.0% → 4.1% | +0.00pp | -0.00pp | 1.8% |
+    | **Total** |  |  |  |  |  |  | +0.24pp | +0.00pp | 100.0% |
+  result:
+  - member: Belgium
+    comparison_rate: 0.085714
+    current_rate: 0.333333
+    change_vs_comparison: 2.888889
+    baseline_rate: 0.101045
+    change_vs_baseline: 2.298851
+    current_denominator: 39.0
+    baseline_weight: 0.011403
+    current_weight: 0.012448
+    rate_effect: 0.002892
+    mix_effect: 2.0e-05
+    total_effect: 0.002911
+    effect_share: 1.225318
+  - member: Brasil
+    comparison_rate: 0.076253
+    current_rate: 0.073434
+    change_vs_comparison: -0.036964
+    baseline_rate: 0.08186
+    change_vs_baseline: -0.102933
+    current_denominator: 463.0
+    baseline_weight: 0.146098
+    current_weight: 0.147782
+    rate_effect: -0.001245
+    mix_effect: -1.0e-06
+    total_effect: -0.001246
+    effect_share: -0.524351
+  - member: Germany
+    comparison_rate: 0.054264
+    current_rate: 0.051471
+    change_vs_comparison: -0.051471
+    baseline_rate: 0.077146
+    change_vs_baseline: -0.332813
+    current_denominator: 136.0
+    baseline_weight: 0.041203
+    current_weight: 0.043409
+    rate_effect: -0.001115
+    mix_effect: -1.1e-05
+    total_effect: -0.001126
+    effect_share: -0.473795
+  - member: United Kingdom
+    comparison_rate: 0.092199
+    current_rate: 0.109589
+    change_vs_comparison: 0.18862
+    baseline_rate: 0.089302
+    change_vs_baseline: 0.22718
+    current_denominator: 146.0
+    baseline_weight: 0.044938
+    current_weight: 0.046601
+    rate_effect: 0.000945
+    mix_effect: 1.2e-05
+    total_effect: 0.000957
+    effect_share: 0.402882
+  - member: China
+    comparison_rate: 0.083765
+    current_rate: 0.084211
+    change_vs_comparison: 0.005317
+    baseline_rate: 0.081428
+    change_vs_baseline: 0.034173
+    current_denominator: 1045.0
+    baseline_weight: 0.340591
+    current_weight: 0.333546
+    rate_effect: 0.000928
+    mix_effect: 5.0e-06
+    total_effect: 0.000934
+    effect_share: 0.392956
+  - member: South Korea
+    comparison_rate: 0.053892
+    current_rate: 0.08284
+    change_vs_comparison: 0.537147
+    baseline_rate: 0.068267
+    change_vs_baseline: 0.213473
+    current_denominator: 169.0
+    baseline_weight: 0.052964
+    current_weight: 0.053942
+    rate_effect: 0.000786
+    mix_effect: -1.4e-05
+    total_effect: 0.000772
+    effect_share: 0.325129
+  - member: United States
+    comparison_rate: 0.073611
+    current_rate: 0.079832
+    change_vs_comparison: 0.084509
+    baseline_rate: 0.081711
+    change_vs_baseline: -0.023001
+    current_denominator: 714.0
+    baseline_weight: 0.226597
+    current_weight: 0.227897
+    rate_effect: -0.000428
+    mix_effect: -1.0e-06
+    total_effect: -0.000429
+    effect_share: -0.180548
+  - member: Australia
+    comparison_rate: 0.090909
+    current_rate: 0.081967
+    change_vs_comparison: -0.098361
+    baseline_rate: 0.101124
+    change_vs_baseline: -0.189435
+    current_denominator: 61.0
+    baseline_weight: 0.021217
+    current_weight: 0.01947
+    rate_effect: -0.000373
+    mix_effect: -3.3e-05
+    total_effect: -0.000406
+    effect_share: -0.170895
+  - member: Japan
+    comparison_rate: 0.076923
+    current_rate: 0.078947
+    change_vs_comparison: 0.026316
+    baseline_rate: 0.09106
+    change_vs_baseline: -0.133014
+    current_denominator: 76.0
+    baseline_weight: 0.023999
+    current_weight: 0.024258
+    rate_effect: -0.000294
+    mix_effect: 2.0e-06
+    total_effect: -0.000292
+    effect_share: -0.1227
+  - member: Poland
+    comparison_rate: 0.222222
+    current_rate: 0.166667
+    change_vs_comparison: -0.25
+    baseline_rate: 0.13253
+    change_vs_baseline: 0.257576
+    current_denominator: 12.0
+    baseline_weight: 0.003298
+    current_weight: 0.00383
+    rate_effect: 0.000131
+    mix_effect: 2.7e-05
+    total_effect: 0.000158
+    effect_share: 0.066307
+  - member: France
+    comparison_rate: 0.092715
+    current_rate: 0.089655
+    change_vs_comparison: -0.033005
+    baseline_rate: 0.087395
+    change_vs_baseline: 0.025862
+    current_denominator: 145.0
+    baseline_weight: 0.047282
+    current_weight: 0.046282
+    rate_effect: 0.000105
+    mix_effect: -5.0e-06
+    total_effect: 9.9e-05
+    effect_share: 0.041843
+  - member: Spain
+    comparison_rate: 0.070312
+    current_rate: 0.07874
+    change_vs_comparison: 0.11986
+    baseline_rate: 0.077679
+    change_vs_baseline: 0.013655
+    current_denominator: 127.0
+    baseline_weight: 0.040408
+    current_weight: 0.040536
+    rate_effect: 4.3e-05
+    mix_effect: -1.0e-06
+    total_effect: 4.2e-05
+    effect_share: 0.017854
+injections_hidden:
+- op: return_rate_target
+  week: '2026-11-02'
+  filters:
+    country: Belgium
+  target: 0.35
+validation:
+- check: anomaly flag matches expectation
+  passed: true
+  detail: change_vs_baseline=+2.9% expected_anomaly=False
+- check: distance from 5% threshold >= 1.5pp
+  passed: true
+  detail: margin=2.13pp
+- check: clean base is NOT anomalous for this headline
+  passed: true
+  detail: base change_vs_baseline=-1.0%
+- check: 'claim: by_country[Belgium].change_vs_baseline gt 0.5'
+  passed: true
+  detail: value=2.2989
+- check: 'claim: by_country[Belgium].current_weight lt 0.03'
+  passed: true
+  detail: value=0.0124

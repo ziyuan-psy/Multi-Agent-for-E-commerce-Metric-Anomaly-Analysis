@@ -1,0 +1,603 @@
+case_id: C21
+snapshot_id: snapshot_21
+split: train
+anomaly_type: aov_drop_basket_size
+question: Why did Germany's revenue fall this week even though the order count looks about the same?
+gold:
+  anomaly_exists: true
+  metric: revenue
+  metric_label: Revenue (GMV)
+  scope:
+    country: Germany
+  granularity: week
+  current_period: last_week
+  current_period_range: 2026-W45 (2026-11-02 ~ 2026-11-08)
+  comparison_period: previous_week
+  comparison_period_range: 2026-W44 (2026-10-26 ~ 2026-11-01)
+  baseline_period_range: 2026-W37 ~ 2026-W44 (8 weeks)
+  current_period_value: 6154.99
+  comparison_period_value: 7755.06
+  baseline_8p_mean: 7656.365
+  change_vs_comparison: -0.206326
+  change_vs_baseline: -0.196095
+  anomaly_threshold: 0.05
+  direction: down
+  expected_values:
+    previous: 7755.06
+    current: 6154.99
+    baseline_8p_mean: 7656.365
+    tolerance:
+      relative: 0.01
+    change_tolerance_abs: 0.01
+  root_cause_type: aov_drop_basket_size
+  main_driver:
+    type: decomposition
+    dimension: revenue_decomposition
+    value: units_per_order
+    identity: revenue = orders x units_per_order x avg_unit_price  (aov = units_per_order x avg_unit_price)
+    components:
+      orders:
+        current_value: 91
+        baseline_8p_mean: 90.125
+        comparison_value: 91
+        change_vs_baseline: 0.009709
+        log_change_vs_baseline: 0.009662
+      units_per_order:
+        current_value: 1.131868
+        baseline_8p_mean: 1.438421
+        comparison_value: 1.417582
+        change_vs_baseline: -0.213118
+        log_change_vs_baseline: -0.239677
+      avg_unit_price:
+        current_value: 59.757184
+        baseline_8p_mean: 59.084033
+        comparison_value: 60.116744
+        change_vs_baseline: 0.011393
+        log_change_vs_baseline: 0.011329
+    top_component: units_per_order
+    is_top: true
+    explanation: Orders and unit price are stable; units per order (basket size) fell sharply
+  hypothesis_check: null
+  calendar_event: null
+  required_evidence:
+  - Germany revenue, orders and AOV for the current week / previous week / 8-week mean
+  - AOV decomposition into units per order vs average unit price
+  - Order distribution by items per order (fewer multi-item orders)
+  uncertainty:
+    supported: Germany's revenue decline comes from fewer units per order (smaller baskets); orders and unit price are flat.
+    unsupported: Smaller baskets were caused by removing a free-shipping or bundle threshold (no promotion data).
+expected_output: |-
+  Conclusion: Germany's revenue is $6,155 this week, -19.6% against the 8-week mean (-20.6% WoW), which is an anomalous decline. Orders are essentially stable (+1.0% vs the mean); the decline comes from order value: AOV fell from an 8-week mean of $84.95 to $67.64 (-20.4%). Decomposing AOV, the average unit price is essentially flat (+1.1%) while units per order fell from 1.44 to 1.13 (-21.3%): multi-item orders dropped sharply and single-item orders increased, i.e. smaller baskets drove the revenue decline.
+
+  Detailed data:
+
+  **Germany Revenue (GMV) overview**
+
+  | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+  |---|---:|---:|---:|---:|---:|:---:|
+  | Revenue (GMV) (Germany) | $7,755 | $6,155 | -20.6% | $7,656 | -19.6% | Yes |
+
+  **Germany revenue decomposition (revenue = orders × units per order × average unit price)**
+
+  | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean |
+  |---|---:|---:|---:|---:|---:|
+  | Revenue (GMV) | $7,755 | $6,155 | -20.6% | $7,656 | -19.6% |
+  | Average order value (AOV) | $85.22 | $67.64 | -20.6% | $84.95 | -20.4% |
+  | Orders | 91 | 91 | +0.0% | 90 | +1.0% |
+  | Units per order | 1.42 | 1.13 | -20.2% | 1.44 | -21.3% |
+  | Average unit price | $60.12 | $59.76 | -0.6% | $59.08 | +1.1% |
+
+  **Germany Orders by items per order (current week vs previous week vs 8-week mean)**
+
+  | items per order | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Share (mean → current) |
+  |---|---:|---:|---:|---:|---:|---:|
+  | 1 | 65 | 84 | +29.2% | 64 | +31.5% | 70.9% → 92.3% |
+  | 2 | 18 | 4 | -77.8% | 17 | -76.8% | 19.1% → 4.4% |
+  | 3 | 4 | 1 | -75.0% | 5 | -78.9% | 5.3% → 1.1% |
+  | 4 | 4 | 2 | -50.0% | 4 | -52.9% | 4.7% → 2.2% |
+  | **Total** | 91 | 91 | +0.0% | 90 | +1.0% | 100.0% |
+sql:
+- name: headline
+  purpose: 'Germany Revenue (GMV): current week vs previous week vs mean of the last 8 weeks'
+  query: |-
+    -- revenue | scope: {"country": "Germany"} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS value
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'Germany'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Revenue (GMV) (Germany) | $7,755 | $6,155 | -20.6% | $7,656 | -19.6% | Yes |
+  result:
+    current_value: 6154.99
+    comparison_value: 7755.06
+    baseline_8p_mean: 7656.365
+    baseline_periods: 8
+    change_vs_comparison: -0.206326
+    change_vs_baseline: -0.196095
+    anomaly_exists: true
+- name: headline_trend
+  purpose: Weekly trend over the last 9 weeks
+  query: |-
+    -- weekly trend: revenue | scope: {"country": "Germany"}
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS value
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'Germany'
+      GROUP BY ALL
+    )
+    SELECT week_start, value
+    FROM weekly
+    ORDER BY week_start
+  result_md: |-
+    | Week | Monday | Revenue (GMV) | Role |
+    |---|---|---:|---|
+    | 2026-W37 | 2026-09-07 | $7,653 | baseline |
+    | 2026-W38 | 2026-09-14 | $7,472 | baseline |
+    | 2026-W39 | 2026-09-21 | $7,729 | baseline |
+    | 2026-W40 | 2026-09-28 | $7,784 | baseline |
+    | 2026-W41 | 2026-10-05 | $7,560 | baseline |
+    | 2026-W42 | 2026-10-12 | $7,644 | baseline |
+    | 2026-W43 | 2026-10-19 | $7,654 | baseline |
+    | 2026-W44 | 2026-10-26 | $7,755 | previous |
+    | 2026-W45 | 2026-11-02 | $6,155 | current |
+  result:
+  - week_start: '2026-09-07'
+    value: 7652.87
+  - week_start: '2026-09-14'
+    value: 7472.41
+  - week_start: '2026-09-21'
+    value: 7729.33
+  - week_start: '2026-09-28'
+    value: 7783.81
+  - week_start: '2026-10-05'
+    value: 7560.18
+  - week_start: '2026-10-12'
+    value: 7643.67
+  - week_start: '2026-10-19'
+    value: 7653.59
+  - week_start: '2026-10-26'
+    value: 7755.06
+  - week_start: '2026-11-02'
+    value: 6154.99
+- name: orders_series
+  purpose: 'Germany Orders: current week vs previous week vs mean of the last 8 weeks'
+  metric: orders
+  dimension: null
+  filters:
+    country: Germany
+  query: |-
+    -- orders | scope: {"country": "Germany"} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', o.created_at) AS DATE) AS week_start,
+             COUNT(CASE WHEN o.status <> 'Cancelled' THEN 1 END) AS value
+      FROM orders o
+        JOIN users u ON u.id = o.user_id
+      WHERE o.created_at >= TIMESTAMP '2026-09-07'
+        AND o.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'Germany'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Orders (Germany) | 91 | 91 | +0.0% | 90 | +1.0% | No |
+  result:
+    current_value: 91
+    comparison_value: 91
+    baseline_8p_mean: 90.125
+    baseline_periods: 8
+    change_vs_comparison: 0.0
+    change_vs_baseline: 0.009709
+    anomaly_exists: false
+- name: aov_series
+  purpose: 'Germany Average order value (AOV): current week vs previous week vs mean of the last 8 weeks'
+  metric: aov
+  dimension: null
+  filters:
+    country: Germany
+  query: |-
+    -- aov | scope: {"country": "Germany"} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS num,
+             COUNT(DISTINCT CASE WHEN oi.status <> 'Cancelled' THEN oi.order_id END) AS den
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'Germany'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, num / NULLIF(den, 0) AS value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Average order value (AOV) (Germany) | $85.22 | $67.64 | -20.6% | $84.95 | -20.4% | Yes |
+  result:
+    current_value: 67.637253
+    comparison_value: 85.22044
+    baseline_8p_mean: 84.953225
+    baseline_periods: 8
+    change_vs_comparison: -0.206326
+    change_vs_baseline: -0.203829
+    anomaly_exists: true
+- name: upo_series
+  purpose: 'Germany Units per order: current week vs previous week vs mean of the last 8 weeks'
+  metric: units_per_order
+  dimension: null
+  filters:
+    country: Germany
+  query: |-
+    -- units_per_order | scope: {"country": "Germany"} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             COUNT(CASE WHEN oi.status <> 'Cancelled' THEN 1 END) AS num,
+             COUNT(DISTINCT CASE WHEN oi.status <> 'Cancelled' THEN oi.order_id END) AS den
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'Germany'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, num / NULLIF(den, 0) AS value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Units per order (Germany) | 1.42 | 1.13 | -20.2% | 1.44 | -21.3% | Yes |
+  result:
+    current_value: 1.131868
+    comparison_value: 1.417582
+    baseline_8p_mean: 1.438421
+    baseline_periods: 8
+    change_vs_comparison: -0.20155
+    change_vs_baseline: -0.213118
+    anomaly_exists: true
+- name: aup_series
+  purpose: 'Germany Average unit price: current week vs previous week vs mean of the last 8 weeks'
+  metric: avg_unit_price
+  dimension: null
+  filters:
+    country: Germany
+  query: |-
+    -- avg_unit_price | scope: {"country": "Germany"} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS num,
+             COUNT(CASE WHEN oi.status <> 'Cancelled' THEN 1 END) AS den
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'Germany'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, num / NULLIF(den, 0) AS value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Average unit price (Germany) | $60.12 | $59.76 | -0.6% | $59.08 | +1.1% | No |
+  result:
+    current_value: 59.757184
+    comparison_value: 60.116744
+    baseline_8p_mean: 59.084033
+    baseline_periods: 8
+    change_vs_comparison: -0.005981
+    change_vs_baseline: 0.011393
+    anomaly_exists: false
+- name: orders_by_basket
+  purpose: Germany Orders by items per order
+  metric: orders
+  dimension: num_of_item
+  filters:
+    country: Germany
+  query: |-
+    -- orders by num_of_item | scope: {"country": "Germany"} | 2026-W45 vs 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', o.created_at) AS DATE) AS week_start,
+             CAST(o.num_of_item AS VARCHAR) AS member,
+             COUNT(CASE WHEN o.status <> 'Cancelled' THEN 1 END) AS value
+      FROM orders o
+        JOIN users u ON u.id = o.user_id
+      WHERE o.created_at >= TIMESTAMP '2026-09-07'
+        AND o.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'Germany'
+      GROUP BY ALL
+    ), pm AS (
+      SELECT member,
+             COALESCE(SUM(value) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS comparison_value,
+             COALESCE(SUM(value) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS current_value,
+             COALESCE(SUM(value) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS baseline_8p_mean
+      FROM weekly
+      GROUP BY member
+    )
+    SELECT member,
+           comparison_value,
+           current_value,
+           current_value / NULLIF(comparison_value, 0) - 1 AS change_vs_comparison,
+           baseline_8p_mean,
+           current_value / NULLIF(baseline_8p_mean, 0) - 1 AS change_vs_baseline,
+           current_value - baseline_8p_mean AS delta_vs_baseline,
+           (current_value - baseline_8p_mean) / NULLIF(SUM(current_value - baseline_8p_mean) OVER (), 0) AS contribution_share,
+           (current_value - comparison_value) / NULLIF(SUM(current_value - comparison_value) OVER (), 0) AS contribution_share_wow,
+           current_value / NULLIF(SUM(current_value) OVER (), 0) AS current_share
+    FROM pm
+    ORDER BY ABS(current_value - baseline_8p_mean) DESC
+  result_md: |-
+    | items per order | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Share (mean → current) |
+    |---|---:|---:|---:|---:|---:|---:|
+    | 1 | 65 | 84 | +29.2% | 64 | +31.5% | 70.9% → 92.3% |
+    | 2 | 18 | 4 | -77.8% | 17 | -76.8% | 19.1% → 4.4% |
+    | 3 | 4 | 1 | -75.0% | 5 | -78.9% | 5.3% → 1.1% |
+    | 4 | 4 | 2 | -50.0% | 4 | -52.9% | 4.7% → 2.2% |
+    | **Total** | 91 | 91 | +0.0% | 90 | +1.0% | 100.0% |
+  result:
+  - member: '1'
+    comparison_value: 65.0
+    current_value: 84.0
+    change_vs_comparison: 0.292308
+    baseline_8p_mean: 63.875
+    change_vs_baseline: 0.315068
+    delta_vs_baseline: 20.125
+    contribution_share: 23.0
+    contribution_share_wow: null
+    current_share: 0.923077
+  - member: '2'
+    comparison_value: 18.0
+    current_value: 4.0
+    change_vs_comparison: -0.777778
+    baseline_8p_mean: 17.25
+    change_vs_baseline: -0.768116
+    delta_vs_baseline: -13.25
+    contribution_share: -15.142857
+    contribution_share_wow: null
+    current_share: 0.043956
+  - member: '3'
+    comparison_value: 4.0
+    current_value: 1.0
+    change_vs_comparison: -0.75
+    baseline_8p_mean: 4.75
+    change_vs_baseline: -0.789474
+    delta_vs_baseline: -3.75
+    contribution_share: -4.285714
+    contribution_share_wow: null
+    current_share: 0.010989
+  - member: '4'
+    comparison_value: 4.0
+    current_value: 2.0
+    change_vs_comparison: -0.5
+    baseline_8p_mean: 4.25
+    change_vs_baseline: -0.529412
+    delta_vs_baseline: -2.25
+    contribution_share: -2.571429
+    contribution_share_wow: null
+    current_share: 0.021978
+- name: by_channel
+  purpose: Germany Revenue (GMV) by acquisition channel (users.traffic_source)
+  metric: revenue
+  dimension: traffic_source
+  filters:
+    country: Germany
+  query: |-
+    -- revenue by traffic_source | scope: {"country": "Germany"} | 2026-W45 vs 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             u.traffic_source AS member,
+             SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS value
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'Germany'
+      GROUP BY ALL
+    ), pm AS (
+      SELECT member,
+             COALESCE(SUM(value) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS comparison_value,
+             COALESCE(SUM(value) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS current_value,
+             COALESCE(SUM(value) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS baseline_8p_mean
+      FROM weekly
+      GROUP BY member
+    )
+    SELECT member,
+           comparison_value,
+           current_value,
+           current_value / NULLIF(comparison_value, 0) - 1 AS change_vs_comparison,
+           baseline_8p_mean,
+           current_value / NULLIF(baseline_8p_mean, 0) - 1 AS change_vs_baseline,
+           current_value - baseline_8p_mean AS delta_vs_baseline,
+           (current_value - baseline_8p_mean) / NULLIF(SUM(current_value - baseline_8p_mean) OVER (), 0) AS contribution_share,
+           (current_value - comparison_value) / NULLIF(SUM(current_value - comparison_value) OVER (), 0) AS contribution_share_wow,
+           current_value / NULLIF(SUM(current_value) OVER (), 0) AS current_share
+    FROM pm
+    ORDER BY ABS(current_value - baseline_8p_mean) DESC
+  result_md: |-
+    | acquisition channel (users.traffic_source) | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Contribution share (vs mean) |
+    |---|---:|---:|---:|---:|---:|---:|
+    | Search | $4,946 | $3,993 | -19.3% | $4,778 | -16.4% | 52.2% |
+    | Organic | $1,190 | $901 | -24.3% | $1,151 | -21.7% | 16.7% |
+    | Facebook | $679 | $501 | -26.2% | $751 | -33.2% | 16.6% |
+    | Display | $260 | $258 | -0.4% | $372 | -30.6% | 7.6% |
+    | Email | $680 | $501 | -26.3% | $605 | -17.2% | 6.9% |
+    | **Total** | $7,755 | $6,155 | -20.6% | $7,656 | -19.6% | 100.0% |
+  result:
+  - member: Search
+    comparison_value: 4945.62
+    current_value: 3993.44
+    change_vs_comparison: -0.19253
+    baseline_8p_mean: 4777.62375
+    change_vs_baseline: -0.164137
+    delta_vs_baseline: -784.18375
+    contribution_share: 0.52231
+    contribution_share_wow: 0.595086
+    current_share: 0.648813
+  - member: Organic
+    comparison_value: 1190.44
+    current_value: 900.72
+    change_vs_comparison: -0.243372
+    baseline_8p_mean: 1150.7275
+    change_vs_baseline: -0.21726
+    delta_vs_baseline: -250.0075
+    contribution_share: 0.166519
+    contribution_share_wow: 0.181067
+    current_share: 0.14634
+  - member: Facebook
+    comparison_value: 679.39
+    current_value: 501.31
+    change_vs_comparison: -0.262117
+    baseline_8p_mean: 750.90375
+    change_vs_baseline: -0.332391
+    delta_vs_baseline: -249.59375
+    contribution_share: 0.166243
+    contribution_share_wow: 0.111295
+    current_share: 0.081448
+  - member: Display
+    comparison_value: 259.55
+    current_value: 258.44
+    change_vs_comparison: -0.004277
+    baseline_8p_mean: 372.29
+    change_vs_baseline: -0.30581
+    delta_vs_baseline: -113.85
+    contribution_share: 0.07583
+    contribution_share_wow: 0.000694
+    current_share: 0.041989
+  - member: Email
+    comparison_value: 680.06
+    current_value: 501.08
+    change_vs_comparison: -0.263183
+    baseline_8p_mean: 604.82
+    change_vs_baseline: -0.171522
+    delta_vs_baseline: -103.74
+    contribution_share: 0.069097
+    contribution_share_wow: 0.111858
+    current_share: 0.08141
+injections_hidden:
+- op: basket_size_change
+  week: '2026-11-02'
+  filters:
+    country: Germany
+  share: 0.75
+validation:
+- check: anomaly flag matches expectation
+  passed: true
+  detail: change_vs_baseline=-19.6% expected_anomaly=True
+- check: distance from 5% threshold >= 1.5pp
+  passed: true
+  detail: margin=14.61pp
+- check: clean base is NOT anomalous for this headline
+  passed: true
+  detail: base change_vs_baseline=+1.5%
+- check: expected driver is the top contributor
+  passed: true
+  detail: top=units_per_order
+- check: 'claim: orders_series.change_vs_baseline abs_lt 0.03'
+  passed: true
+  detail: value=0.0097
+- check: 'claim: aup_series.change_vs_baseline abs_lt 0.03'
+  passed: true
+  detail: value=0.0114

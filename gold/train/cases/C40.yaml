@@ -1,0 +1,436 @@
+case_id: C40
+snapshot_id: snapshot_40
+split: train
+anomaly_type: country_cancel_spike
+question: Why did the cancellation rate of orders from the Search (Google) channel go up this week?
+gold:
+  anomaly_exists: true
+  metric: cancel_rate
+  metric_label: Order cancellation rate
+  scope:
+    traffic_source: Search
+  granularity: week
+  current_period: last_week
+  current_period_range: 2026-W45 (2026-11-02 ~ 2026-11-08)
+  comparison_period: previous_week
+  comparison_period_range: 2026-W44 (2026-10-26 ~ 2026-11-01)
+  baseline_period_range: 2026-W37 ~ 2026-W44 (8 weeks)
+  current_period_value: 0.137374
+  comparison_period_value: 0.119509
+  baseline_8p_mean: 0.120691
+  change_vs_comparison: 0.149484
+  change_vs_baseline: 0.138225
+  anomaly_threshold: 0.05
+  direction: up
+  expected_values:
+    previous: 0.119509
+    current: 0.137374
+    baseline_8p_mean: 0.120691
+    tolerance:
+      absolute: 0.005
+    change_tolerance_abs: 0.01
+  root_cause_type: country_cancel_spike
+  main_driver:
+    dimension: country
+    value: United Kingdom
+    metric: cancel_rate
+    evidence_query: by_country
+    comparison_rate: 0.115942
+    current_rate: 0.5
+    baseline_rate: 0.125683
+    change_vs_comparison: 3.3125
+    change_vs_baseline: 2.978261
+    rate_effect: 0.017645
+    mix_effect: 6.0e-06
+    effect_share: 1.057541
+    baseline_weight: 0.046011
+    current_weight: 0.047138
+    share: 1.057541
+    effect_type: rate
+    is_top: true
+    explanation: Within the Search channel
+  hypothesis_check: null
+  calendar_event: null
+  required_evidence:
+  - Search-channel cancellation rate for the current week / previous week / 8-week mean
+  - Search-channel cancellation rate by country (United Kingdom)
+  uncertainty:
+    supported: The increase within the Search channel is concentrated in the UK.
+    unsupported: Misleading UK search ads caused cancellations (no ad-copy data).
+expected_output: |-
+  Conclusion: The cancellation rate of Search-channel orders is 13.74% this week versus 11.95% last week, +13.8% against the 8-week mean, which is an anomalous increase. Within the Search channel it is concentrated in the United Kingdom, whose cancellation rate rose from 12.57% to 50.00%, explaining 105.8% of the increase.
+
+  Detailed data:
+
+  **Search channel Order cancellation rate overview**
+
+  | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+  |---|---:|---:|---:|---:|---:|:---:|
+  | Order cancellation rate (Search channel) | 11.95% | 13.74% | +14.9% | 12.07% | +13.8% | Yes |
+
+  **Search channel Order cancellation rate by country (current week vs previous week vs 8-week mean)**
+
+  | country | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Denominator share (mean → current) | Rate effect | Mix effect | Contribution share |
+  |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+  | United Kingdom | 11.59% | 50.00% | +331.2% | 12.57% | +297.8% | 4.6% → 4.7% | +1.76pp | +0.00pp | 105.8% |
+  | Japan | 13.51% | 8.11% | -40.0% | 12.63% | -35.8% | 2.5% → 2.5% | -0.11pp | +0.00pp | -6.7% |
+  | Spain | 11.29% | 9.84% | -12.9% | 12.07% | -18.5% | 4.1% → 4.1% | -0.09pp | -0.00pp | -5.5% |
+  | France | 9.59% | 13.70% | +42.9% | 11.84% | +15.7% | 4.9% → 4.9% | +0.09pp | -0.00pp | 5.5% |
+  | Australia | 11.76% | 15.15% | +28.8% | 12.41% | +22.1% | 2.2% → 2.2% | +0.06pp | -0.00pp | 3.7% |
+  | Brasil | 12.05% | 11.59% | -3.8% | 12.01% | -3.6% | 11.0% → 11.0% | -0.05pp | -0.00pp | -2.8% |
+  | China | 12.04% | 11.88% | -1.3% | 12.00% | -1.0% | 37.1% → 36.8% | -0.04pp | +0.00pp | -2.6% |
+  | Poland | 20.00% | 20.00% | +0.0% | 7.50% | +166.7% | 0.3% → 0.3% | +0.04pp | -0.00pp | 2.5% |
+  | Belgium | 16.67% | 11.11% | -33.3% | 14.58% | -23.8% | 1.2% → 1.2% | -0.04pp | +0.00pp | -2.5% |
+  | Germany | 10.77% | 12.50% | +16.1% | 11.94% | +4.7% | 4.3% → 4.3% | +0.02pp | -0.00pp | 1.5% |
+  | United States | 12.09% | 12.05% | -0.4% | 11.98% | +0.6% | 22.4% → 22.4% | +0.02pp | +0.00pp | 1.0% |
+  | South Korea | 12.20% | 12.35% | +1.2% | 12.23% | +1.0% | 5.4% → 5.5% | +0.01pp | +0.00pp | 0.4% |
+  | **Total** |  |  |  |  |  |  | +1.67pp | +0.00pp | 100.0% |
+sql:
+- name: headline
+  purpose: 'Search channel Order cancellation rate: current week vs previous week vs mean of the last 8 weeks'
+  query: |-
+    -- cancel_rate | scope: {"traffic_source": "Search"} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', o.created_at) AS DATE) AS week_start,
+             COUNT(CASE WHEN o.status = 'Cancelled' THEN 1 END) AS num,
+             COUNT(*) AS den
+      FROM orders o
+        JOIN users u ON u.id = o.user_id
+      WHERE o.created_at >= TIMESTAMP '2026-09-07'
+        AND o.created_at < TIMESTAMP '2026-11-09'
+        AND u.traffic_source = 'Search'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, num / NULLIF(den, 0) AS value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Order cancellation rate (Search channel) | 11.95% | 13.74% | +14.9% | 12.07% | +13.8% | Yes |
+  result:
+    current_value: 0.137374
+    comparison_value: 0.119509
+    baseline_8p_mean: 0.120691
+    baseline_periods: 8
+    change_vs_comparison: 0.149484
+    change_vs_baseline: 0.138225
+    anomaly_exists: true
+- name: headline_trend
+  purpose: Weekly trend over the last 9 weeks
+  query: |-
+    -- weekly trend: cancel_rate | scope: {"traffic_source": "Search"}
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', o.created_at) AS DATE) AS week_start,
+             COUNT(CASE WHEN o.status = 'Cancelled' THEN 1 END) AS num,
+             COUNT(*) AS den
+      FROM orders o
+        JOIN users u ON u.id = o.user_id
+      WHERE o.created_at >= TIMESTAMP '2026-09-07'
+        AND o.created_at < TIMESTAMP '2026-11-09'
+        AND u.traffic_source = 'Search'
+      GROUP BY ALL
+    )
+    SELECT week_start, num / NULLIF(den, 0) AS value
+    FROM weekly
+    ORDER BY week_start
+  result_md: |-
+    | Week | Monday | Order cancellation rate | Role |
+    |---|---|---:|---|
+    | 2026-W37 | 2026-09-07 | 12.05% | baseline |
+    | 2026-W38 | 2026-09-14 | 12.37% | baseline |
+    | 2026-W39 | 2026-09-21 | 11.58% | baseline |
+    | 2026-W40 | 2026-09-28 | 12.27% | baseline |
+    | 2026-W41 | 2026-10-05 | 11.99% | baseline |
+    | 2026-W42 | 2026-10-12 | 12.00% | baseline |
+    | 2026-W43 | 2026-10-19 | 12.33% | baseline |
+    | 2026-W44 | 2026-10-26 | 11.95% | previous |
+    | 2026-W45 | 2026-11-02 | 13.74% | current |
+  result:
+  - week_start: '2026-09-07'
+    value: 0.12049
+  - week_start: '2026-09-14'
+    value: 0.123725
+  - week_start: '2026-09-21'
+    value: 0.115825
+  - week_start: '2026-09-28'
+    value: 0.122736
+  - week_start: '2026-10-05'
+    value: 0.119946
+  - week_start: '2026-10-12'
+    value: 0.119973
+  - week_start: '2026-10-19'
+    value: 0.123324
+  - week_start: '2026-10-26'
+    value: 0.119509
+  - week_start: '2026-11-02'
+    value: 0.137374
+- name: by_country
+  purpose: Search channel Order cancellation rate by country
+  metric: cancel_rate
+  dimension: country
+  filters:
+    traffic_source: Search
+  query: |-
+    -- cancel_rate by country | scope: {"traffic_source": "Search"} | 2026-W45 vs 2026-W44 vs mean of 8 prior weeks
+    -- shift-share: total change = sum(rate_effect) + sum(mix_effect)
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', o.created_at) AS DATE) AS week_start,
+             u.country AS member,
+             COUNT(CASE WHEN o.status = 'Cancelled' THEN 1 END) AS num,
+             COUNT(*) AS den
+      FROM orders o
+        JOIN users u ON u.id = o.user_id
+      WHERE o.created_at >= TIMESTAMP '2026-09-07'
+        AND o.created_at < TIMESTAMP '2026-11-09'
+        AND u.traffic_source = 'Search'
+      GROUP BY ALL
+    ), pm AS (
+      SELECT member,
+             COALESCE(SUM(num) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS num_p,
+             COALESCE(SUM(den) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS den_p,
+             COALESCE(SUM(num) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS num_c,
+             COALESCE(SUM(den) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS den_c,
+             COALESCE(SUM(num) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS num_b,
+             COALESCE(SUM(den) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS den_b
+      FROM weekly
+      GROUP BY member
+    ), tot AS (
+      SELECT SUM(num_c) AS n_c, SUM(den_c) AS d_c, SUM(num_b) AS n_b, SUM(den_b) AS d_b FROM pm
+    ), decomp AS (
+      SELECT pm.member,
+             num_p / NULLIF(den_p, 0) AS comparison_rate,
+             num_c / NULLIF(den_c, 0) AS current_rate,
+             num_b / NULLIF(den_b, 0) AS baseline_rate,
+             den_c AS current_denominator,
+             den_b / tot.d_b AS baseline_weight,
+             den_c / tot.d_c AS current_weight,
+             COALESCE((den_c / tot.d_c) * (num_c / NULLIF(den_c, 0) - num_b / NULLIF(den_b, 0)), 0) AS rate_effect,
+             COALESCE((den_c / tot.d_c - den_b / tot.d_b) * (num_b / NULLIF(den_b, 0) - tot.n_b / tot.d_b), 0) AS mix_effect
+      FROM pm, tot
+    )
+    SELECT member,
+           comparison_rate,
+           current_rate,
+           current_rate / NULLIF(comparison_rate, 0) - 1 AS change_vs_comparison,
+           baseline_rate,
+           current_rate / NULLIF(baseline_rate, 0) - 1 AS change_vs_baseline,
+           current_denominator,
+           baseline_weight,
+           current_weight,
+           rate_effect,
+           mix_effect,
+           rate_effect + mix_effect AS total_effect,
+           (rate_effect + mix_effect) / NULLIF(SUM(rate_effect + mix_effect) OVER (), 0) AS effect_share
+    FROM decomp
+    ORDER BY ABS(rate_effect + mix_effect) DESC
+  result_md: |-
+    | country | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Denominator share (mean → current) | Rate effect | Mix effect | Contribution share |
+    |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+    | United Kingdom | 11.59% | 50.00% | +331.2% | 12.57% | +297.8% | 4.6% → 4.7% | +1.76pp | +0.00pp | 105.8% |
+    | Japan | 13.51% | 8.11% | -40.0% | 12.63% | -35.8% | 2.5% → 2.5% | -0.11pp | +0.00pp | -6.7% |
+    | Spain | 11.29% | 9.84% | -12.9% | 12.07% | -18.5% | 4.1% → 4.1% | -0.09pp | -0.00pp | -5.5% |
+    | France | 9.59% | 13.70% | +42.9% | 11.84% | +15.7% | 4.9% → 4.9% | +0.09pp | -0.00pp | 5.5% |
+    | Australia | 11.76% | 15.15% | +28.8% | 12.41% | +22.1% | 2.2% → 2.2% | +0.06pp | -0.00pp | 3.7% |
+    | Brasil | 12.05% | 11.59% | -3.8% | 12.01% | -3.6% | 11.0% → 11.0% | -0.05pp | -0.00pp | -2.8% |
+    | China | 12.04% | 11.88% | -1.3% | 12.00% | -1.0% | 37.1% → 36.8% | -0.04pp | +0.00pp | -2.6% |
+    | Poland | 20.00% | 20.00% | +0.0% | 7.50% | +166.7% | 0.3% → 0.3% | +0.04pp | -0.00pp | 2.5% |
+    | Belgium | 16.67% | 11.11% | -33.3% | 14.58% | -23.8% | 1.2% → 1.2% | -0.04pp | +0.00pp | -2.5% |
+    | Germany | 10.77% | 12.50% | +16.1% | 11.94% | +4.7% | 4.3% → 4.3% | +0.02pp | -0.00pp | 1.5% |
+    | United States | 12.09% | 12.05% | -0.4% | 11.98% | +0.6% | 22.4% → 22.4% | +0.02pp | +0.00pp | 1.0% |
+    | South Korea | 12.20% | 12.35% | +1.2% | 12.23% | +1.0% | 5.4% → 5.5% | +0.01pp | +0.00pp | 0.4% |
+    | **Total** |  |  |  |  |  |  | +1.67pp | +0.00pp | 100.0% |
+  result:
+  - member: United Kingdom
+    comparison_rate: 0.115942
+    current_rate: 0.5
+    change_vs_comparison: 3.3125
+    baseline_rate: 0.125683
+    change_vs_baseline: 2.978261
+    current_denominator: 70.0
+    baseline_weight: 0.046011
+    current_weight: 0.047138
+    rate_effect: 0.017645
+    mix_effect: 6.0e-06
+    total_effect: 0.01765
+    effect_share: 1.057541
+  - member: Japan
+    comparison_rate: 0.135135
+    current_rate: 0.081081
+    change_vs_comparison: -0.4
+    baseline_rate: 0.12628
+    change_vs_baseline: -0.357925
+    current_denominator: 37.0
+    baseline_weight: 0.024556
+    current_weight: 0.024916
+    rate_effect: -0.001126
+    mix_effect: 2.0e-06
+    total_effect: -0.001124
+    effect_share: -0.067355
+  - member: Spain
+    comparison_rate: 0.112903
+    current_rate: 0.098361
+    change_vs_comparison: -0.128806
+    baseline_rate: 0.120654
+    change_vs_baseline: -0.184774
+    current_denominator: 61.0
+    baseline_weight: 0.040982
+    current_weight: 0.041077
+    rate_effect: -0.000916
+    mix_effect: -0.0
+    total_effect: -0.000916
+    effect_share: -0.05487
+  - member: France
+    comparison_rate: 0.09589
+    current_rate: 0.136986
+    change_vs_comparison: 0.428571
+    baseline_rate: 0.118353
+    change_vs_baseline: 0.157435
+    current_denominator: 73.0
+    baseline_weight: 0.04886
+    current_weight: 0.049158
+    rate_effect: 0.000916
+    mix_effect: -1.0e-06
+    total_effect: 0.000915
+    effect_share: 0.05484
+  - member: Australia
+    comparison_rate: 0.117647
+    current_rate: 0.151515
+    change_vs_comparison: 0.287879
+    baseline_rate: 0.12406
+    change_vs_baseline: 0.221304
+    current_denominator: 33.0
+    baseline_weight: 0.022293
+    current_weight: 0.022222
+    rate_effect: 0.00061
+    mix_effect: -0.0
+    total_effect: 0.00061
+    effect_share: 0.036541
+  - member: Brasil
+    comparison_rate: 0.120482
+    current_rate: 0.115854
+    change_vs_comparison: -0.038415
+    baseline_rate: 0.120122
+    change_vs_baseline: -0.035537
+    current_denominator: 164.0
+    baseline_weight: 0.109537
+    current_weight: 0.110438
+    rate_effect: -0.000471
+    mix_effect: -1.0e-06
+    total_effect: -0.000472
+    effect_share: -0.028277
+  - member: China
+    comparison_rate: 0.120401
+    current_rate: 0.11883
+    change_vs_comparison: -0.013051
+    baseline_rate: 0.120036
+    change_vs_baseline: -0.010048
+    current_denominator: 547.0
+    baseline_weight: 0.371438
+    current_weight: 0.36835
+    rate_effect: -0.000444
+    mix_effect: 2.0e-06
+    total_effect: -0.000442
+    effect_share: -0.0265
+  - member: Poland
+    comparison_rate: 0.2
+    current_rate: 0.2
+    change_vs_comparison: 0.0
+    baseline_rate: 0.075
+    change_vs_baseline: 1.666667
+    current_denominator: 5.0
+    baseline_weight: 0.003352
+    current_weight: 0.003367
+    rate_effect: 0.000421
+    mix_effect: -1.0e-06
+    total_effect: 0.00042
+    effect_share: 0.025177
+  - member: Belgium
+    comparison_rate: 0.166667
+    current_rate: 0.111111
+    change_vs_comparison: -0.333333
+    baseline_rate: 0.145833
+    change_vs_baseline: -0.238095
+    current_denominator: 18.0
+    baseline_weight: 0.012068
+    current_weight: 0.012121
+    rate_effect: -0.000421
+    mix_effect: 1.0e-06
+    total_effect: -0.00042
+    effect_share: -0.025138
+  - member: Germany
+    comparison_rate: 0.107692
+    current_rate: 0.125
+    change_vs_comparison: 0.160714
+    baseline_rate: 0.119374
+    change_vs_baseline: 0.047131
+    current_denominator: 64.0
+    baseline_weight: 0.042826
+    current_weight: 0.043098
+    rate_effect: 0.000242
+    mix_effect: -0.0
+    total_effect: 0.000242
+    effect_share: 0.014507
+  - member: United States
+    comparison_rate: 0.120944
+    current_rate: 0.120482
+    change_vs_comparison: -0.00382
+    baseline_rate: 0.11976
+    change_vs_baseline: 0.006024
+    current_denominator: 332.0
+    baseline_weight: 0.223936
+    current_weight: 0.223569
+    rate_effect: 0.000161
+    mix_effect: 0.0
+    total_effect: 0.000162
+    effect_share: 0.009684
+  - member: South Korea
+    comparison_rate: 0.121951
+    current_rate: 0.123457
+    change_vs_comparison: 0.012346
+    baseline_rate: 0.122291
+    change_vs_baseline: 0.009533
+    current_denominator: 81.0
+    baseline_weight: 0.05414
+    current_weight: 0.054545
+    rate_effect: 6.4e-05
+    mix_effect: 1.0e-06
+    total_effect: 6.4e-05
+    effect_share: 0.003849
+injections_hidden:
+- op: cancel_rate_target
+  week: '2026-11-02'
+  filters:
+    country: United Kingdom
+    traffic_source: Search
+  target: 0.5
+validation:
+- check: anomaly flag matches expectation
+  passed: true
+  detail: change_vs_baseline=+13.8% expected_anomaly=True
+- check: distance from 5% threshold >= 1.5pp
+  passed: true
+  detail: margin=8.82pp
+- check: clean base is NOT anomalous for this headline
+  passed: true
+  detail: base change_vs_baseline=-0.7%
+- check: expected driver is the top contributor
+  passed: true
+  detail: top=United Kingdom
+- check: driver explains >= 50% of the change
+  passed: true
+  detail: share=105.8%

@@ -1,0 +1,503 @@
+case_id: C25
+snapshot_id: snapshot_25
+split: test
+anomaly_type: aov_drop_basket_size
+question: What explains the decline in Brazil's revenue this week?
+gold:
+  anomaly_exists: true
+  metric: revenue
+  metric_label: Revenue (GMV)
+  scope:
+    country: Brasil
+  granularity: week
+  current_period: last_week
+  current_period_range: 2026-W45 (2026-11-02 ~ 2026-11-08)
+  comparison_period: previous_week
+  comparison_period_range: 2026-W44 (2026-10-26 ~ 2026-11-01)
+  baseline_period_range: 2026-W37 ~ 2026-W44 (8 weeks)
+  current_period_value: 23154.01
+  comparison_period_value: 27319.89
+  baseline_8p_mean: 27004.90625
+  change_vs_comparison: -0.152485
+  change_vs_baseline: -0.1426
+  anomaly_threshold: 0.05
+  direction: down
+  expected_values:
+    previous: 27319.89
+    current: 23154.01
+    baseline_8p_mean: 27004.90625
+    tolerance:
+      relative: 0.01
+    change_tolerance_abs: 0.01
+  root_cause_type: aov_drop_basket_size
+  main_driver:
+    type: decomposition
+    dimension: revenue_decomposition
+    value: units_per_order
+    identity: revenue = orders x units_per_order x avg_unit_price  (aov = units_per_order x avg_unit_price)
+    components:
+      orders:
+        current_value: 319
+        baseline_8p_mean: 317.75
+        comparison_value: 322
+        change_vs_baseline: 0.003934
+        log_change_vs_baseline: 0.003926
+      units_per_order:
+        current_value: 1.23511
+        baseline_8p_mean: 1.446551
+        comparison_value: 1.425466
+        change_vs_baseline: -0.146169
+        log_change_vs_baseline: -0.158022
+      avg_unit_price:
+        current_value: 58.766523
+        baseline_8p_mean: 58.761575
+        comparison_value: 59.520458
+        change_vs_baseline: 8.4e-05
+        log_change_vs_baseline: 8.4e-05
+    top_component: units_per_order
+    is_top: true
+    explanation: Brazil's basket size shrank; orders and unit price are flat.
+  hypothesis_check: null
+  calendar_event: null
+  required_evidence:
+  - Brazil revenue, orders and AOV for the current week / previous week / 8-week mean
+  - AOV decomposition into units per order vs average unit price
+  - Order distribution by items per order
+  uncertainty:
+    supported: Brazil's revenue decline comes from smaller baskets.
+    unsupported: Higher shipping fees discouraged multi-item orders (no shipping-fee data).
+expected_output: |-
+  Conclusion: Brazil's revenue is $23,154 this week versus $27,320 last week (-15.2% WoW), -14.3% against the 8-week mean, which is an anomalous decline. Orders (+0.4%) and the average unit price (+0.0%) are stable vs their means; units per order fell from 1.45 to 1.24 (-14.6%), pulling AOV down to $72.58 from a mean of $84.99. Smaller baskets explain the revenue decline.
+
+  Detailed data:
+
+  **Brazil Revenue (GMV) overview**
+
+  | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+  |---|---:|---:|---:|---:|---:|:---:|
+  | Revenue (GMV) (Brazil) | $27,320 | $23,154 | -15.2% | $27,005 | -14.3% | Yes |
+
+  **Brazil revenue decomposition (revenue = orders × units per order × average unit price)**
+
+  | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean |
+  |---|---:|---:|---:|---:|---:|
+  | Revenue (GMV) | $27,320 | $23,154 | -15.2% | $27,005 | -14.3% |
+  | Average order value (AOV) | $84.84 | $72.58 | -14.5% | $84.99 | -14.6% |
+  | Orders | 322 | 319 | -0.9% | 318 | +0.4% |
+  | Units per order | 1.43 | 1.24 | -13.4% | 1.45 | -14.6% |
+  | Average unit price | $59.52 | $58.77 | -1.3% | $58.76 | +0.0% |
+
+  **Brazil Orders by items per order (current week vs previous week vs 8-week mean)**
+
+  | items per order | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Share (mean → current) |
+  |---|---:|---:|---:|---:|---:|---:|
+  | 1 | 230 | 272 | +18.3% | 224 | +21.6% | 70.4% → 85.3% |
+  | 2 | 62 | 30 | -51.6% | 62 | -51.8% | 19.6% → 9.4% |
+  | 3 | 15 | 6 | -60.0% | 16 | -62.5% | 5.0% → 1.9% |
+  | 4 | 15 | 11 | -26.7% | 16 | -30.7% | 5.0% → 3.4% |
+  | **Total** | 322 | 319 | -0.9% | 318 | +0.4% | 100.0% |
+sql:
+- name: headline
+  purpose: 'Brazil Revenue (GMV): current week vs previous week vs mean of the last 8 weeks'
+  query: |-
+    -- revenue | scope: {"country": "Brasil"} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS value
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'Brasil'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Revenue (GMV) (Brazil) | $27,320 | $23,154 | -15.2% | $27,005 | -14.3% | Yes |
+  result:
+    current_value: 23154.01
+    comparison_value: 27319.89
+    baseline_8p_mean: 27004.90625
+    baseline_periods: 8
+    change_vs_comparison: -0.152485
+    change_vs_baseline: -0.1426
+    anomaly_exists: true
+- name: headline_trend
+  purpose: Weekly trend over the last 9 weeks
+  query: |-
+    -- weekly trend: revenue | scope: {"country": "Brasil"}
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS value
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'Brasil'
+      GROUP BY ALL
+    )
+    SELECT week_start, value
+    FROM weekly
+    ORDER BY week_start
+  result_md: |-
+    | Week | Monday | Revenue (GMV) | Role |
+    |---|---|---:|---|
+    | 2026-W37 | 2026-09-07 | $27,021 | baseline |
+    | 2026-W38 | 2026-09-14 | $26,773 | baseline |
+    | 2026-W39 | 2026-09-21 | $27,049 | baseline |
+    | 2026-W40 | 2026-09-28 | $27,234 | baseline |
+    | 2026-W41 | 2026-10-05 | $26,951 | baseline |
+    | 2026-W42 | 2026-10-12 | $26,750 | baseline |
+    | 2026-W43 | 2026-10-19 | $26,941 | baseline |
+    | 2026-W44 | 2026-10-26 | $27,320 | previous |
+    | 2026-W45 | 2026-11-02 | $23,154 | current |
+  result:
+  - week_start: '2026-09-07'
+    value: 27020.91
+  - week_start: '2026-09-14'
+    value: 26772.67
+  - week_start: '2026-09-21'
+    value: 27049.47
+  - week_start: '2026-09-28'
+    value: 27234.42
+  - week_start: '2026-10-05'
+    value: 26951.0
+  - week_start: '2026-10-12'
+    value: 26749.98
+  - week_start: '2026-10-19'
+    value: 26940.91
+  - week_start: '2026-10-26'
+    value: 27319.89
+  - week_start: '2026-11-02'
+    value: 23154.01
+- name: orders_series
+  purpose: 'Brazil Orders: current week vs previous week vs mean of the last 8 weeks'
+  metric: orders
+  dimension: null
+  filters:
+    country: Brasil
+  query: |-
+    -- orders | scope: {"country": "Brasil"} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', o.created_at) AS DATE) AS week_start,
+             COUNT(CASE WHEN o.status <> 'Cancelled' THEN 1 END) AS value
+      FROM orders o
+        JOIN users u ON u.id = o.user_id
+      WHERE o.created_at >= TIMESTAMP '2026-09-07'
+        AND o.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'Brasil'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Orders (Brazil) | 322 | 319 | -0.9% | 318 | +0.4% | No |
+  result:
+    current_value: 319
+    comparison_value: 322
+    baseline_8p_mean: 317.75
+    baseline_periods: 8
+    change_vs_comparison: -0.009317
+    change_vs_baseline: 0.003934
+    anomaly_exists: false
+- name: aov_series
+  purpose: 'Brazil Average order value (AOV): current week vs previous week vs mean of the last 8 weeks'
+  metric: aov
+  dimension: null
+  filters:
+    country: Brasil
+  query: |-
+    -- aov | scope: {"country": "Brasil"} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS num,
+             COUNT(DISTINCT CASE WHEN oi.status <> 'Cancelled' THEN oi.order_id END) AS den
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'Brasil'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, num / NULLIF(den, 0) AS value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Average order value (AOV) (Brazil) | $84.84 | $72.58 | -14.5% | $84.99 | -14.6% | Yes |
+  result:
+    current_value: 72.583103
+    comparison_value: 84.844379
+    baseline_8p_mean: 84.987973
+    baseline_periods: 8
+    change_vs_comparison: -0.144515
+    change_vs_baseline: -0.14596
+    anomaly_exists: true
+- name: upo_series
+  purpose: 'Brazil Units per order: current week vs previous week vs mean of the last 8 weeks'
+  metric: units_per_order
+  dimension: null
+  filters:
+    country: Brasil
+  query: |-
+    -- units_per_order | scope: {"country": "Brasil"} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             COUNT(CASE WHEN oi.status <> 'Cancelled' THEN 1 END) AS num,
+             COUNT(DISTINCT CASE WHEN oi.status <> 'Cancelled' THEN oi.order_id END) AS den
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'Brasil'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, num / NULLIF(den, 0) AS value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Units per order (Brazil) | 1.43 | 1.24 | -13.4% | 1.45 | -14.6% | Yes |
+  result:
+    current_value: 1.23511
+    comparison_value: 1.425466
+    baseline_8p_mean: 1.446551
+    baseline_periods: 8
+    change_vs_comparison: -0.13354
+    change_vs_baseline: -0.146169
+    anomaly_exists: true
+- name: aup_series
+  purpose: 'Brazil Average unit price: current week vs previous week vs mean of the last 8 weeks'
+  metric: avg_unit_price
+  dimension: null
+  filters:
+    country: Brasil
+  query: |-
+    -- avg_unit_price | scope: {"country": "Brasil"} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS num,
+             COUNT(CASE WHEN oi.status <> 'Cancelled' THEN 1 END) AS den
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'Brasil'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, num / NULLIF(den, 0) AS value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Average unit price (Brazil) | $59.52 | $58.77 | -1.3% | $58.76 | +0.0% | No |
+  result:
+    current_value: 58.766523
+    comparison_value: 59.520458
+    baseline_8p_mean: 58.761575
+    baseline_periods: 8
+    change_vs_comparison: -0.012667
+    change_vs_baseline: 8.4e-05
+    anomaly_exists: false
+- name: orders_by_basket
+  purpose: Brazil Orders by items per order
+  metric: orders
+  dimension: num_of_item
+  filters:
+    country: Brasil
+  query: |-
+    -- orders by num_of_item | scope: {"country": "Brasil"} | 2026-W45 vs 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', o.created_at) AS DATE) AS week_start,
+             CAST(o.num_of_item AS VARCHAR) AS member,
+             COUNT(CASE WHEN o.status <> 'Cancelled' THEN 1 END) AS value
+      FROM orders o
+        JOIN users u ON u.id = o.user_id
+      WHERE o.created_at >= TIMESTAMP '2026-09-07'
+        AND o.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'Brasil'
+      GROUP BY ALL
+    ), pm AS (
+      SELECT member,
+             COALESCE(SUM(value) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS comparison_value,
+             COALESCE(SUM(value) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS current_value,
+             COALESCE(SUM(value) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS baseline_8p_mean
+      FROM weekly
+      GROUP BY member
+    )
+    SELECT member,
+           comparison_value,
+           current_value,
+           current_value / NULLIF(comparison_value, 0) - 1 AS change_vs_comparison,
+           baseline_8p_mean,
+           current_value / NULLIF(baseline_8p_mean, 0) - 1 AS change_vs_baseline,
+           current_value - baseline_8p_mean AS delta_vs_baseline,
+           (current_value - baseline_8p_mean) / NULLIF(SUM(current_value - baseline_8p_mean) OVER (), 0) AS contribution_share,
+           (current_value - comparison_value) / NULLIF(SUM(current_value - comparison_value) OVER (), 0) AS contribution_share_wow,
+           current_value / NULLIF(SUM(current_value) OVER (), 0) AS current_share
+    FROM pm
+    ORDER BY ABS(current_value - baseline_8p_mean) DESC
+  result_md: |-
+    | items per order | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Share (mean → current) |
+    |---|---:|---:|---:|---:|---:|---:|
+    | 1 | 230 | 272 | +18.3% | 224 | +21.6% | 70.4% → 85.3% |
+    | 2 | 62 | 30 | -51.6% | 62 | -51.8% | 19.6% → 9.4% |
+    | 3 | 15 | 6 | -60.0% | 16 | -62.5% | 5.0% → 1.9% |
+    | 4 | 15 | 11 | -26.7% | 16 | -30.7% | 5.0% → 3.4% |
+    | **Total** | 322 | 319 | -0.9% | 318 | +0.4% | 100.0% |
+  result:
+  - member: '1'
+    comparison_value: 230.0
+    current_value: 272.0
+    change_vs_comparison: 0.182609
+    baseline_8p_mean: 223.625
+    change_vs_baseline: 0.216322
+    delta_vs_baseline: 48.375
+    contribution_share: 38.7
+    contribution_share_wow: -14.0
+    current_share: 0.852665
+  - member: '2'
+    comparison_value: 62.0
+    current_value: 30.0
+    change_vs_comparison: -0.516129
+    baseline_8p_mean: 62.25
+    change_vs_baseline: -0.518072
+    delta_vs_baseline: -32.25
+    contribution_share: -25.8
+    contribution_share_wow: 10.666667
+    current_share: 0.094044
+  - member: '3'
+    comparison_value: 15.0
+    current_value: 6.0
+    change_vs_comparison: -0.6
+    baseline_8p_mean: 16.0
+    change_vs_baseline: -0.625
+    delta_vs_baseline: -10.0
+    contribution_share: -8.0
+    contribution_share_wow: 3.0
+    current_share: 0.018809
+  - member: '4'
+    comparison_value: 15.0
+    current_value: 11.0
+    change_vs_comparison: -0.266667
+    baseline_8p_mean: 15.875
+    change_vs_baseline: -0.307087
+    delta_vs_baseline: -4.875
+    contribution_share: -3.9
+    contribution_share_wow: 1.333333
+    current_share: 0.034483
+injections_hidden:
+- op: basket_size_change
+  week: '2026-11-02'
+  filters:
+    country: Brasil
+  share: 0.5
+validation:
+- check: anomaly flag matches expectation
+  passed: true
+  detail: change_vs_baseline=-14.3% expected_anomaly=True
+- check: distance from 5% threshold >= 1.5pp
+  passed: true
+  detail: margin=9.26pp
+- check: clean base is NOT anomalous for this headline
+  passed: true
+  detail: base change_vs_baseline=+0.5%
+- check: expected driver is the top contributor
+  passed: true
+  detail: top=units_per_order
+- check: 'claim: orders_series.change_vs_baseline abs_lt 0.03'
+  passed: true
+  detail: value=0.0039
+- check: 'claim: aup_series.change_vs_baseline abs_lt 0.03'
+  passed: true
+  detail: value=0.0001

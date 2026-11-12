@@ -1,0 +1,508 @@
+case_id: C24
+snapshot_id: snapshot_24
+split: train
+anomaly_type: aov_drop_basket_size
+question: France's revenue fell this week. Did France get fewer orders?
+gold:
+  anomaly_exists: true
+  metric: revenue
+  metric_label: Revenue (GMV)
+  scope:
+    country: France
+  granularity: week
+  current_period: last_week
+  current_period_range: 2026-W45 (2026-11-02 ~ 2026-11-08)
+  comparison_period: previous_week
+  comparison_period_range: 2026-W44 (2026-10-26 ~ 2026-11-01)
+  baseline_period_range: 2026-W37 ~ 2026-W44 (8 weeks)
+  current_period_value: 7293.46
+  comparison_period_value: 9018.78
+  baseline_8p_mean: 8788.29
+  change_vs_comparison: -0.191303
+  change_vs_baseline: -0.170093
+  anomaly_threshold: 0.05
+  direction: down
+  expected_values:
+    previous: 9018.78
+    current: 7293.46
+    baseline_8p_mean: 8788.29
+    tolerance:
+      relative: 0.01
+    change_tolerance_abs: 0.01
+  root_cause_type: aov_drop_basket_size
+  main_driver:
+    type: decomposition
+    dimension: revenue_decomposition
+    value: units_per_order
+    identity: revenue = orders x units_per_order x avg_unit_price  (aov = units_per_order x avg_unit_price)
+    components:
+      orders:
+        current_value: 103
+        baseline_8p_mean: 103.5
+        comparison_value: 106
+        change_vs_baseline: -0.004831
+        log_change_vs_baseline: -0.004843
+      units_per_order:
+        current_value: 1.184466
+        baseline_8p_mean: 1.437441
+        comparison_value: 1.424528
+        change_vs_baseline: -0.17599
+        log_change_vs_baseline: -0.193572
+      avg_unit_price:
+        current_value: 59.782459
+        baseline_8p_mean: 59.09863
+        comparison_value: 59.72702
+        change_vs_baseline: 0.011571
+        log_change_vs_baseline: 0.011505
+    top_component: units_per_order
+    is_top: true
+    explanation: France's orders are flat; units per order fell.
+  hypothesis_check:
+    hypothesis: Fewer orders caused the decline
+    verdict: rejected
+    evidence: 'France Orders: -0.5% vs the 8-week mean, -2.8% WoW (threshold ±5%)'
+    expected_verdict: rejected
+    evidence_query: orders_series
+  calendar_event: null
+  required_evidence:
+  - France revenue, orders and AOV for the current week / previous week / 8-week mean
+  - France orders are flat (rejects the hypothesis)
+  - AOV decomposition into units per order vs average unit price
+  uncertainty:
+    supported: France's revenue decline comes from smaller baskets.
+    unsupported: Fewer customers ordered in France.
+expected_output: |-
+  Conclusion: France's revenue is $7,293 this week versus $9,019 last week (-19.1% WoW), -17.0% against the 8-week mean, which is an anomalous decline. France did not get fewer orders: orders are 103 versus an 8-week mean of 104 (-0.5%), so the hypothesis is rejected. AOV fell -16.6% because units per order dropped from 1.44 to 1.18, while the average unit price is roughly flat (+1.2%).
+
+  Detailed data:
+
+  **France Revenue (GMV) overview**
+
+  | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+  |---|---:|---:|---:|---:|---:|:---:|
+  | Revenue (GMV) (France) | $9,019 | $7,293 | -19.1% | $8,788 | -17.0% | Yes |
+
+  **France revenue decomposition (revenue = orders × units per order × average unit price)**
+
+  | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean |
+  |---|---:|---:|---:|---:|---:|
+  | Revenue (GMV) | $9,019 | $7,293 | -19.1% | $8,788 | -17.0% |
+  | Average order value (AOV) | $85.08 | $70.81 | -16.8% | $84.91 | -16.6% |
+  | Orders | 106 | 103 | -2.8% | 104 | -0.5% |
+  | Units per order | 1.42 | 1.18 | -16.9% | 1.44 | -17.6% |
+  | Average unit price | $59.73 | $59.78 | +0.1% | $59.10 | +1.2% |
+
+  **France Orders by items per order (current week vs previous week vs 8-week mean)**
+
+  | items per order | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Share (mean → current) |
+  |---|---:|---:|---:|---:|---:|---:|
+  | 1 | 76 | 93 | +22.4% | 73 | +27.2% | 70.7% → 90.3% |
+  | 2 | 19 | 5 | -73.7% | 20 | -75.5% | 19.7% → 4.9% |
+  | 3 | 7 | 1 | -85.7% | 5 | -80.5% | 5.0% → 1.0% |
+  | 4 | 4 | 4 | +0.0% | 5 | -17.9% | 4.7% → 3.9% |
+  | **Total** | 106 | 103 | -2.8% | 104 | -0.5% | 100.0% |
+sql:
+- name: headline
+  purpose: 'France Revenue (GMV): current week vs previous week vs mean of the last 8 weeks'
+  query: |-
+    -- revenue | scope: {"country": "France"} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS value
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'France'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Revenue (GMV) (France) | $9,019 | $7,293 | -19.1% | $8,788 | -17.0% | Yes |
+  result:
+    current_value: 7293.46
+    comparison_value: 9018.78
+    baseline_8p_mean: 8788.29
+    baseline_periods: 8
+    change_vs_comparison: -0.191303
+    change_vs_baseline: -0.170093
+    anomaly_exists: true
+- name: headline_trend
+  purpose: Weekly trend over the last 9 weeks
+  query: |-
+    -- weekly trend: revenue | scope: {"country": "France"}
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS value
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'France'
+      GROUP BY ALL
+    )
+    SELECT week_start, value
+    FROM weekly
+    ORDER BY week_start
+  result_md: |-
+    | Week | Monday | Revenue (GMV) | Role |
+    |---|---|---:|---|
+    | 2026-W37 | 2026-09-07 | $8,656 | baseline |
+    | 2026-W38 | 2026-09-14 | $8,573 | baseline |
+    | 2026-W39 | 2026-09-21 | $8,736 | baseline |
+    | 2026-W40 | 2026-09-28 | $8,831 | baseline |
+    | 2026-W41 | 2026-10-05 | $8,925 | baseline |
+    | 2026-W42 | 2026-10-12 | $8,706 | baseline |
+    | 2026-W43 | 2026-10-19 | $8,860 | baseline |
+    | 2026-W44 | 2026-10-26 | $9,019 | previous |
+    | 2026-W45 | 2026-11-02 | $7,293 | current |
+  result:
+  - week_start: '2026-09-07'
+    value: 8656.12
+  - week_start: '2026-09-14'
+    value: 8573.37
+  - week_start: '2026-09-21'
+    value: 8736.32
+  - week_start: '2026-09-28'
+    value: 8831.01
+  - week_start: '2026-10-05'
+    value: 8925.08
+  - week_start: '2026-10-12'
+    value: 8706.01
+  - week_start: '2026-10-19'
+    value: 8859.63
+  - week_start: '2026-10-26'
+    value: 9018.78
+  - week_start: '2026-11-02'
+    value: 7293.46
+- name: orders_series
+  purpose: 'France Orders: current week vs previous week vs mean of the last 8 weeks'
+  metric: orders
+  dimension: null
+  filters:
+    country: France
+  query: |-
+    -- orders | scope: {"country": "France"} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', o.created_at) AS DATE) AS week_start,
+             COUNT(CASE WHEN o.status <> 'Cancelled' THEN 1 END) AS value
+      FROM orders o
+        JOIN users u ON u.id = o.user_id
+      WHERE o.created_at >= TIMESTAMP '2026-09-07'
+        AND o.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'France'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Orders (France) | 106 | 103 | -2.8% | 104 | -0.5% | No |
+  result:
+    current_value: 103
+    comparison_value: 106
+    baseline_8p_mean: 103.5
+    baseline_periods: 8
+    change_vs_comparison: -0.028302
+    change_vs_baseline: -0.004831
+    anomaly_exists: false
+- name: aov_series
+  purpose: 'France Average order value (AOV): current week vs previous week vs mean of the last 8 weeks'
+  metric: aov
+  dimension: null
+  filters:
+    country: France
+  query: |-
+    -- aov | scope: {"country": "France"} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS num,
+             COUNT(DISTINCT CASE WHEN oi.status <> 'Cancelled' THEN oi.order_id END) AS den
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'France'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, num / NULLIF(den, 0) AS value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Average order value (AOV) (France) | $85.08 | $70.81 | -16.8% | $84.91 | -16.6% | Yes |
+  result:
+    current_value: 70.810291
+    comparison_value: 85.08283
+    baseline_8p_mean: 84.90971
+    baseline_periods: 8
+    change_vs_comparison: -0.167749
+    change_vs_baseline: -0.166052
+    anomaly_exists: true
+- name: upo_series
+  purpose: 'France Units per order: current week vs previous week vs mean of the last 8 weeks'
+  metric: units_per_order
+  dimension: null
+  filters:
+    country: France
+  query: |-
+    -- units_per_order | scope: {"country": "France"} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             COUNT(CASE WHEN oi.status <> 'Cancelled' THEN 1 END) AS num,
+             COUNT(DISTINCT CASE WHEN oi.status <> 'Cancelled' THEN oi.order_id END) AS den
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'France'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, num / NULLIF(den, 0) AS value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Units per order (France) | 1.42 | 1.18 | -16.9% | 1.44 | -17.6% | Yes |
+  result:
+    current_value: 1.184466
+    comparison_value: 1.424528
+    baseline_8p_mean: 1.437441
+    baseline_periods: 8
+    change_vs_comparison: -0.168521
+    change_vs_baseline: -0.17599
+    anomaly_exists: true
+- name: aup_series
+  purpose: 'France Average unit price: current week vs previous week vs mean of the last 8 weeks'
+  metric: avg_unit_price
+  dimension: null
+  filters:
+    country: France
+  query: |-
+    -- avg_unit_price | scope: {"country": "France"} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS num,
+             COUNT(CASE WHEN oi.status <> 'Cancelled' THEN 1 END) AS den
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'France'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, num / NULLIF(den, 0) AS value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Average unit price (France) | $59.73 | $59.78 | +0.1% | $59.10 | +1.2% | No |
+  result:
+    current_value: 59.782459
+    comparison_value: 59.72702
+    baseline_8p_mean: 59.09863
+    baseline_periods: 8
+    change_vs_comparison: 0.000928
+    change_vs_baseline: 0.011571
+    anomaly_exists: false
+- name: orders_by_basket
+  purpose: France Orders by items per order
+  metric: orders
+  dimension: num_of_item
+  filters:
+    country: France
+  query: |-
+    -- orders by num_of_item | scope: {"country": "France"} | 2026-W45 vs 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', o.created_at) AS DATE) AS week_start,
+             CAST(o.num_of_item AS VARCHAR) AS member,
+             COUNT(CASE WHEN o.status <> 'Cancelled' THEN 1 END) AS value
+      FROM orders o
+        JOIN users u ON u.id = o.user_id
+      WHERE o.created_at >= TIMESTAMP '2026-09-07'
+        AND o.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'France'
+      GROUP BY ALL
+    ), pm AS (
+      SELECT member,
+             COALESCE(SUM(value) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS comparison_value,
+             COALESCE(SUM(value) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS current_value,
+             COALESCE(SUM(value) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS baseline_8p_mean
+      FROM weekly
+      GROUP BY member
+    )
+    SELECT member,
+           comparison_value,
+           current_value,
+           current_value / NULLIF(comparison_value, 0) - 1 AS change_vs_comparison,
+           baseline_8p_mean,
+           current_value / NULLIF(baseline_8p_mean, 0) - 1 AS change_vs_baseline,
+           current_value - baseline_8p_mean AS delta_vs_baseline,
+           (current_value - baseline_8p_mean) / NULLIF(SUM(current_value - baseline_8p_mean) OVER (), 0) AS contribution_share,
+           (current_value - comparison_value) / NULLIF(SUM(current_value - comparison_value) OVER (), 0) AS contribution_share_wow,
+           current_value / NULLIF(SUM(current_value) OVER (), 0) AS current_share
+    FROM pm
+    ORDER BY ABS(current_value - baseline_8p_mean) DESC
+  result_md: |-
+    | items per order | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Share (mean → current) |
+    |---|---:|---:|---:|---:|---:|---:|
+    | 1 | 76 | 93 | +22.4% | 73 | +27.2% | 70.7% → 90.3% |
+    | 2 | 19 | 5 | -73.7% | 20 | -75.5% | 19.7% → 4.9% |
+    | 3 | 7 | 1 | -85.7% | 5 | -80.5% | 5.0% → 1.0% |
+    | 4 | 4 | 4 | +0.0% | 5 | -17.9% | 4.7% → 3.9% |
+    | **Total** | 106 | 103 | -2.8% | 104 | -0.5% | 100.0% |
+  result:
+  - member: '1'
+    comparison_value: 76.0
+    current_value: 93.0
+    change_vs_comparison: 0.223684
+    baseline_8p_mean: 73.125
+    change_vs_baseline: 0.271795
+    delta_vs_baseline: 19.875
+    contribution_share: -39.75
+    contribution_share_wow: -5.666667
+    current_share: 0.902913
+  - member: '2'
+    comparison_value: 19.0
+    current_value: 5.0
+    change_vs_comparison: -0.736842
+    baseline_8p_mean: 20.375
+    change_vs_baseline: -0.754601
+    delta_vs_baseline: -15.375
+    contribution_share: 30.75
+    contribution_share_wow: 4.666667
+    current_share: 0.048544
+  - member: '3'
+    comparison_value: 7.0
+    current_value: 1.0
+    change_vs_comparison: -0.857143
+    baseline_8p_mean: 5.125
+    change_vs_baseline: -0.804878
+    delta_vs_baseline: -4.125
+    contribution_share: 8.25
+    contribution_share_wow: 2.0
+    current_share: 0.009709
+  - member: '4'
+    comparison_value: 4.0
+    current_value: 4.0
+    change_vs_comparison: 0.0
+    baseline_8p_mean: 4.875
+    change_vs_baseline: -0.179487
+    delta_vs_baseline: -0.875
+    contribution_share: 1.75
+    contribution_share_wow: -0.0
+    current_share: 0.038835
+injections_hidden:
+- op: basket_size_change
+  week: '2026-11-02'
+  filters:
+    country: France
+  share: 0.6
+validation:
+- check: anomaly flag matches expectation
+  passed: true
+  detail: change_vs_baseline=-17.0% expected_anomaly=True
+- check: distance from 5% threshold >= 1.5pp
+  passed: true
+  detail: margin=12.01pp
+- check: clean base is NOT anomalous for this headline
+  passed: true
+  detail: base change_vs_baseline=-0.5%
+- check: expected driver is the top contributor
+  passed: true
+  detail: top=units_per_order
+- check: 'claim: aup_series.change_vs_baseline abs_lt 0.04'
+  passed: true
+  detail: value=0.0116
+- check: hypothesis verdict matches expectation
+  passed: true
+  detail: verdict=rejected

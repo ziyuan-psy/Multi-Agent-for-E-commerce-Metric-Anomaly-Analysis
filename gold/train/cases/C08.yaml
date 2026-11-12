@@ -1,0 +1,559 @@
+case_id: C08
+snapshot_id: snapshot_08
+split: train
+anomaly_type: channel_traffic_spike
+question: China's orders look flat versus last week. Are they actually abnormal this week, and if so why?
+gold:
+  anomaly_exists: true
+  metric: orders
+  metric_label: Orders
+  scope:
+    country: China
+  granularity: week
+  current_period: last_week
+  current_period_range: 2026-W45 (2026-11-02 ~ 2026-11-08)
+  comparison_period: previous_week
+  comparison_period_range: 2026-W44 (2026-10-26 ~ 2026-11-01)
+  baseline_period_range: 2026-W37 ~ 2026-W44 (8 weeks)
+  current_period_value: 800
+  comparison_period_value: 797
+  baseline_8p_mean: 738.375
+  change_vs_comparison: 0.003764
+  change_vs_baseline: 0.08346
+  anomaly_threshold: 0.05
+  direction: up
+  expected_values:
+    previous: 797
+    current: 800
+    baseline_8p_mean: 738.375
+    tolerance:
+      relative: 0.01
+    change_tolerance_abs: 0.01
+  root_cause_type: channel_traffic_spike
+  main_driver:
+    dimension: traffic_source
+    value: Organic
+    metric: orders
+    evidence_query: by_channel
+    comparison_value: 136.0
+    current_value: 195.0
+    baseline_8p_mean: 125.625
+    change_vs_comparison: 0.433824
+    change_vs_baseline: 0.552239
+    contribution_share: 1.125761
+    contribution_share_wow: 19.666667
+    share: 1.125761
+    is_top: true
+    explanation: China's organic traffic jumped by about 60%; the week-over-week view hides it because last week was the Double-11 pre-sale.
+  hypothesis_check: null
+  calendar_event: null
+  required_evidence:
+  - China orders for the current week / previous week / 8-week mean (small WoW change, large change vs the mean)
+  - The previous week was the China Double-11 pre-sale (business calendar)
+  - China orders by channel (Organic explains most of the increase)
+  - China sessions by session source (Organic traffic up, conversion flat)
+  uncertainty:
+    supported: China orders are anomalously high because of an Organic traffic surge.
+    unsupported: The organic surge comes from a viral social post or press coverage (not observable).
+expected_output: |-
+  Conclusion: China has 800 orders this week versus 797 last week, only +0.4% WoW, but last week was the China Double-11 pre-sale (see the business calendar), so the WoW view is misleading. Against the 8-week mean of 738 orders are +8.3%, which is an anomalous increase. It comes from the Organic channel: Organic orders are +55.2% vs their mean and account for 112.6% of the increase. Organic sessions are +56.9% vs their mean while Organic conversion is unchanged (34.99% → 34.84%), i.e. a traffic surge.
+
+  Detailed data:
+
+  **China Orders overview**
+
+  | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+  |---|---:|---:|---:|---:|---:|:---:|
+  | Orders (China) | 797 | 800 | +0.4% | 738 | +8.3% | Yes |
+
+  **China Orders by acquisition channel (users.traffic_source) (current week vs previous week vs 8-week mean)**
+
+  | acquisition channel (users.traffic_source) | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Contribution share (vs mean) |
+  |---|---:|---:|---:|---:|---:|---:|
+  | Organic | 136 | 195 | +43.4% | 126 | +55.2% | 112.6% |
+  | Search | 526 | 482 | -8.4% | 488 | -1.1% | -8.9% |
+  | Facebook | 39 | 36 | -7.7% | 37 | -2.7% | -1.6% |
+  | Display | 40 | 36 | -10.0% | 37 | -2.4% | -1.4% |
+  | Email | 56 | 51 | -8.9% | 51 | -0.7% | -0.6% |
+  | **Total** | 797 | 800 | +0.4% | 738 | +8.3% | 100.0% |
+
+  **China Orders weekly trend**
+
+  | Week | Monday | Orders | Role |
+  |---|---|---:|---|
+  | 2026-W37 | 2026-09-07 | 722 | baseline |
+  | 2026-W38 | 2026-09-14 | 721 | baseline |
+  | 2026-W39 | 2026-09-21 | 735 | baseline |
+  | 2026-W40 | 2026-09-28 | 728 | baseline |
+  | 2026-W41 | 2026-10-05 | 732 | baseline |
+  | 2026-W42 | 2026-10-12 | 736 | baseline |
+  | 2026-W43 | 2026-10-19 | 736 | baseline |
+  | 2026-W44 | 2026-10-26 | 797 | previous |
+  | 2026-W45 | 2026-11-02 | 800 | current |
+sql:
+- name: headline
+  purpose: 'China Orders: current week vs previous week vs mean of the last 8 weeks'
+  query: |-
+    -- orders | scope: {"country": "China"} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', o.created_at) AS DATE) AS week_start,
+             COUNT(CASE WHEN o.status <> 'Cancelled' THEN 1 END) AS value
+      FROM orders o
+        JOIN users u ON u.id = o.user_id
+      WHERE o.created_at >= TIMESTAMP '2026-09-07'
+        AND o.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'China'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Orders (China) | 797 | 800 | +0.4% | 738 | +8.3% | Yes |
+  result:
+    current_value: 800
+    comparison_value: 797
+    baseline_8p_mean: 738.375
+    baseline_periods: 8
+    change_vs_comparison: 0.003764
+    change_vs_baseline: 0.08346
+    anomaly_exists: true
+- name: headline_trend
+  purpose: Weekly trend over the last 9 weeks
+  query: |-
+    -- weekly trend: orders | scope: {"country": "China"}
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', o.created_at) AS DATE) AS week_start,
+             COUNT(CASE WHEN o.status <> 'Cancelled' THEN 1 END) AS value
+      FROM orders o
+        JOIN users u ON u.id = o.user_id
+      WHERE o.created_at >= TIMESTAMP '2026-09-07'
+        AND o.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'China'
+      GROUP BY ALL
+    )
+    SELECT week_start, value
+    FROM weekly
+    ORDER BY week_start
+  result_md: |-
+    | Week | Monday | Orders | Role |
+    |---|---|---:|---|
+    | 2026-W37 | 2026-09-07 | 722 | baseline |
+    | 2026-W38 | 2026-09-14 | 721 | baseline |
+    | 2026-W39 | 2026-09-21 | 735 | baseline |
+    | 2026-W40 | 2026-09-28 | 728 | baseline |
+    | 2026-W41 | 2026-10-05 | 732 | baseline |
+    | 2026-W42 | 2026-10-12 | 736 | baseline |
+    | 2026-W43 | 2026-10-19 | 736 | baseline |
+    | 2026-W44 | 2026-10-26 | 797 | previous |
+    | 2026-W45 | 2026-11-02 | 800 | current |
+  result:
+  - week_start: '2026-09-07'
+    value: 722
+  - week_start: '2026-09-14'
+    value: 721
+  - week_start: '2026-09-21'
+    value: 735
+  - week_start: '2026-09-28'
+    value: 728
+  - week_start: '2026-10-05'
+    value: 732
+  - week_start: '2026-10-12'
+    value: 736
+  - week_start: '2026-10-19'
+    value: 736
+  - week_start: '2026-10-26'
+    value: 797
+  - week_start: '2026-11-02'
+    value: 800
+- name: by_channel
+  purpose: China Orders by acquisition channel (users.traffic_source)
+  metric: orders
+  dimension: traffic_source
+  filters:
+    country: China
+  query: |-
+    -- orders by traffic_source | scope: {"country": "China"} | 2026-W45 vs 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', o.created_at) AS DATE) AS week_start,
+             u.traffic_source AS member,
+             COUNT(CASE WHEN o.status <> 'Cancelled' THEN 1 END) AS value
+      FROM orders o
+        JOIN users u ON u.id = o.user_id
+      WHERE o.created_at >= TIMESTAMP '2026-09-07'
+        AND o.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'China'
+      GROUP BY ALL
+    ), pm AS (
+      SELECT member,
+             COALESCE(SUM(value) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS comparison_value,
+             COALESCE(SUM(value) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS current_value,
+             COALESCE(SUM(value) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS baseline_8p_mean
+      FROM weekly
+      GROUP BY member
+    )
+    SELECT member,
+           comparison_value,
+           current_value,
+           current_value / NULLIF(comparison_value, 0) - 1 AS change_vs_comparison,
+           baseline_8p_mean,
+           current_value / NULLIF(baseline_8p_mean, 0) - 1 AS change_vs_baseline,
+           current_value - baseline_8p_mean AS delta_vs_baseline,
+           (current_value - baseline_8p_mean) / NULLIF(SUM(current_value - baseline_8p_mean) OVER (), 0) AS contribution_share,
+           (current_value - comparison_value) / NULLIF(SUM(current_value - comparison_value) OVER (), 0) AS contribution_share_wow,
+           current_value / NULLIF(SUM(current_value) OVER (), 0) AS current_share
+    FROM pm
+    ORDER BY ABS(current_value - baseline_8p_mean) DESC
+  result_md: |-
+    | acquisition channel (users.traffic_source) | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Contribution share (vs mean) |
+    |---|---:|---:|---:|---:|---:|---:|
+    | Organic | 136 | 195 | +43.4% | 126 | +55.2% | 112.6% |
+    | Search | 526 | 482 | -8.4% | 488 | -1.1% | -8.9% |
+    | Facebook | 39 | 36 | -7.7% | 37 | -2.7% | -1.6% |
+    | Display | 40 | 36 | -10.0% | 37 | -2.4% | -1.4% |
+    | Email | 56 | 51 | -8.9% | 51 | -0.7% | -0.6% |
+    | **Total** | 797 | 800 | +0.4% | 738 | +8.3% | 100.0% |
+  result:
+  - member: Organic
+    comparison_value: 136.0
+    current_value: 195.0
+    change_vs_comparison: 0.433824
+    baseline_8p_mean: 125.625
+    change_vs_baseline: 0.552239
+    delta_vs_baseline: 69.375
+    contribution_share: 1.125761
+    contribution_share_wow: 19.666667
+    current_share: 0.24375
+  - member: Search
+    comparison_value: 526.0
+    current_value: 482.0
+    change_vs_comparison: -0.08365
+    baseline_8p_mean: 487.5
+    change_vs_baseline: -0.011282
+    delta_vs_baseline: -5.5
+    contribution_share: -0.089249
+    contribution_share_wow: -14.666667
+    current_share: 0.6025
+  - member: Facebook
+    comparison_value: 39.0
+    current_value: 36.0
+    change_vs_comparison: -0.076923
+    baseline_8p_mean: 37.0
+    change_vs_baseline: -0.027027
+    delta_vs_baseline: -1.0
+    contribution_share: -0.016227
+    contribution_share_wow: -1.0
+    current_share: 0.045
+  - member: Display
+    comparison_value: 40.0
+    current_value: 36.0
+    change_vs_comparison: -0.1
+    baseline_8p_mean: 36.875
+    change_vs_baseline: -0.023729
+    delta_vs_baseline: -0.875
+    contribution_share: -0.014199
+    contribution_share_wow: -1.333333
+    current_share: 0.045
+  - member: Email
+    comparison_value: 56.0
+    current_value: 51.0
+    change_vs_comparison: -0.089286
+    baseline_8p_mean: 51.375
+    change_vs_baseline: -0.007299
+    delta_vs_baseline: -0.375
+    contribution_share: -0.006085
+    contribution_share_wow: -1.666667
+    current_share: 0.06375
+- name: sessions_by_source
+  purpose: China Sessions (traffic) by session source (events.traffic_source)
+  metric: sessions
+  dimension: session_source
+  filters:
+    country: China
+  query: |-
+    -- sessions by session_source | scope: {"country": "China"} | 2026-W45 vs 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', s.session_start) AS DATE) AS week_start,
+             s.session_source AS member,
+             COUNT(*) AS value
+      FROM (SELECT session_id,
+              MIN(created_at) AS session_start,
+              ANY_VALUE(user_id) AS user_id,
+              ANY_VALUE(browser) AS browser,
+              ANY_VALUE(traffic_source) AS session_source,
+              MAX(CASE WHEN event_type = 'cart' THEN 1 ELSE 0 END) AS has_cart,
+              MAX(CASE WHEN event_type = 'purchase' THEN 1 ELSE 0 END) AS has_purchase
+         FROM events
+        GROUP BY session_id) s
+        LEFT JOIN users u ON u.id = s.user_id
+      WHERE s.session_start >= TIMESTAMP '2026-09-07'
+        AND s.session_start < TIMESTAMP '2026-11-09'
+        AND u.country = 'China'
+      GROUP BY ALL
+    ), pm AS (
+      SELECT member,
+             COALESCE(SUM(value) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS comparison_value,
+             COALESCE(SUM(value) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS current_value,
+             COALESCE(SUM(value) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS baseline_8p_mean
+      FROM weekly
+      GROUP BY member
+    )
+    SELECT member,
+           comparison_value,
+           current_value,
+           current_value / NULLIF(comparison_value, 0) - 1 AS change_vs_comparison,
+           baseline_8p_mean,
+           current_value / NULLIF(baseline_8p_mean, 0) - 1 AS change_vs_baseline,
+           current_value - baseline_8p_mean AS delta_vs_baseline,
+           (current_value - baseline_8p_mean) / NULLIF(SUM(current_value - baseline_8p_mean) OVER (), 0) AS contribution_share,
+           (current_value - comparison_value) / NULLIF(SUM(current_value - comparison_value) OVER (), 0) AS contribution_share_wow,
+           current_value / NULLIF(SUM(current_value) OVER (), 0) AS current_share
+    FROM pm
+    ORDER BY ABS(current_value - baseline_8p_mean) DESC
+  result_md: |-
+    | session source (events.traffic_source) | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Contribution share (vs mean) |
+    |---|---:|---:|---:|---:|---:|---:|
+    | Organic | 440 | 640 | +45.5% | 408 | +56.9% | 114.1% |
+    | Adwords | 1,993 | 1,823 | -8.5% | 1,847 | -1.3% | -11.6% |
+    | Facebook | 180 | 164 | -8.9% | 168 | -2.4% | -2.0% |
+    | Email | 160 | 145 | -9.4% | 147 | -1.3% | -0.9% |
+    | YouTube | 375 | 350 | -6.7% | 349 | +0.3% | 0.4% |
+    | **Total** | 3,148 | 3,122 | -0.8% | 2,919 | +7.0% | 100.0% |
+  result:
+  - member: Organic
+    comparison_value: 440.0
+    current_value: 640.0
+    change_vs_comparison: 0.454545
+    baseline_8p_mean: 408.0
+    change_vs_baseline: 0.568627
+    delta_vs_baseline: 232.0
+    contribution_share: 1.14075
+    contribution_share_wow: -7.692308
+    current_share: 0.204997
+  - member: Adwords
+    comparison_value: 1993.0
+    current_value: 1823.0
+    change_vs_comparison: -0.085299
+    baseline_8p_mean: 1846.625
+    change_vs_baseline: -0.012794
+    delta_vs_baseline: -23.625
+    contribution_share: -0.116165
+    contribution_share_wow: 6.538462
+    current_share: 0.583921
+  - member: Facebook
+    comparison_value: 180.0
+    current_value: 164.0
+    change_vs_comparison: -0.088889
+    baseline_8p_mean: 168.0
+    change_vs_baseline: -0.02381
+    delta_vs_baseline: -4.0
+    contribution_share: -0.019668
+    contribution_share_wow: 0.615385
+    current_share: 0.05253
+  - member: Email
+    comparison_value: 160.0
+    current_value: 145.0
+    change_vs_comparison: -0.09375
+    baseline_8p_mean: 146.875
+    change_vs_baseline: -0.012766
+    delta_vs_baseline: -1.875
+    contribution_share: -0.009219
+    contribution_share_wow: 0.576923
+    current_share: 0.046445
+  - member: YouTube
+    comparison_value: 375.0
+    current_value: 350.0
+    change_vs_comparison: -0.066667
+    baseline_8p_mean: 349.125
+    change_vs_baseline: 0.002506
+    delta_vs_baseline: 0.875
+    contribution_share: 0.004302
+    contribution_share_wow: 0.961538
+    current_share: 0.112108
+- name: cvr_by_source
+  purpose: China Session conversion rate by session source (events.traffic_source)
+  metric: conversion_rate
+  dimension: session_source
+  filters:
+    country: China
+  query: |-
+    -- conversion_rate by session_source | scope: {"country": "China"} | 2026-W45 vs 2026-W44 vs mean of 8 prior weeks
+    -- shift-share: total change = sum(rate_effect) + sum(mix_effect)
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', s.session_start) AS DATE) AS week_start,
+             s.session_source AS member,
+             SUM(s.has_purchase) AS num,
+             COUNT(*) AS den
+      FROM (SELECT session_id,
+              MIN(created_at) AS session_start,
+              ANY_VALUE(user_id) AS user_id,
+              ANY_VALUE(browser) AS browser,
+              ANY_VALUE(traffic_source) AS session_source,
+              MAX(CASE WHEN event_type = 'cart' THEN 1 ELSE 0 END) AS has_cart,
+              MAX(CASE WHEN event_type = 'purchase' THEN 1 ELSE 0 END) AS has_purchase
+         FROM events
+        GROUP BY session_id) s
+        LEFT JOIN users u ON u.id = s.user_id
+      WHERE s.session_start >= TIMESTAMP '2026-09-07'
+        AND s.session_start < TIMESTAMP '2026-11-09'
+        AND u.country = 'China'
+      GROUP BY ALL
+    ), pm AS (
+      SELECT member,
+             COALESCE(SUM(num) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS num_p,
+             COALESCE(SUM(den) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS den_p,
+             COALESCE(SUM(num) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS num_c,
+             COALESCE(SUM(den) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS den_c,
+             COALESCE(SUM(num) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS num_b,
+             COALESCE(SUM(den) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS den_b
+      FROM weekly
+      GROUP BY member
+    ), tot AS (
+      SELECT SUM(num_c) AS n_c, SUM(den_c) AS d_c, SUM(num_b) AS n_b, SUM(den_b) AS d_b FROM pm
+    ), decomp AS (
+      SELECT pm.member,
+             num_p / NULLIF(den_p, 0) AS comparison_rate,
+             num_c / NULLIF(den_c, 0) AS current_rate,
+             num_b / NULLIF(den_b, 0) AS baseline_rate,
+             den_c AS current_denominator,
+             den_b / tot.d_b AS baseline_weight,
+             den_c / tot.d_c AS current_weight,
+             COALESCE((den_c / tot.d_c) * (num_c / NULLIF(den_c, 0) - num_b / NULLIF(den_b, 0)), 0) AS rate_effect,
+             COALESCE((den_c / tot.d_c - den_b / tot.d_b) * (num_b / NULLIF(den_b, 0) - tot.n_b / tot.d_b), 0) AS mix_effect
+      FROM pm, tot
+    )
+    SELECT member,
+           comparison_rate,
+           current_rate,
+           current_rate / NULLIF(comparison_rate, 0) - 1 AS change_vs_comparison,
+           baseline_rate,
+           current_rate / NULLIF(baseline_rate, 0) - 1 AS change_vs_baseline,
+           current_denominator,
+           baseline_weight,
+           current_weight,
+           rate_effect,
+           mix_effect,
+           rate_effect + mix_effect AS total_effect,
+           (rate_effect + mix_effect) / NULLIF(SUM(rate_effect + mix_effect) OVER (), 0) AS effect_share
+    FROM decomp
+    ORDER BY ABS(rate_effect + mix_effect) DESC
+  result_md: |-
+    | session source (events.traffic_source) | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Denominator share (mean → current) | Rate effect | Mix effect | Contribution share |
+    |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+    | Organic | 35.00% | 34.84% | -0.4% | 34.99% | -0.4% | 14.0% → 20.5% | -0.03pp | +0.41pp | 89.5% |
+    | YouTube | 12.00% | 12.00% | +0.0% | 11.99% | +0.0% | 12.0% → 11.2% | +0.00pp | +0.13pp | 30.1% |
+    | Adwords | 30.01% | 30.01% | +0.0% | 30.00% | +0.0% | 63.3% → 58.4% | +0.00pp | -0.06pp | -13.7% |
+    | Email | 40.00% | 40.00% | +0.0% | 40.00% | +0.0% | 5.0% → 4.6% | +0.00pp | -0.04pp | -10.4% |
+    | Facebook | 25.00% | 25.00% | +0.0% | 25.00% | +0.0% | 5.8% → 5.3% | +0.00pp | +0.02pp | 4.5% |
+    | **Total** |  |  |  |  |  |  | -0.03pp | +0.45pp | 100.0% |
+  result:
+  - member: Organic
+    comparison_rate: 0.35
+    current_rate: 0.348438
+    change_vs_comparison: -0.004464
+    baseline_rate: 0.349877
+    change_vs_baseline: -0.004116
+    current_denominator: 640.0
+    baseline_weight: 0.139792
+    current_weight: 0.204997
+    rate_effect: -0.000295
+    mix_effect: 0.004061
+    total_effect: 0.003766
+    effect_share: 0.895088
+  - member: YouTube
+    comparison_rate: 0.12
+    current_rate: 0.12
+    change_vs_comparison: 0.0
+    baseline_rate: 0.119943
+    change_vs_baseline: 0.000478
+    current_denominator: 350.0
+    baseline_weight: 0.11962
+    current_weight: 0.112108
+    rate_effect: 6.0e-06
+    mix_effect: 0.001259
+    total_effect: 0.001266
+    effect_share: 0.300847
+  - member: Adwords
+    comparison_rate: 0.30005
+    current_rate: 0.300055
+    change_vs_comparison: 1.6e-05
+    baseline_rate: 0.300007
+    change_vs_baseline: 0.00016
+    current_denominator: 1823.0
+    baseline_weight: 0.632704
+    current_weight: 0.583921
+    rate_effect: 2.8e-05
+    mix_effect: -0.000606
+    total_effect: -0.000578
+    effect_share: -0.13726
+  - member: Email
+    comparison_rate: 0.4
+    current_rate: 0.4
+    change_vs_comparison: 0.0
+    baseline_rate: 0.4
+    change_vs_baseline: 0.0
+    current_denominator: 145.0
+    baseline_weight: 0.050323
+    current_weight: 0.046445
+    rate_effect: 0.0
+    mix_effect: -0.000436
+    total_effect: -0.000436
+    effect_share: -0.103625
+  - member: Facebook
+    comparison_rate: 0.25
+    current_rate: 0.25
+    change_vs_comparison: 0.0
+    baseline_rate: 0.25
+    change_vs_baseline: 0.0
+    current_denominator: 164.0
+    baseline_weight: 0.057561
+    current_weight: 0.05253
+    rate_effect: 0.0
+    mix_effect: 0.000189
+    total_effect: 0.000189
+    effect_share: 0.044949
+injections_hidden:
+- op: traffic_change
+  week: '2026-11-02'
+  filters:
+    country: China
+    traffic_source: Organic
+  factor: 1.6
+validation:
+- check: anomaly flag matches expectation
+  passed: true
+  detail: change_vs_baseline=+8.3% expected_anomaly=True
+- check: distance from 5% threshold >= 1.5pp
+  passed: true
+  detail: margin=3.35pp
+- check: clean base is NOT anomalous for this headline
+  passed: true
+  detail: base change_vs_baseline=-1.4%
+- check: expected driver is the top contributor
+  passed: true
+  detail: top=Organic
+- check: driver explains >= 50% of the change
+  passed: true
+  detail: share=112.6%
+- check: 'claim: headline.change_vs_comparison abs_lt 0.05'
+  passed: true
+  detail: value=0.0038
+- check: 'claim: cvr_by_source[Organic].change_vs_baseline abs_lt 0.03'
+  passed: true
+  detail: value=-0.0041

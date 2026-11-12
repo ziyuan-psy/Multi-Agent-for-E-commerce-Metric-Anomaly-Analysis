@@ -1,0 +1,501 @@
+case_id: C20
+snapshot_id: snapshot_20
+split: train
+anomaly_type: funnel_conversion_drop
+question: Is China's conversion rate abnormal this week? What happened?
+gold:
+  anomaly_exists: true
+  metric: conversion_rate
+  metric_label: Session conversion rate
+  scope:
+    country: China
+  granularity: week
+  current_period: last_week
+  current_period_range: 2026-W45 (2026-11-02 ~ 2026-11-08)
+  comparison_period: previous_week
+  comparison_period_range: 2026-W44 (2026-10-26 ~ 2026-11-01)
+  baseline_period_range: 2026-W37 ~ 2026-W44 (8 weeks)
+  current_period_value: 0.258154
+  comparison_period_value: 0.287802
+  baseline_8p_mean: 0.28759
+  change_vs_comparison: -0.103014
+  change_vs_baseline: -0.102354
+  anomaly_threshold: 0.05
+  direction: down
+  expected_values:
+    previous: 0.287802
+    current: 0.258154
+    baseline_8p_mean: 0.28759
+    tolerance:
+      absolute: 0.005
+    change_tolerance_abs: 0.01
+  root_cause_type: funnel_conversion_drop
+  main_driver:
+    dimension: browser
+    value: Safari
+    metric: conversion_rate
+    evidence_query: cvr_by_browser
+    comparison_rate: 0.287302
+    current_rate: 0.142361
+    baseline_rate: 0.287824
+    change_vs_comparison: -0.504489
+    change_vs_baseline: -0.505388
+    rate_effect: -0.029072
+    mix_effect: -0.0
+    effect_share: 0.987562
+    baseline_weight: 0.200137
+    current_weight: 0.199861
+    share: 0.987562
+    effect_type: rate
+    is_top: true
+    explanation: Half of China's Safari purchase sessions failed at checkout.
+  hypothesis_check: null
+  calendar_event: null
+  required_evidence:
+  - China conversion rate for the current week / previous week / 8-week mean
+  - China conversion / cart-to-purchase rate by browser (Safari halves)
+  - Rate vs mix decomposition (rate effect)
+  uncertainty:
+    supported: China's conversion decline comes from Safari checkout failures.
+    unsupported: An iOS update in China caused it (cause not observable).
+expected_output: |-
+  Conclusion: Yes. China's session conversion rate is 25.82% this week versus 28.78% last week, -10.2% against the 8-week mean of 28.76%, which is an anomalous decline. It is concentrated in Safari: China's Safari conversion fell from 28.78% to 14.24% (cart-to-purchase 50.28% → 24.85%), explaining 98.8% of the decline; it is a rate effect (100.0%), not a traffic-mix change.
+
+  Detailed data:
+
+  **China Session conversion rate overview**
+
+  | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+  |---|---:|---:|---:|---:|---:|:---:|
+  | Session conversion rate (China) | 28.78% | 25.82% | -10.3% | 28.76% | -10.2% | Yes |
+
+  **China Session conversion rate by browser (current week vs previous week vs 8-week mean)**
+
+  | browser | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Denominator share (mean → current) | Rate effect | Mix effect | Contribution share |
+  |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+  | Safari | 28.73% | 14.24% | -50.4% | 28.78% | -50.5% | 20.0% → 20.0% | -2.91pp | -0.00pp | 98.8% |
+  | Chrome | 28.80% | 28.71% | -0.3% | 28.76% | -0.2% | 50.0% → 50.0% | -0.02pp | -0.00pp | 0.8% |
+  | Firefox | 28.78% | 28.65% | -0.5% | 28.75% | -0.4% | 20.0% → 20.0% | -0.02pp | +0.00pp | 0.7% |
+  | Other | 28.48% | 28.97% | +1.7% | 28.77% | +0.7% | 5.0% → 5.0% | +0.01pp | +0.00pp | -0.3% |
+  | IE | 29.11% | 28.67% | -1.5% | 28.72% | -0.2% | 5.0% → 5.0% | -0.00pp | +0.00pp | 0.1% |
+  | **Total** |  |  |  |  |  |  | -2.94pp | +0.00pp | 100.0% |
+sql:
+- name: headline
+  purpose: 'China Session conversion rate: current week vs previous week vs mean of the last 8 weeks'
+  query: |-
+    -- conversion_rate | scope: {"country": "China"} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', s.session_start) AS DATE) AS week_start,
+             SUM(s.has_purchase) AS num,
+             COUNT(*) AS den
+      FROM (SELECT session_id,
+              MIN(created_at) AS session_start,
+              ANY_VALUE(user_id) AS user_id,
+              ANY_VALUE(browser) AS browser,
+              ANY_VALUE(traffic_source) AS session_source,
+              MAX(CASE WHEN event_type = 'cart' THEN 1 ELSE 0 END) AS has_cart,
+              MAX(CASE WHEN event_type = 'purchase' THEN 1 ELSE 0 END) AS has_purchase
+         FROM events
+        GROUP BY session_id) s
+        LEFT JOIN users u ON u.id = s.user_id
+      WHERE s.session_start >= TIMESTAMP '2026-09-07'
+        AND s.session_start < TIMESTAMP '2026-11-09'
+        AND u.country = 'China'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, num / NULLIF(den, 0) AS value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Session conversion rate (China) | 28.78% | 25.82% | -10.3% | 28.76% | -10.2% | Yes |
+  result:
+    current_value: 0.258154
+    comparison_value: 0.287802
+    baseline_8p_mean: 0.28759
+    baseline_periods: 8
+    change_vs_comparison: -0.103014
+    change_vs_baseline: -0.102354
+    anomaly_exists: true
+- name: headline_trend
+  purpose: Weekly trend over the last 9 weeks
+  query: |-
+    -- weekly trend: conversion_rate | scope: {"country": "China"}
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', s.session_start) AS DATE) AS week_start,
+             SUM(s.has_purchase) AS num,
+             COUNT(*) AS den
+      FROM (SELECT session_id,
+              MIN(created_at) AS session_start,
+              ANY_VALUE(user_id) AS user_id,
+              ANY_VALUE(browser) AS browser,
+              ANY_VALUE(traffic_source) AS session_source,
+              MAX(CASE WHEN event_type = 'cart' THEN 1 ELSE 0 END) AS has_cart,
+              MAX(CASE WHEN event_type = 'purchase' THEN 1 ELSE 0 END) AS has_purchase
+         FROM events
+        GROUP BY session_id) s
+        LEFT JOIN users u ON u.id = s.user_id
+      WHERE s.session_start >= TIMESTAMP '2026-09-07'
+        AND s.session_start < TIMESTAMP '2026-11-09'
+        AND u.country = 'China'
+      GROUP BY ALL
+    )
+    SELECT week_start, num / NULLIF(den, 0) AS value
+    FROM weekly
+    ORDER BY week_start
+  result_md: |-
+    | Week | Monday | Session conversion rate | Role |
+    |---|---|---:|---|
+    | 2026-W37 | 2026-09-07 | 28.76% | baseline |
+    | 2026-W38 | 2026-09-14 | 28.75% | baseline |
+    | 2026-W39 | 2026-09-21 | 28.73% | baseline |
+    | 2026-W40 | 2026-09-28 | 28.75% | baseline |
+    | 2026-W41 | 2026-10-05 | 28.74% | baseline |
+    | 2026-W42 | 2026-10-12 | 28.80% | baseline |
+    | 2026-W43 | 2026-10-19 | 28.75% | baseline |
+    | 2026-W44 | 2026-10-26 | 28.78% | previous |
+    | 2026-W45 | 2026-11-02 | 25.82% | current |
+  result:
+  - week_start: '2026-09-07'
+    value: 0.287566
+  - week_start: '2026-09-14'
+    value: 0.287518
+  - week_start: '2026-09-21'
+    value: 0.287337
+  - week_start: '2026-09-28'
+    value: 0.287548
+  - week_start: '2026-10-05'
+    value: 0.287392
+  - week_start: '2026-10-12'
+    value: 0.288025
+  - week_start: '2026-10-19'
+    value: 0.287534
+  - week_start: '2026-10-26'
+    value: 0.287802
+  - week_start: '2026-11-02'
+    value: 0.258154
+- name: cvr_by_browser
+  purpose: China Session conversion rate by browser
+  metric: conversion_rate
+  dimension: browser
+  filters:
+    country: China
+  query: |-
+    -- conversion_rate by browser | scope: {"country": "China"} | 2026-W45 vs 2026-W44 vs mean of 8 prior weeks
+    -- shift-share: total change = sum(rate_effect) + sum(mix_effect)
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', s.session_start) AS DATE) AS week_start,
+             s.browser AS member,
+             SUM(s.has_purchase) AS num,
+             COUNT(*) AS den
+      FROM (SELECT session_id,
+              MIN(created_at) AS session_start,
+              ANY_VALUE(user_id) AS user_id,
+              ANY_VALUE(browser) AS browser,
+              ANY_VALUE(traffic_source) AS session_source,
+              MAX(CASE WHEN event_type = 'cart' THEN 1 ELSE 0 END) AS has_cart,
+              MAX(CASE WHEN event_type = 'purchase' THEN 1 ELSE 0 END) AS has_purchase
+         FROM events
+        GROUP BY session_id) s
+        LEFT JOIN users u ON u.id = s.user_id
+      WHERE s.session_start >= TIMESTAMP '2026-09-07'
+        AND s.session_start < TIMESTAMP '2026-11-09'
+        AND u.country = 'China'
+      GROUP BY ALL
+    ), pm AS (
+      SELECT member,
+             COALESCE(SUM(num) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS num_p,
+             COALESCE(SUM(den) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS den_p,
+             COALESCE(SUM(num) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS num_c,
+             COALESCE(SUM(den) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS den_c,
+             COALESCE(SUM(num) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS num_b,
+             COALESCE(SUM(den) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS den_b
+      FROM weekly
+      GROUP BY member
+    ), tot AS (
+      SELECT SUM(num_c) AS n_c, SUM(den_c) AS d_c, SUM(num_b) AS n_b, SUM(den_b) AS d_b FROM pm
+    ), decomp AS (
+      SELECT pm.member,
+             num_p / NULLIF(den_p, 0) AS comparison_rate,
+             num_c / NULLIF(den_c, 0) AS current_rate,
+             num_b / NULLIF(den_b, 0) AS baseline_rate,
+             den_c AS current_denominator,
+             den_b / tot.d_b AS baseline_weight,
+             den_c / tot.d_c AS current_weight,
+             COALESCE((den_c / tot.d_c) * (num_c / NULLIF(den_c, 0) - num_b / NULLIF(den_b, 0)), 0) AS rate_effect,
+             COALESCE((den_c / tot.d_c - den_b / tot.d_b) * (num_b / NULLIF(den_b, 0) - tot.n_b / tot.d_b), 0) AS mix_effect
+      FROM pm, tot
+    )
+    SELECT member,
+           comparison_rate,
+           current_rate,
+           current_rate / NULLIF(comparison_rate, 0) - 1 AS change_vs_comparison,
+           baseline_rate,
+           current_rate / NULLIF(baseline_rate, 0) - 1 AS change_vs_baseline,
+           current_denominator,
+           baseline_weight,
+           current_weight,
+           rate_effect,
+           mix_effect,
+           rate_effect + mix_effect AS total_effect,
+           (rate_effect + mix_effect) / NULLIF(SUM(rate_effect + mix_effect) OVER (), 0) AS effect_share
+    FROM decomp
+    ORDER BY ABS(rate_effect + mix_effect) DESC
+  result_md: |-
+    | browser | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Denominator share (mean → current) | Rate effect | Mix effect | Contribution share |
+    |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+    | Safari | 28.73% | 14.24% | -50.4% | 28.78% | -50.5% | 20.0% → 20.0% | -2.91pp | -0.00pp | 98.8% |
+    | Chrome | 28.80% | 28.71% | -0.3% | 28.76% | -0.2% | 50.0% → 50.0% | -0.02pp | -0.00pp | 0.8% |
+    | Firefox | 28.78% | 28.65% | -0.5% | 28.75% | -0.4% | 20.0% → 20.0% | -0.02pp | +0.00pp | 0.7% |
+    | Other | 28.48% | 28.97% | +1.7% | 28.77% | +0.7% | 5.0% → 5.0% | +0.01pp | +0.00pp | -0.3% |
+    | IE | 29.11% | 28.67% | -1.5% | 28.72% | -0.2% | 5.0% → 5.0% | -0.00pp | +0.00pp | 0.1% |
+    | **Total** |  |  |  |  |  |  | -2.94pp | +0.00pp | 100.0% |
+  result:
+  - member: Safari
+    comparison_rate: 0.287302
+    current_rate: 0.142361
+    change_vs_comparison: -0.504489
+    baseline_rate: 0.287824
+    change_vs_baseline: -0.505388
+    current_denominator: 576.0
+    baseline_weight: 0.200137
+    current_weight: 0.199861
+    rate_effect: -0.029072
+    mix_effect: -0.0
+    total_effect: -0.029072
+    effect_share: 0.987562
+  - member: Chrome
+    comparison_rate: 0.287985
+    current_rate: 0.287101
+    change_vs_comparison: -0.003068
+    baseline_rate: 0.287575
+    change_vs_baseline: -0.001647
+    current_denominator: 1442.0
+    baseline_weight: 0.499807
+    current_weight: 0.500347
+    rate_effect: -0.000237
+    mix_effect: -0.0
+    total_effect: -0.000237
+    effect_share: 0.008052
+  - member: Firefox
+    comparison_rate: 0.287758
+    current_rate: 0.286458
+    change_vs_comparison: -0.004518
+    baseline_rate: 0.287489
+    change_vs_baseline: -0.003586
+    current_denominator: 576.0
+    baseline_weight: 0.199923
+    current_weight: 0.199861
+    rate_effect: -0.000206
+    mix_effect: 0.0
+    total_effect: -0.000206
+    effect_share: 0.006999
+  - member: Other
+    comparison_rate: 0.28481
+    current_rate: 0.289655
+    change_vs_comparison: 0.017011
+    baseline_rate: 0.287671
+    change_vs_baseline: 0.006897
+    current_denominator: 145.0
+    baseline_weight: 0.050024
+    current_weight: 0.050312
+    rate_effect: 0.0001
+    mix_effect: 0.0
+    total_effect: 0.0001
+    effect_share: -0.003391
+  - member: IE
+    comparison_rate: 0.291139
+    current_rate: 0.286713
+    change_vs_comparison: -0.015202
+    baseline_rate: 0.287179
+    change_vs_baseline: -0.001623
+    current_denominator: 143.0
+    baseline_weight: 0.050109
+    current_weight: 0.049618
+    rate_effect: -2.3e-05
+    mix_effect: 0.0
+    total_effect: -2.3e-05
+    effect_share: 0.000779
+- name: c2p_by_browser
+  purpose: China Cart-to-purchase rate by browser
+  metric: cart_to_purchase_rate
+  dimension: browser
+  filters:
+    country: China
+  query: |-
+    -- cart_to_purchase_rate by browser | scope: {"country": "China"} | 2026-W45 vs 2026-W44 vs mean of 8 prior weeks
+    -- shift-share: total change = sum(rate_effect) + sum(mix_effect)
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', s.session_start) AS DATE) AS week_start,
+             s.browser AS member,
+             SUM(s.has_purchase) AS num,
+             SUM(s.has_cart) AS den
+      FROM (SELECT session_id,
+              MIN(created_at) AS session_start,
+              ANY_VALUE(user_id) AS user_id,
+              ANY_VALUE(browser) AS browser,
+              ANY_VALUE(traffic_source) AS session_source,
+              MAX(CASE WHEN event_type = 'cart' THEN 1 ELSE 0 END) AS has_cart,
+              MAX(CASE WHEN event_type = 'purchase' THEN 1 ELSE 0 END) AS has_purchase
+         FROM events
+        GROUP BY session_id) s
+        LEFT JOIN users u ON u.id = s.user_id
+      WHERE s.session_start >= TIMESTAMP '2026-09-07'
+        AND s.session_start < TIMESTAMP '2026-11-09'
+        AND u.country = 'China'
+      GROUP BY ALL
+    ), pm AS (
+      SELECT member,
+             COALESCE(SUM(num) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS num_p,
+             COALESCE(SUM(den) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS den_p,
+             COALESCE(SUM(num) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS num_c,
+             COALESCE(SUM(den) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS den_c,
+             COALESCE(SUM(num) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS num_b,
+             COALESCE(SUM(den) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS den_b
+      FROM weekly
+      GROUP BY member
+    ), tot AS (
+      SELECT SUM(num_c) AS n_c, SUM(den_c) AS d_c, SUM(num_b) AS n_b, SUM(den_b) AS d_b FROM pm
+    ), decomp AS (
+      SELECT pm.member,
+             num_p / NULLIF(den_p, 0) AS comparison_rate,
+             num_c / NULLIF(den_c, 0) AS current_rate,
+             num_b / NULLIF(den_b, 0) AS baseline_rate,
+             den_c AS current_denominator,
+             den_b / tot.d_b AS baseline_weight,
+             den_c / tot.d_c AS current_weight,
+             COALESCE((den_c / tot.d_c) * (num_c / NULLIF(den_c, 0) - num_b / NULLIF(den_b, 0)), 0) AS rate_effect,
+             COALESCE((den_c / tot.d_c - den_b / tot.d_b) * (num_b / NULLIF(den_b, 0) - tot.n_b / tot.d_b), 0) AS mix_effect
+      FROM pm, tot
+    )
+    SELECT member,
+           comparison_rate,
+           current_rate,
+           current_rate / NULLIF(comparison_rate, 0) - 1 AS change_vs_comparison,
+           baseline_rate,
+           current_rate / NULLIF(baseline_rate, 0) - 1 AS change_vs_baseline,
+           current_denominator,
+           baseline_weight,
+           current_weight,
+           rate_effect,
+           mix_effect,
+           rate_effect + mix_effect AS total_effect,
+           (rate_effect + mix_effect) / NULLIF(SUM(rate_effect + mix_effect) OVER (), 0) AS effect_share
+    FROM decomp
+    ORDER BY ABS(rate_effect + mix_effect) DESC
+  result_md: |-
+    | browser | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Denominator share (mean → current) | Rate effect | Mix effect | Contribution share |
+    |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+    | Safari | 50.14% | 24.85% | -50.4% | 50.28% | -50.6% | 20.0% → 20.0% | -5.08pp | -0.00pp | 98.5% |
+    | Chrome | 50.22% | 50.00% | -0.4% | 50.18% | -0.4% | 50.0% → 50.2% | -0.09pp | -0.00pp | 1.7% |
+    | Other | 50.00% | 50.60% | +1.2% | 50.07% | +1.1% | 5.0% → 5.0% | +0.03pp | -0.00pp | -0.5% |
+    | IE | 51.11% | 50.00% | -2.2% | 50.37% | -0.7% | 5.0% → 5.0% | -0.02pp | -0.00pp | 0.4% |
+    | Firefox | 50.42% | 50.30% | -0.2% | 50.28% | +0.0% | 20.0% → 19.9% | +0.00pp | -0.00pp | -0.1% |
+    | **Total** |  |  |  |  |  |  | -5.16pp | -0.00pp | 100.0% |
+  result:
+  - member: Safari
+    comparison_rate: 0.501385
+    current_rate: 0.248485
+    change_vs_comparison: -0.504403
+    baseline_rate: 0.502804
+    change_vs_baseline: -0.505802
+    current_denominator: 330.0
+    baseline_weight: 0.200075
+    current_weight: 0.199879
+    rate_effect: -0.050833
+    mix_effect: -0.0
+    total_effect: -0.050833
+    effect_share: 0.984987
+  - member: Chrome
+    comparison_rate: 0.502217
+    current_rate: 0.5
+    change_vs_comparison: -0.004415
+    baseline_rate: 0.501794
+    change_vs_baseline: -0.003576
+    current_denominator: 828.0
+    baseline_weight: 0.500224
+    current_weight: 0.501514
+    rate_effect: -0.0009
+    mix_effect: -1.0e-06
+    total_effect: -0.0009
+    effect_share: 0.017447
+  - member: Other
+    comparison_rate: 0.5
+    current_rate: 0.506024
+    change_vs_comparison: 0.012048
+    baseline_rate: 0.500745
+    change_vs_baseline: 0.010542
+    current_denominator: 83.0
+    baseline_weight: 0.050187
+    current_weight: 0.050273
+    rate_effect: 0.000265
+    mix_effect: -0.0
+    total_effect: 0.000265
+    effect_share: -0.00514
+  - member: IE
+    comparison_rate: 0.511111
+    current_rate: 0.5
+    change_vs_comparison: -0.021739
+    baseline_rate: 0.503748
+    change_vs_baseline: -0.00744
+    current_denominator: 82.0
+    baseline_weight: 0.049888
+    current_weight: 0.049667
+    rate_effect: -0.000186
+    mix_effect: -0.0
+    total_effect: -0.000186
+    effect_share: 0.003614
+  - member: Firefox
+    comparison_rate: 0.504178
+    current_rate: 0.503049
+    change_vs_comparison: -0.00224
+    baseline_rate: 0.50281
+    change_vs_baseline: 0.000475
+    current_denominator: 328.0
+    baseline_weight: 0.199626
+    current_weight: 0.198667
+    rate_effect: 4.7e-05
+    mix_effect: -1.0e-06
+    total_effect: 4.7e-05
+    effect_share: -0.000909
+injections_hidden:
+- op: conversion_change
+  week: '2026-11-02'
+  filters:
+    country: China
+    browser: Safari
+  factor: 0.5
+validation:
+- check: anomaly flag matches expectation
+  passed: true
+  detail: change_vs_baseline=-10.2% expected_anomaly=True
+- check: distance from 5% threshold >= 1.5pp
+  passed: true
+  detail: margin=5.24pp
+- check: clean base is NOT anomalous for this headline
+  passed: true
+  detail: base change_vs_baseline=-0.1%
+- check: expected driver is the top contributor
+  passed: true
+  detail: top=Safari
+- check: driver explains >= 50% of the change
+  passed: true
+  detail: share=98.8%
+- check: 'claim: cvr_by_browser.rate_share gt 0.8'
+  passed: true
+  detail: value=1.0000

@@ -1,0 +1,349 @@
+case_id: C54
+snapshot_id: snapshot_54
+split: train
+anomaly_type: no_anomaly_calendar_effect
+question: Total orders are down versus last week. Is this an anomaly?
+gold:
+  anomaly_exists: false
+  metric: orders
+  metric_label: Orders
+  scope: all
+  granularity: week
+  current_period: last_week
+  current_period_range: 2026-W45 (2026-11-02 ~ 2026-11-08)
+  comparison_period: previous_week
+  comparison_period_range: 2026-W44 (2026-10-26 ~ 2026-11-01)
+  baseline_period_range: 2026-W37 ~ 2026-W44 (8 weeks)
+  current_period_value: 2161
+  comparison_period_value: 2248
+  baseline_8p_mean: 2169.875
+  change_vs_comparison: -0.038701
+  change_vs_baseline: -0.00409
+  anomaly_threshold: 0.05
+  direction: down
+  expected_values:
+    previous: 2248
+    current: 2161
+    baseline_8p_mean: 2169.875
+    tolerance:
+      relative: 0.01
+    change_tolerance_abs: 0.01
+  root_cause_type: no_anomaly_calendar_effect
+  main_driver: null
+  hypothesis_check: null
+  calendar_event: China Double-11 pre-sale (2026-10-26 ~ 2026-11-01)
+  required_evidence:
+  - Site-wide orders for the current week / previous week / 8-week mean (within ±5% of the mean)
+  - WoW change by country (China, after its pre-sale week, explains most of the WoW decline)
+  - The pre-sale event in the business calendar
+  uncertainty:
+    supported: The WoW decline in total orders comes from China returning to normal after the pre-sale; there is no anomaly.
+    unsupported: Total demand is declining.
+expected_output: |-
+  Conclusion: No. Site-wide orders are 2,161 this week versus 2,248 last week (-3.9% WoW) and -0.4% against the 8-week mean, within the ±5% threshold. The WoW decline comes mostly from China (China orders -8.7% WoW, about 79.3% of the WoW change), because last week was the China Double-11 pre-sale; against the 8-week mean China is -1.4%. This is an expected calendar effect.
+
+  Detailed data:
+
+  **Site-wide Orders overview**
+
+  | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+  |---|---:|---:|---:|---:|---:|:---:|
+  | Orders (Site-wide) | 2,248 | 2,161 | -3.9% | 2,170 | -0.4% | No |
+
+  **Site-wide Orders by country (current week vs previous week vs 8-week mean)**
+
+  | country | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Contribution share (vs mean) |
+  |---|---:|---:|---:|---:|---:|---:|
+  | China | 797 | 728 | -8.7% | 738 | -1.4% | 116.9% |
+  | United States | 496 | 488 | -1.6% | 490 | -0.4% | 19.7% |
+  | Brasil | 322 | 319 | -0.9% | 318 | +0.4% | -14.1% |
+  | Australia | 48 | 46 | -4.2% | 47 | -2.1% | 11.3% |
+  | Germany | 91 | 91 | +0.0% | 90 | +1.0% | -9.9% |
+  | Spain | 88 | 88 | +0.0% | 87 | +0.9% | -8.5% |
+  | Japan | 53 | 53 | +0.0% | 52 | +1.4% | -8.5% |
+  | South Korea | 117 | 115 | -1.7% | 114 | +0.5% | -7.0% |
+  | France | 106 | 103 | -2.8% | 104 | -0.5% | 5.6% |
+  | United Kingdom | 99 | 98 | -1.0% | 98 | +0.5% | -5.6% |
+  | Poland | 7 | 7 | +0.0% | 7 | -3.4% | 2.8% |
+  | Belgium | 24 | 25 | +4.2% | 25 | +1.0% | -2.8% |
+  | **Total** | 2,248 | 2,161 | -3.9% | 2,170 | -0.4% | 100.0% |
+sql:
+- name: headline
+  purpose: 'Site-wide Orders: current week vs previous week vs mean of the last 8 weeks'
+  query: |-
+    -- orders | scope: {} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', o.created_at) AS DATE) AS week_start,
+             COUNT(CASE WHEN o.status <> 'Cancelled' THEN 1 END) AS value
+      FROM orders o
+        JOIN users u ON u.id = o.user_id
+      WHERE o.created_at >= TIMESTAMP '2026-09-07'
+        AND o.created_at < TIMESTAMP '2026-11-09'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Orders (Site-wide) | 2,248 | 2,161 | -3.9% | 2,170 | -0.4% | No |
+  result:
+    current_value: 2161
+    comparison_value: 2248
+    baseline_8p_mean: 2169.875
+    baseline_periods: 8
+    change_vs_comparison: -0.038701
+    change_vs_baseline: -0.00409
+    anomaly_exists: false
+- name: headline_trend
+  purpose: Weekly trend over the last 9 weeks
+  query: |-
+    -- weekly trend: orders | scope: {}
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', o.created_at) AS DATE) AS week_start,
+             COUNT(CASE WHEN o.status <> 'Cancelled' THEN 1 END) AS value
+      FROM orders o
+        JOIN users u ON u.id = o.user_id
+      WHERE o.created_at >= TIMESTAMP '2026-09-07'
+        AND o.created_at < TIMESTAMP '2026-11-09'
+      GROUP BY ALL
+    )
+    SELECT week_start, value
+    FROM weekly
+    ORDER BY week_start
+  result_md: |-
+    | Week | Monday | Orders | Role |
+    |---|---|---:|---|
+    | 2026-W37 | 2026-09-07 | 2,145 | baseline |
+    | 2026-W38 | 2026-09-14 | 2,138 | baseline |
+    | 2026-W39 | 2026-09-21 | 2,159 | baseline |
+    | 2026-W40 | 2026-09-28 | 2,172 | baseline |
+    | 2026-W41 | 2026-10-05 | 2,157 | baseline |
+    | 2026-W42 | 2026-10-12 | 2,168 | baseline |
+    | 2026-W43 | 2026-10-19 | 2,172 | baseline |
+    | 2026-W44 | 2026-10-26 | 2,248 | previous |
+    | 2026-W45 | 2026-11-02 | 2,161 | current |
+  result:
+  - week_start: '2026-09-07'
+    value: 2145
+  - week_start: '2026-09-14'
+    value: 2138
+  - week_start: '2026-09-21'
+    value: 2159
+  - week_start: '2026-09-28'
+    value: 2172
+  - week_start: '2026-10-05'
+    value: 2157
+  - week_start: '2026-10-12'
+    value: 2168
+  - week_start: '2026-10-19'
+    value: 2172
+  - week_start: '2026-10-26'
+    value: 2248
+  - week_start: '2026-11-02'
+    value: 2161
+- name: by_country
+  purpose: Site-wide Orders by country
+  metric: orders
+  dimension: country
+  filters: {}
+  query: |-
+    -- orders by country | scope: {} | 2026-W45 vs 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', o.created_at) AS DATE) AS week_start,
+             u.country AS member,
+             COUNT(CASE WHEN o.status <> 'Cancelled' THEN 1 END) AS value
+      FROM orders o
+        JOIN users u ON u.id = o.user_id
+      WHERE o.created_at >= TIMESTAMP '2026-09-07'
+        AND o.created_at < TIMESTAMP '2026-11-09'
+      GROUP BY ALL
+    ), pm AS (
+      SELECT member,
+             COALESCE(SUM(value) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS comparison_value,
+             COALESCE(SUM(value) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS current_value,
+             COALESCE(SUM(value) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS baseline_8p_mean
+      FROM weekly
+      GROUP BY member
+    )
+    SELECT member,
+           comparison_value,
+           current_value,
+           current_value / NULLIF(comparison_value, 0) - 1 AS change_vs_comparison,
+           baseline_8p_mean,
+           current_value / NULLIF(baseline_8p_mean, 0) - 1 AS change_vs_baseline,
+           current_value - baseline_8p_mean AS delta_vs_baseline,
+           (current_value - baseline_8p_mean) / NULLIF(SUM(current_value - baseline_8p_mean) OVER (), 0) AS contribution_share,
+           (current_value - comparison_value) / NULLIF(SUM(current_value - comparison_value) OVER (), 0) AS contribution_share_wow,
+           current_value / NULLIF(SUM(current_value) OVER (), 0) AS current_share
+    FROM pm
+    ORDER BY ABS(current_value - baseline_8p_mean) DESC
+  result_md: |-
+    | country | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Contribution share (vs mean) |
+    |---|---:|---:|---:|---:|---:|---:|
+    | China | 797 | 728 | -8.7% | 738 | -1.4% | 116.9% |
+    | United States | 496 | 488 | -1.6% | 490 | -0.4% | 19.7% |
+    | Brasil | 322 | 319 | -0.9% | 318 | +0.4% | -14.1% |
+    | Australia | 48 | 46 | -4.2% | 47 | -2.1% | 11.3% |
+    | Germany | 91 | 91 | +0.0% | 90 | +1.0% | -9.9% |
+    | Spain | 88 | 88 | +0.0% | 87 | +0.9% | -8.5% |
+    | Japan | 53 | 53 | +0.0% | 52 | +1.4% | -8.5% |
+    | South Korea | 117 | 115 | -1.7% | 114 | +0.5% | -7.0% |
+    | France | 106 | 103 | -2.8% | 104 | -0.5% | 5.6% |
+    | United Kingdom | 99 | 98 | -1.0% | 98 | +0.5% | -5.6% |
+    | Poland | 7 | 7 | +0.0% | 7 | -3.4% | 2.8% |
+    | Belgium | 24 | 25 | +4.2% | 25 | +1.0% | -2.8% |
+    | **Total** | 2,248 | 2,161 | -3.9% | 2,170 | -0.4% | 100.0% |
+  result:
+  - member: China
+    comparison_value: 797.0
+    current_value: 728.0
+    change_vs_comparison: -0.086575
+    baseline_8p_mean: 738.375
+    change_vs_baseline: -0.014051
+    delta_vs_baseline: -10.375
+    contribution_share: 1.169014
+    contribution_share_wow: 0.793103
+    current_share: 0.336881
+  - member: United States
+    comparison_value: 496.0
+    current_value: 488.0
+    change_vs_comparison: -0.016129
+    baseline_8p_mean: 489.75
+    change_vs_baseline: -0.003573
+    delta_vs_baseline: -1.75
+    contribution_share: 0.197183
+    contribution_share_wow: 0.091954
+    current_share: 0.225821
+  - member: Brasil
+    comparison_value: 322.0
+    current_value: 319.0
+    change_vs_comparison: -0.009317
+    baseline_8p_mean: 317.75
+    change_vs_baseline: 0.003934
+    delta_vs_baseline: 1.25
+    contribution_share: -0.140845
+    contribution_share_wow: 0.034483
+    current_share: 0.147617
+  - member: Australia
+    comparison_value: 48.0
+    current_value: 46.0
+    change_vs_comparison: -0.041667
+    baseline_8p_mean: 47.0
+    change_vs_baseline: -0.021277
+    delta_vs_baseline: -1.0
+    contribution_share: 0.112676
+    contribution_share_wow: 0.022989
+    current_share: 0.021286
+  - member: Germany
+    comparison_value: 91.0
+    current_value: 91.0
+    change_vs_comparison: 0.0
+    baseline_8p_mean: 90.125
+    change_vs_baseline: 0.009709
+    delta_vs_baseline: 0.875
+    contribution_share: -0.098592
+    contribution_share_wow: -0.0
+    current_share: 0.04211
+  - member: Spain
+    comparison_value: 88.0
+    current_value: 88.0
+    change_vs_comparison: 0.0
+    baseline_8p_mean: 87.25
+    change_vs_baseline: 0.008596
+    delta_vs_baseline: 0.75
+    contribution_share: -0.084507
+    contribution_share_wow: -0.0
+    current_share: 0.040722
+  - member: Japan
+    comparison_value: 53.0
+    current_value: 53.0
+    change_vs_comparison: 0.0
+    baseline_8p_mean: 52.25
+    change_vs_baseline: 0.014354
+    delta_vs_baseline: 0.75
+    contribution_share: -0.084507
+    contribution_share_wow: -0.0
+    current_share: 0.024526
+  - member: South Korea
+    comparison_value: 117.0
+    current_value: 115.0
+    change_vs_comparison: -0.017094
+    baseline_8p_mean: 114.375
+    change_vs_baseline: 0.005464
+    delta_vs_baseline: 0.625
+    contribution_share: -0.070423
+    contribution_share_wow: 0.022989
+    current_share: 0.053216
+  - member: France
+    comparison_value: 106.0
+    current_value: 103.0
+    change_vs_comparison: -0.028302
+    baseline_8p_mean: 103.5
+    change_vs_baseline: -0.004831
+    delta_vs_baseline: -0.5
+    contribution_share: 0.056338
+    contribution_share_wow: 0.034483
+    current_share: 0.047663
+  - member: United Kingdom
+    comparison_value: 99.0
+    current_value: 98.0
+    change_vs_comparison: -0.010101
+    baseline_8p_mean: 97.5
+    change_vs_baseline: 0.005128
+    delta_vs_baseline: 0.5
+    contribution_share: -0.056338
+    contribution_share_wow: 0.011494
+    current_share: 0.045349
+  - member: Poland
+    comparison_value: 7.0
+    current_value: 7.0
+    change_vs_comparison: 0.0
+    baseline_8p_mean: 7.25
+    change_vs_baseline: -0.034483
+    delta_vs_baseline: -0.25
+    contribution_share: 0.028169
+    contribution_share_wow: -0.0
+    current_share: 0.003239
+  - member: Belgium
+    comparison_value: 24.0
+    current_value: 25.0
+    change_vs_comparison: 0.041667
+    baseline_8p_mean: 24.75
+    change_vs_baseline: 0.010101
+    delta_vs_baseline: 0.25
+    contribution_share: -0.028169
+    contribution_share_wow: -0.011494
+    current_share: 0.011569
+injections_hidden: []
+validation:
+- check: anomaly flag matches expectation
+  passed: true
+  detail: change_vs_baseline=-0.4% expected_anomaly=False
+- check: distance from 5% threshold >= 1.5pp
+  passed: true
+  detail: margin=4.59pp
+- check: clean base is NOT anomalous for this headline
+  passed: true
+  detail: base change_vs_baseline=-0.4%
+- check: 'claim: headline.change_vs_comparison lt 0.0'
+  passed: true
+  detail: value=-0.0387
+- check: 'claim: by_country[China].contribution_share_wow gt 0.5'
+  passed: true
+  detail: value=0.7931

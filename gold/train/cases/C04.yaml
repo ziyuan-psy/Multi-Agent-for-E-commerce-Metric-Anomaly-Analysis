@@ -1,0 +1,626 @@
+case_id: C04
+snapshot_id: snapshot_04
+split: train
+anomaly_type: category_return_spike
+question: The US return rate looks high this week. What is causing it?
+gold:
+  anomaly_exists: true
+  metric: return_rate
+  metric_label: Return rate
+  scope:
+    country: United States
+  granularity: week
+  current_period: last_week
+  current_period_range: 2026-W45 (2026-11-02 ~ 2026-11-08)
+  comparison_period: previous_week
+  comparison_period_range: 2026-W44 (2026-10-26 ~ 2026-11-01)
+  baseline_period_range: 2026-W37 ~ 2026-W44 (8 weeks)
+  current_period_value: 0.105042
+  comparison_period_value: 0.073611
+  baseline_8p_mean: 0.081703
+  change_vs_comparison: 0.426986
+  change_vs_baseline: 0.285651
+  anomaly_threshold: 0.05
+  direction: up
+  expected_values:
+    previous: 0.073611
+    current: 0.105042
+    baseline_8p_mean: 0.081703
+    tolerance:
+      absolute: 0.005
+    change_tolerance_abs: 0.01
+  root_cause_type: category_return_spike
+  main_driver:
+    dimension: category
+    value: Sweaters
+    metric: return_rate
+    evidence_query: by_category
+    comparison_rate: 0.106383
+    current_rate: 0.454545
+    baseline_rate: 0.093567
+    change_vs_comparison: 3.272727
+    change_vs_baseline: 3.857955
+    rate_effect: 0.022245
+    mix_effect: 2.0e-05
+    effect_share: 0.954316
+    baseline_weight: 0.059968
+    current_weight: 0.061625
+    share: 0.954316
+    effect_type: rate
+    is_top: true
+    explanation: US Sweaters (men's and women's) return rate jumped to about 45%; other US categories are normal.
+  hypothesis_check: null
+  calendar_event: null
+  required_evidence:
+  - US return rate for the current week / previous week / 8-week mean
+  - US return rate by category (Sweaters explains most of the increase)
+  uncertainty:
+    supported: The US return-rate increase is concentrated in Sweaters.
+    unsupported: The Sweaters returns are caused by a fulfilment error in a particular warehouse (not shown by the data).
+expected_output: |-
+  Conclusion: The US return rate is 10.50% this week versus 7.36% last week (+42.7% WoW), +28.6% against its 8-week mean of 8.17%, so it is an anomalous increase. The increase is concentrated in Sweaters: the US Sweaters return rate rose from 9.36% (8-week mean) to 45.45%, explaining 95.4% of the increase.
+
+  Detailed data:
+
+  **United States Return rate overview**
+
+  | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+  |---|---:|---:|---:|---:|---:|:---:|
+  | Return rate (United States) | 7.36% | 10.50% | +42.7% | 8.17% | +28.6% | Yes |
+
+  **United States Return rate by category (current week vs previous week vs 8-week mean)**
+
+  | category | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Denominator share (mean → current) | Rate effect | Mix effect | Contribution share |
+  |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+  | Sweaters | 10.64% | 45.45% | +327.3% | 9.36% | +385.8% | 6.0% → 6.2% | +2.22pp | +0.00pp | 95.4% |
+  | Pants | 10.34% | 0.00% | -100.0% | 13.02% | -100.0% | 3.8% → 3.9% | -0.51pp | +0.01pp | -21.6% |
+  | Tops & Tees | 8.70% | 13.33% | +53.3% | 5.88% | +126.7% | 6.6% → 6.3% | +0.47pp | +0.01pp | 20.4% |
+  | Outerwear & Coats | 11.11% | 2.86% | -74.3% | 10.42% | -72.6% | 5.0% → 4.9% | -0.37pp | -0.00pp | -16.0% |
+  | Underwear | 3.45% | 13.79% | +300.0% | 5.53% | +149.3% | 4.1% → 4.1% | +0.34pp | +0.00pp | 14.4% |
+  | Jeans | 4.08% | 10.64% | +160.6% | 7.12% | +49.3% | 6.9% → 6.6% | +0.23pp | +0.00pp | 10.1% |
+  | Dresses | 4.76% | 0.00% | -100.0% | 7.95% | -100.0% | 3.1% → 2.9% | -0.23pp | +0.00pp | -10.0% |
+  | Blazers & Jackets | 15.38% | 0.00% | -100.0% | 12.87% | -100.0% | 1.8% → 1.8% | -0.23pp | +0.00pp | -9.9% |
+  | Swim | 9.52% | 11.36% | +19.3% | 8.29% | +37.1% | 6.1% → 6.2% | +0.19pp | +0.00pp | 8.1% |
+  | Fashion Hoodies & Sweatshirts | 8.33% | 6.25% | -25.0% | 8.97% | -30.3% | 6.5% → 6.7% | -0.18pp | +0.00pp | -7.7% |
+  | Maternity | 0.00% | 4.76% | N/A | 10.37% | -54.1% | 2.9% → 2.9% | -0.16pp | +0.00pp | -7.0% |
+  | Sleep & Lounge | 6.67% | 8.70% | +30.4% | 6.18% | +40.7% | 6.2% → 6.4% | +0.16pp | -0.00pp | 6.8% |
+  | **Total** |  |  |  |  |  |  | +2.32pp | +0.02pp | 100.0% |
+  | … (14 more rows omitted) | | | | | | | | | |
+sql:
+- name: headline
+  purpose: 'United States Return rate: current week vs previous week vs mean of the last 8 weeks'
+  query: |-
+    -- return_rate | scope: {"country": "United States"} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             COUNT(CASE WHEN oi.status = 'Returned' THEN 1 END) AS num,
+             COUNT(CASE WHEN oi.status <> 'Cancelled' THEN 1 END) AS den
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'United States'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, num / NULLIF(den, 0) AS value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Return rate (United States) | 7.36% | 10.50% | +42.7% | 8.17% | +28.6% | Yes |
+  result:
+    current_value: 0.105042
+    comparison_value: 0.073611
+    baseline_8p_mean: 0.081703
+    baseline_periods: 8
+    change_vs_comparison: 0.426986
+    change_vs_baseline: 0.285651
+    anomaly_exists: true
+- name: headline_trend
+  purpose: Weekly trend over the last 9 weeks
+  query: |-
+    -- weekly trend: return_rate | scope: {"country": "United States"}
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             COUNT(CASE WHEN oi.status = 'Returned' THEN 1 END) AS num,
+             COUNT(CASE WHEN oi.status <> 'Cancelled' THEN 1 END) AS den
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'United States'
+      GROUP BY ALL
+    )
+    SELECT week_start, num / NULLIF(den, 0) AS value
+    FROM weekly
+    ORDER BY week_start
+  result_md: |-
+    | Week | Monday | Return rate | Role |
+    |---|---|---:|---|
+    | 2026-W37 | 2026-09-07 | 8.10% | baseline |
+    | 2026-W38 | 2026-09-14 | 8.91% | baseline |
+    | 2026-W39 | 2026-09-21 | 7.85% | baseline |
+    | 2026-W40 | 2026-09-28 | 9.23% | baseline |
+    | 2026-W41 | 2026-10-05 | 8.11% | baseline |
+    | 2026-W42 | 2026-10-12 | 7.89% | baseline |
+    | 2026-W43 | 2026-10-19 | 7.92% | baseline |
+    | 2026-W44 | 2026-10-26 | 7.36% | previous |
+    | 2026-W45 | 2026-11-02 | 10.50% | current |
+  result:
+  - week_start: '2026-09-07'
+    value: 0.080966
+  - week_start: '2026-09-14'
+    value: 0.089109
+  - week_start: '2026-09-21'
+    value: 0.078459
+  - week_start: '2026-09-28'
+    value: 0.092287
+  - week_start: '2026-10-05'
+    value: 0.081081
+  - week_start: '2026-10-12'
+    value: 0.078947
+  - week_start: '2026-10-19'
+    value: 0.079167
+  - week_start: '2026-10-26'
+    value: 0.073611
+  - week_start: '2026-11-02'
+    value: 0.105042
+- name: by_category
+  purpose: United States Return rate by category
+  metric: return_rate
+  dimension: category
+  filters:
+    country: United States
+  query: |-
+    -- return_rate by category | scope: {"country": "United States"} | 2026-W45 vs 2026-W44 vs mean of 8 prior weeks
+    -- shift-share: total change = sum(rate_effect) + sum(mix_effect)
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             p.category AS member,
+             COUNT(CASE WHEN oi.status = 'Returned' THEN 1 END) AS num,
+             COUNT(CASE WHEN oi.status <> 'Cancelled' THEN 1 END) AS den
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'United States'
+      GROUP BY ALL
+    ), pm AS (
+      SELECT member,
+             COALESCE(SUM(num) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS num_p,
+             COALESCE(SUM(den) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS den_p,
+             COALESCE(SUM(num) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS num_c,
+             COALESCE(SUM(den) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS den_c,
+             COALESCE(SUM(num) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS num_b,
+             COALESCE(SUM(den) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS den_b
+      FROM weekly
+      GROUP BY member
+    ), tot AS (
+      SELECT SUM(num_c) AS n_c, SUM(den_c) AS d_c, SUM(num_b) AS n_b, SUM(den_b) AS d_b FROM pm
+    ), decomp AS (
+      SELECT pm.member,
+             num_p / NULLIF(den_p, 0) AS comparison_rate,
+             num_c / NULLIF(den_c, 0) AS current_rate,
+             num_b / NULLIF(den_b, 0) AS baseline_rate,
+             den_c AS current_denominator,
+             den_b / tot.d_b AS baseline_weight,
+             den_c / tot.d_c AS current_weight,
+             COALESCE((den_c / tot.d_c) * (num_c / NULLIF(den_c, 0) - num_b / NULLIF(den_b, 0)), 0) AS rate_effect,
+             COALESCE((den_c / tot.d_c - den_b / tot.d_b) * (num_b / NULLIF(den_b, 0) - tot.n_b / tot.d_b), 0) AS mix_effect
+      FROM pm, tot
+    )
+    SELECT member,
+           comparison_rate,
+           current_rate,
+           current_rate / NULLIF(comparison_rate, 0) - 1 AS change_vs_comparison,
+           baseline_rate,
+           current_rate / NULLIF(baseline_rate, 0) - 1 AS change_vs_baseline,
+           current_denominator,
+           baseline_weight,
+           current_weight,
+           rate_effect,
+           mix_effect,
+           rate_effect + mix_effect AS total_effect,
+           (rate_effect + mix_effect) / NULLIF(SUM(rate_effect + mix_effect) OVER (), 0) AS effect_share
+    FROM decomp
+    ORDER BY ABS(rate_effect + mix_effect) DESC
+  result_md: |-
+    | category | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Denominator share (mean → current) | Rate effect | Mix effect | Contribution share |
+    |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+    | Sweaters | 10.64% | 45.45% | +327.3% | 9.36% | +385.8% | 6.0% → 6.2% | +2.22pp | +0.00pp | 95.4% |
+    | Pants | 10.34% | 0.00% | -100.0% | 13.02% | -100.0% | 3.8% → 3.9% | -0.51pp | +0.01pp | -21.6% |
+    | Tops & Tees | 8.70% | 13.33% | +53.3% | 5.88% | +126.7% | 6.6% → 6.3% | +0.47pp | +0.01pp | 20.4% |
+    | Outerwear & Coats | 11.11% | 2.86% | -74.3% | 10.42% | -72.6% | 5.0% → 4.9% | -0.37pp | -0.00pp | -16.0% |
+    | Underwear | 3.45% | 13.79% | +300.0% | 5.53% | +149.3% | 4.1% → 4.1% | +0.34pp | +0.00pp | 14.4% |
+    | Jeans | 4.08% | 10.64% | +160.6% | 7.12% | +49.3% | 6.9% → 6.6% | +0.23pp | +0.00pp | 10.1% |
+    | Dresses | 4.76% | 0.00% | -100.0% | 7.95% | -100.0% | 3.1% → 2.9% | -0.23pp | +0.00pp | -10.0% |
+    | Blazers & Jackets | 15.38% | 0.00% | -100.0% | 12.87% | -100.0% | 1.8% → 1.8% | -0.23pp | +0.00pp | -9.9% |
+    | Swim | 9.52% | 11.36% | +19.3% | 8.29% | +37.1% | 6.1% → 6.2% | +0.19pp | +0.00pp | 8.1% |
+    | Fashion Hoodies & Sweatshirts | 8.33% | 6.25% | -25.0% | 8.97% | -30.3% | 6.5% → 6.7% | -0.18pp | +0.00pp | -7.7% |
+    | Maternity | 0.00% | 4.76% | N/A | 10.37% | -54.1% | 2.9% → 2.9% | -0.16pp | +0.00pp | -7.0% |
+    | Sleep & Lounge | 6.67% | 8.70% | +30.4% | 6.18% | +40.7% | 6.2% → 6.4% | +0.16pp | -0.00pp | 6.8% |
+    | **Total** |  |  |  |  |  |  | +2.32pp | +0.02pp | 100.0% |
+    | … (14 more rows omitted) | | | | | | | | | |
+  result:
+  - member: Sweaters
+    comparison_rate: 0.106383
+    current_rate: 0.454545
+    change_vs_comparison: 3.272727
+    baseline_rate: 0.093567
+    change_vs_baseline: 3.857955
+    current_denominator: 44.0
+    baseline_weight: 0.059968
+    current_weight: 0.061625
+    rate_effect: 0.022245
+    mix_effect: 2.0e-05
+    total_effect: 0.022265
+    effect_share: 0.954316
+  - member: Pants
+    comparison_rate: 0.103448
+    current_rate: 0.0
+    change_vs_comparison: -1.0
+    baseline_rate: 0.130233
+    change_vs_baseline: -1.0
+    current_denominator: 28.0
+    baseline_weight: 0.037699
+    current_weight: 0.039216
+    rate_effect: -0.005107
+    mix_effect: 7.4e-05
+    total_effect: -0.005034
+    effect_share: -0.21575
+  - member: Tops & Tees
+    comparison_rate: 0.086957
+    current_rate: 0.133333
+    change_vs_comparison: 0.533333
+    baseline_rate: 0.058824
+    change_vs_baseline: 1.266667
+    current_denominator: 45.0
+    baseline_weight: 0.06558
+    current_weight: 0.063025
+    rate_effect: 0.004696
+    mix_effect: 5.8e-05
+    total_effect: 0.004754
+    effect_share: 0.203786
+  - member: Outerwear & Coats
+    comparison_rate: 0.111111
+    current_rate: 0.028571
+    change_vs_comparison: -0.742857
+    baseline_rate: 0.104167
+    change_vs_baseline: -0.725714
+    current_denominator: 35.0
+    baseline_weight: 0.0505
+    current_weight: 0.04902
+    rate_effect: -0.003706
+    mix_effect: -3.3e-05
+    total_effect: -0.003739
+    effect_share: -0.160256
+  - member: Underwear
+    comparison_rate: 0.034483
+    current_rate: 0.137931
+    change_vs_comparison: 3.0
+    baseline_rate: 0.055319
+    change_vs_baseline: 1.493369
+    current_denominator: 29.0
+    baseline_weight: 0.041206
+    current_weight: 0.040616
+    rate_effect: 0.003355
+    mix_effect: 1.6e-05
+    total_effect: 0.003371
+    effect_share: 0.144486
+  - member: Jeans
+    comparison_rate: 0.040816
+    current_rate: 0.106383
+    change_vs_comparison: 1.606383
+    baseline_rate: 0.071247
+    change_vs_baseline: 0.493161
+    current_denominator: 47.0
+    baseline_weight: 0.068911
+    current_weight: 0.065826
+    rate_effect: 0.002313
+    mix_effect: 3.2e-05
+    total_effect: 0.002345
+    effect_share: 0.100519
+  - member: Dresses
+    comparison_rate: 0.047619
+    current_rate: 0.0
+    change_vs_comparison: -1.0
+    baseline_rate: 0.079545
+    change_vs_baseline: -1.0
+    current_denominator: 21.0
+    baseline_weight: 0.030861
+    current_weight: 0.029412
+    rate_effect: -0.00234
+    mix_effect: 3.0e-06
+    total_effect: -0.002336
+    effect_share: -0.100144
+  - member: Blazers & Jackets
+    comparison_rate: 0.153846
+    current_rate: 0.0
+    change_vs_comparison: -1.0
+    baseline_rate: 0.128713
+    change_vs_baseline: -1.0
+    current_denominator: 13.0
+    baseline_weight: 0.01771
+    current_weight: 0.018207
+    rate_effect: -0.002344
+    mix_effect: 2.3e-05
+    total_effect: -0.00232
+    effect_share: -0.099446
+  - member: Swim
+    comparison_rate: 0.095238
+    current_rate: 0.113636
+    change_vs_comparison: 0.193182
+    baseline_rate: 0.082857
+    change_vs_baseline: 0.371473
+    current_denominator: 44.0
+    baseline_weight: 0.061371
+    current_weight: 0.061625
+    rate_effect: 0.001897
+    mix_effect: 0.0
+    total_effect: 0.001897
+    effect_share: 0.081312
+  - member: Fashion Hoodies & Sweatshirts
+    comparison_rate: 0.083333
+    current_rate: 0.0625
+    change_vs_comparison: -0.25
+    baseline_rate: 0.089674
+    change_vs_baseline: -0.30303
+    current_denominator: 48.0
+    baseline_weight: 0.064527
+    current_weight: 0.067227
+    rate_effect: -0.001827
+    mix_effect: 2.1e-05
+    total_effect: -0.001805
+    effect_share: -0.07738
+  - member: Maternity
+    comparison_rate: 0.0
+    current_rate: 0.047619
+    change_vs_comparison: null
+    baseline_rate: 0.103659
+    change_vs_baseline: -0.540616
+    current_denominator: 21.0
+    baseline_weight: 0.028757
+    current_weight: 0.029412
+    rate_effect: -0.001648
+    mix_effect: 1.4e-05
+    total_effect: -0.001634
+    effect_share: -0.07003
+  - member: Sleep & Lounge
+    comparison_rate: 0.066667
+    current_rate: 0.086957
+    change_vs_comparison: 0.304348
+    baseline_rate: 0.061798
+    change_vs_baseline: 0.407115
+    current_denominator: 46.0
+    baseline_weight: 0.062423
+    current_weight: 0.064426
+    rate_effect: 0.001621
+    mix_effect: -4.0e-05
+    total_effect: 0.001581
+    effect_share: 0.067765
+  - member: Active
+    comparison_rate: 0.027778
+    current_rate: 0.105263
+    change_vs_comparison: 2.789474
+    baseline_rate: 0.075269
+    change_vs_baseline: 0.398496
+    current_denominator: 38.0
+    baseline_weight: 0.048922
+    current_weight: 0.053221
+    rate_effect: 0.001596
+    mix_effect: -2.8e-05
+    total_effect: 0.001569
+    effect_share: 0.067235
+  - member: Intimates
+    comparison_rate: 0.09434
+    current_rate: 0.096154
+    change_vs_comparison: 0.019231
+    baseline_rate: 0.077103
+    change_vs_baseline: 0.247086
+    current_denominator: 52.0
+    baseline_weight: 0.075048
+    current_weight: 0.072829
+    rate_effect: 0.001387
+    mix_effect: 1.0e-05
+    total_effect: 0.001398
+    effect_share: 0.059908
+  - member: Leggings
+    comparison_rate: 0.066667
+    current_rate: 0.0
+    change_vs_comparison: -1.0
+    baseline_rate: 0.066038
+    change_vs_baseline: -1.0
+    current_denominator: 14.0
+    baseline_weight: 0.018587
+    current_weight: 0.019608
+    rate_effect: -0.001295
+    mix_effect: -1.6e-05
+    total_effect: -0.001311
+    effect_share: -0.056186
+  - member: Pants & Capris
+    comparison_rate: 0.230769
+    current_rate: 0.076923
+    change_vs_comparison: -0.666667
+    baseline_rate: 0.142857
+    change_vs_baseline: -0.461538
+    current_denominator: 13.0
+    baseline_weight: 0.019639
+    current_weight: 0.018207
+    rate_effect: -0.0012
+    mix_effect: -8.8e-05
+    total_effect: -0.001288
+    effect_share: -0.055207
+  - member: Jumpsuits & Rompers
+    comparison_rate: 0.0
+    current_rate: 0.333333
+    change_vs_comparison: null
+    baseline_rate: 0.035714
+    change_vs_baseline: 8.333333
+    current_denominator: 3.0
+    baseline_weight: 0.00491
+    current_weight: 0.004202
+    rate_effect: 0.001251
+    mix_effect: 3.3e-05
+    total_effect: 0.001283
+    effect_share: 0.054995
+  - member: Suits & Sport Coats
+    comparison_rate: 0.105263
+    current_rate: 0.05
+    change_vs_comparison: -0.525
+    baseline_rate: 0.094937
+    change_vs_baseline: -0.473333
+    current_denominator: 20.0
+    baseline_weight: 0.027705
+    current_weight: 0.028011
+    rate_effect: -0.001259
+    mix_effect: 4.0e-06
+    total_effect: -0.001255
+    effect_share: -0.053778
+  - member: Clothing Sets
+    comparison_rate: 0.0
+    current_rate: 1.0
+    change_vs_comparison: null
+    baseline_rate: 0.111111
+    change_vs_baseline: 8.0
+    current_denominator: 1.0
+    baseline_weight: 0.001578
+    current_weight: 0.001401
+    rate_effect: 0.001245
+    mix_effect: -5.0e-06
+    total_effect: 0.00124
+    effect_share: 0.053137
+  - member: Socks
+    comparison_rate: 0.08
+    current_rate: 0.090909
+    change_vs_comparison: 0.136364
+    baseline_rate: 0.053476
+    change_vs_baseline: 0.7
+    current_denominator: 22.0
+    baseline_weight: 0.03279
+    current_weight: 0.030812
+    rate_effect: 0.001153
+    mix_effect: 5.6e-05
+    total_effect: 0.001209
+    effect_share: 0.05183
+  - member: Shorts
+    comparison_rate: 0.15
+    current_rate: 0.111111
+    change_vs_comparison: -0.259259
+    baseline_rate: 0.096045
+    change_vs_baseline: 0.156863
+    current_denominator: 45.0
+    baseline_weight: 0.062073
+    current_weight: 0.063025
+    rate_effect: 0.00095
+    mix_effect: 1.4e-05
+    total_effect: 0.000963
+    effect_share: 0.041284
+  - member: Skirts
+    comparison_rate: 0.0
+    current_rate: 0.125
+    change_vs_comparison: null
+    baseline_rate: 0.046154
+    change_vs_baseline: 1.708333
+    current_denominator: 8.0
+    baseline_weight: 0.011398
+    current_weight: 0.011204
+    rate_effect: 0.000883
+    mix_effect: 7.0e-06
+    total_effect: 0.00089
+    effect_share: 0.03816
+  - member: Socks & Hosiery
+    comparison_rate: 0.0
+    current_rate: 0.066667
+    change_vs_comparison: null
+    baseline_rate: 0.097561
+    change_vs_baseline: -0.316667
+    current_denominator: 15.0
+    baseline_weight: 0.021568
+    current_weight: 0.021008
+    rate_effect: -0.000649
+    mix_effect: -9.0e-06
+    total_effect: -0.000658
+    effect_share: -0.028199
+  - member: Plus
+    comparison_rate: 0.0
+    current_rate: 0.058824
+    change_vs_comparison: null
+    baseline_rate: 0.043165
+    change_vs_baseline: 0.362745
+    current_denominator: 17.0
+    baseline_weight: 0.024373
+    current_weight: 0.02381
+    rate_effect: 0.000373
+    mix_effect: 2.2e-05
+    total_effect: 0.000395
+    effect_share: 0.016911
+  - member: Suits
+    comparison_rate: 0.0
+    current_rate: 0.0
+    change_vs_comparison: null
+    baseline_rate: 0.052632
+    change_vs_baseline: -1.0
+    current_denominator: 5.0
+    baseline_weight: 0.006663
+    current_weight: 0.007003
+    rate_effect: -0.000369
+    mix_effect: -1.0e-05
+    total_effect: -0.000378
+    effect_share: -0.016221
+  - member: Accessories
+    comparison_rate: 0.0
+    current_rate: 0.075
+    change_vs_comparison: null
+    baseline_rate: 0.07619
+    change_vs_baseline: -0.015625
+    current_denominator: 40.0
+    baseline_weight: 0.055234
+    current_weight: 0.056022
+    rate_effect: -6.7e-05
+    mix_effect: -4.0e-06
+    total_effect: -7.1e-05
+    effect_share: -0.003045
+injections_hidden:
+- op: return_rate_target
+  week: '2026-11-02'
+  filters:
+    country: United States
+    category: Sweaters
+  target: 0.45
+validation:
+- check: anomaly flag matches expectation
+  passed: true
+  detail: change_vs_baseline=+28.6% expected_anomaly=True
+- check: distance from 5% threshold >= 1.5pp
+  passed: true
+  detail: margin=23.57pp
+- check: clean base is NOT anomalous for this headline
+  passed: true
+  detail: base change_vs_baseline=-2.3%
+- check: expected driver is the top contributor
+  passed: true
+  detail: top=Sweaters
+- check: driver explains >= 50% of the change
+  passed: true
+  detail: share=95.4%

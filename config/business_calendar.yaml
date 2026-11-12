@@ -1,0 +1,45 @@
+# Business calendar — visible to the agent
+as_of_date: 2026-11-09            # snapshot date (Monday); shared by all snapshots
+timezone: UTC
+week_start: monday
+data_window:
+  start: 2026-07-20               # 2026-W30
+  end: 2026-11-08                 # 2026-W45 (inclusive)
+  weeks: 16
+order_cutoff: 2026-11-08T23:59:59 # no orders / sessions after this
+outcomes_observed_through: 2026-11-30
+outcome_note: >
+  The snapshot is "mature": for orders placed up to 2026-11-08, all shipping / delivery / return outcomes
+  are already observed (shipped_at / delivered_at / returned_at may be later than as_of_date). Return rates
+  and shipping times computed by order-week cohort are therefore not affected by right-censoring.
+
+periods:
+  current_period:
+    aliases: [this week, last_week, latest complete week, current week]
+    week: 2026-W45
+    start: 2026-11-02
+    end: 2026-11-08
+  comparison_period:
+    aliases: [last week, previous week, previous_week, week over week]
+    week: 2026-W44
+    start: 2026-10-26
+    end: 2026-11-01
+  baseline:
+    description: 8-period baseline used for anomaly detection (the 8 complete weeks before the current week)
+    start: 2026-09-07
+    end: 2026-11-01
+    weeks: [2026-W37, 2026-W38, 2026-W39, 2026-W40, 2026-W41, 2026-W42, 2026-W43, 2026-W44]
+
+events:
+  - name: China Double-11 pre-sale
+    scope: {country: China}
+    start: 2026-10-26
+    end: 2026-11-01
+    expected_effect: China orders and traffic about +8% (expected; a known calendar effect that should not be reported as an anomaly root cause)
+    note: A week-over-week decline in China in the following week (2026-W45) is normal.
+
+known_patterns:
+  - Site-wide orders grow steadily at about +0.2% per week (the current week naturally sits about +1% above its 8-week mean).
+  - Small countries / small channels (e.g. Poland, Belgium, Organic/Display within a country) have small weekly samples; a single week can move by more than 5%. Use contribution shares, not raw percentage changes, for attribution.
+  - Returns are whole-order returns. Within a single country or category there are only a handful to a few dozen returns per week, so weekly return rates can swing +/-20-60%; the site-wide return rate is stable (within +/-1.5%).
+  - Site-wide and large-country revenue / orders / sessions / conversion rate / shipping time usually stay within +/-2% of the 8-week mean in weeks without events.

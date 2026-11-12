@@ -1,0 +1,447 @@
+case_id: C22
+snapshot_id: snapshot_22
+split: test
+anomaly_type: aov_drop_basket_size
+question: Why did the average order value in the US drop this week?
+gold:
+  anomaly_exists: true
+  metric: aov
+  metric_label: Average order value (AOV)
+  scope:
+    country: United States
+  granularity: week
+  current_period: last_week
+  current_period_range: 2026-W45 (2026-11-02 ~ 2026-11-08)
+  comparison_period: previous_week
+  comparison_period_range: 2026-W44 (2026-10-26 ~ 2026-11-01)
+  baseline_period_range: 2026-W37 ~ 2026-W44 (8 weeks)
+  current_period_value: 69.194693
+  comparison_period_value: 85.071452
+  baseline_8p_mean: 84.981518
+  change_vs_comparison: -0.186629
+  change_vs_baseline: -0.185768
+  anomaly_threshold: 0.05
+  direction: down
+  expected_values:
+    previous: 85.071452
+    current: 69.194693
+    baseline_8p_mean: 84.981518
+    tolerance:
+      relative: 0.01
+    change_tolerance_abs: 0.01
+  root_cause_type: aov_drop_basket_size
+  main_driver:
+    type: decomposition
+    dimension: revenue_decomposition
+    value: units_per_order
+    identity: revenue = orders x units_per_order x avg_unit_price  (aov = units_per_order x avg_unit_price)
+    components:
+      units_per_order:
+        current_value: 1.182377
+        baseline_8p_mean: 1.455546
+        comparison_value: 1.451613
+        change_vs_baseline: -0.187674
+        log_change_vs_baseline: -0.207854
+      avg_unit_price:
+        current_value: 58.521681
+        baseline_8p_mean: 58.386966
+        comparison_value: 58.604778
+        change_vs_baseline: 0.002307
+        log_change_vs_baseline: 0.002305
+    top_component: units_per_order
+    is_top: true
+    explanation: US units per order fell while the average unit price stayed flat.
+  hypothesis_check: null
+  calendar_event: null
+  required_evidence:
+  - US AOV for the current week / previous week / 8-week mean
+  - AOV decomposition into units per order vs average unit price
+  - Order distribution by items per order
+  uncertainty:
+    supported: The US AOV decline comes from smaller baskets, not lower prices.
+    unsupported: A change in the recommendation widget caused smaller baskets (not observable).
+expected_output: |-
+  Conclusion: US AOV is $69.19 this week versus $85.07 last week, -18.6% against the 8-week mean of $84.98, which is an anomalous decline. Prices are not the cause: the average unit price is +0.2% vs its mean. Units per order fell from 1.46 to 1.18 (-18.8%) as multi-item orders turned into single-item orders, while the number of orders is stable (-0.4%).
+
+  Detailed data:
+
+  **United States Average order value (AOV) overview**
+
+  | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+  |---|---:|---:|---:|---:|---:|:---:|
+  | Average order value (AOV) (United States) | $85.07 | $69.19 | -18.7% | $84.98 | -18.6% | Yes |
+
+  **United States aov decomposition (revenue = orders × units per order × average unit price)**
+
+  | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean |
+  |---|---:|---:|---:|---:|---:|
+  | Average order value (AOV) | $85.07 | $69.19 | -18.7% | $84.98 | -18.6% |
+  | Units per order | 1.45 | 1.18 | -18.5% | 1.46 | -18.8% |
+  | Average unit price | $58.60 | $58.52 | -0.1% | $58.39 | +0.2% |
+
+  **United States Orders by items per order (current week vs previous week vs 8-week mean)**
+
+  | items per order | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Share (mean → current) |
+  |---|---:|---:|---:|---:|---:|---:|
+  | 1 | 346 | 430 | +24.3% | 342 | +25.7% | 69.8% → 88.1% |
+  | 2 | 100 | 39 | -61.0% | 98 | -60.2% | 20.0% → 8.0% |
+  | 3 | 26 | 7 | -73.1% | 24 | -71.3% | 5.0% → 1.4% |
+  | 4 | 24 | 12 | -50.0% | 26 | -52.9% | 5.2% → 2.5% |
+  | **Total** | 496 | 488 | -1.6% | 490 | -0.4% | 100.0% |
+sql:
+- name: headline
+  purpose: 'United States Average order value (AOV): current week vs previous week vs mean of the last 8 weeks'
+  query: |-
+    -- aov | scope: {"country": "United States"} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS num,
+             COUNT(DISTINCT CASE WHEN oi.status <> 'Cancelled' THEN oi.order_id END) AS den
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'United States'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, num / NULLIF(den, 0) AS value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Average order value (AOV) (United States) | $85.07 | $69.19 | -18.7% | $84.98 | -18.6% | Yes |
+  result:
+    current_value: 69.194693
+    comparison_value: 85.071452
+    baseline_8p_mean: 84.981518
+    baseline_periods: 8
+    change_vs_comparison: -0.186629
+    change_vs_baseline: -0.185768
+    anomaly_exists: true
+- name: headline_trend
+  purpose: Weekly trend over the last 9 weeks
+  query: |-
+    -- weekly trend: aov | scope: {"country": "United States"}
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS num,
+             COUNT(DISTINCT CASE WHEN oi.status <> 'Cancelled' THEN oi.order_id END) AS den
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'United States'
+      GROUP BY ALL
+    )
+    SELECT week_start, num / NULLIF(den, 0) AS value
+    FROM weekly
+    ORDER BY week_start
+  result_md: |-
+    | Week | Monday | Average order value (AOV) | Role |
+    |---|---|---:|---|
+    | 2026-W37 | 2026-09-07 | $84.96 | baseline |
+    | 2026-W38 | 2026-09-14 | $84.95 | baseline |
+    | 2026-W39 | 2026-09-21 | $85.06 | baseline |
+    | 2026-W40 | 2026-09-28 | $84.99 | baseline |
+    | 2026-W41 | 2026-10-05 | $85.03 | baseline |
+    | 2026-W42 | 2026-10-12 | $84.79 | baseline |
+    | 2026-W43 | 2026-10-19 | $85.00 | baseline |
+    | 2026-W44 | 2026-10-26 | $85.07 | previous |
+    | 2026-W45 | 2026-11-02 | $69.19 | current |
+  result:
+  - week_start: '2026-09-07'
+    value: 84.961006
+  - week_start: '2026-09-14'
+    value: 84.954415
+  - week_start: '2026-09-21'
+    value: 85.060722
+  - week_start: '2026-09-28'
+    value: 84.986141
+  - week_start: '2026-10-05'
+    value: 85.026384
+  - week_start: '2026-10-12'
+    value: 84.793727
+  - week_start: '2026-10-19'
+    value: 84.998296
+  - week_start: '2026-10-26'
+    value: 85.071452
+  - week_start: '2026-11-02'
+    value: 69.194693
+- name: orders_series
+  purpose: 'United States Orders: current week vs previous week vs mean of the last 8 weeks'
+  metric: orders
+  dimension: null
+  filters:
+    country: United States
+  query: |-
+    -- orders | scope: {"country": "United States"} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', o.created_at) AS DATE) AS week_start,
+             COUNT(CASE WHEN o.status <> 'Cancelled' THEN 1 END) AS value
+      FROM orders o
+        JOIN users u ON u.id = o.user_id
+      WHERE o.created_at >= TIMESTAMP '2026-09-07'
+        AND o.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'United States'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Orders (United States) | 496 | 488 | -1.6% | 490 | -0.4% | No |
+  result:
+    current_value: 488
+    comparison_value: 496
+    baseline_8p_mean: 489.75
+    baseline_periods: 8
+    change_vs_comparison: -0.016129
+    change_vs_baseline: -0.003573
+    anomaly_exists: false
+- name: upo_series
+  purpose: 'United States Units per order: current week vs previous week vs mean of the last 8 weeks'
+  metric: units_per_order
+  dimension: null
+  filters:
+    country: United States
+  query: |-
+    -- units_per_order | scope: {"country": "United States"} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             COUNT(CASE WHEN oi.status <> 'Cancelled' THEN 1 END) AS num,
+             COUNT(DISTINCT CASE WHEN oi.status <> 'Cancelled' THEN oi.order_id END) AS den
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'United States'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, num / NULLIF(den, 0) AS value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Units per order (United States) | 1.45 | 1.18 | -18.5% | 1.46 | -18.8% | Yes |
+  result:
+    current_value: 1.182377
+    comparison_value: 1.451613
+    baseline_8p_mean: 1.455546
+    baseline_periods: 8
+    change_vs_comparison: -0.185474
+    change_vs_baseline: -0.187674
+    anomaly_exists: true
+- name: aup_series
+  purpose: 'United States Average unit price: current week vs previous week vs mean of the last 8 weeks'
+  metric: avg_unit_price
+  dimension: null
+  filters:
+    country: United States
+  query: |-
+    -- avg_unit_price | scope: {"country": "United States"} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS num,
+             COUNT(CASE WHEN oi.status <> 'Cancelled' THEN 1 END) AS den
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'United States'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, num / NULLIF(den, 0) AS value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Average unit price (United States) | $58.60 | $58.52 | -0.1% | $58.39 | +0.2% | No |
+  result:
+    current_value: 58.521681
+    comparison_value: 58.604778
+    baseline_8p_mean: 58.386966
+    baseline_periods: 8
+    change_vs_comparison: -0.001418
+    change_vs_baseline: 0.002307
+    anomaly_exists: false
+- name: orders_by_basket
+  purpose: United States Orders by items per order
+  metric: orders
+  dimension: num_of_item
+  filters:
+    country: United States
+  query: |-
+    -- orders by num_of_item | scope: {"country": "United States"} | 2026-W45 vs 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', o.created_at) AS DATE) AS week_start,
+             CAST(o.num_of_item AS VARCHAR) AS member,
+             COUNT(CASE WHEN o.status <> 'Cancelled' THEN 1 END) AS value
+      FROM orders o
+        JOIN users u ON u.id = o.user_id
+      WHERE o.created_at >= TIMESTAMP '2026-09-07'
+        AND o.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'United States'
+      GROUP BY ALL
+    ), pm AS (
+      SELECT member,
+             COALESCE(SUM(value) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS comparison_value,
+             COALESCE(SUM(value) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS current_value,
+             COALESCE(SUM(value) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS baseline_8p_mean
+      FROM weekly
+      GROUP BY member
+    )
+    SELECT member,
+           comparison_value,
+           current_value,
+           current_value / NULLIF(comparison_value, 0) - 1 AS change_vs_comparison,
+           baseline_8p_mean,
+           current_value / NULLIF(baseline_8p_mean, 0) - 1 AS change_vs_baseline,
+           current_value - baseline_8p_mean AS delta_vs_baseline,
+           (current_value - baseline_8p_mean) / NULLIF(SUM(current_value - baseline_8p_mean) OVER (), 0) AS contribution_share,
+           (current_value - comparison_value) / NULLIF(SUM(current_value - comparison_value) OVER (), 0) AS contribution_share_wow,
+           current_value / NULLIF(SUM(current_value) OVER (), 0) AS current_share
+    FROM pm
+    ORDER BY ABS(current_value - baseline_8p_mean) DESC
+  result_md: |-
+    | items per order | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Share (mean → current) |
+    |---|---:|---:|---:|---:|---:|---:|
+    | 1 | 346 | 430 | +24.3% | 342 | +25.7% | 69.8% → 88.1% |
+    | 2 | 100 | 39 | -61.0% | 98 | -60.2% | 20.0% → 8.0% |
+    | 3 | 26 | 7 | -73.1% | 24 | -71.3% | 5.0% → 1.4% |
+    | 4 | 24 | 12 | -50.0% | 26 | -52.9% | 5.2% → 2.5% |
+    | **Total** | 496 | 488 | -1.6% | 490 | -0.4% | 100.0% |
+  result:
+  - member: '1'
+    comparison_value: 346.0
+    current_value: 430.0
+    change_vs_comparison: 0.242775
+    baseline_8p_mean: 342.0
+    change_vs_baseline: 0.25731
+    delta_vs_baseline: 88.0
+    contribution_share: -50.285714
+    contribution_share_wow: -10.5
+    current_share: 0.881148
+  - member: '2'
+    comparison_value: 100.0
+    current_value: 39.0
+    change_vs_comparison: -0.61
+    baseline_8p_mean: 97.875
+    change_vs_baseline: -0.601533
+    delta_vs_baseline: -58.875
+    contribution_share: 33.642857
+    contribution_share_wow: 7.625
+    current_share: 0.079918
+  - member: '3'
+    comparison_value: 26.0
+    current_value: 7.0
+    change_vs_comparison: -0.730769
+    baseline_8p_mean: 24.375
+    change_vs_baseline: -0.712821
+    delta_vs_baseline: -17.375
+    contribution_share: 9.928571
+    contribution_share_wow: 2.375
+    current_share: 0.014344
+  - member: '4'
+    comparison_value: 24.0
+    current_value: 12.0
+    change_vs_comparison: -0.5
+    baseline_8p_mean: 25.5
+    change_vs_baseline: -0.529412
+    delta_vs_baseline: -13.5
+    contribution_share: 7.714286
+    contribution_share_wow: 1.5
+    current_share: 0.02459
+injections_hidden:
+- op: basket_size_change
+  week: '2026-11-02'
+  filters:
+    country: United States
+  share: 0.6
+validation:
+- check: anomaly flag matches expectation
+  passed: true
+  detail: change_vs_baseline=-18.6% expected_anomaly=True
+- check: distance from 5% threshold >= 1.5pp
+  passed: true
+  detail: margin=13.58pp
+- check: clean base is NOT anomalous for this headline
+  passed: true
+  detail: base change_vs_baseline=+0.2%
+- check: expected driver is the top contributor
+  passed: true
+  detail: top=units_per_order
+- check: 'claim: aup_series.change_vs_baseline abs_lt 0.03'
+  passed: true
+  detail: value=0.0023
+- check: 'claim: orders_series.change_vs_baseline abs_lt 0.03'
+  passed: true
+  detail: value=-0.0036

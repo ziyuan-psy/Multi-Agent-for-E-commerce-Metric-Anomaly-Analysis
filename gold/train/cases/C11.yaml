@@ -1,0 +1,561 @@
+case_id: C11
+snapshot_id: snapshot_11
+split: train
+anomaly_type: channel_traffic_drop
+question: Why did US revenue drop sharply compared with last week?
+gold:
+  anomaly_exists: true
+  metric: revenue
+  metric_label: Revenue (GMV)
+  scope:
+    country: United States
+  granularity: week
+  current_period: last_week
+  current_period_range: 2026-W45 (2026-11-02 ~ 2026-11-08)
+  comparison_period: previous_week
+  comparison_period_range: 2026-W44 (2026-10-26 ~ 2026-11-01)
+  baseline_period_range: 2026-W37 ~ 2026-W44 (8 weeks)
+  current_period_value: 31027.98
+  comparison_period_value: 42195.44
+  baseline_8p_mean: 41619.68625
+  change_vs_comparison: -0.26466
+  change_vs_baseline: -0.254488
+  anomaly_threshold: 0.05
+  direction: down
+  expected_values:
+    previous: 42195.44
+    current: 31027.98
+    baseline_8p_mean: 41619.68625
+    tolerance:
+      relative: 0.01
+    change_tolerance_abs: 0.01
+  root_cause_type: channel_traffic_drop
+  main_driver:
+    dimension: traffic_source
+    value: Search
+    metric: revenue
+    evidence_query: by_channel
+    comparison_value: 25366.09
+    current_value: 14363.9
+    baseline_8p_mean: 24999.4775
+    change_vs_comparison: -0.433736
+    change_vs_baseline: -0.425432
+    contribution_share: 1.004142
+    contribution_share_wow: 0.985201
+    share: 1.004142
+    is_top: true
+    explanation: US Google search (Search / Adwords) traffic fell about 40%; that channel's conversion is unchanged.
+  hypothesis_check: null
+  calendar_event: null
+  required_evidence:
+  - US revenue for the current week / previous week / 8-week mean
+  - US revenue by channel and contribution shares
+  - US sessions and conversion by session source (traffic down, conversion unchanged)
+  uncertainty:
+    supported: The US revenue decline comes mainly from lower Google search traffic.
+    unsupported: Google ad budget cuts or bidding changes caused it (no campaign data).
+expected_output: |-
+  Conclusion: US revenue this week is $31,028 versus $42,195 last week (-26.5% WoW) and -25.4% against the 8-week mean, which is an anomalous decline. It comes mainly from the Google search channel (users.traffic_source = 'Search', 'Adwords' in events): its revenue is -43.4% WoW and accounts for 100.4% of the decline. Adwords sessions are -41.2% WoW while that channel's conversion is flat (8-week mean 30.00% → 30.12% this week), so this is a search traffic drop rather than a conversion or basket-value problem.
+
+  Detailed data:
+
+  **United States Revenue (GMV) overview**
+
+  | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+  |---|---:|---:|---:|---:|---:|:---:|
+  | Revenue (GMV) (United States) | $42,195 | $31,028 | -26.5% | $41,620 | -25.4% | Yes |
+
+  **United States Revenue (GMV) by acquisition channel (users.traffic_source) (current week vs previous week vs 8-week mean)**
+
+  | acquisition channel (users.traffic_source) | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Contribution share (vs mean) |
+  |---|---:|---:|---:|---:|---:|---:|
+  | Search | $25,366 | $14,364 | -43.4% | $24,999 | -42.5% | 100.4% |
+  | Email | $3,718 | $3,830 | +3.0% | $3,733 | +2.6% | -0.9% |
+  | Facebook | $4,628 | $4,493 | -2.9% | $4,566 | -1.6% | 0.7% |
+  | Display | $2,129 | $2,123 | -0.3% | $2,102 | +1.0% | -0.2% |
+  | Organic | $6,355 | $6,219 | -2.1% | $6,218 | +0.0% | -0.0% |
+  | **Total** | $42,195 | $31,028 | -26.5% | $41,620 | -25.4% | 100.0% |
+
+  **United States Sessions (traffic) by session source (events.traffic_source) (current week vs previous week vs 8-week mean)**
+
+  | session source (events.traffic_source) | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Contribution share (vs mean) |
+  |---|---:|---:|---:|---:|---:|---:|
+  | Adwords | 1,130 | 664 | -41.2% | 1,114 | -40.4% | 99.5% |
+  | Organic | 240 | 234 | -2.5% | 238 | -1.7% | 0.9% |
+  | YouTube | 233 | 233 | +0.0% | 231 | +0.9% | -0.4% |
+  | Email | 127 | 125 | -1.6% | 125 | -0.2% | 0.1% |
+  | Facebook | 248 | 244 | -1.6% | 244 | +0.0% | -0.0% |
+  | **Total** | 1,978 | 1,500 | -24.2% | 1,952 | -23.2% | 100.0% |
+sql:
+- name: headline
+  purpose: 'United States Revenue (GMV): current week vs previous week vs mean of the last 8 weeks'
+  query: |-
+    -- revenue | scope: {"country": "United States"} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS value
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'United States'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Revenue (GMV) (United States) | $42,195 | $31,028 | -26.5% | $41,620 | -25.4% | Yes |
+  result:
+    current_value: 31027.98
+    comparison_value: 42195.44
+    baseline_8p_mean: 41619.68625
+    baseline_periods: 8
+    change_vs_comparison: -0.26466
+    change_vs_baseline: -0.254488
+    anomaly_exists: true
+- name: headline_trend
+  purpose: Weekly trend over the last 9 weeks
+  query: |-
+    -- weekly trend: revenue | scope: {"country": "United States"}
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS value
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'United States'
+      GROUP BY ALL
+    )
+    SELECT week_start, value
+    FROM weekly
+    ORDER BY week_start
+  result_md: |-
+    | Week | Monday | Revenue (GMV) | Role |
+    |---|---|---:|---|
+    | 2026-W37 | 2026-09-07 | $41,376 | baseline |
+    | 2026-W38 | 2026-09-14 | $41,373 | baseline |
+    | 2026-W39 | 2026-09-21 | $41,254 | baseline |
+    | 2026-W40 | 2026-09-28 | $42,068 | baseline |
+    | 2026-W41 | 2026-10-05 | $41,153 | baseline |
+    | 2026-W42 | 2026-10-12 | $41,634 | baseline |
+    | 2026-W43 | 2026-10-19 | $41,904 | baseline |
+    | 2026-W44 | 2026-10-26 | $42,195 | previous |
+    | 2026-W45 | 2026-11-02 | $31,028 | current |
+  result:
+  - week_start: '2026-09-07'
+    value: 41376.01
+  - week_start: '2026-09-14'
+    value: 41372.8
+  - week_start: '2026-09-21'
+    value: 41254.45
+  - week_start: '2026-09-28'
+    value: 42068.14
+  - week_start: '2026-10-05'
+    value: 41152.77
+  - week_start: '2026-10-12'
+    value: 41633.72
+  - week_start: '2026-10-19'
+    value: 41904.16
+  - week_start: '2026-10-26'
+    value: 42195.44
+  - week_start: '2026-11-02'
+    value: 31027.98
+- name: by_channel
+  purpose: United States Revenue (GMV) by acquisition channel (users.traffic_source)
+  metric: revenue
+  dimension: traffic_source
+  filters:
+    country: United States
+  query: |-
+    -- revenue by traffic_source | scope: {"country": "United States"} | 2026-W45 vs 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             u.traffic_source AS member,
+             SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS value
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'United States'
+      GROUP BY ALL
+    ), pm AS (
+      SELECT member,
+             COALESCE(SUM(value) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS comparison_value,
+             COALESCE(SUM(value) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS current_value,
+             COALESCE(SUM(value) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS baseline_8p_mean
+      FROM weekly
+      GROUP BY member
+    )
+    SELECT member,
+           comparison_value,
+           current_value,
+           current_value / NULLIF(comparison_value, 0) - 1 AS change_vs_comparison,
+           baseline_8p_mean,
+           current_value / NULLIF(baseline_8p_mean, 0) - 1 AS change_vs_baseline,
+           current_value - baseline_8p_mean AS delta_vs_baseline,
+           (current_value - baseline_8p_mean) / NULLIF(SUM(current_value - baseline_8p_mean) OVER (), 0) AS contribution_share,
+           (current_value - comparison_value) / NULLIF(SUM(current_value - comparison_value) OVER (), 0) AS contribution_share_wow,
+           current_value / NULLIF(SUM(current_value) OVER (), 0) AS current_share
+    FROM pm
+    ORDER BY ABS(current_value - baseline_8p_mean) DESC
+  result_md: |-
+    | acquisition channel (users.traffic_source) | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Contribution share (vs mean) |
+    |---|---:|---:|---:|---:|---:|---:|
+    | Search | $25,366 | $14,364 | -43.4% | $24,999 | -42.5% | 100.4% |
+    | Email | $3,718 | $3,830 | +3.0% | $3,733 | +2.6% | -0.9% |
+    | Facebook | $4,628 | $4,493 | -2.9% | $4,566 | -1.6% | 0.7% |
+    | Display | $2,129 | $2,123 | -0.3% | $2,102 | +1.0% | -0.2% |
+    | Organic | $6,355 | $6,219 | -2.1% | $6,218 | +0.0% | -0.0% |
+    | **Total** | $42,195 | $31,028 | -26.5% | $41,620 | -25.4% | 100.0% |
+  result:
+  - member: Search
+    comparison_value: 25366.09
+    current_value: 14363.9
+    change_vs_comparison: -0.433736
+    baseline_8p_mean: 24999.4775
+    change_vs_baseline: -0.425432
+    delta_vs_baseline: -10635.5775
+    contribution_share: 1.004142
+    contribution_share_wow: 0.985201
+    current_share: 0.462934
+  - member: Email
+    comparison_value: 3717.64
+    current_value: 3829.53
+    change_vs_comparison: 0.030097
+    baseline_8p_mean: 3733.4225
+    change_vs_baseline: 0.025742
+    delta_vs_baseline: 96.1075
+    contribution_share: -0.009074
+    contribution_share_wow: -0.010019
+    current_share: 0.123422
+  - member: Facebook
+    comparison_value: 4627.74
+    current_value: 4492.61
+    change_vs_comparison: -0.0292
+    baseline_8p_mean: 4566.48625
+    change_vs_baseline: -0.016178
+    delta_vs_baseline: -73.87625
+    contribution_share: 0.006975
+    contribution_share_wow: 0.0121
+    current_share: 0.144792
+  - member: Display
+    comparison_value: 2129.19
+    current_value: 2122.95
+    change_vs_comparison: -0.002931
+    baseline_8p_mean: 2102.07375
+    change_vs_baseline: 0.009931
+    delta_vs_baseline: 20.87625
+    contribution_share: -0.001971
+    contribution_share_wow: 0.000559
+    current_share: 0.068421
+  - member: Organic
+    comparison_value: 6354.78
+    current_value: 6218.99
+    change_vs_comparison: -0.021368
+    baseline_8p_mean: 6218.22625
+    change_vs_baseline: 0.000123
+    delta_vs_baseline: 0.76375
+    contribution_share: -7.2e-05
+    contribution_share_wow: 0.012159
+    current_share: 0.200432
+- name: sessions_by_source
+  purpose: United States Sessions (traffic) by session source (events.traffic_source)
+  metric: sessions
+  dimension: session_source
+  filters:
+    country: United States
+  query: |-
+    -- sessions by session_source | scope: {"country": "United States"} | 2026-W45 vs 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', s.session_start) AS DATE) AS week_start,
+             s.session_source AS member,
+             COUNT(*) AS value
+      FROM (SELECT session_id,
+              MIN(created_at) AS session_start,
+              ANY_VALUE(user_id) AS user_id,
+              ANY_VALUE(browser) AS browser,
+              ANY_VALUE(traffic_source) AS session_source,
+              MAX(CASE WHEN event_type = 'cart' THEN 1 ELSE 0 END) AS has_cart,
+              MAX(CASE WHEN event_type = 'purchase' THEN 1 ELSE 0 END) AS has_purchase
+         FROM events
+        GROUP BY session_id) s
+        LEFT JOIN users u ON u.id = s.user_id
+      WHERE s.session_start >= TIMESTAMP '2026-09-07'
+        AND s.session_start < TIMESTAMP '2026-11-09'
+        AND u.country = 'United States'
+      GROUP BY ALL
+    ), pm AS (
+      SELECT member,
+             COALESCE(SUM(value) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS comparison_value,
+             COALESCE(SUM(value) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS current_value,
+             COALESCE(SUM(value) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS baseline_8p_mean
+      FROM weekly
+      GROUP BY member
+    )
+    SELECT member,
+           comparison_value,
+           current_value,
+           current_value / NULLIF(comparison_value, 0) - 1 AS change_vs_comparison,
+           baseline_8p_mean,
+           current_value / NULLIF(baseline_8p_mean, 0) - 1 AS change_vs_baseline,
+           current_value - baseline_8p_mean AS delta_vs_baseline,
+           (current_value - baseline_8p_mean) / NULLIF(SUM(current_value - baseline_8p_mean) OVER (), 0) AS contribution_share,
+           (current_value - comparison_value) / NULLIF(SUM(current_value - comparison_value) OVER (), 0) AS contribution_share_wow,
+           current_value / NULLIF(SUM(current_value) OVER (), 0) AS current_share
+    FROM pm
+    ORDER BY ABS(current_value - baseline_8p_mean) DESC
+  result_md: |-
+    | session source (events.traffic_source) | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Contribution share (vs mean) |
+    |---|---:|---:|---:|---:|---:|---:|
+    | Adwords | 1,130 | 664 | -41.2% | 1,114 | -40.4% | 99.5% |
+    | Organic | 240 | 234 | -2.5% | 238 | -1.7% | 0.9% |
+    | YouTube | 233 | 233 | +0.0% | 231 | +0.9% | -0.4% |
+    | Email | 127 | 125 | -1.6% | 125 | -0.2% | 0.1% |
+    | Facebook | 248 | 244 | -1.6% | 244 | +0.0% | -0.0% |
+    | **Total** | 1,978 | 1,500 | -24.2% | 1,952 | -23.2% | 100.0% |
+  result:
+  - member: Adwords
+    comparison_value: 1130.0
+    current_value: 664.0
+    change_vs_comparison: -0.412389
+    baseline_8p_mean: 1113.5
+    change_vs_baseline: -0.403682
+    delta_vs_baseline: -449.5
+    contribution_share: 0.994744
+    contribution_share_wow: 0.974895
+    current_share: 0.442667
+  - member: Organic
+    comparison_value: 240.0
+    current_value: 234.0
+    change_vs_comparison: -0.025
+    baseline_8p_mean: 238.125
+    change_vs_baseline: -0.017323
+    delta_vs_baseline: -4.125
+    contribution_share: 0.009129
+    contribution_share_wow: 0.012552
+    current_share: 0.156
+  - member: YouTube
+    comparison_value: 233.0
+    current_value: 233.0
+    change_vs_comparison: 0.0
+    baseline_8p_mean: 231.0
+    change_vs_baseline: 0.008658
+    delta_vs_baseline: 2.0
+    contribution_share: -0.004426
+    contribution_share_wow: -0.0
+    current_share: 0.155333
+  - member: Email
+    comparison_value: 127.0
+    current_value: 125.0
+    change_vs_comparison: -0.015748
+    baseline_8p_mean: 125.25
+    change_vs_baseline: -0.001996
+    delta_vs_baseline: -0.25
+    contribution_share: 0.000553
+    contribution_share_wow: 0.004184
+    current_share: 0.083333
+  - member: Facebook
+    comparison_value: 248.0
+    current_value: 244.0
+    change_vs_comparison: -0.016129
+    baseline_8p_mean: 244.0
+    change_vs_baseline: 0.0
+    delta_vs_baseline: 0.0
+    contribution_share: -0.0
+    contribution_share_wow: 0.008368
+    current_share: 0.162667
+- name: cvr_by_source
+  purpose: United States Session conversion rate by session source (events.traffic_source)
+  metric: conversion_rate
+  dimension: session_source
+  filters:
+    country: United States
+  query: |-
+    -- conversion_rate by session_source | scope: {"country": "United States"} | 2026-W45 vs 2026-W44 vs mean of 8 prior weeks
+    -- shift-share: total change = sum(rate_effect) + sum(mix_effect)
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', s.session_start) AS DATE) AS week_start,
+             s.session_source AS member,
+             SUM(s.has_purchase) AS num,
+             COUNT(*) AS den
+      FROM (SELECT session_id,
+              MIN(created_at) AS session_start,
+              ANY_VALUE(user_id) AS user_id,
+              ANY_VALUE(browser) AS browser,
+              ANY_VALUE(traffic_source) AS session_source,
+              MAX(CASE WHEN event_type = 'cart' THEN 1 ELSE 0 END) AS has_cart,
+              MAX(CASE WHEN event_type = 'purchase' THEN 1 ELSE 0 END) AS has_purchase
+         FROM events
+        GROUP BY session_id) s
+        LEFT JOIN users u ON u.id = s.user_id
+      WHERE s.session_start >= TIMESTAMP '2026-09-07'
+        AND s.session_start < TIMESTAMP '2026-11-09'
+        AND u.country = 'United States'
+      GROUP BY ALL
+    ), pm AS (
+      SELECT member,
+             COALESCE(SUM(num) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS num_p,
+             COALESCE(SUM(den) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS den_p,
+             COALESCE(SUM(num) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS num_c,
+             COALESCE(SUM(den) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS den_c,
+             COALESCE(SUM(num) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS num_b,
+             COALESCE(SUM(den) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS den_b
+      FROM weekly
+      GROUP BY member
+    ), tot AS (
+      SELECT SUM(num_c) AS n_c, SUM(den_c) AS d_c, SUM(num_b) AS n_b, SUM(den_b) AS d_b FROM pm
+    ), decomp AS (
+      SELECT pm.member,
+             num_p / NULLIF(den_p, 0) AS comparison_rate,
+             num_c / NULLIF(den_c, 0) AS current_rate,
+             num_b / NULLIF(den_b, 0) AS baseline_rate,
+             den_c AS current_denominator,
+             den_b / tot.d_b AS baseline_weight,
+             den_c / tot.d_c AS current_weight,
+             COALESCE((den_c / tot.d_c) * (num_c / NULLIF(den_c, 0) - num_b / NULLIF(den_b, 0)), 0) AS rate_effect,
+             COALESCE((den_c / tot.d_c - den_b / tot.d_b) * (num_b / NULLIF(den_b, 0) - tot.n_b / tot.d_b), 0) AS mix_effect
+      FROM pm, tot
+    )
+    SELECT member,
+           comparison_rate,
+           current_rate,
+           current_rate / NULLIF(comparison_rate, 0) - 1 AS change_vs_comparison,
+           baseline_rate,
+           current_rate / NULLIF(baseline_rate, 0) - 1 AS change_vs_baseline,
+           current_denominator,
+           baseline_weight,
+           current_weight,
+           rate_effect,
+           mix_effect,
+           rate_effect + mix_effect AS total_effect,
+           (rate_effect + mix_effect) / NULLIF(SUM(rate_effect + mix_effect) OVER (), 0) AS effect_share
+    FROM decomp
+    ORDER BY ABS(rate_effect + mix_effect) DESC
+  result_md: |-
+    | session source (events.traffic_source) | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Denominator share (mean → current) | Rate effect | Mix effect | Contribution share |
+    |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+    | YouTube | 12.02% | 12.02% | +0.0% | 12.01% | +0.0% | 11.8% → 15.5% | +0.00pp | -0.61pp | 141.1% |
+    | Organic | 35.00% | 35.04% | +0.1% | 35.01% | +0.1% | 12.2% → 15.6% | +0.00pp | +0.22pp | -52.4% |
+    | Email | 40.16% | 40.00% | -0.4% | 40.02% | -0.0% | 6.4% → 8.3% | -0.00pp | +0.22pp | -50.8% |
+    | Adwords | 30.00% | 30.12% | +0.4% | 30.00% | +0.4% | 57.0% → 44.3% | +0.06pp | -0.19pp | 31.5% |
+    | Facebook | 25.00% | 25.00% | +0.0% | 25.00% | +0.0% | 12.5% → 16.3% | +0.00pp | -0.13pp | 30.5% |
+    | **Total** |  |  |  |  |  |  | +0.06pp | -0.49pp | 100.0% |
+  result:
+  - member: YouTube
+    comparison_rate: 0.120172
+    current_rate: 0.120172
+    change_vs_comparison: 0.0
+    baseline_rate: 0.12013
+    change_vs_baseline: 0.000348
+    current_denominator: 233.0
+    baseline_weight: 0.118348
+    current_weight: 0.155333
+    rate_effect: 6.0e-06
+    mix_effect: -0.006097
+    total_effect: -0.006091
+    effect_share: 1.411276
+  - member: Organic
+    comparison_rate: 0.35
+    current_rate: 0.350427
+    change_vs_comparison: 0.001221
+    baseline_rate: 0.350131
+    change_vs_baseline: 0.000846
+    current_denominator: 234.0
+    baseline_weight: 0.121998
+    current_weight: 0.156
+    rate_effect: 4.6e-05
+    mix_effect: 0.002215
+    total_effect: 0.002261
+    effect_share: -0.523987
+  - member: Email
+    comparison_rate: 0.401575
+    current_rate: 0.4
+    change_vs_comparison: -0.003922
+    baseline_rate: 0.4002
+    change_vs_baseline: -0.000499
+    current_denominator: 125.0
+    baseline_weight: 0.064169
+    current_weight: 0.083333
+    rate_effect: -1.7e-05
+    mix_effect: 0.002208
+    total_effect: 0.002191
+    effect_share: -0.507776
+  - member: Adwords
+    comparison_rate: 0.3
+    current_rate: 0.301205
+    change_vs_comparison: 0.004016
+    baseline_rate: 0.299955
+    change_vs_baseline: 0.004166
+    current_denominator: 664.0
+    baseline_weight: 0.570477
+    current_weight: 0.442667
+    rate_effect: 0.000553
+    mix_effect: -0.001914
+    total_effect: -0.00136
+    effect_share: 0.315233
+  - member: Facebook
+    comparison_rate: 0.25
+    current_rate: 0.25
+    change_vs_comparison: 0.0
+    baseline_rate: 0.25
+    change_vs_baseline: 0.0
+    current_denominator: 244.0
+    baseline_weight: 0.125008
+    current_weight: 0.162667
+    rate_effect: 0.0
+    mix_effect: -0.001317
+    total_effect: -0.001317
+    effect_share: 0.305254
+injections_hidden:
+- op: traffic_change
+  week: '2026-11-02'
+  filters:
+    country: United States
+    traffic_source: Search
+  factor: 0.6
+validation:
+- check: anomaly flag matches expectation
+  passed: true
+  detail: change_vs_baseline=-25.4% expected_anomaly=True
+- check: distance from 5% threshold >= 1.5pp
+  passed: true
+  detail: margin=20.45pp
+- check: clean base is NOT anomalous for this headline
+  passed: true
+  detail: base change_vs_baseline=-0.2%
+- check: expected driver is the top contributor
+  passed: true
+  detail: top=Search
+- check: driver explains >= 50% of the change
+  passed: true
+  detail: share=100.4%
+- check: 'claim: cvr_by_source[Adwords].change_vs_baseline abs_lt 0.03'
+  passed: true
+  detail: value=0.0042
+- check: 'claim: sessions_by_source[Adwords].change_vs_baseline lt -0.3'
+  passed: true
+  detail: value=-0.4037

@@ -1,0 +1,473 @@
+case_id: C41
+snapshot_id: snapshot_41
+split: train
+anomaly_type: mix_shift
+question: Why did the site-wide conversion rate drop this week? Did one channel's conversion get worse?
+gold:
+  anomaly_exists: true
+  metric: conversion_rate
+  metric_label: Session conversion rate
+  scope: all
+  granularity: week
+  current_period: last_week
+  current_period_range: 2026-W45 (2026-11-02 ~ 2026-11-08)
+  comparison_period: previous_week
+  comparison_period_range: 2026-W44 (2026-10-26 ~ 2026-11-01)
+  baseline_period_range: 2026-W37 ~ 2026-W44 (8 weeks)
+  current_period_value: 0.23849
+  comparison_period_value: 0.283715
+  baseline_8p_mean: 0.283402
+  change_vs_comparison: -0.159403
+  change_vs_baseline: -0.158474
+  anomaly_threshold: 0.05
+  direction: down
+  expected_values:
+    previous: 0.283715
+    current: 0.23849
+    baseline_8p_mean: 0.283402
+    tolerance:
+      absolute: 0.005
+    change_tolerance_abs: 0.01
+  root_cause_type: mix_shift
+  main_driver:
+    dimension: session_source
+    value: YouTube
+    metric: conversion_rate
+    evidence_query: cvr_by_source
+    comparison_rate: 0.120072
+    current_rate: 0.120073
+    baseline_rate: 0.120009
+    change_vs_comparison: 1.4e-05
+    change_vs_baseline: 0.000534
+    rate_effect: 2.3e-05
+    mix_effect: -0.039344
+    effect_share: 0.875485
+    baseline_weight: 0.124517
+    current_weight: 0.365311
+    share: 0.875485
+    effect_type: mix
+    is_top: true
+    explanation: A surge of low-converting YouTube (Display) traffic changed the traffic mix (mix effect); each channel's own conversion is unchanged.
+  hypothesis_check:
+    hypothesis: One channel's own conversion got worse
+    verdict: rejected
+    evidence: 'Change of each session source (events.traffic_source)''s own Session conversion rate vs the 8-week mean: YouTube +0.1%, Adwords
+      +0.0%, Organic +0.0%, Facebook +0.0%'
+    expected_verdict: rejected
+    evidence_query: cvr_by_source
+  calendar_event: null
+  required_evidence:
+  - Site-wide conversion rate for the current week / previous week / 8-week mean
+  - Conversion rate by session source (each channel essentially unchanged)
+  - Sessions and session share by source (YouTube share up sharply)
+  - Rate vs mix decomposition
+  uncertainty:
+    supported: The site-wide conversion decline is caused by the traffic mix tilting towards low-converting YouTube (mix effect).
+    unsupported: YouTube traffic quality got worse (YouTube's own conversion did not fall).
+expected_output: |-
+  Conclusion: The site-wide session conversion rate is 23.85% this week versus 28.37% last week, -15.8% against the 8-week mean, which is an anomalous decline. However, each channel's own conversion is essentially unchanged (e.g. Adwords 30.00% → 30.01%, YouTube 12.00% → 12.01%), so the "one channel's conversion got worse" hypothesis is rejected. The decline comes from a traffic-mix shift: low-converting YouTube sessions are +302.9% vs their 8-week mean and their session share rose from 12.5% to 36.5%; the mix effect explains about 100.1% of the decline (a Simpson's-paradox pattern).
+
+  Detailed data:
+
+  **Site-wide Session conversion rate overview**
+
+  | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+  |---|---:|---:|---:|---:|---:|:---:|
+  | Session conversion rate (Site-wide) | 28.37% | 23.85% | -15.9% | 28.34% | -15.8% | Yes |
+
+  **Site-wide Session conversion rate by session source (events.traffic_source) (current week vs previous week vs 8-week mean)**
+
+  | session source (events.traffic_source) | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Denominator share (mean → current) | Rate effect | Mix effect | Contribution share |
+  |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+  | YouTube | 12.01% | 12.01% | +0.0% | 12.00% | +0.1% | 12.5% → 36.5% | +0.00pp | -3.93pp | 87.5% |
+  | Adwords | 30.01% | 30.01% | +0.0% | 30.00% | +0.0% | 57.1% → 41.4% | +0.00pp | -0.26pp | 5.7% |
+  | Organic | 34.98% | 34.99% | +0.0% | 34.98% | +0.0% | 12.6% → 9.1% | +0.00pp | -0.23pp | 5.1% |
+  | Email | 39.92% | 39.84% | -0.2% | 39.84% | -0.0% | 5.7% → 4.1% | -0.00pp | -0.18pp | 4.1% |
+  | Facebook | 25.00% | 25.00% | +0.0% | 25.00% | +0.0% | 12.1% → 8.8% | +0.00pp | +0.11pp | -2.5% |
+  | **Total** |  |  |  |  |  |  | +0.01pp | -4.50pp | 100.0% |
+sql:
+- name: headline
+  purpose: 'Site-wide Session conversion rate: current week vs previous week vs mean of the last 8 weeks'
+  query: |-
+    -- conversion_rate | scope: {} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', s.session_start) AS DATE) AS week_start,
+             SUM(s.has_purchase) AS num,
+             COUNT(*) AS den
+      FROM (SELECT session_id,
+              MIN(created_at) AS session_start,
+              ANY_VALUE(user_id) AS user_id,
+              ANY_VALUE(browser) AS browser,
+              ANY_VALUE(traffic_source) AS session_source,
+              MAX(CASE WHEN event_type = 'cart' THEN 1 ELSE 0 END) AS has_cart,
+              MAX(CASE WHEN event_type = 'purchase' THEN 1 ELSE 0 END) AS has_purchase
+         FROM events
+        GROUP BY session_id) s
+        LEFT JOIN users u ON u.id = s.user_id
+      WHERE s.session_start >= TIMESTAMP '2026-09-07'
+        AND s.session_start < TIMESTAMP '2026-11-09'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, num / NULLIF(den, 0) AS value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Session conversion rate (Site-wide) | 28.37% | 23.85% | -15.9% | 28.34% | -15.8% | Yes |
+  result:
+    current_value: 0.23849
+    comparison_value: 0.283715
+    baseline_8p_mean: 0.283402
+    baseline_periods: 8
+    change_vs_comparison: -0.159403
+    change_vs_baseline: -0.158474
+    anomaly_exists: true
+- name: headline_trend
+  purpose: Weekly trend over the last 9 weeks
+  query: |-
+    -- weekly trend: conversion_rate | scope: {}
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', s.session_start) AS DATE) AS week_start,
+             SUM(s.has_purchase) AS num,
+             COUNT(*) AS den
+      FROM (SELECT session_id,
+              MIN(created_at) AS session_start,
+              ANY_VALUE(user_id) AS user_id,
+              ANY_VALUE(browser) AS browser,
+              ANY_VALUE(traffic_source) AS session_source,
+              MAX(CASE WHEN event_type = 'cart' THEN 1 ELSE 0 END) AS has_cart,
+              MAX(CASE WHEN event_type = 'purchase' THEN 1 ELSE 0 END) AS has_purchase
+         FROM events
+        GROUP BY session_id) s
+        LEFT JOIN users u ON u.id = s.user_id
+      WHERE s.session_start >= TIMESTAMP '2026-09-07'
+        AND s.session_start < TIMESTAMP '2026-11-09'
+      GROUP BY ALL
+    )
+    SELECT week_start, num / NULLIF(den, 0) AS value
+    FROM weekly
+    ORDER BY week_start
+  result_md: |-
+    | Week | Monday | Session conversion rate | Role |
+    |---|---|---:|---|
+    | 2026-W37 | 2026-09-07 | 28.33% | baseline |
+    | 2026-W38 | 2026-09-14 | 28.35% | baseline |
+    | 2026-W39 | 2026-09-21 | 28.34% | baseline |
+    | 2026-W40 | 2026-09-28 | 28.31% | baseline |
+    | 2026-W41 | 2026-10-05 | 28.33% | baseline |
+    | 2026-W42 | 2026-10-12 | 28.36% | baseline |
+    | 2026-W43 | 2026-10-19 | 28.33% | baseline |
+    | 2026-W44 | 2026-10-26 | 28.37% | previous |
+    | 2026-W45 | 2026-11-02 | 23.85% | current |
+  result:
+  - week_start: '2026-09-07'
+    value: 0.283258
+  - week_start: '2026-09-14'
+    value: 0.283497
+  - week_start: '2026-09-21'
+    value: 0.283403
+  - week_start: '2026-09-28'
+    value: 0.283142
+  - week_start: '2026-10-05'
+    value: 0.283287
+  - week_start: '2026-10-12'
+    value: 0.283592
+  - week_start: '2026-10-19'
+    value: 0.28332
+  - week_start: '2026-10-26'
+    value: 0.283715
+  - week_start: '2026-11-02'
+    value: 0.23849
+- name: cvr_by_source
+  purpose: Site-wide Session conversion rate by session source (events.traffic_source)
+  metric: conversion_rate
+  dimension: session_source
+  filters: {}
+  query: |-
+    -- conversion_rate by session_source | scope: {} | 2026-W45 vs 2026-W44 vs mean of 8 prior weeks
+    -- shift-share: total change = sum(rate_effect) + sum(mix_effect)
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', s.session_start) AS DATE) AS week_start,
+             s.session_source AS member,
+             SUM(s.has_purchase) AS num,
+             COUNT(*) AS den
+      FROM (SELECT session_id,
+              MIN(created_at) AS session_start,
+              ANY_VALUE(user_id) AS user_id,
+              ANY_VALUE(browser) AS browser,
+              ANY_VALUE(traffic_source) AS session_source,
+              MAX(CASE WHEN event_type = 'cart' THEN 1 ELSE 0 END) AS has_cart,
+              MAX(CASE WHEN event_type = 'purchase' THEN 1 ELSE 0 END) AS has_purchase
+         FROM events
+        GROUP BY session_id) s
+        LEFT JOIN users u ON u.id = s.user_id
+      WHERE s.session_start >= TIMESTAMP '2026-09-07'
+        AND s.session_start < TIMESTAMP '2026-11-09'
+      GROUP BY ALL
+    ), pm AS (
+      SELECT member,
+             COALESCE(SUM(num) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS num_p,
+             COALESCE(SUM(den) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS den_p,
+             COALESCE(SUM(num) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS num_c,
+             COALESCE(SUM(den) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS den_c,
+             COALESCE(SUM(num) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS num_b,
+             COALESCE(SUM(den) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS den_b
+      FROM weekly
+      GROUP BY member
+    ), tot AS (
+      SELECT SUM(num_c) AS n_c, SUM(den_c) AS d_c, SUM(num_b) AS n_b, SUM(den_b) AS d_b FROM pm
+    ), decomp AS (
+      SELECT pm.member,
+             num_p / NULLIF(den_p, 0) AS comparison_rate,
+             num_c / NULLIF(den_c, 0) AS current_rate,
+             num_b / NULLIF(den_b, 0) AS baseline_rate,
+             den_c AS current_denominator,
+             den_b / tot.d_b AS baseline_weight,
+             den_c / tot.d_c AS current_weight,
+             COALESCE((den_c / tot.d_c) * (num_c / NULLIF(den_c, 0) - num_b / NULLIF(den_b, 0)), 0) AS rate_effect,
+             COALESCE((den_c / tot.d_c - den_b / tot.d_b) * (num_b / NULLIF(den_b, 0) - tot.n_b / tot.d_b), 0) AS mix_effect
+      FROM pm, tot
+    )
+    SELECT member,
+           comparison_rate,
+           current_rate,
+           current_rate / NULLIF(comparison_rate, 0) - 1 AS change_vs_comparison,
+           baseline_rate,
+           current_rate / NULLIF(baseline_rate, 0) - 1 AS change_vs_baseline,
+           current_denominator,
+           baseline_weight,
+           current_weight,
+           rate_effect,
+           mix_effect,
+           rate_effect + mix_effect AS total_effect,
+           (rate_effect + mix_effect) / NULLIF(SUM(rate_effect + mix_effect) OVER (), 0) AS effect_share
+    FROM decomp
+    ORDER BY ABS(rate_effect + mix_effect) DESC
+  result_md: |-
+    | session source (events.traffic_source) | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Denominator share (mean → current) | Rate effect | Mix effect | Contribution share |
+    |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+    | YouTube | 12.01% | 12.01% | +0.0% | 12.00% | +0.1% | 12.5% → 36.5% | +0.00pp | -3.93pp | 87.5% |
+    | Adwords | 30.01% | 30.01% | +0.0% | 30.00% | +0.0% | 57.1% → 41.4% | +0.00pp | -0.26pp | 5.7% |
+    | Organic | 34.98% | 34.99% | +0.0% | 34.98% | +0.0% | 12.6% → 9.1% | +0.00pp | -0.23pp | 5.1% |
+    | Email | 39.92% | 39.84% | -0.2% | 39.84% | -0.0% | 5.7% → 4.1% | -0.00pp | -0.18pp | 4.1% |
+    | Facebook | 25.00% | 25.00% | +0.0% | 25.00% | +0.0% | 12.1% → 8.8% | +0.00pp | +0.11pp | -2.5% |
+    | **Total** |  |  |  |  |  |  | +0.01pp | -4.50pp | 100.0% |
+  result:
+  - member: YouTube
+    comparison_rate: 0.120072
+    current_rate: 0.120073
+    change_vs_comparison: 1.4e-05
+    baseline_rate: 0.120009
+    change_vs_baseline: 0.000534
+    current_denominator: 4364.0
+    baseline_weight: 0.124517
+    current_weight: 0.365311
+    rate_effect: 2.3e-05
+    mix_effect: -0.039344
+    total_effect: -0.039321
+    effect_share: 0.875485
+  - member: Adwords
+    comparison_rate: 0.300058
+    current_rate: 0.300061
+    change_vs_comparison: 8.0e-06
+    baseline_rate: 0.299995
+    change_vs_baseline: 0.000219
+    current_denominator: 4949.0
+    baseline_weight: 0.57149
+    current_weight: 0.414281
+    rate_effect: 2.7e-05
+    mix_effect: -0.002608
+    total_effect: -0.002581
+    effect_share: 0.057471
+  - member: Organic
+    comparison_rate: 0.34978
+    current_rate: 0.349862
+    change_vs_comparison: 0.000236
+    baseline_rate: 0.3498
+    change_vs_baseline: 0.000178
+    current_denominator: 1089.0
+    baseline_weight: 0.125652
+    current_weight: 0.09116
+    rate_effect: 6.0e-06
+    mix_effect: -0.00229
+    total_effect: -0.002284
+    effect_share: 0.050864
+  - member: Email
+    comparison_rate: 0.399225
+    current_rate: 0.398374
+    change_vs_comparison: -0.002131
+    baseline_rate: 0.39839
+    change_vs_baseline: -4.1e-05
+    current_denominator: 492.0
+    baseline_weight: 0.057129
+    current_weight: 0.041185
+    rate_effect: -1.0e-06
+    mix_effect: -0.001833
+    total_effect: -0.001834
+    effect_share: 0.040834
+  - member: Facebook
+    comparison_rate: 0.25
+    current_rate: 0.25
+    change_vs_comparison: 0.0
+    baseline_rate: 0.25
+    change_vs_baseline: 0.0
+    current_denominator: 1052.0
+    baseline_weight: 0.121212
+    current_weight: 0.088063
+    rate_effect: 0.0
+    mix_effect: 0.001107
+    total_effect: 0.001107
+    effect_share: -0.024654
+- name: sessions_by_source
+  purpose: Site-wide Sessions (traffic) by session source (events.traffic_source)
+  metric: sessions
+  dimension: session_source
+  filters: {}
+  query: |-
+    -- sessions by session_source | scope: {} | 2026-W45 vs 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', s.session_start) AS DATE) AS week_start,
+             s.session_source AS member,
+             COUNT(*) AS value
+      FROM (SELECT session_id,
+              MIN(created_at) AS session_start,
+              ANY_VALUE(user_id) AS user_id,
+              ANY_VALUE(browser) AS browser,
+              ANY_VALUE(traffic_source) AS session_source,
+              MAX(CASE WHEN event_type = 'cart' THEN 1 ELSE 0 END) AS has_cart,
+              MAX(CASE WHEN event_type = 'purchase' THEN 1 ELSE 0 END) AS has_purchase
+         FROM events
+        GROUP BY session_id) s
+        LEFT JOIN users u ON u.id = s.user_id
+      WHERE s.session_start >= TIMESTAMP '2026-09-07'
+        AND s.session_start < TIMESTAMP '2026-11-09'
+      GROUP BY ALL
+    ), pm AS (
+      SELECT member,
+             COALESCE(SUM(value) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS comparison_value,
+             COALESCE(SUM(value) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS current_value,
+             COALESCE(SUM(value) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS baseline_8p_mean
+      FROM weekly
+      GROUP BY member
+    )
+    SELECT member,
+           comparison_value,
+           current_value,
+           current_value / NULLIF(comparison_value, 0) - 1 AS change_vs_comparison,
+           baseline_8p_mean,
+           current_value / NULLIF(baseline_8p_mean, 0) - 1 AS change_vs_baseline,
+           current_value - baseline_8p_mean AS delta_vs_baseline,
+           (current_value - baseline_8p_mean) / NULLIF(SUM(current_value - baseline_8p_mean) OVER (), 0) AS contribution_share,
+           (current_value - comparison_value) / NULLIF(SUM(current_value - comparison_value) OVER (), 0) AS contribution_share_wow,
+           current_value / NULLIF(SUM(current_value) OVER (), 0) AS current_share
+    FROM pm
+    ORDER BY ABS(current_value - baseline_8p_mean) DESC
+  result_md: |-
+    | session source (events.traffic_source) | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Contribution share (vs mean) |
+    |---|---:|---:|---:|---:|---:|---:|
+    | YouTube | 1,116 | 4,364 | +291.0% | 1,083 | +302.9% | 101.1% |
+    | Adwords | 5,159 | 4,949 | -4.1% | 4,972 | -0.5% | -0.7% |
+    | Email | 516 | 492 | -4.7% | 497 | -1.0% | -0.2% |
+    | Organic | 1,135 | 1,089 | -4.1% | 1,093 | -0.4% | -0.1% |
+    | Facebook | 1,076 | 1,052 | -2.2% | 1,054 | -0.2% | -0.1% |
+    | **Total** | 9,002 | 11,946 | +32.7% | 8,700 | +37.3% | 100.0% |
+  result:
+  - member: YouTube
+    comparison_value: 1116.0
+    current_value: 4364.0
+    change_vs_comparison: 2.910394
+    baseline_8p_mean: 1083.25
+    change_vs_baseline: 3.028618
+    delta_vs_baseline: 3280.75
+    contribution_share: 1.010589
+    contribution_share_wow: 1.103261
+    current_share: 0.365311
+  - member: Adwords
+    comparison_value: 5159.0
+    current_value: 4949.0
+    change_vs_comparison: -0.040706
+    baseline_8p_mean: 4971.75
+    change_vs_baseline: -0.004576
+    delta_vs_baseline: -22.75
+    contribution_share: -0.007008
+    contribution_share_wow: -0.071332
+    current_share: 0.414281
+  - member: Email
+    comparison_value: 516.0
+    current_value: 492.0
+    change_vs_comparison: -0.046512
+    baseline_8p_mean: 497.0
+    change_vs_baseline: -0.01006
+    delta_vs_baseline: -5.0
+    contribution_share: -0.00154
+    contribution_share_wow: -0.008152
+    current_share: 0.041185
+  - member: Organic
+    comparison_value: 1135.0
+    current_value: 1089.0
+    change_vs_comparison: -0.040529
+    baseline_8p_mean: 1093.125
+    change_vs_baseline: -0.003774
+    delta_vs_baseline: -4.125
+    contribution_share: -0.001271
+    contribution_share_wow: -0.015625
+    current_share: 0.09116
+  - member: Facebook
+    comparison_value: 1076.0
+    current_value: 1052.0
+    change_vs_comparison: -0.022305
+    baseline_8p_mean: 1054.5
+    change_vs_baseline: -0.002371
+    delta_vs_baseline: -2.5
+    contribution_share: -0.00077
+    contribution_share_wow: -0.008152
+    current_share: 0.088063
+injections_hidden:
+- op: traffic_change
+  week: '2026-11-02'
+  filters:
+    traffic_source: Display
+  factor: 4.0
+validation:
+- check: anomaly flag matches expectation
+  passed: true
+  detail: change_vs_baseline=-15.8% expected_anomaly=True
+- check: distance from 5% threshold >= 1.5pp
+  passed: true
+  detail: margin=10.85pp
+- check: clean base is NOT anomalous for this headline
+  passed: true
+  detail: base change_vs_baseline=-0.1%
+- check: expected driver is the top contributor
+  passed: true
+  detail: top=YouTube
+- check: driver explains >= 50% of the change
+  passed: true
+  detail: share=87.5%
+- check: change is mix-driven (mix_share >= 60%)
+  passed: true
+  detail: mix_share=100.1%
+- check: 'claim: cvr_by_source[Adwords].change_vs_baseline abs_lt 0.02'
+  passed: true
+  detail: value=0.0002
+- check: 'claim: cvr_by_source[YouTube].change_vs_baseline abs_lt 0.02'
+  passed: true
+  detail: value=0.0005
+- check: hypothesis verdict matches expectation
+  passed: true
+  detail: verdict=rejected

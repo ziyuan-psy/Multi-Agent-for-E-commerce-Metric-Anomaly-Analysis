@@ -1,0 +1,618 @@
+case_id: C35
+snapshot_id: snapshot_35
+split: test
+anomaly_type: fulfillment_delay_dc
+question: Why did China's average delivery time increase this week?
+gold:
+  anomaly_exists: true
+  metric: avg_delivery_days
+  metric_label: Average delivery time (days, order -> delivered)
+  scope:
+    country: China
+  granularity: week
+  current_period: last_week
+  current_period_range: 2026-W45 (2026-11-02 ~ 2026-11-08)
+  comparison_period: previous_week
+  comparison_period_range: 2026-W44 (2026-10-26 ~ 2026-11-01)
+  baseline_period_range: 2026-W37 ~ 2026-W44 (8 weeks)
+  current_period_value: 4.396092
+  comparison_period_value: 3.999612
+  baseline_8p_mean: 4.001218
+  change_vs_comparison: 0.09913
+  change_vs_baseline: 0.098688
+  anomaly_threshold: 0.05
+  direction: up
+  expected_values:
+    previous: 3.999612
+    current: 4.396092
+    baseline_8p_mean: 4.001218
+    tolerance:
+      absolute: 0.02
+    change_tolerance_abs: 0.01
+  root_cause_type: fulfillment_delay_dc
+  main_driver:
+    dimension: distribution_center
+    value: Mobile AL
+    metric: avg_delivery_days
+    evidence_query: by_dc
+    comparison_rate: 3.999016
+    current_rate: 7.998702
+    baseline_rate: 4.00535
+    change_vs_comparison: 1.000167
+    change_vs_baseline: 0.997005
+    rate_effect: 0.397425
+    mix_effect: -4.1e-05
+    effect_share: 1.006331
+    baseline_weight: 0.109543
+    current_weight: 0.099522
+    share: 1.006331
+    effect_type: rate
+    is_top: true
+    explanation: Chinese orders fulfilled from Mobile AL shipped about 4 days later.
+  hypothesis_check: null
+  calendar_event: null
+  required_evidence:
+  - China average delivery time for the current week / previous week / 8-week mean
+  - China delivery time by distribution center (Mobile AL)
+  uncertainty:
+    supported: China's longer delivery time comes from delayed shipments out of Mobile AL.
+    unsupported: Customs delays in China caused it (the delay happens before shipment).
+expected_output: |-
+  Conclusion: China's average delivery time is 4.40 days this week versus 4.00 days last week, +9.9% against the 8-week mean, which is an anomalous increase. It is concentrated in orders fulfilled from the Mobile AL distribution center, whose delivery time rose from 4.01 to 8.00 days and explains 100.6% of the increase. The delay occurs before shipment (Mobile AL shipping time 1.49 → 5.51 days), so it is not a customs or last-mile issue.
+
+  Detailed data:
+
+  **China Average delivery time (days, order -> delivered) overview**
+
+  | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+  |---|---:|---:|---:|---:|---:|:---:|
+  | Average delivery time (days, order -> delivered) (China) | 4.00 | 4.40 | +9.9% | 4.00 | +9.9% | Yes |
+
+  **China Average delivery time (days, order -> delivered) by distribution center (current week vs previous week vs 8-week mean)**
+
+  | distribution center | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Denominator share (mean → current) | Rate effect | Mix effect | Contribution share |
+  |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+  | Mobile AL | 4.00 | 8.00 | +100.0% | 4.01 | +99.7% | 11.0% → 10.0% | +0.397d | -0.000d | 100.6% |
+  | Los Angeles CA | 4.01 | 4.00 | -0.5% | 4.02 | -0.6% | 12.0% → 10.4% | -0.002d | -0.000d | -0.7% |
+  | Chicago IL | 3.98 | 4.00 | +0.5% | 3.98 | +0.5% | 12.5% → 13.4% | +0.003d | -0.000d | 0.6% |
+  | Port Authority of New York/New Jersey NY/NJ | 3.99 | 3.97 | -0.4% | 3.99 | -0.4% | 9.4% → 10.1% | -0.002d | -0.000d | -0.4% |
+  | Houston TX | 4.00 | 4.03 | +0.7% | 4.01 | +0.4% | 9.8% → 10.5% | +0.002d | +0.000d | 0.4% |
+  | Philadelphia PA | 4.04 | 3.97 | -1.8% | 3.99 | -0.4% | 9.4% → 9.4% | -0.001d | +0.000d | -0.4% |
+  | New Orleans LA | 3.94 | 3.99 | +1.2% | 4.01 | -0.5% | 6.7% → 6.9% | -0.001d | +0.000d | -0.3% |
+  | Savannah GA | 3.98 | 4.02 | +1.1% | 4.01 | +0.3% | 6.3% → 7.3% | +0.001d | +0.000d | 0.2% |
+  | Memphis TN | 4.02 | 3.99 | -0.6% | 4.00 | -0.0% | 14.8% → 14.9% | -0.000d | -0.000d | -0.0% |
+  | Charleston SC | 3.99 | 4.02 | +0.6% | 4.02 | +0.0% | 8.2% → 7.1% | +0.000d | -0.000d | -0.0% |
+  | **Total** |  |  |  |  |  |  | +0.395d | -0.001d | 100.0% |
+sql:
+- name: headline
+  purpose: 'China Average delivery time (days, order -> delivered): current week vs previous week vs mean of the last 8 weeks'
+  query: |-
+    -- avg_delivery_days | scope: {"country": "China"} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             SUM(CASE WHEN oi.delivered_at IS NOT NULL THEN date_diff('second', oi.created_at, oi.delivered_at) END) / 86400.0 AS num,
+             COUNT(oi.delivered_at) AS den
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'China'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, num / NULLIF(den, 0) AS value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Average delivery time (days, order -> delivered) (China) | 4.00 | 4.40 | +9.9% | 4.00 | +9.9% | Yes |
+  result:
+    current_value: 4.396092
+    comparison_value: 3.999612
+    baseline_8p_mean: 4.001218
+    baseline_periods: 8
+    change_vs_comparison: 0.09913
+    change_vs_baseline: 0.098688
+    anomaly_exists: true
+- name: headline_trend
+  purpose: Weekly trend over the last 9 weeks
+  query: |-
+    -- weekly trend: avg_delivery_days | scope: {"country": "China"}
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             SUM(CASE WHEN oi.delivered_at IS NOT NULL THEN date_diff('second', oi.created_at, oi.delivered_at) END) / 86400.0 AS num,
+             COUNT(oi.delivered_at) AS den
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'China'
+      GROUP BY ALL
+    )
+    SELECT week_start, num / NULLIF(den, 0) AS value
+    FROM weekly
+    ORDER BY week_start
+  result_md: |-
+    | Week | Monday | Average delivery time (days, order -> delivered) | Role |
+    |---|---|---:|---|
+    | 2026-W37 | 2026-09-07 | 4.00 | baseline |
+    | 2026-W38 | 2026-09-14 | 4.00 | baseline |
+    | 2026-W39 | 2026-09-21 | 4.00 | baseline |
+    | 2026-W40 | 2026-09-28 | 4.00 | baseline |
+    | 2026-W41 | 2026-10-05 | 4.01 | baseline |
+    | 2026-W42 | 2026-10-12 | 4.00 | baseline |
+    | 2026-W43 | 2026-10-19 | 4.00 | baseline |
+    | 2026-W44 | 2026-10-26 | 4.00 | previous |
+    | 2026-W45 | 2026-11-02 | 4.40 | current |
+  result:
+  - week_start: '2026-09-07'
+    value: 4.002552
+  - week_start: '2026-09-14'
+    value: 3.995888
+  - week_start: '2026-09-21'
+    value: 4.000385
+  - week_start: '2026-09-28'
+    value: 4.002112
+  - week_start: '2026-10-05'
+    value: 4.008652
+  - week_start: '2026-10-12'
+    value: 3.999823
+  - week_start: '2026-10-19'
+    value: 4.00072
+  - week_start: '2026-10-26'
+    value: 3.999612
+  - week_start: '2026-11-02'
+    value: 4.396092
+- name: by_dc
+  purpose: China Average delivery time (days, order -> delivered) by distribution center
+  metric: avg_delivery_days
+  dimension: distribution_center
+  filters:
+    country: China
+  query: |-
+    -- avg_delivery_days by distribution_center | scope: {"country": "China"} | 2026-W45 vs 2026-W44 vs mean of 8 prior weeks
+    -- shift-share: total change = sum(rate_effect) + sum(mix_effect)
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             dc.name AS member,
+             SUM(CASE WHEN oi.delivered_at IS NOT NULL THEN date_diff('second', oi.created_at, oi.delivered_at) END) / 86400.0 AS num,
+             COUNT(oi.delivered_at) AS den
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'China'
+      GROUP BY ALL
+    ), pm AS (
+      SELECT member,
+             COALESCE(SUM(num) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS num_p,
+             COALESCE(SUM(den) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS den_p,
+             COALESCE(SUM(num) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS num_c,
+             COALESCE(SUM(den) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS den_c,
+             COALESCE(SUM(num) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS num_b,
+             COALESCE(SUM(den) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS den_b
+      FROM weekly
+      GROUP BY member
+    ), tot AS (
+      SELECT SUM(num_c) AS n_c, SUM(den_c) AS d_c, SUM(num_b) AS n_b, SUM(den_b) AS d_b FROM pm
+    ), decomp AS (
+      SELECT pm.member,
+             num_p / NULLIF(den_p, 0) AS comparison_rate,
+             num_c / NULLIF(den_c, 0) AS current_rate,
+             num_b / NULLIF(den_b, 0) AS baseline_rate,
+             den_c AS current_denominator,
+             den_b / tot.d_b AS baseline_weight,
+             den_c / tot.d_c AS current_weight,
+             COALESCE((den_c / tot.d_c) * (num_c / NULLIF(den_c, 0) - num_b / NULLIF(den_b, 0)), 0) AS rate_effect,
+             COALESCE((den_c / tot.d_c - den_b / tot.d_b) * (num_b / NULLIF(den_b, 0) - tot.n_b / tot.d_b), 0) AS mix_effect
+      FROM pm, tot
+    )
+    SELECT member,
+           comparison_rate,
+           current_rate,
+           current_rate / NULLIF(comparison_rate, 0) - 1 AS change_vs_comparison,
+           baseline_rate,
+           current_rate / NULLIF(baseline_rate, 0) - 1 AS change_vs_baseline,
+           current_denominator,
+           baseline_weight,
+           current_weight,
+           rate_effect,
+           mix_effect,
+           rate_effect + mix_effect AS total_effect,
+           (rate_effect + mix_effect) / NULLIF(SUM(rate_effect + mix_effect) OVER (), 0) AS effect_share
+    FROM decomp
+    ORDER BY ABS(rate_effect + mix_effect) DESC
+  result_md: |-
+    | distribution center | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Denominator share (mean → current) | Rate effect | Mix effect | Contribution share |
+    |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+    | Mobile AL | 4.00 | 8.00 | +100.0% | 4.01 | +99.7% | 11.0% → 10.0% | +0.397d | -0.000d | 100.6% |
+    | Los Angeles CA | 4.01 | 4.00 | -0.5% | 4.02 | -0.6% | 12.0% → 10.4% | -0.002d | -0.000d | -0.7% |
+    | Chicago IL | 3.98 | 4.00 | +0.5% | 3.98 | +0.5% | 12.5% → 13.4% | +0.003d | -0.000d | 0.6% |
+    | Port Authority of New York/New Jersey NY/NJ | 3.99 | 3.97 | -0.4% | 3.99 | -0.4% | 9.4% → 10.1% | -0.002d | -0.000d | -0.4% |
+    | Houston TX | 4.00 | 4.03 | +0.7% | 4.01 | +0.4% | 9.8% → 10.5% | +0.002d | +0.000d | 0.4% |
+    | Philadelphia PA | 4.04 | 3.97 | -1.8% | 3.99 | -0.4% | 9.4% → 9.4% | -0.001d | +0.000d | -0.4% |
+    | New Orleans LA | 3.94 | 3.99 | +1.2% | 4.01 | -0.5% | 6.7% → 6.9% | -0.001d | +0.000d | -0.3% |
+    | Savannah GA | 3.98 | 4.02 | +1.1% | 4.01 | +0.3% | 6.3% → 7.3% | +0.001d | +0.000d | 0.2% |
+    | Memphis TN | 4.02 | 3.99 | -0.6% | 4.00 | -0.0% | 14.8% → 14.9% | -0.000d | -0.000d | -0.0% |
+    | Charleston SC | 3.99 | 4.02 | +0.6% | 4.02 | +0.0% | 8.2% → 7.1% | +0.000d | -0.000d | -0.0% |
+    | **Total** |  |  |  |  |  |  | +0.395d | -0.001d | 100.0% |
+  result:
+  - member: Mobile AL
+    comparison_rate: 3.999016
+    current_rate: 7.998702
+    change_vs_comparison: 1.000167
+    baseline_rate: 4.00535
+    change_vs_baseline: 0.997005
+    current_denominator: 104.0
+    baseline_weight: 0.109543
+    current_weight: 0.099522
+    rate_effect: 0.397425
+    mix_effect: -4.1e-05
+    total_effect: 0.397383
+    effect_share: 1.006331
+  - member: Los Angeles CA
+    comparison_rate: 4.01475
+    current_rate: 3.996078
+    change_vs_comparison: -0.004651
+    baseline_rate: 4.01942
+    change_vs_baseline: -0.005807
+    current_denominator: 109.0
+    baseline_weight: 0.119575
+    current_weight: 0.104306
+    rate_effect: -0.002435
+    mix_effect: -0.000278
+    total_effect: -0.002713
+    effect_share: -0.00687
+  - member: Chicago IL
+    comparison_rate: 3.981109
+    current_rate: 4.000681
+    change_vs_comparison: 0.004916
+    baseline_rate: 3.981714
+    change_vs_baseline: 0.004764
+    current_denominator: 140.0
+    baseline_weight: 0.124592
+    current_weight: 0.133971
+    rate_effect: 0.002541
+    mix_effect: -0.000183
+    total_effect: 0.002358
+    effect_share: 0.005972
+  - member: Port Authority of New York/New Jersey NY/NJ
+    comparison_rate: 3.986885
+    current_rate: 3.972257
+    change_vs_comparison: -0.003669
+    baseline_rate: 3.98872
+    change_vs_baseline: -0.004127
+    current_denominator: 106.0
+    baseline_weight: 0.094027
+    current_weight: 0.101435
+    rate_effect: -0.00167
+    mix_effect: -9.3e-05
+    total_effect: -0.001762
+    effect_share: -0.004463
+  - member: Houston TX
+    comparison_rate: 4.000652
+    current_rate: 4.027151
+    change_vs_comparison: 0.006624
+    baseline_rate: 4.012085
+    change_vs_baseline: 0.003755
+    current_denominator: 110.0
+    baseline_weight: 0.09811
+    current_weight: 0.105263
+    rate_effect: 0.001586
+    mix_effect: 7.8e-05
+    total_effect: 0.001664
+    effect_share: 0.004213
+  - member: Philadelphia PA
+    comparison_rate: 4.044987
+    current_rate: 3.971187
+    change_vs_comparison: -0.018245
+    baseline_rate: 3.986037
+    change_vs_baseline: -0.003726
+    current_denominator: 98.0
+    baseline_weight: 0.093794
+    current_weight: 0.09378
+    rate_effect: -0.001393
+    mix_effect: 0.0
+    total_effect: -0.001392
+    effect_share: -0.003526
+  - member: New Orleans LA
+    comparison_rate: 3.941504
+    current_rate: 3.988565
+    change_vs_comparison: 0.01194
+    baseline_rate: 4.006792
+    change_vs_baseline: -0.004549
+    current_denominator: 72.0
+    baseline_weight: 0.067429
+    current_weight: 0.0689
+    rate_effect: -0.001256
+    mix_effect: 8.0e-06
+    total_effect: -0.001248
+    effect_share: -0.00316
+  - member: Savannah GA
+    comparison_rate: 3.976885
+    current_rate: 4.02128
+    change_vs_comparison: 0.011163
+    baseline_rate: 4.010472
+    change_vs_baseline: 0.002695
+    current_denominator: 76.0
+    baseline_weight: 0.063229
+    current_weight: 0.072727
+    rate_effect: 0.000786
+    mix_effect: 8.8e-05
+    total_effect: 0.000874
+    effect_share: 0.002213
+  - member: Memphis TN
+    comparison_rate: 4.018244
+    current_rate: 3.994765
+    change_vs_comparison: -0.005843
+    baseline_rate: 3.995881
+    change_vs_baseline: -0.000279
+    current_denominator: 156.0
+    baseline_weight: 0.14769
+    current_weight: 0.149282
+    rate_effect: -0.000167
+    mix_effect: -8.0e-06
+    total_effect: -0.000175
+    effect_share: -0.000444
+  - member: Charleston SC
+    comparison_rate: 3.99246
+    current_rate: 4.016
+    change_vs_comparison: 0.005896
+    baseline_rate: 4.015263
+    change_vs_baseline: 0.000183
+    current_denominator: 74.0
+    baseline_weight: 0.082011
+    current_weight: 0.070813
+    rate_effect: 5.2e-05
+    mix_effect: -0.000157
+    total_effect: -0.000105
+    effect_share: -0.000266
+- name: ship_by_dc
+  purpose: China Average shipping time (days, order -> shipped) by distribution center
+  metric: avg_ship_days
+  dimension: distribution_center
+  filters:
+    country: China
+  query: |-
+    -- avg_ship_days by distribution_center | scope: {"country": "China"} | 2026-W45 vs 2026-W44 vs mean of 8 prior weeks
+    -- shift-share: total change = sum(rate_effect) + sum(mix_effect)
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             dc.name AS member,
+             SUM(CASE WHEN oi.shipped_at IS NOT NULL THEN date_diff('second', oi.created_at, oi.shipped_at) END) / 86400.0 AS num,
+             COUNT(oi.shipped_at) AS den
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'China'
+      GROUP BY ALL
+    ), pm AS (
+      SELECT member,
+             COALESCE(SUM(num) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS num_p,
+             COALESCE(SUM(den) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS den_p,
+             COALESCE(SUM(num) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS num_c,
+             COALESCE(SUM(den) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS den_c,
+             COALESCE(SUM(num) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS num_b,
+             COALESCE(SUM(den) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS den_b
+      FROM weekly
+      GROUP BY member
+    ), tot AS (
+      SELECT SUM(num_c) AS n_c, SUM(den_c) AS d_c, SUM(num_b) AS n_b, SUM(den_b) AS d_b FROM pm
+    ), decomp AS (
+      SELECT pm.member,
+             num_p / NULLIF(den_p, 0) AS comparison_rate,
+             num_c / NULLIF(den_c, 0) AS current_rate,
+             num_b / NULLIF(den_b, 0) AS baseline_rate,
+             den_c AS current_denominator,
+             den_b / tot.d_b AS baseline_weight,
+             den_c / tot.d_c AS current_weight,
+             COALESCE((den_c / tot.d_c) * (num_c / NULLIF(den_c, 0) - num_b / NULLIF(den_b, 0)), 0) AS rate_effect,
+             COALESCE((den_c / tot.d_c - den_b / tot.d_b) * (num_b / NULLIF(den_b, 0) - tot.n_b / tot.d_b), 0) AS mix_effect
+      FROM pm, tot
+    )
+    SELECT member,
+           comparison_rate,
+           current_rate,
+           current_rate / NULLIF(comparison_rate, 0) - 1 AS change_vs_comparison,
+           baseline_rate,
+           current_rate / NULLIF(baseline_rate, 0) - 1 AS change_vs_baseline,
+           current_denominator,
+           baseline_weight,
+           current_weight,
+           rate_effect,
+           mix_effect,
+           rate_effect + mix_effect AS total_effect,
+           (rate_effect + mix_effect) / NULLIF(SUM(rate_effect + mix_effect) OVER (), 0) AS effect_share
+    FROM decomp
+    ORDER BY ABS(rate_effect + mix_effect) DESC
+  result_md: |-
+    | distribution center | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Denominator share (mean → current) | Rate effect | Mix effect | Contribution share |
+    |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+    | Mobile AL | 1.48 | 5.51 | +272.3% | 1.49 | +269.0% | 11.0% → 10.0% | +0.400d | +0.000d | 101.1% |
+    | Port Authority of New York/New Jersey NY/NJ | 1.50 | 1.48 | -1.6% | 1.50 | -1.6% | 9.4% → 10.1% | -0.002d | +0.000d | -0.6% |
+    | New Orleans LA | 1.47 | 1.48 | +0.7% | 1.51 | -2.0% | 6.7% → 6.9% | -0.002d | +0.000d | -0.5% |
+    | Philadelphia PA | 1.51 | 1.49 | -1.9% | 1.50 | -0.8% | 9.4% → 9.4% | -0.001d | +0.000d | -0.3% |
+    | Savannah GA | 1.49 | 1.50 | +0.6% | 1.49 | +0.6% | 6.3% → 7.3% | +0.001d | -0.000d | 0.1% |
+    | Houston TX | 1.50 | 1.49 | -0.6% | 1.50 | -0.3% | 9.8% → 10.5% | -0.001d | -0.000d | -0.1% |
+    | Los Angeles CA | 1.51 | 1.51 | +0.3% | 1.51 | +0.4% | 12.0% → 10.4% | +0.001d | -0.000d | 0.1% |
+    | Memphis TN | 1.50 | 1.50 | +0.0% | 1.50 | +0.2% | 14.8% → 14.9% | +0.000d | -0.000d | 0.1% |
+    | Charleston SC | 1.48 | 1.51 | +1.9% | 1.50 | +0.4% | 8.2% → 7.1% | +0.000d | -0.000d | 0.1% |
+    | Chicago IL | 1.50 | 1.49 | -0.6% | 1.49 | -0.1% | 12.5% → 13.4% | -0.000d | -0.000d | -0.0% |
+    | **Total** |  |  |  |  |  |  | +0.396d | -0.000d | 100.0% |
+  result:
+  - member: Mobile AL
+    comparison_rate: 1.48051
+    current_rate: 5.512623
+    change_vs_comparison: 2.723463
+    baseline_rate: 1.494129
+    change_vs_baseline: 2.689524
+    current_denominator: 104.0
+    baseline_weight: 0.109543
+    current_weight: 0.099522
+    rate_effect: 0.399927
+    mix_effect: 5.3e-05
+    total_effect: 0.39998
+    effect_share: 1.011131
+  - member: Port Authority of New York/New Jersey NY/NJ
+    comparison_rate: 1.501741
+    current_rate: 1.478373
+    change_vs_comparison: -0.01556
+    baseline_rate: 1.502208
+    change_vs_baseline: -0.015866
+    current_denominator: 106.0
+    baseline_weight: 0.094027
+    current_weight: 0.101435
+    rate_effect: -0.002418
+    mix_effect: 2.1e-05
+    total_effect: -0.002397
+    effect_share: -0.006059
+  - member: New Orleans LA
+    comparison_rate: 1.46559
+    current_rate: 1.476004
+    change_vs_comparison: 0.007106
+    baseline_rate: 1.505441
+    change_vs_baseline: -0.019553
+    current_denominator: 72.0
+    baseline_weight: 0.067429
+    current_weight: 0.0689
+    rate_effect: -0.002028
+    mix_effect: 9.0e-06
+    total_effect: -0.002019
+    effect_share: -0.005105
+  - member: Philadelphia PA
+    comparison_rate: 1.513908
+    current_rate: 1.485878
+    change_vs_comparison: -0.018515
+    baseline_rate: 1.497147
+    change_vs_baseline: -0.007527
+    current_denominator: 98.0
+    baseline_weight: 0.093794
+    current_weight: 0.09378
+    rate_effect: -0.001057
+    mix_effect: 0.0
+    total_effect: -0.001057
+    effect_share: -0.002672
+  - member: Savannah GA
+    comparison_rate: 1.493153
+    current_rate: 1.501591
+    change_vs_comparison: 0.005651
+    baseline_rate: 1.492727
+    change_vs_baseline: 0.005938
+    current_denominator: 76.0
+    baseline_weight: 0.063229
+    current_weight: 0.072727
+    rate_effect: 0.000645
+    mix_effect: -6.4e-05
+    total_effect: 0.000581
+    effect_share: 0.001469
+  - member: Houston TX
+    comparison_rate: 1.502781
+    current_rate: 1.493388
+    change_vs_comparison: -0.00625
+    baseline_rate: 1.498241
+    change_vs_baseline: -0.003239
+    current_denominator: 110.0
+    baseline_weight: 0.09811
+    current_weight: 0.105263
+    rate_effect: -0.000511
+    mix_effect: -8.0e-06
+    total_effect: -0.000519
+    effect_share: -0.001313
+  - member: Los Angeles CA
+    comparison_rate: 1.509547
+    current_rate: 1.51369
+    change_vs_comparison: 0.002745
+    baseline_rate: 1.507892
+    change_vs_baseline: 0.003845
+    current_denominator: 109.0
+    baseline_weight: 0.119575
+    current_weight: 0.104306
+    rate_effect: 0.000605
+    mix_effect: -0.000129
+    total_effect: 0.000475
+    effect_share: 0.001202
+  - member: Memphis TN
+    comparison_rate: 1.500695
+    current_rate: 1.50078
+    change_vs_comparison: 5.7e-05
+    baseline_rate: 1.498458
+    change_vs_baseline: 0.00155
+    current_denominator: 156.0
+    baseline_weight: 0.14769
+    current_weight: 0.149282
+    rate_effect: 0.000347
+    mix_effect: -2.0e-06
+    total_effect: 0.000345
+    effect_share: 0.000872
+  - member: Charleston SC
+    comparison_rate: 1.482182
+    current_rate: 1.509891
+    change_vs_comparison: 0.018695
+    baseline_rate: 1.504291
+    change_vs_baseline: 0.003723
+    current_denominator: 74.0
+    baseline_weight: 0.082011
+    current_weight: 0.070813
+    rate_effect: 0.000397
+    mix_effect: -5.5e-05
+    total_effect: 0.000342
+    effect_share: 0.000865
+  - member: Chicago IL
+    comparison_rate: 1.503424
+    current_rate: 1.493711
+    change_vs_comparison: -0.006461
+    baseline_rate: 1.494521
+    change_vs_baseline: -0.000542
+    current_denominator: 140.0
+    baseline_weight: 0.124592
+    current_weight: 0.133971
+    rate_effect: -0.000109
+    mix_effect: -4.6e-05
+    total_effect: -0.000154
+    effect_share: -0.00039
+injections_hidden:
+- op: shipping_delay
+  week: '2026-11-02'
+  filters:
+    country: China
+    distribution_center_id: 8
+  extra_hours: 96
+validation:
+- check: anomaly flag matches expectation
+  passed: true
+  detail: change_vs_baseline=+9.9% expected_anomaly=True
+- check: distance from 5% threshold >= 1.5pp
+  passed: true
+  detail: margin=4.87pp
+- check: clean base is NOT anomalous for this headline
+  passed: true
+  detail: base change_vs_baseline=-0.1%
+- check: expected driver is the top contributor
+  passed: true
+  detail: top=Mobile AL
+- check: driver explains >= 50% of the change
+  passed: true
+  detail: share=100.6%

@@ -1,0 +1,222 @@
+case_id: C51
+snapshot_id: snapshot_51
+split: train
+anomaly_type: no_anomaly_calendar_effect
+question: Why did China's order count fall so much compared with last week?
+gold:
+  anomaly_exists: false
+  metric: orders
+  metric_label: Orders
+  scope:
+    country: China
+  granularity: week
+  current_period: last_week
+  current_period_range: 2026-W45 (2026-11-02 ~ 2026-11-08)
+  comparison_period: previous_week
+  comparison_period_range: 2026-W44 (2026-10-26 ~ 2026-11-01)
+  baseline_period_range: 2026-W37 ~ 2026-W44 (8 weeks)
+  current_period_value: 728
+  comparison_period_value: 797
+  baseline_8p_mean: 738.375
+  change_vs_comparison: -0.086575
+  change_vs_baseline: -0.014051
+  anomaly_threshold: 0.05
+  direction: down
+  expected_values:
+    previous: 797
+    current: 728
+    baseline_8p_mean: 738.375
+    tolerance:
+      relative: 0.01
+    change_tolerance_abs: 0.01
+  root_cause_type: no_anomaly_calendar_effect
+  main_driver: null
+  hypothesis_check: null
+  calendar_event: China Double-11 pre-sale (2026-10-26 ~ 2026-11-01)
+  required_evidence:
+  - China orders for the current week / previous week / 8-week mean (change vs the mean within ±5%)
+  - The previous (pre-sale) week was elevated relative to its own 8-week mean
+  - The pre-sale event in the business calendar
+  uncertainty:
+    supported: The WoW decline is the fall-back from last week's pre-sale high base; this week is at a normal level.
+    unsupported: Demand in China is declining.
+expected_output: |-
+  Conclusion: China has 728 orders this week versus 797 last week (-8.7% WoW), but only -1.4% against the 8-week mean, within the ±5% threshold, so this is not an anomaly. The WoW decline happens because last week (2026-10-26 ~ 11-01) was the China Double-11 pre-sale (see the business calendar) and its orders were elevated (+9.6% vs its own prior 8-week mean); this week is back to a normal level, an expected calendar effect.
+
+  Detailed data:
+
+  **China Orders overview**
+
+  | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+  |---|---:|---:|---:|---:|---:|:---:|
+  | Orders (China) | 797 | 728 | -8.7% | 738 | -1.4% | No |
+
+  **China Orders weekly trend**
+
+  | Week | Monday | Orders | Role |
+  |---|---|---:|---|
+  | 2026-W37 | 2026-09-07 | 722 | baseline |
+  | 2026-W38 | 2026-09-14 | 721 | baseline |
+  | 2026-W39 | 2026-09-21 | 735 | baseline |
+  | 2026-W40 | 2026-09-28 | 728 | baseline |
+  | 2026-W41 | 2026-10-05 | 732 | baseline |
+  | 2026-W42 | 2026-10-12 | 736 | baseline |
+  | 2026-W43 | 2026-10-19 | 736 | baseline |
+  | 2026-W44 | 2026-10-26 | 797 | previous |
+  | 2026-W45 | 2026-11-02 | 728 | current |
+sql:
+- name: headline
+  purpose: 'China Orders: current week vs previous week vs mean of the last 8 weeks'
+  query: |-
+    -- orders | scope: {"country": "China"} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', o.created_at) AS DATE) AS week_start,
+             COUNT(CASE WHEN o.status <> 'Cancelled' THEN 1 END) AS value
+      FROM orders o
+        JOIN users u ON u.id = o.user_id
+      WHERE o.created_at >= TIMESTAMP '2026-09-07'
+        AND o.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'China'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Orders (China) | 797 | 728 | -8.7% | 738 | -1.4% | No |
+  result:
+    current_value: 728
+    comparison_value: 797
+    baseline_8p_mean: 738.375
+    baseline_periods: 8
+    change_vs_comparison: -0.086575
+    change_vs_baseline: -0.014051
+    anomaly_exists: false
+- name: headline_trend
+  purpose: Weekly trend over the last 9 weeks
+  query: |-
+    -- weekly trend: orders | scope: {"country": "China"}
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', o.created_at) AS DATE) AS week_start,
+             COUNT(CASE WHEN o.status <> 'Cancelled' THEN 1 END) AS value
+      FROM orders o
+        JOIN users u ON u.id = o.user_id
+      WHERE o.created_at >= TIMESTAMP '2026-09-07'
+        AND o.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'China'
+      GROUP BY ALL
+    )
+    SELECT week_start, value
+    FROM weekly
+    ORDER BY week_start
+  result_md: |-
+    | Week | Monday | Orders | Role |
+    |---|---|---:|---|
+    | 2026-W37 | 2026-09-07 | 722 | baseline |
+    | 2026-W38 | 2026-09-14 | 721 | baseline |
+    | 2026-W39 | 2026-09-21 | 735 | baseline |
+    | 2026-W40 | 2026-09-28 | 728 | baseline |
+    | 2026-W41 | 2026-10-05 | 732 | baseline |
+    | 2026-W42 | 2026-10-12 | 736 | baseline |
+    | 2026-W43 | 2026-10-19 | 736 | baseline |
+    | 2026-W44 | 2026-10-26 | 797 | previous |
+    | 2026-W45 | 2026-11-02 | 728 | current |
+  result:
+  - week_start: '2026-09-07'
+    value: 722
+  - week_start: '2026-09-14'
+    value: 721
+  - week_start: '2026-09-21'
+    value: 735
+  - week_start: '2026-09-28'
+    value: 728
+  - week_start: '2026-10-05'
+    value: 732
+  - week_start: '2026-10-12'
+    value: 736
+  - week_start: '2026-10-19'
+    value: 736
+  - week_start: '2026-10-26'
+    value: 797
+  - week_start: '2026-11-02'
+    value: 728
+- name: prev_week_check
+  purpose: 'China Orders: current week vs previous week vs mean of the last 8 weeks'
+  metric: orders
+  dimension: null
+  filters:
+    country: China
+  query: |-
+    -- orders | scope: {"country": "China"} | current 2026-W44 vs comparison 2026-W43 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', o.created_at) AS DATE) AS week_start,
+             COUNT(CASE WHEN o.status <> 'Cancelled' THEN 1 END) AS value
+      FROM orders o
+        JOIN users u ON u.id = o.user_id
+      WHERE o.created_at >= TIMESTAMP '2026-08-31'
+        AND o.created_at < TIMESTAMP '2026-11-02'
+        AND u.country = 'China'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-19') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-10-26') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-10-26') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W43 | Current week 2026-W44 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Orders (China) | 736 | 797 | +8.3% | 727 | +9.6% | Yes |
+  result:
+    current_value: 797
+    comparison_value: 736
+    baseline_8p_mean: 727.375
+    baseline_periods: 8
+    change_vs_comparison: 0.08288
+    change_vs_baseline: 0.095721
+    anomaly_exists: true
+injections_hidden: []
+validation:
+- check: anomaly flag matches expectation
+  passed: true
+  detail: change_vs_baseline=-1.4% expected_anomaly=False
+- check: distance from 5% threshold >= 1.5pp
+  passed: true
+  detail: margin=3.59pp
+- check: clean base is NOT anomalous for this headline
+  passed: true
+  detail: base change_vs_baseline=-1.4%
+- check: 'claim: headline.change_vs_comparison lt -0.05'
+  passed: true
+  detail: value=-0.0866
+- check: 'claim: prev_week_check.change_vs_baseline gt 0.05'
+  passed: true
+  detail: value=0.0957

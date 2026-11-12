@@ -1,0 +1,553 @@
+case_id: C18
+snapshot_id: snapshot_18
+split: train
+anomaly_type: funnel_conversion_drop
+question: US revenue is down this week. Did we lose traffic?
+gold:
+  anomaly_exists: true
+  metric: revenue
+  metric_label: Revenue (GMV)
+  scope:
+    country: United States
+  granularity: week
+  current_period: last_week
+  current_period_range: 2026-W45 (2026-11-02 ~ 2026-11-08)
+  comparison_period: previous_week
+  comparison_period_range: 2026-W44 (2026-10-26 ~ 2026-11-01)
+  baseline_period_range: 2026-W37 ~ 2026-W44 (8 weeks)
+  current_period_value: 37457.83
+  comparison_period_value: 42195.44
+  baseline_8p_mean: 41619.68625
+  change_vs_comparison: -0.112278
+  change_vs_baseline: -0.099997
+  anomaly_threshold: 0.05
+  direction: down
+  expected_values:
+    previous: 42195.44
+    current: 37457.83
+    baseline_8p_mean: 41619.68625
+    tolerance:
+      relative: 0.01
+    change_tolerance_abs: 0.01
+  root_cause_type: funnel_conversion_drop
+  main_driver:
+    dimension: browser
+    value: Chrome
+    metric: conversion_rate
+    evidence_query: cvr_by_browser
+    comparison_rate: 0.284701
+    current_rate: 0.225773
+    baseline_rate: 0.284781
+    change_vs_comparison: -0.206982
+    change_vs_baseline: -0.207204
+    rate_effect: -0.029458
+    mix_effect: 0.0
+    effect_share: 0.991623
+    baseline_weight: 0.499904
+    current_weight: 0.499228
+    share: 0.991623
+    effect_type: rate
+    is_top: true
+    explanation: In the US
+  hypothesis_check:
+    hypothesis: Lost traffic caused the decline
+    verdict: rejected
+    evidence: 'United States Sessions (traffic): -0.5% vs the 8-week mean, -1.8% WoW (threshold ±5%)'
+    expected_verdict: rejected
+    evidence_query: sessions_us
+  calendar_event: null
+  required_evidence:
+  - US revenue for the current week / previous week / 8-week mean
+  - US sessions did not fall
+  - US conversion and cart-to-purchase rate by browser (Chrome drops)
+  uncertainty:
+    supported: The US revenue decline comes from lower Chrome checkout conversion in the US.
+    unsupported: A Chrome-specific payment provider outage caused it (no payment data).
+expected_output: |-
+  Conclusion: US revenue is $37,458 this week versus $42,195 last week (-11.2% WoW), -10.0% against the 8-week mean, which is an anomalous decline. Traffic was not lost: US sessions are -0.5% vs their 8-week mean, so the hypothesis is rejected. The decline comes from checkout conversion on Chrome: US Chrome session conversion fell from 28.48% to 22.58% and its cart-to-purchase rate from 49.87% to 39.67%, explaining 99.2% of the US conversion decline; other browsers are stable.
+
+  Detailed data:
+
+  **United States Revenue (GMV) overview**
+
+  | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+  |---|---:|---:|---:|---:|---:|:---:|
+  | Revenue (GMV) (United States) | $42,195 | $37,458 | -11.2% | $41,620 | -10.0% | Yes |
+
+  **United States Session conversion rate by browser (current week vs previous week vs 8-week mean)**
+
+  | browser | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Denominator share (mean → current) | Rate effect | Mix effect | Contribution share |
+  |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+  | Chrome | 28.47% | 22.58% | -20.7% | 28.48% | -20.7% | 50.0% → 49.9% | -2.95pp | +0.00pp | 99.2% |
+  | IE | 28.71% | 27.08% | -5.7% | 28.61% | -5.3% | 5.0% → 4.9% | -0.08pp | -0.00pp | 2.5% |
+  | Firefox | 28.61% | 28.64% | +0.1% | 28.52% | +0.4% | 20.0% → 20.1% | +0.03pp | +0.00pp | -0.9% |
+  | Safari | 28.54% | 28.61% | +0.3% | 28.53% | +0.3% | 20.0% → 20.0% | +0.01pp | -0.00pp | -0.5% |
+  | Other | 28.28% | 28.57% | +1.0% | 28.37% | +0.7% | 5.0% → 5.0% | +0.01pp | -0.00pp | -0.3% |
+  | **Total** |  |  |  |  |  |  | -2.97pp | -0.00pp | 100.0% |
+sql:
+- name: headline
+  purpose: 'United States Revenue (GMV): current week vs previous week vs mean of the last 8 weeks'
+  query: |-
+    -- revenue | scope: {"country": "United States"} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS value
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'United States'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Revenue (GMV) (United States) | $42,195 | $37,458 | -11.2% | $41,620 | -10.0% | Yes |
+  result:
+    current_value: 37457.83
+    comparison_value: 42195.44
+    baseline_8p_mean: 41619.68625
+    baseline_periods: 8
+    change_vs_comparison: -0.112278
+    change_vs_baseline: -0.099997
+    anomaly_exists: true
+- name: headline_trend
+  purpose: Weekly trend over the last 9 weeks
+  query: |-
+    -- weekly trend: revenue | scope: {"country": "United States"}
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,
+             SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS value
+      FROM order_items oi
+        JOIN users u ON u.id = oi.user_id
+        JOIN products p ON p.id = oi.product_id
+        JOIN distribution_centers dc ON dc.id = p.distribution_center_id
+      WHERE oi.created_at >= TIMESTAMP '2026-09-07'
+        AND oi.created_at < TIMESTAMP '2026-11-09'
+        AND u.country = 'United States'
+      GROUP BY ALL
+    )
+    SELECT week_start, value
+    FROM weekly
+    ORDER BY week_start
+  result_md: |-
+    | Week | Monday | Revenue (GMV) | Role |
+    |---|---|---:|---|
+    | 2026-W37 | 2026-09-07 | $41,376 | baseline |
+    | 2026-W38 | 2026-09-14 | $41,373 | baseline |
+    | 2026-W39 | 2026-09-21 | $41,254 | baseline |
+    | 2026-W40 | 2026-09-28 | $42,068 | baseline |
+    | 2026-W41 | 2026-10-05 | $41,153 | baseline |
+    | 2026-W42 | 2026-10-12 | $41,634 | baseline |
+    | 2026-W43 | 2026-10-19 | $41,904 | baseline |
+    | 2026-W44 | 2026-10-26 | $42,195 | previous |
+    | 2026-W45 | 2026-11-02 | $37,458 | current |
+  result:
+  - week_start: '2026-09-07'
+    value: 41376.01
+  - week_start: '2026-09-14'
+    value: 41372.8
+  - week_start: '2026-09-21'
+    value: 41254.45
+  - week_start: '2026-09-28'
+    value: 42068.14
+  - week_start: '2026-10-05'
+    value: 41152.77
+  - week_start: '2026-10-12'
+    value: 41633.72
+  - week_start: '2026-10-19'
+    value: 41904.16
+  - week_start: '2026-10-26'
+    value: 42195.44
+  - week_start: '2026-11-02'
+    value: 37457.83
+- name: sessions_us
+  purpose: 'United States Sessions (traffic): current week vs previous week vs mean of the last 8 weeks'
+  metric: sessions
+  dimension: null
+  filters:
+    country: United States
+  query: |-
+    -- sessions | scope: {"country": "United States"} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', s.session_start) AS DATE) AS week_start,
+             COUNT(*) AS value
+      FROM (SELECT session_id,
+              MIN(created_at) AS session_start,
+              ANY_VALUE(user_id) AS user_id,
+              ANY_VALUE(browser) AS browser,
+              ANY_VALUE(traffic_source) AS session_source,
+              MAX(CASE WHEN event_type = 'cart' THEN 1 ELSE 0 END) AS has_cart,
+              MAX(CASE WHEN event_type = 'purchase' THEN 1 ELSE 0 END) AS has_purchase
+         FROM events
+        GROUP BY session_id) s
+        LEFT JOIN users u ON u.id = s.user_id
+      WHERE s.session_start >= TIMESTAMP '2026-09-07'
+        AND s.session_start < TIMESTAMP '2026-11-09'
+        AND u.country = 'United States'
+      GROUP BY ALL
+    ), w AS (
+      SELECT week_start, value FROM weekly
+    ), agg AS (
+      SELECT
+        MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,
+        MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,
+        AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,
+        COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods
+      FROM w
+    )
+    SELECT current_value,
+           comparison_value,
+           baseline_8p_mean,
+           baseline_periods,
+           current_value / comparison_value - 1 AS change_vs_comparison,
+           current_value / baseline_8p_mean - 1 AS change_vs_baseline,
+           ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists
+    FROM agg
+  result_md: |-
+    | Metric | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Anomaly (>±5%) |
+    |---|---:|---:|---:|---:|---:|:---:|
+    | Sessions (traffic) (United States) | 1,978 | 1,943 | -1.8% | 1,952 | -0.5% | No |
+  result:
+    current_value: 1943
+    comparison_value: 1978
+    baseline_8p_mean: 1951.875
+    baseline_periods: 8
+    change_vs_comparison: -0.017695
+    change_vs_baseline: -0.004547
+    anomaly_exists: false
+- name: cvr_by_browser
+  purpose: United States Session conversion rate by browser
+  metric: conversion_rate
+  dimension: browser
+  filters:
+    country: United States
+  query: |-
+    -- conversion_rate by browser | scope: {"country": "United States"} | 2026-W45 vs 2026-W44 vs mean of 8 prior weeks
+    -- shift-share: total change = sum(rate_effect) + sum(mix_effect)
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', s.session_start) AS DATE) AS week_start,
+             s.browser AS member,
+             SUM(s.has_purchase) AS num,
+             COUNT(*) AS den
+      FROM (SELECT session_id,
+              MIN(created_at) AS session_start,
+              ANY_VALUE(user_id) AS user_id,
+              ANY_VALUE(browser) AS browser,
+              ANY_VALUE(traffic_source) AS session_source,
+              MAX(CASE WHEN event_type = 'cart' THEN 1 ELSE 0 END) AS has_cart,
+              MAX(CASE WHEN event_type = 'purchase' THEN 1 ELSE 0 END) AS has_purchase
+         FROM events
+        GROUP BY session_id) s
+        LEFT JOIN users u ON u.id = s.user_id
+      WHERE s.session_start >= TIMESTAMP '2026-09-07'
+        AND s.session_start < TIMESTAMP '2026-11-09'
+        AND u.country = 'United States'
+      GROUP BY ALL
+    ), pm AS (
+      SELECT member,
+             COALESCE(SUM(num) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS num_p,
+             COALESCE(SUM(den) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS den_p,
+             COALESCE(SUM(num) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS num_c,
+             COALESCE(SUM(den) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS den_c,
+             COALESCE(SUM(num) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS num_b,
+             COALESCE(SUM(den) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS den_b
+      FROM weekly
+      GROUP BY member
+    ), tot AS (
+      SELECT SUM(num_c) AS n_c, SUM(den_c) AS d_c, SUM(num_b) AS n_b, SUM(den_b) AS d_b FROM pm
+    ), decomp AS (
+      SELECT pm.member,
+             num_p / NULLIF(den_p, 0) AS comparison_rate,
+             num_c / NULLIF(den_c, 0) AS current_rate,
+             num_b / NULLIF(den_b, 0) AS baseline_rate,
+             den_c AS current_denominator,
+             den_b / tot.d_b AS baseline_weight,
+             den_c / tot.d_c AS current_weight,
+             COALESCE((den_c / tot.d_c) * (num_c / NULLIF(den_c, 0) - num_b / NULLIF(den_b, 0)), 0) AS rate_effect,
+             COALESCE((den_c / tot.d_c - den_b / tot.d_b) * (num_b / NULLIF(den_b, 0) - tot.n_b / tot.d_b), 0) AS mix_effect
+      FROM pm, tot
+    )
+    SELECT member,
+           comparison_rate,
+           current_rate,
+           current_rate / NULLIF(comparison_rate, 0) - 1 AS change_vs_comparison,
+           baseline_rate,
+           current_rate / NULLIF(baseline_rate, 0) - 1 AS change_vs_baseline,
+           current_denominator,
+           baseline_weight,
+           current_weight,
+           rate_effect,
+           mix_effect,
+           rate_effect + mix_effect AS total_effect,
+           (rate_effect + mix_effect) / NULLIF(SUM(rate_effect + mix_effect) OVER (), 0) AS effect_share
+    FROM decomp
+    ORDER BY ABS(rate_effect + mix_effect) DESC
+  result_md: |-
+    | browser | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Denominator share (mean → current) | Rate effect | Mix effect | Contribution share |
+    |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+    | Chrome | 28.47% | 22.58% | -20.7% | 28.48% | -20.7% | 50.0% → 49.9% | -2.95pp | +0.00pp | 99.2% |
+    | IE | 28.71% | 27.08% | -5.7% | 28.61% | -5.3% | 5.0% → 4.9% | -0.08pp | -0.00pp | 2.5% |
+    | Firefox | 28.61% | 28.64% | +0.1% | 28.52% | +0.4% | 20.0% → 20.1% | +0.03pp | +0.00pp | -0.9% |
+    | Safari | 28.54% | 28.61% | +0.3% | 28.53% | +0.3% | 20.0% → 20.0% | +0.01pp | -0.00pp | -0.5% |
+    | Other | 28.28% | 28.57% | +1.0% | 28.37% | +0.7% | 5.0% → 5.0% | +0.01pp | -0.00pp | -0.3% |
+    | **Total** |  |  |  |  |  |  | -2.97pp | -0.00pp | 100.0% |
+  result:
+  - member: Chrome
+    comparison_rate: 0.284701
+    current_rate: 0.225773
+    change_vs_comparison: -0.206982
+    baseline_rate: 0.284781
+    change_vs_baseline: -0.207204
+    current_denominator: 970.0
+    baseline_weight: 0.499904
+    current_weight: 0.499228
+    rate_effect: -0.029458
+    mix_effect: 0.0
+    total_effect: -0.029458
+    effect_share: 0.991623
+  - member: IE
+    comparison_rate: 0.287129
+    current_rate: 0.270833
+    change_vs_comparison: -0.056753
+    baseline_rate: 0.286079
+    change_vs_baseline: -0.053292
+    current_denominator: 96.0
+    baseline_weight: 0.050144
+    current_weight: 0.049408
+    rate_effect: -0.000753
+    mix_effect: -1.0e-06
+    total_effect: -0.000754
+    effect_share: 0.025384
+  - member: Firefox
+    comparison_rate: 0.286076
+    current_rate: 0.286445
+    change_vs_comparison: 0.00129
+    baseline_rate: 0.285165
+    change_vs_baseline: 0.004489
+    current_denominator: 391.0
+    baseline_weight: 0.199872
+    current_weight: 0.201235
+    rate_effect: 0.000258
+    mix_effect: 0.0
+    total_effect: 0.000258
+    effect_share: -0.008679
+  - member: Safari
+    comparison_rate: 0.285354
+    current_rate: 0.286082
+    change_vs_comparison: 0.002555
+    baseline_rate: 0.285349
+    change_vs_baseline: 0.002572
+    current_denominator: 388.0
+    baseline_weight: 0.200192
+    current_weight: 0.199691
+    rate_effect: 0.000147
+    mix_effect: -0.0
+    total_effect: 0.000146
+    effect_share: -0.004926
+  - member: Other
+    comparison_rate: 0.282828
+    current_rate: 0.285714
+    change_vs_comparison: 0.010204
+    baseline_rate: 0.283697
+    change_vs_baseline: 0.007111
+    current_denominator: 98.0
+    baseline_weight: 0.049888
+    current_weight: 0.050437
+    rate_effect: 0.000102
+    mix_effect: -1.0e-06
+    total_effect: 0.000101
+    effect_share: -0.003401
+- name: c2p_by_browser
+  purpose: United States Cart-to-purchase rate by browser
+  metric: cart_to_purchase_rate
+  dimension: browser
+  filters:
+    country: United States
+  query: |-
+    -- cart_to_purchase_rate by browser | scope: {"country": "United States"} | 2026-W45 vs 2026-W44 vs mean of 8 prior weeks
+    -- shift-share: total change = sum(rate_effect) + sum(mix_effect)
+    WITH weekly AS (
+      SELECT CAST(date_trunc('week', s.session_start) AS DATE) AS week_start,
+             s.browser AS member,
+             SUM(s.has_purchase) AS num,
+             SUM(s.has_cart) AS den
+      FROM (SELECT session_id,
+              MIN(created_at) AS session_start,
+              ANY_VALUE(user_id) AS user_id,
+              ANY_VALUE(browser) AS browser,
+              ANY_VALUE(traffic_source) AS session_source,
+              MAX(CASE WHEN event_type = 'cart' THEN 1 ELSE 0 END) AS has_cart,
+              MAX(CASE WHEN event_type = 'purchase' THEN 1 ELSE 0 END) AS has_purchase
+         FROM events
+        GROUP BY session_id) s
+        LEFT JOIN users u ON u.id = s.user_id
+      WHERE s.session_start >= TIMESTAMP '2026-09-07'
+        AND s.session_start < TIMESTAMP '2026-11-09'
+        AND u.country = 'United States'
+      GROUP BY ALL
+    ), pm AS (
+      SELECT member,
+             COALESCE(SUM(num) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS num_p,
+             COALESCE(SUM(den) FILTER (WHERE week_start = DATE '2026-10-26'), 0) AS den_p,
+             COALESCE(SUM(num) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS num_c,
+             COALESCE(SUM(den) FILTER (WHERE week_start = DATE '2026-11-02'), 0) AS den_c,
+             COALESCE(SUM(num) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS num_b,
+             COALESCE(SUM(den) FILTER (WHERE week_start < DATE '2026-11-02'), 0) / 8.0 AS den_b
+      FROM weekly
+      GROUP BY member
+    ), tot AS (
+      SELECT SUM(num_c) AS n_c, SUM(den_c) AS d_c, SUM(num_b) AS n_b, SUM(den_b) AS d_b FROM pm
+    ), decomp AS (
+      SELECT pm.member,
+             num_p / NULLIF(den_p, 0) AS comparison_rate,
+             num_c / NULLIF(den_c, 0) AS current_rate,
+             num_b / NULLIF(den_b, 0) AS baseline_rate,
+             den_c AS current_denominator,
+             den_b / tot.d_b AS baseline_weight,
+             den_c / tot.d_c AS current_weight,
+             COALESCE((den_c / tot.d_c) * (num_c / NULLIF(den_c, 0) - num_b / NULLIF(den_b, 0)), 0) AS rate_effect,
+             COALESCE((den_c / tot.d_c - den_b / tot.d_b) * (num_b / NULLIF(den_b, 0) - tot.n_b / tot.d_b), 0) AS mix_effect
+      FROM pm, tot
+    )
+    SELECT member,
+           comparison_rate,
+           current_rate,
+           current_rate / NULLIF(comparison_rate, 0) - 1 AS change_vs_comparison,
+           baseline_rate,
+           current_rate / NULLIF(baseline_rate, 0) - 1 AS change_vs_baseline,
+           current_denominator,
+           baseline_weight,
+           current_weight,
+           rate_effect,
+           mix_effect,
+           rate_effect + mix_effect AS total_effect,
+           (rate_effect + mix_effect) / NULLIF(SUM(rate_effect + mix_effect) OVER (), 0) AS effect_share
+    FROM decomp
+    ORDER BY ABS(rate_effect + mix_effect) DESC
+  result_md: |-
+    | browser | Previous week 2026-W44 | Current week 2026-W45 | WoW | 8-week mean | vs 8-week mean | Denominator share (mean → current) | Rate effect | Mix effect | Contribution share |
+    |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+    | Chrome | 49.82% | 39.67% | -20.4% | 49.87% | -20.4% | 50.0% → 49.8% | -5.08pp | +0.00pp | 98.8% |
+    | IE | 50.88% | 47.27% | -7.1% | 50.91% | -7.1% | 4.9% → 5.0% | -0.18pp | +0.00pp | 3.5% |
+    | Safari | 49.78% | 50.23% | +0.9% | 49.89% | +0.7% | 20.1% → 19.9% | +0.07pp | +0.00pp | -1.3% |
+    | Firefox | 49.78% | 50.00% | +0.4% | 49.78% | +0.4% | 20.1% → 20.2% | +0.05pp | -0.00pp | -0.9% |
+    | Other | 50.91% | 50.00% | -1.8% | 49.89% | +0.2% | 5.0% → 5.1% | +0.01pp | -0.00pp | -0.1% |
+    | **Total** |  |  |  |  |  |  | -5.14pp | +0.00pp | 100.0% |
+  result:
+  - member: Chrome
+    comparison_rate: 0.498227
+    current_rate: 0.396739
+    change_vs_comparison: -0.203698
+    baseline_rate: 0.498654
+    change_vs_baseline: -0.20438
+    current_denominator: 552.0
+    baseline_weight: 0.499944
+    current_weight: 0.498195
+    rate_effect: -0.050774
+    mix_effect: 1.0e-06
+    total_effect: -0.050773
+    effect_share: 0.987927
+  - member: IE
+    comparison_rate: 0.508772
+    current_rate: 0.472727
+    change_vs_comparison: -0.070846
+    baseline_rate: 0.509091
+    change_vs_baseline: -0.071429
+    current_denominator: 55.0
+    baseline_weight: 0.049344
+    current_weight: 0.049639
+    rate_effect: -0.001805
+    mix_effect: 3.0e-06
+    total_effect: -0.001802
+    effect_share: 0.035065
+  - member: Safari
+    comparison_rate: 0.497797
+    current_rate: 0.502262
+    change_vs_comparison: 0.00897
+    baseline_rate: 0.498881
+    change_vs_baseline: 0.006777
+    current_denominator: 221.0
+    baseline_weight: 0.200516
+    current_weight: 0.199458
+    rate_effect: 0.000674
+    mix_effect: 0.0
+    total_effect: 0.000675
+    effect_share: -0.013125
+  - member: Firefox
+    comparison_rate: 0.497797
+    current_rate: 0.5
+    change_vs_comparison: 0.004425
+    baseline_rate: 0.497763
+    change_vs_baseline: 0.004494
+    current_denominator: 224.0
+    baseline_weight: 0.200516
+    current_weight: 0.202166
+    rate_effect: 0.000452
+    mix_effect: -2.0e-06
+    total_effect: 0.00045
+    effect_share: -0.008759
+  - member: Other
+    comparison_rate: 0.509091
+    current_rate: 0.5
+    change_vs_comparison: -0.017857
+    baseline_rate: 0.498871
+    change_vs_baseline: 0.002262
+    current_denominator: 56.0
+    baseline_weight: 0.04968
+    current_weight: 0.050542
+    rate_effect: 5.7e-05
+    mix_effect: -0.0
+    total_effect: 5.7e-05
+    effect_share: -0.001107
+injections_hidden:
+- op: conversion_change
+  week: '2026-11-02'
+  filters:
+    country: United States
+    browser: Chrome
+  factor: 0.8
+validation:
+- check: anomaly flag matches expectation
+  passed: true
+  detail: change_vs_baseline=-10.0% expected_anomaly=True
+- check: distance from 5% threshold >= 1.5pp
+  passed: true
+  detail: margin=5.00pp
+- check: clean base is NOT anomalous for this headline
+  passed: true
+  detail: base change_vs_baseline=-0.2%
+- check: expected driver is the top contributor
+  passed: true
+  detail: top=Chrome
+- check: driver explains >= 50% of the change
+  passed: true
+  detail: share=99.2%
+- check: 'claim: sessions_us.change_vs_baseline abs_lt 0.03'
+  passed: true
+  detail: value=-0.0045
+- check: 'claim: cvr_by_browser[Safari].change_vs_baseline abs_lt 0.03'
+  passed: true
+  detail: value=0.0026
+- check: hypothesis verdict matches expectation
+  passed: true
+  detail: verdict=rejected

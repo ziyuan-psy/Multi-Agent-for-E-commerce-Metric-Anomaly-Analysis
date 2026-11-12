@@ -1,0 +1,38 @@
+{"case_id": "C01", "snapshot_id": "snapshot_01", "split": "train", "question": "Why did the return rate rise noticeably this week compared with last week?"}
+{"case_id": "C02", "snapshot_id": "snapshot_02", "split": "train", "question": "What is driving the jump in our overall return rate this week?"}
+{"case_id": "C04", "snapshot_id": "snapshot_04", "split": "train", "question": "The US return rate looks high this week. What is causing it?"}
+{"case_id": "C06", "snapshot_id": "snapshot_06", "split": "train", "question": "Why did Brazil's revenue rise compared with last week? Was it caused by a drop in the Google channel?"}
+{"case_id": "C07", "snapshot_id": "snapshot_07", "split": "train", "question": "US revenue is up this week. Did Google search traffic grow?"}
+{"case_id": "C08", "snapshot_id": "snapshot_08", "split": "train", "question": "China's orders look flat versus last week. Are they actually abnormal this week, and if so why?"}
+{"case_id": "C10", "snapshot_id": "snapshot_10", "split": "train", "question": "Why did South Korea's revenue jump this week?"}
+{"case_id": "C11", "snapshot_id": "snapshot_11", "split": "train", "question": "Why did US revenue drop sharply compared with last week?"}
+{"case_id": "C13", "snapshot_id": "snapshot_13", "split": "train", "question": "Total orders dropped this week. Is China the main reason?"}
+{"case_id": "C14", "snapshot_id": "snapshot_14", "split": "train", "question": "Why is China's revenue down so much this week?"}
+{"case_id": "C16", "snapshot_id": "snapshot_16", "split": "train", "question": "Why did total orders drop compared with last week? Was it caused by lower traffic?"}
+{"case_id": "C17", "snapshot_id": "snapshot_17", "split": "train", "question": "Why did the site-wide conversion rate fall this week?"}
+{"case_id": "C18", "snapshot_id": "snapshot_18", "split": "train", "question": "US revenue is down this week. Did we lose traffic?"}
+{"case_id": "C20", "snapshot_id": "snapshot_20", "split": "train", "question": "Is China's conversion rate abnormal this week? What happened?"}
+{"case_id": "C21", "snapshot_id": "snapshot_21", "split": "train", "question": "Why did Germany's revenue fall this week even though the order count looks about the same?"}
+{"case_id": "C23", "snapshot_id": "snapshot_23", "split": "train", "question": "Total revenue dropped this week while orders held up. Did we cut prices?"}
+{"case_id": "C24", "snapshot_id": "snapshot_24", "split": "train", "question": "France's revenue fell this week. Did France get fewer orders?"}
+{"case_id": "C26", "snapshot_id": "snapshot_26", "split": "train", "question": "Why did menswear (Men) revenue decline compared with last week?"}
+{"case_id": "C27", "snapshot_id": "snapshot_27", "split": "train", "question": "Why is total revenue down this week when units sold look normal?"}
+{"case_id": "C28", "snapshot_id": "snapshot_28", "split": "train", "question": "Menswear revenue is down this week. Is demand for men's products weakening?"}
+{"case_id": "C30", "snapshot_id": "snapshot_30", "split": "train", "question": "Why did womenswear (Women) revenue drop this week?"}
+{"case_id": "C31", "snapshot_id": "snapshot_31", "split": "train", "question": "Why did the average order shipping time increase this week?"}
+{"case_id": "C32", "snapshot_id": "snapshot_32", "split": "train", "question": "Customers are waiting longer for their packages this week. Why did delivery time go up?"}
+{"case_id": "C34", "snapshot_id": "snapshot_34", "split": "train", "question": "Shipping got slower this week. Is it a problem with Brazil's logistics?"}
+{"case_id": "C36", "snapshot_id": "snapshot_36", "split": "train", "question": "Why did the order cancellation rate rise this week?"}
+{"case_id": "C37", "snapshot_id": "snapshot_37", "split": "train", "question": "More orders were cancelled this week. Is China responsible for the higher cancellation rate?"}
+{"case_id": "C38", "snapshot_id": "snapshot_38", "split": "train", "question": "What is behind this week's increase in cancelled orders?"}
+{"case_id": "C40", "snapshot_id": "snapshot_40", "split": "train", "question": "Why did the cancellation rate of orders from the Search (Google) channel go up this week?"}
+{"case_id": "C41", "snapshot_id": "snapshot_41", "split": "train", "question": "Why did the site-wide conversion rate drop this week? Did one channel's conversion get worse?"}
+{"case_id": "C43", "snapshot_id": "snapshot_43", "split": "train", "question": "The site-wide conversion rate jumped this week. Did Email's own conversion improve?"}
+{"case_id": "C44", "snapshot_id": "snapshot_44", "split": "train", "question": "Why did Brazil's conversion rate decline this week?"}
+{"case_id": "C46", "snapshot_id": "snapshot_46", "split": "train", "question": "Why did US revenue decline compared with last week? Is something wrong with the Facebook channel?"}
+{"case_id": "C47", "snapshot_id": "snapshot_47", "split": "train", "question": "Did the US conversion rate drop abnormally this week?"}
+{"case_id": "C48", "snapshot_id": "snapshot_48", "split": "train", "question": "Brazil's revenue is up a bit this week. Is that an anomaly driven by Facebook growth?"}
+{"case_id": "C50", "snapshot_id": "snapshot_50", "split": "train", "question": "Australia's cancellation rate jumped this week. Does the site-wide cancellation rate show an anomaly?"}
+{"case_id": "C51", "snapshot_id": "snapshot_51", "split": "train", "question": "Why did China's order count fall so much compared with last week?"}
+{"case_id": "C53", "snapshot_id": "snapshot_53", "split": "train", "question": "Traffic from China fell a lot compared with last week. Is something broken?"}
+{"case_id": "C54", "snapshot_id": "snapshot_54", "split": "train", "question": "Total orders are down versus last week. Is this an anomaly?"}

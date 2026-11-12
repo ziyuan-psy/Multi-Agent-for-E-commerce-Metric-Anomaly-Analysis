@@ -1,0 +1,577 @@
+id,cost,category,name,brand,retail_price,department,sku,distribution_center_id
+28479,65.5500,Accessories,Oakley Men's Flak Jacket XLJ Iridium Sunglasses,Oakley,150.0000,Men,84CCEAB50D4E4208C84AA83480EBDCF2,8
+28642,63.9000,Accessories,Oakley Men's Plaintiff Round Sunglasses,Oakley,150.0000,Men,B9CB90DED76B1DA4A32A8E0B4C112950,8
+29111,22.8800,Accessories,Cole Haan Webster Belt,Cole Haan,65.0000,Men,AD041F9B96370D724C8A8400350276ED,3
+28885,2.6416,Accessories,TopTie Unisex Elastic Y-Back Suspenders 1 inch(3CM) Solid J-Clip Suspender--Black,TopTie,5.9900,Men,2B7B5318EF74068608A5E88C898062C3,10
+28557,1.3032,Accessories,Black Silk Pre-Tied Bow Tie,UniformTux,3.2500,Men,87C04785ED9BCE046DF7B17642EED05A,6
+29029,7.9484,Accessories,Outdoor Research Face Mask,Outdoor Research,22.3900,Men,25B3A3D4F23EEC4263E495F5181E207F,2
+28442,6.2059,Accessories,Dickies Men's 35mm Genuine Leather Belt,Dickies,14.9900,Men,7F620F5C618AAB07B864CBF7AB69974E,1
+29044,9.7088,Accessories,Tumi Men's Horizon Magnetic Money Clip,TUMI,26.2400,Men,D6CB41A908909FEEAD800375F0E96B04,2
+29079,8.3538,Accessories,Peter Grimm - Drifters Tea Stained Cowboy ROUNDUP Style Hat,Peter Grimm,22.9500,Men,BE37636FEC7514E291C13C1024C56A9B,1
+28475,10.1482,Accessories,Carhartt Men's Journeyman Belt- B/T,Carhartt,26.9900,Men,4B8FD3F079E7F86DE2EB88FF847EFFEE,3
+29028,2.2343,Accessories,TopTie Mens Self-Tie Bow Tie - Black & White Polka Dots,TopTie,5.9900,Men,BB9BC609D75CA1C73B0AB3DA8D89D3FE,10
+28860,44.8427,Accessories,Ray-Ban Men's RB4160P Rectangle Polarized Sunglasses,Ray-Ban,110.4500,Men,CFDA2DD6E273AFDD8BB4A8BD6C49DA94,2
+28911,7.3681,Accessories,Carhartt Men's Akers Hat,Carhartt,18.9900,Men,F5ABE18064D57C2E5A768504A2041036,3
+28958,59.4412,Accessories,New Ray Ban RB 4179 601/9A Black Men Women Plastic Sunglasses,Ray-Ban,151.2500,Men,D6A1499555C182D0FA8919C666FA4710,2
+28873,1.3904,Accessories,HDE Colorful Pattern Suspenders,HDE,3.9500,Men,CCFED80E87BA3E3A64B55176DF02A9D5,1
+28525,56.0484,Accessories,Persol Men's 0PO0714 Aviator Sunglasses,Persol,155.6900,Men,75A1F82BF4376A1BCFDC5A0BD08AC34F,2
+18111,9.3400,Active,Hanes Men's 10-Pack Classics Cushion Crew Socks 6-12,Hanes,20.0000,Men,CAC8EC2E0E8D39CA1612DF964D942C01,3
+18477,8.9038,Active,SmartWool PhD Ski Racer Sock,SmartWool,20.9500,Men,26CF85FBD6B5E6023FAC42EC39312A51,2
+18651,23.1722,Active,KingSize Big & Tall Fleece Crewneck Sweatshirt,KingSize,49.9400,Men,AA9FB775B71BB8FFFDC3962BCCAB7CB0,4
+18187,11.2080,Active,TractionSocks Non-Slip Organic Cotton Socks - Value Pack of Three Pair,TractionSocks,24.0000,Men,03CD440E3108C256D13925F3ECEDF952,4
+18070,16.5612,Active,Champion Men's Double Dry Training Short,Champion,44.4000,Men,CDA79CEF5B3D69E47BF881153DE40AE2,2
+18196,7.2160,Active,Carhartt Mens Work Wear Cushioned Crew Sock,Carhartt,16.0000,Men,86D73F9A9EAFBF2A1BC89961929AB3E0,3
+18502,39.1034,Active,Helly Hansen Men's HH Warm Pant,Helly Hansen,91.1500,Men,E8A079D6A3DBABC7BCFA0047F63E475C,2
+18542,22.9200,Active,Pearl Izumi Men's Select Tri Sleeveless Jersey,Pearl iZUMi,60.0000,Men,BB6D2BABD7797D94D8F4A8600BC9B44E,6
+18727,10.1750,Active,Champion Men's Double Dry Eco Training Tee,Champion,25.0000,Men,8C6883DCCF708D874A324DC762133C1D,2
+18567,9.9320,Active,Life is good Summit Meeting Men's T-Shirt,Life Is Good,26.0000,Men,2F01807AD5D67DE3E46E244252DD55E5,9
+18147,17.0699,Active,2XU Non-Stirrup Compression Calf Guard,2XU,40.4500,Men,41371BE284C70C592049717C38E42081,1
+18530,22.6050,Active,Volcom Men's Basic Hoody,Volcom,55.0000,Men,75291728E2D8458A104B6ABD0B062B70,4
+18745,43.6954,Active,Carhartt Men's Waterproof Breathable Acadia Pant,Carhartt,94.9900,Men,FBE9C2670248DEDCD8FE4A00F37CEFAC,3
+18408,17.3700,Active,CW-X Unisex Adult Ventilator Compression Support  Socks,CW-X,45.0000,Men,D5E50295CC02E37F39533A47AA4A9549,6
+18446,6.8400,Active,Carhartt Men's Liner Socks 3 Pack,Carhartt,15.0000,Men,B6331792A66D1EAB017C0F109AEE728C,3
+18079,11.2548,Active,Russell Athletic Men's Dri Power Hooded Pullover Sweatshirt,Russell Athletic,26.9900,Men,2621C58BC55296AD5035C73E74FF76CA,9
+17139,26.2500,Fashion Hoodies & Sweatshirts,DC Men's Star Ph1 Top,DC,50.0000,Men,586406BBB76B6BAAC45C43A81EC2E35C,4
+17809,51.0000,Fashion Hoodies & Sweatshirts,Superdry Training Zip Hoodie- Navy Marl,Superdry,100.0000,Men,DCA7591C1E1D560EBF2D0E994C8A3392,1
+17121,14.0000,Fashion Hoodies & Sweatshirts,Southpole Men's Sleeveless Striped Full Zip Basic Vest With Hoody,Southpole,25.0000,Men,579036D9585C651F97A1490A46616132,1
+17926,31.4028,Fashion Hoodies & Sweatshirts,12XLShop Hooded Sweat Jacket with Tribal Motif,12XLShop Inc.,54.9000,Men,1766FFF4851AC9C11F3200477FB8CC76,7
+17883,29.5076,Fashion Hoodies & Sweatshirts,Billabong Big Sur Pullover Hoodie - Men's,Billabong,51.9500,Men,80D1A6BF869B86745E1CE10EA0B1B878,9
+17850,74.7520,Fashion Hoodies & Sweatshirts,Diesel Men's T-Sriki,Diesel,128.0000,Men,EBDBCB5360801434B7014FCB108F6998,10
+17262,13.1250,Fashion Hoodies & Sweatshirts,Southpole Men's Light Weight Striped Pull Over Hoodie,Southpole,25.0000,Men,0B823D8B45EE3EAF26E538B6CFF6F451,1
+17618,84.9000,Fashion Hoodies & Sweatshirts,G-Star Men's RCT Nostra Vest Long Sleeve,G-Star,150.0000,Men,4D0AF9BCB5B94383C62C98C3BA3E6613,10
+17873,15.0450,Fashion Hoodies & Sweatshirts,On The Byas Mens Bleacher Crew Fleece,On The Byas,29.5000,Men,04B6909E908672764300F18F93E69B55,7
+17459,20.6732,Fashion Hoodies & Sweatshirts,DC Shoes Men's Uni Hoodie Sweatshirt-Navy,DC,34.9800,Men,80C3759420EEE7AAD4F3B6E9F1D9779B,4
+17686,34.8670,Fashion Hoodies & Sweatshirts,DC Men's Big Sleeve Tb,DC,59.5000,Men,C112115F1C81E4F4B74A738AEF045C30,4
+17177,16.9443,Fashion Hoodies & Sweatshirts,Southpole Men's Fashion Full Zip Hoodie,Southpole,29.9900,Men,7D78CE41A918D71886C6124F0013C92E,1
+18030,25.3935,Fashion Hoodies & Sweatshirts,Fox Men's Hobart Hooded Knit,Fox,49.5000,Men,231182ACB75CDCE3350DF92D900C7F91,6
+17361,31.7347,Fashion Hoodies & Sweatshirts,Doctor Who Booth Hoodie,NBC Universal,59.9900,Men,E0DDC27E24C6E49ACE5A5DCEF6C784EB,1
+17150,53.1160,Fashion Hoodies & Sweatshirts,Original Penguin Men's Hooded Zip-Up,Original Penguin,98.0000,Men,7AD45AC2157D72801438B07DFFCBBB20,2
+17465,21.7946,Fashion Hoodies & Sweatshirts,RUN-DMC Logo Pullover Hoodie,Artist Merch,39.9900,Men,384B80D8C13EC6884A66ECC6A03FE796,10
+20892,79.2990,Jeans,7 For All Mankind Men's Austyn Relaxed Straight Leg Jean in Watercrest,7 For All Mankind,148.5000,Men,701A41E8E3AE2362BF739E5768569EB2,8
+20777,31.3511,Jeans,Wrangler Men's Rugged Wear Classic Fit Jean,Wrangler,57.2100,Men,91EDE05A5BEEB33EE6C695E3D6D3FD1A,7
+20948,103.9500,Jeans,7 For All Mankind Men's The Brett Boot Leg Modern Jean,7 For All Mankind,198.0000,Men,D2F53008ECF7568F1ABEB455E1DCF5E4,8
+20789,19.9006,Jeans,Dockers Men's 5 Pocket Straight Fit Jean,Dockers,36.9900,Men,7396330C6BA8953E267957E1B1FDC7FE,7
+21022,101.0479,Jeans,Diesel Men's Thavar Skinny Straight Leg Jean,Diesel,193.9500,Men,E8E64DB539E34E76A55975B07AB716FF,10
+21220,57.8495,Jeans,Hudson Men's Beau Flap Pocket Microboot Jean,Hudson,109.9800,Men,38838371C3A50F059B8C4894A59C745D,2
+20824,27.0500,Jeans,Southpole Men's Relaxed Fit Core Denim,Southpole,50.0000,Men,6235309896929B904B7EABDD38E89235,1
+20919,90.8500,Jeans,Rock Revival Men's Straight Fleur-Di-Lis Flap Jean,Rock Revival,158.0000,Men,FB420D76222279C408E6EC8FBFF53CB6,10
+21242,80.5800,Jeans,Joe's Jeans Men's Malcolm Classic Fit Jean,Joe's Jeans,158.0000,Men,BB663C3FB7A7738D173D9625EB7E34E1,6
+21412,110.7000,Jeans,Agave Men's Waterman Relaxed Fit Straight Leg Jean,Agave,205.0000,Men,2077DC004452E1DBD5C28850979CC1CB,1
+21376,24.7950,Jeans,Savane Men's Relaxed Straight 5-Pocket Jean,Savane,45.0000,Men,2338FEA343BE1E96D7BD8892726B13FC,4
+21579,55.4680,Jeans,Big Star Men's Pioneer Bootcut Fit Jean in Arrowhead,BIG STAR,98.0000,Men,887433A50673FA4CF734B14BA787C8B9,7
+21596,29.0673,Jeans,Quiksilver Men's Zeppelin Skinny Fit Jeans Gray,Quiksilver,58.9600,Men,E03FD300F9FE8AC024ECC83347215A30,9
+21247,43.6800,Jeans,Oakley Men's O-Vagabond Denim,Oakley,80.0000,Men,DF6A6E36561C763B1F1EF7984BDB5124,8
+20801,19.8768,Jeans,Wrangler Men's Wrancher Dress Jean,Wrangler,40.4000,Men,5FB06A76A31A6E7ECB2D6F766DCF33B0,7
+21564,113.1000,Jeans,Earnest Sewn Men's Fulton Classic Straight Leg Jean,Earnest Sewn,195.0000,Men,9F15B5AD99F971093794839C9C45CD15,1
+23768,74.3400,Outerwear & Coats,Mountain Hardwear Men's Mountain Tech Jacket,Mountain Hardwear,180.0000,Men,C7529B8E425F81F2D9B65A162002F19D,7
+23684,24.9600,Outerwear & Coats,Columbia Men's Tall Steens Mountain Full Zip,Columbia,60.0000,Men,090793F7AC0ED3232628DBBCEF5F9928,6
+24289,20.1552,Outerwear & Coats,Tri-Mountain Men's Big And Tall Contrast Color Panda Fleece Vest. 8350,Tri-Mountain,41.9900,Men,15826F19EA4EFF3AB9B34F411276995C,1
+24369,58.9950,Outerwear & Coats,Brooks Men's Utopia Soft Shell Jacket,Brooks,135.0000,Men,27B9DD458E2E9DB816115C8CFF4B7F8F,9
+24087,73.4359,Outerwear & Coats,Kenneth Cole Men's Wool Peacoat With Sweater Insert,Kenneth Cole,179.9900,Men,5859953A451C4084472660061581B8CC,6
+24442,65.7953,Outerwear & Coats,Sons of Anarchy - Highway Twill - Men's Jacket,Sons of Anarchy,139.9900,Men,783EFCCAAA732B206BEEC7BF11885866,3
+24002,114.6032,Outerwear & Coats,Genuine leather Trench Coat - Style GFTRM,Giovanni Navarre,242.2900,Men,150B0DA16D1F06DD3E604763DA65FE87,5
+23931,95.7952,Outerwear & Coats,Tommy Hilfiger Men's Wool Plush Peacoat,Tommy Hilfiger,199.9900,Men,DDC24DFA2486147829E4F2A829BD8BC7,1
+23953,105.5250,Outerwear & Coats,Marc New York by Andrew Marc Men's Cruz Soft Leather Open Bottom Jacket,Marc New York by Andrew Marc,251.2500,Men,CE627BF900500EAEDADE86284E9C171C,8
+23959,51.9153,Outerwear & Coats,Kenneth Cole Men's Fashion Walker,Kenneth Cole,109.9900,Men,33A4315C94F5A3FF05B17129A296A733,6
+24130,13.8313,Outerwear & Coats,Allegra K Mens Stylish Zip Fly Button Closure Slant Pockets Button-tab Wind Jacket Black M,Allegra K,29.1800,Men,D34B265EC889C175E2A1ADE81D393D94,9
+24445,141.7000,Outerwear & Coats,Rab Neutrino Endurance Down Jacket - Men's,RAB,325.0000,Men,D63CC273CE120D9294C13A73A8AAC01A,2
+24235,15.4197,Outerwear & Coats,Dickies Men's Basic Full-Zip Fleece Hoodie,Dickies,34.1900,Men,77A2E613BF48970C3673429F3BA1551F,1
+23664,51.4426,Outerwear & Coats,Dickies Men's Lined Eisenhower Jacket,Dickies,109.2200,Men,AB59511D026575E380BFFDF3E6AD451F,1
+23825,56.0042,Outerwear & Coats,Carhartt Men's Tall Duck Traditional Coat,Carhartt,134.9500,Men,917FA0F2B70D8A6FD02B80674012C19C,3
+24037,210.2100,Outerwear & Coats,Barbour Sapper Jacket,Barbour,429.0000,Men,9F15DD77BFCD0D8143CE0BEB217ED18A,5
+21934,20.8636,Pants,Tru-Spec 24-7 Lightweight Tactical Pants Navy Blue,Tru-Spec,46.9900,Men,52B3A8F0DFA223DC7E34522412CBD5DD,2
+22439,12.7266,Pants,Caterpillar Men's Skill Pro Pant,Caterpillar,28.9900,Men,AD0A5CF8176CF1EBC54A07B5AEEE9D85,8
+22016,22.3955,Pants,Dockers Men's Limited Offer Big & Tall D2 Straight Fit Khaki Pant,Dockers,49.9900,Men,FD22A77FFD3CC179B3C1407D6EA0637B,7
+22676,24.6951,Pants,Carhartt 100098 Men's Weathered Duck Double-Front Dungaree Black 38W x 30L,Carhartt,49.9900,Men,2B5E380885D2D4FDC2C9E4E3CCB902B5,3
+21770,17.6356,Pants,Savane Men's Pleated Wrinkle Free Twill,Savane,39.9900,Men,C7B591AF74393BAC468F20E73F66FC6A,4
+21865,30.9400,Pants,Woolrich Men's Elite Concealed Carry Tactical Chinos Pant,Woolrich,65.0000,Men,1D715BAE5C24C728757DC4DE28AE388F,8
+22478,48.2160,Pants,Santa Fe Washed-twill Pants Weathered Navy,Orvis,98.0000,Men,7D757465B17E6B28EF00F9F1551D5689,8
+22198,10.0350,Pants,Haggar Men's Broken Twill 5-Pocket Straight Fit Plain Front Pant,Haggar,19.9900,Men,B9E1596EE2FFD515D1B90E232FD474AB,6
+21807,21.8190,Pants,Dockers Men's Stain Defender D2 Straight Fit Flat Front Pant,Dockers,43.9900,Men,949B6216F42AB06201C488DEAB78781F,7
+22631,23.2650,Pants,Harbor Bay Big & Tall Five-Pocket Continuous Comfort Pants,Harbor Bay,55.0000,Men,6A15D788E8354ACED3066E0EE6BE8B8C,7
+22142,14.2355,Pants,Motony Men's Fashion Stylish Designed Chinos Straight Slim Fit Trousers Casual Long Pants,Motony,31.9900,Men,D710C019BC0DB2D7334B7FBFCDB5E171,2
+22159,11.7670,Pants,Haggar Performance Cool 18 Pleated Golf Pants,Haggar,27.9500,Men,361AE29CB5E0E0BEAEE8D2CCED3A4453,6
+22388,11.7949,Pants,CornerStone - Elastic Insert Pant PT60,Cornerstone,27.9500,Men,AA6BD2E165570E4E692173EBF219C803,2
+22668,6.1650,Pants,Allegra K Mens Elastic Waist Patch Pockets Stretchy Casual Capri Trousers Coffee Color W32,Allegra K,13.7000,Men,749262E106E34E0992F5EDEE8FC62AE1,9
+22335,7.0650,Pants,Allegra K Men Back Fake Pockets Belt Loop Zip Fly Trousers Pants Black W33,Allegra K,15.7000,Men,C23D948BCD53050E2EE2EF6B524D4FBF,9
+22481,42.5320,Pants,Surfwashed Pure Cotton Twill Chinos Medium Blue Cuffed,Orvis,98.0000,Men,8DFBE1C109FB458F4A3A8B69BF847D95,8
+22882,27.5354,Shorts,Dickies Men's Traditional Flat Front Work Short,Dickies,59.9900,Men,35DF583A06EF378DF8540F6DB2D36534,1
+23022,16.0954,Shorts,Canyon Ridge Big & Tall Elastic-Waist Twill Shorts,Canyon Ridge,34.9900,Men,8F0C515E934BBF18CEAFF7E9782BE37E,1
+23193,13.5000,Shorts,Perry Ellis Men's Ombre Plaid Flat Front Short,Perry Ellis,25.0000,Men,543F040479C7E7C41BBABD257C13EF2D,6
+22815,14.9940,Shorts,Unionbay Men's Salem Yd Cargo Short,UNIONBAY,31.5000,Men,D33C10C1A53C1E860A631C00F02D748A,5
+23143,18.6038,Shorts,Hurley Men's Winston Trouser Walkshort,Hurley,41.2500,Men,912575C953FA7ADD432C5C9DB31FAE70,1
+22998,30.2855,Shorts,Hurley Men's Mariner Cargo Boardwalk Short,Hurley,59.5000,Men,769470AF8480E9DBEBA55F503BE83247,1
+22779,32.0203,Shorts,Columbia Men's Ultimate Roc Cargo Short,Columbia,64.9500,Men,C5FDC43E3E79280AF7214ABF7376EB31,6
+23458,25.4515,Shorts,O'Neill Men's Vortex Shorts,O'Neill,54.5000,Men,FABEB9B0FC389628EE3B9897132947C0,8
+23128,30.0475,Shorts,Hurley Men's Dry Out Fit Walk Short,Hurley,59.5000,Men,F83BA74C8756EE5E420A8C85DB294E30,1
+22806,24.5180,Shorts,Oneill Men's Contact Walkshort,O'Neill,46.0000,Men,F4B3DA8BE9B354457F288B15BD37410A,8
+22896,26.6310,Shorts,Quiksilver Men's Ignition Cargo Short,Quiksilver,49.5000,Men,B6D0D3C61122345690A19BB8AF632DB4,9
+22898,35.4960,Shorts,Armani Exchange Zip Pocket Cargo Short,A:X Armani Exchange,68.0000,Men,78CABBE97C1C97A042724B779FCD5E14,8
+23331,25.9965,Shorts,Oneill Men's Stryker Walkshort,O'Neill,54.5000,Men,1841038227852628F1D604C0211494A6,8
+23093,27.5263,Shorts,RVCA Saber Short - Men's,RVCA,57.9500,Men,37085F95C441929103113B8D4C92F24A,8
+23078,19.1200,Shorts,Harbor Bay Big & Tall Elastic-Waist Twill Shorts,Harbor Bay,40.0000,Men,D3CBA56280A207DDD1F58C8614AC13CE,7
+23271,21.8700,Shorts,Woolrich Men's Field Short,Woolrich,45.0000,Men,F7994B515CA5BF8509F99B5E3062E054,8
+26772,16.6375,Sleep & Lounge,Tommy Bahama Men's Thermal Knit Sleep Pant,Tommy Bahama,43.4400,Men,2E28DDA26C212B9FDDFCFA1E44AB97B1,4
+27205,4.7840,Sleep & Lounge,Green Plaid Fleece Lounge Pants for Men,Varsity,11.9900,Men,8836DBB157546D4D0AD8BA575BCA0E17,1
+27020,4.5682,Sleep & Lounge,Fall Print Fleece Lounge Pants for Men,Varsity,11.9900,Men,B9DFBED6C12D438D6C550FA1A2032135,1
+26623,10.6250,Sleep & Lounge,Tommy Bahama Men's Basic Short Sleeve Crew Neck Shirt,Tommy Bahama,25.0000,Men,43E9FFFA93004C327CE88972BC528ECA,4
+26725,38.7150,Sleep & Lounge,Tommy Bahama Terry Loop Embroidered Robe,Tommy Bahama,108.7500,Men,9A65D8F681EB161006AC959A570600F5,4
+26477,17.8355,Sleep & Lounge,Men's Classic Long Satin Lounge Robe,Alexander Del Rossa,39.9900,Men,B42642E0E25D857EC10EDD4BAE859D1B,1
+27249,47.2500,Sleep & Lounge,Naturally by Derek Rose Men's Beaumont Lounge Robe,Naturally by Derek Rose,105.0000,Men,FF99DC2D99AB4C337FF158793B47BEE6,2
+26660,9.6750,Sleep & Lounge,Joseph Abboud Men's Printed Corel Fleece Pant,Joseph Abboud,25.0000,Men,FAA346CCE8568DE3E8822F5857D6B918,5
+27230,28.0499,Sleep & Lounge,Spa & Resort 14oz Hooded Terry Bathrobe. 5 Colors Available. Robe Weight - 4 Pounds Dry.,Spa & Resort,69.9500,Men,FA980E7B000B6545A4C0C5373EB1B7F3,1
+27031,11.2818,Sleep & Lounge,State O Maine Big and Tall Plaid Microfleece Lounge Pant,KNOTHE CORP.,26.9900,Men,2ECC65C44282F1AD4BFA9CA7BF4D0A37,1
+27278,21.0296,Sleep & Lounge,American Essentials Men's Velour Full Zip Mock Neck Jacket,American Essentials,50.1900,Men,F6BE712D932810D3B2DD67E494CB78DF,7
+26700,14.8626,Sleep & Lounge,Foxfire Big and Tall Long Sleeve SOLID Pajamas,FOXFIRE,36.8800,Men,60AB18C55FC1BF45B70467FBE57FE52F,5
+26619,14.9070,Sleep & Lounge,Nautica Men's Gilbert Stripe Robe,Nautica,36.9900,Men,275097201DABDC5E0B8400380871C107,8
+26639,9.2750,Sleep & Lounge,Bottoms Out Men's Chambray Sleep Pant,Bottoms Out,25.0000,Men,6AF814698155AFB9511DD5E91454834A,4
+26694,9.5680,Sleep & Lounge,Family Guy Men's Stewie Born To Be Bad Fleece Sleep Pants,Family Guy,26.0000,Men,9577390E8EEB4FAE6241266D2F2AB279,9
+27219,21.0290,Sleep & Lounge,Burgundy Hooded Terry Bathrobe Soft Douible Loop Terry Full Length 52 Inches Unisex Design,Spa & Resort,49.9500,Men,42A33D4150A53EC0160E9CAD6F13B923,1
+24555,11.4543,Socks,Thorlo Unisex Combat Boot Overcalf Socks,Thorlo,19.9900,Men,556FE7056165F3F6490139CA118E1C49,6
+25191,6.1500,Socks,PACT Men's Crew Sock,PACT,10.0000,Men,A66CEFCCF3F00265D7D3136E3008F5B9,2
+25057,7.1424,Socks,Dockers Men's 3-Pack Performance Dress Pin Dot Pattern Socks,Dockers,12.8000,Men,157C6FD13F6AD2911C5EC3A97DFD4438,7
+24844,5.6843,Socks,Dickies Men's Industrial Strength Flat Knit Crew 3-pack Socks,Dickies,9.9900,Men,DD6085205F25352232D45C748AAA0D0E,1
+25317,14.2830,Socks,Icebreaker Men's Hike+id Crew Socks,Icebreaker,23.0000,Men,141EB5E5E7F7EFCAF70F35531014315A,1
+24943,12.8400,Socks,Gold Toe Cotton Quarter 6-Pack Socks,Gold Toe,20.0000,Men,E6EC91CBA600CA785D5E02BEB0D0C8EB,7
+24464,6.2800,Socks,Grey Navy Multi-colored Stripe Mens Dress Sock - PACT,PACT,10.0000,Men,CE169541394FB573900FB1BF0E0E8D38,2
+24831,6.7320,Socks,Puma Men's Mens 2 Pack No ShowBlackSize 10-13,PUMA,12.0000,Men,7273E671A40FA9F0D3867D1098D5AC6E,6
+25100,5.4588,Socks,WrightSock Anti-Blister Double Layer WALKING Crew Sock,Wrightsock,9.5600,Men,92E84FA86A270EA72D92C0293FD678EE,1
+25043,6.0126,Socks,HUGO BOSS Men's Boss Black Solid Sock With HUGO BOSS Logo,HUGO BOSS,9.3800,Men,E8F4D8F59F34AC30A908AF58D123135A,2
+24676,23.4000,Socks,Sugoi R + R Knee High Socks,Sugoi,40.0000,Men,41843CFFFDB6BDA9553124B20718D246,10
+24658,8.6521,Socks,adidas Men's Climalite II No Show Sock (2-Pack)(Shoe Size  6-12),adidas,13.5400,Men,039C7319B67BB87C9B7F62111CAF65D1,4
+24618,7.0141,Socks,Carhartt Men's Cold Weather Boot Sock,Carhartt,11.9900,Men,FFE8CE31ADB4026C6CC178921AFF2942,3
+24828,7.4640,Socks,HUF Exclusive Plantlife Socks in Soda Orange Green & Blue,HUF,12.0000,Men,F15422AF60AEF6CD7E46F10B21B23D8C,5
+24637,8.2524,Socks,Snoozies Men's Buffalo Plaid Footcoverings,Snoozies,14.9500,Men,03563342055BE6220E63583085516728,7
+25276,1.8000,Socks,Wool Arctic Socks,LabelShopper,2.9900,Men,AD065B7F42514CF709A26B3BB95F39EE,6
+20173,28.7020,Suits & Sport Coats,Men's 2 Button Luxury Natural Fabric Brown Windowpane Sport Coat,Prontomoda,79.9500,Men,F2832B9C579EDCD29FB081FB4DEE0406,2
+20031,96.1173,Suits & Sport Coats,FactoryExtreme Neptune Men's Black Biker Leather Jacket,FactoryExtreme,221.9800,Men,ABCD57B3F26FD98D60F6C1F85D1E48DE,7
+19834,120.9500,Suits & Sport Coats,Ben Sherman Men's Plectrum Tuxedo Blazer,Ben Sherman,295.0000,Men,5F6F704230E538D2F853A12817E674E9,4
+19907,37.7790,Suits & Sport Coats,Men's Single Breasted One Button White 3 Pcs Vested Tuxedo Slim Fit,Abini,89.9500,Men,BAA905E9AF0BF1F9AD514661288B8DA7,4
+19903,15.1594,Suits & Sport Coats,Black Stretch Dress Vest #2023,Fabian,36.1800,Men,981EC2327E01401E552164ED7314D4B0,1
+20021,10.4288,Suits & Sport Coats,Hee Grand Men's Classic Vest,Hee Grand,28.1100,Men,573572E4E9A8486A02FBC7EEEAFFBA7B,7
+20492,13.3734,Suits & Sport Coats,Yellow Polka Dots Mens Designer Tuxedo Vest Set Match Tuxedo Vests for Men Cufflinks Hanky and Ascot Tie for Suit Y&G VS2007,Y&G,35.9500,Men,170FD2435F6B10AA2B0F9A64EE2B9BFF,4
+20286,133.9000,Suits & Sport Coats,7 Diamonds Men's Palermo Blazer,7 Diamonds,325.0000,Men,3795D3A1BCD79EE934BF8AE37C031191,10
+20415,28.4764,Suits & Sport Coats,Brand New Landisun Wedding Tuxedo Silk Vest / waistcoat Set (Silk Vest + tie + hanky + cufflinks): Silver Paisley 570VS,Landisun,79.9900,Men,FE7F7A0A7E51EF3F523048E2AC5E24C7,4
+20327,50.3964,Suits & Sport Coats,Ralph Lauren Mens 2 Button Black Cream (Gray) Plaid Sport Coat Jacket,Ralph Lauren,139.9900,Men,9083886512A1293B8EC542BC27FEAB3D,10
+20466,86.1957,Suits & Sport Coats,Louis Raphael Men's Side Vent Flat Front Suit,Louis Raphael,199.9900,Men,64F0E997F15B98842D2A1EF7B741C562,5
+19988,78.6037,Suits & Sport Coats,Bertolini 2 Button Solid Black Men's Suit Wool and Silk Blends,Bertolini,184.9500,Men,316698C075DBA7A2B09A5950060F73E5,6
+20181,14.4475,Suits & Sport Coats,Mens Dress Vest Purple Paisleys Formal Vest for Wedding Gift Set Match Necktie for Men Cufflinks Handkerchief Patterned Bow Tie for Suit Y&G VS1018,Y&G,36.9500,Men,6974909F63282DA92162267B49DF3B34,4
+19826,17.8337,Suits & Sport Coats,Marc Ecko Cut & Sew Men's Pinstripe and Plaid Pieced Vest,Marc Ecko Cut & Sew,47.4300,Men,5C7556B1A07EDD1BD22A23F5BC30284D,1
+20355,44.8517,Suits & Sport Coats,Calvin Klein Sportswear Men's Two Button Air Jacket,Calvin Klein,115.3000,Men,DD29FA60C1F79E3F37CB076E4C5F4ECB,3
+19925,8.6877,Suits & Sport Coats,Allegra K Mens Peaked Lapel Long Sleeve Single Button Closure Casual Blazer Black S,Allegra K,22.0500,Men,9E2B4DCBB16F06136B8121BA68C237B5,9
+19235,78.5560,Sweaters,Farah Men's The Falcon Cardigan,Farah,164.0000,Men,F7C6853C7A4A2291E0C49CAD09FB1A30,6
+19064,19.1880,Sweaters,Alex Stevens Men's Full-Zip Military Cardigan,Alex Stevens,36.0000,Men,88E55A033CF994DC7A12E1CD3BD94148,1
+19176,10.9920,Sweaters,Arrow Men's 12GG Classic Color Block Sweater,ARROW,24.0000,Men,DC21A729B54E520379058CBA22659B15,2
+19030,22.4235,Sweaters,RVCA Men's Skaville Cardigan,RVCA,49.5000,Men,23B3EC0C082BCC9D9B0C4E25989BDD22,8
+19426,24.9600,Sweaters,Matix Men's Burbank Sweater,Matix,52.0000,Men,B86A77A42BB68C81946EC50CFC95E89D,1
+19130,37.5480,Sweaters,Paul Fredrick Silk Cotton \ Cashmere Mock Collar Sweater,Paul Fredrick,74.5000,Men,C6B7A3F883EBDC29CBE617EA59B74987,5
+19385,19.5522,Sweaters,Trukfit Palm This Crewneck Pullover Sweater Gunmetal GreyÃŠ,Trukfit,40.9900,Men,C53A3E62339CF23E1FBBCB731314F238,5
+18820,55.0160,Sweaters,Williams Cashmere Men's 100% Cashmere Zip Mock-Neck Sweater,Williams Cashmere,104.0000,Men,146017373D58C750FAB8341254CF6C16,2
+19134,19.9080,Sweaters,Haggar Men's Bankley Solid Sweater,Haggar,42.0000,Men,F3C1EAEC9DCE37A8F6B301A80570DFF9,6
+19654,24.2938,Sweaters,Ed Garments Men's Ottoman Weave Bistro Vest. 4392,Ed Garments,46.9900,Men,7BBD4529AC608511BD21E85530061EE0,7
+18891,17.1000,Sweaters,Mens Lambswool Turtle Neck Sweater,Wool Overs,36.0000,Men,64063A9BAFBF19F37EF32A222116BCF1,7
+19000,83.7900,Sweaters,Fred Perry Men's Tweed Shawl Neck Cardigan,Fred Perry,157.5000,Men,E9CF01C03F0979EB59CC770A5B87A542,8
+19399,21.3330,Sweaters,Mens Cashmere & Cotton Zip Neck Sweater,Wool Overs,39.0000,Men,0DF5FCB5AB87CC8DD75A36BAADB6F3F1,7
+19443,8.1845,Sweaters,Mens Crew Neck Diamond Front Sweater,LabelShopper,14.9900,Men,88F5117F17105532CE02CA3F132C6628,6
+19749,28.7139,Sweaters,Buffalo Striped Crew Neck Sweater,Buffalo,58.8400,Men,FC7E855B9E2947C9E32981E4AE4FC6AF,2
+19634,48.3000,Sweaters,Cheap Monday Men's Ichiro Sweater,Cheap Monday,100.0000,Men,4B94F01BE364F47C025EECF9B80D5BFE,9
+28000,17.3111,Swim,Beach Depot UPF 50+ Men's Short Sleeve Rash Guard Shirt,The Beach Depot,29.9500,Men,3058EF543CA71BAA53A5B902ACC37B71,2
+28136,26.6439,Swim,ALPINESTARS Men's Stick It Boardshort,Alpinestars,45.3900,Men,62E0F0199800C074F93589F48FA8D509,6
+27707,26.5385,Swim,Speedo Boys 8-20 Youth Circle Sound Splice Xtra Life Lycra Jammer,Speedo,47.9900,Men,5DC8B954EC4E47BAFFC64F98D496282C,4
+27420,23.7395,Swim,Hurley Young Men's Hurley One and Only Solid Boardshort,Hurley,39.5000,Men,45E0C0AB1B34C475F4729D0E2B42A142,1
+27553,22.5545,Swim,Quiksilver Waterman Men's Rocky 2 Boardshort,Quiksilver,39.5000,Men,2FF4529FE221EBA7D79CE74B59D91E60,9
+27450,34.3200,Swim,Hurley Men's Phantom 60 Boardshort,Hurley,55.0000,Men,84FC80BE70D6FFD85F3F172F1F8EA150,1
+27510,22.5718,Swim,TYR Sport Men's Solid Jammer Swim Suit,TYR,39.9500,Men,4ECBB790F241666326D31F799EB85D1E,1
+27730,21.8435,Swim,Rusty Men's Wanderlust Boardshort,Rusty,39.5000,Men,872C4AA521901633753E94CBBAD4644D,6
+27495,15.9000,Swim,Kanu Surf Men's Barracuda Extended Size Trunk,Kanu Surf,25.0000,Men,8B867815185DD36FF091A2702449FEB9,4
+28135,30.5760,Swim,Rufskin SW6707 - Paraggi - Photo-Print Front Sunga Cut Swimsuit,Rufskin,52.0000,Men,3F12CC3464D7A80A7706F970DC254BB7,1
+27644,30.7450,Swim,Volcom Men's Frickin V4S Short,Volcom,55.0000,Men,0FA66DC7AC7CC66A4C72F28E7742F27F,4
+27682,16.1750,Swim,Beach Rays Men's Cargo With Stripe,Beach Rays,25.0000,Men,34B9DF8D0AB73F851C2950554DB628F7,6
+27623,17.1007,Swim,Burnside Men's Moose Burnside Elastic Swim Short,Burnside,30.1600,Men,5ABAD9111FFCD62BA77847AE11E1AE65,9
+27393,69.8750,Swim,parke & ronen Men's Angeleno 2-Inch Print Swim Trunk,Parke & Ronen,125.0000,Men,EAC0EF6E5FCCA63CB98651CE78C8D4EC,5
+28062,23.0783,Swim,Rusty Men's Undertow Boardshort,Rusty,39.4500,Men,0A6AD41F086B7D5700C2CC9E937BD348,6
+27794,23.5600,Swim,Sons Of Anarchy Red Stripes Mens Swim Boardshorts,Sons Of Anarchy,40.0000,Men,4C524A05DCF524174F747E4006689E8F,4
+16010,20.9350,Tops & Tees,Volcom Men's Blackout Mix Polo Slubbed Short Sleeve,Volcom,39.5000,Men,67A20639726A041DDBBD0F78E010F78B,4
+16813,10.1059,Tops & Tees,I Have Daughters Father's Day T-Shirt,Amazing Apparel,17.9500,Men,4542D2E436CEAC357AD7D9073A2C1665,8
+16355,26.5164,Tops & Tees,Harley-DavidsonÂ® Men's Black Label #1 HDMC Long Sleeve Ride 2 Live T-Shirt. 302917340,Harley-Davidson,47.9500,Men,9F482BC662193B9B94846E168DD1DF08,7
+16925,10.2765,Tops & Tees,G by GUESS Poler Tee,G by GUESS,19.5000,Men,750ED96F0D56D3346CDA66D24BC0CBD5,3
+16261,18.6225,Tops & Tees,Billabong - Billabong Tee - BBR,Billabong,32.5000,Men,4803EB7EFE3EC7031867D3F9FE9F4DC5,9
+17042,27.4500,Tops & Tees,Van Heusen Men's Industry Studio Shirt,Van Heusen,50.0000,Men,9A96179F5027C861921AAA4C88DDCF85,6
+16018,15.1946,Tops & Tees,Volcom Men's Solid Heather Short Sleeve V Neck Tee,Volcom,24.9500,Men,671792587502028B6CD4BE7C4D662D08,4
+16812,8.6792,Tops & Tees,Classics By Palmland Men's Pocket Pique Polo Shirt,Classics By Palmland,14.9900,Men,1560FE0E80C19847A91C22E69D5036F1,1
+16477,11.4975,Tops & Tees,Bravado Young Men's Eminem Recovery T-shirt,Bravado,22.5000,Men,546C7DB00A7EA7F4EE164855C22B1EFE,3
+16511,13.0489,Tops & Tees,Guinness Distressed Gaelic Label Tee Black,GUINNESS,24.9500,Men,E58A9052057EAB54F8B49E8C553D1837,9
+17043,3.2466,Tops & Tees,Mens Soft Fleece Vest,LabelShopper,5.9900,Men,33097B67FA51E0115312196EE8231B5B,6
+16047,48.3650,Tops & Tees,Ben Sherman Men's Long Sleeve 2 Finger Button Down Woven,Ben Sherman,85.0000,Men,A2E091A8051029947BB7B22A678E67AF,4
+16399,25.1034,Tops & Tees,EAGLE Men's 100% Cotton Broadcloth Non Iron Long Sleeve Dress Shirt,EAGLE,41.7000,Men,D57812289771598C8A5E3F9AAAE10358,8
+16525,29.9520,Tops & Tees,IZOD Men's Stripe Pique Polo,IZOD,52.0000,Men,85451BCD52E72BCD342BE6C34F4AC0D8,4
+16883,13.8223,Tops & Tees,Guinness Distressed English Label Tee Black,GUINNESS,24.9500,Men,E8DB6EBD8C4A86F982CD94BB49534EF3,9
+16485,13.2124,Tops & Tees,Retro Creeper - Minecraft T-shirt,Minecraft,22.7800,Men,35ED9FCE6F648E8A1D8D9041E1294757,7
+25985,14.9860,Underwear,Slim Fit Cotton Crew - 3 pack,Jockey,29.5000,Men,8C0469DAC676293843590E170B8F17F0,10
+26374,12.0750,Underwear,DKNY Men's Digital Print Camo Hip Trunk,DKNY,25.0000,Men,A0DABC6F2A8EA64B7FB210EEC0175A02,4
+26152,11.4310,Underwear,Harbor Bay Big & Tall 2-Pack Knit Boxers,Harbor Bay,23.0000,Men,938A56471D1A3FB0F01F1B04AD30F398,7
+26211,6.2910,Underwear,Tommy Hilfiger Men's Football Woven Boxer,Tommy Hilfiger,13.5000,Men,0BED668685C7358E78B77DD1FEEB3BF3,1
+25846,12.0960,Underwear,JockeyÂ® Pouch Big Man MidwayÂ® Brief - 2 pack,Jockey,28.0000,Men,F4AE163E87A012D4AB5106F993DECB4C,10
+25765,8.6760,Underwear,Tommy Hilfiger Men's Tommy Star Print Boxer,Tommy Hilfiger,18.0000,Men,489DF1727CE07AAE5F09CA2D90FF9F74,1
+25667,28.7100,Underwear,Calvin Klein Men's Core Sculpt Compression Short Sleeve V-Neck Tee,Calvin Klein,58.0000,Men,79525D41EFBF16D3363C138F713D2417,3
+26126,5.1840,Underwear,PS-111-MU-1369- Spectrum - Lowrise Classic Boxer Brief Trunks,Private Label,12.0000,Men,D2450555F921F45A0C0BF6F41BD95A3D,3
+26369,11.7750,Underwear,Intimo Men's Liquid Metallic Boxer,Intimo,25.0000,Men,E77A9FB98AFF982B63DD7EF951CA0BA9,8
+25656,24.3885,Underwear,Emporio Armani Men's Cotton Stretch 2 Pack Crew Neck Tee,Emporio Armani,53.2500,Men,D3E0182476466A3C2FCC74778B89EA6B,3
+26096,10.2749,Underwear,Groovin' White *New Style* Super Extra Low Rise CUP Boxer Brief,Groovin',19.9900,Men,A88525DDE7CE809D7678FA53A4720012,10
+26305,14.2500,Underwear,C-IN2 Men's Grip Army Trunk,C-IN2,30.0000,Men,D3662DFC4A771095BD163CEB31AE6955,1
+26038,22.5500,Underwear,Saucony Drylete Tight,Saucony,50.0000,Men,03B35EE38D9816798F3144061053BFF4,2
+26343,9.9760,Underwear,Intymen Fill It Brief I6300,Intymen,21.5000,Men,5A22CA17654264E74C81CE3A4C4901E3,4
+26438,8.9100,Underwear,Hanes Classics White Brief (3-Pack),Hanes,18.0000,Men,9CDEF155FB46F275B78D8C9EB523D7A0,3
+25433,9.3800,Underwear,Duofold Men's Base Weight First Layer Crew Thermal Top,Duofold,20.0000,Men,DE2E6544B4BAFFA3EC220DD8B9D3A273,10
+14117,13.2556,Accessories,Anne Klein Women's Ombre Stripe Neckwrap,Anne Klein,29.9900,Women,04B0FDD6E57A35A2AAA0374E159A7F9F,2
+14181,7.1472,Accessories,Buckle-Down Ford Mustang Black Seatbelt Belt,Buckle Down,18.7100,Women,55F04EA8D0761B7AFF9D21F23EBCBFEF,1
+13705,16.4497,Accessories,Michael Stars Women's Crepe Scarf,Michael Stars,37.9900,Women,9FA315BFF7FAE22608236C2AA527FBD8,1
+13664,7.9740,Accessories,LibbySue-Essential Solid Crinkle Scarf,LibbySue,18.0000,Women,84A2F99497AF741E33D2FFA9F05857BA,8
+13830,3.7129,Accessories,D&Y Women's Animal Face Knit Hat,D&Y,8.9900,Women,376DC62EEB4B777DF0F1E58A91A7818F,10
+13906,29.4457,Accessories,Tory Burch Sunglasses TY7026 501/95 Black/Grey Orange Fade 59mm,Tory Burch,83.1800,Women,19DF34E5A4CBDB9C7A41ACD3FBD71222,7
+13643,32.3208,Accessories,Ray-Ban Unisex RB4021P Polarized Sunglasses,Ray-Ban,89.7800,Women,12C5D905338AD27185308AE3269EF888,2
+14254,8.3224,Accessories,Kenneth Cole Reaction Womens Slim Croc Print Clutch Wallet,Kenneth Cole,22.9900,Women,C31E46A74FB556FD7B53F8F6B186D5E9,6
+13736,3.8606,Accessories,St. Christopher RIDE WITH ME Motorcycle Medal--Keychain featuring Touring Model Bike BH020-Touring,Harley-Davidson,9.9500,Women,9C156653D889D37811915236FEED8660,7
+13883,3.9235,Accessories,Malco Modes 2 1/2 Inch Wide Elastic Fabric Stretch Cinch Belt with a Metal Clasp,Malco Modes,9.5000,Women,232362AFEF787E622E4D148D7630445A,8
+14152,16.2597,Accessories,Outdoor Research Wind Stopper Gorilla Balaclava,Outdoor Research,39.9500,Women,7EC9EC4937546363B2E1E1B1F1789E86,2
+13619,3.1555,Accessories,Wayfarer PL701 Dark Polarized Retro Sunglasses for Men or Women Protect Your Eyes From Harmful Glare with Classic Style,Elements of Style,8.9900,Women,BACDF41FD247D01B0203E599892F99BA,1
+13707,30.0785,Accessories,Klondike Sterling Leather Hat Rabbit Fur Trooper Winter Ski Brown 9H6619,Klondike Sterling,69.9500,Women,74322D3EA58D8C6643C5508AE0A33AF5,1
+14197,2.1312,Accessories,DG Eyewear Sunglasses White Frame Smoke Lens 37323 with Free Micro Fiber Bag,DG Eyewear,5.5500,Women,63EA3FEF646010A7255AEC506626EA32,9
+14202,0.6180,Accessories,GENUINE LEATHER SNAP ON STUDDED WHITE PIANO BELT FITS ANY BUCKLE,H2W,1.5000,Women,5A834EC7E9DC45A5FAE01DC7497E534F,4
+13979,1.7117,Accessories,Dainty Cotton Handkerchief with Crochet Edges,Greatlookz,3.9900,Women,D3636814355D8734527D64D9A229ACC3,3
+3015,25.0750,Active,Straight Leg Yoga Pant,Fit Couture,59.0000,Women,51BE2FED6C55F5AA0C16FF14C140B187,1
+2663,25.8160,Active,prAna Women's Bliss Capri,prAna,56.0000,Women,908A6F6A6C131A850ECB0E3F11B08189,7
+3077,8.1770,Active,HT260 Women's Double Ply Front Sports Bra with Athletic Cut Racer Back-Made with Odor Protective Quick Dry Flexible Fabric-Great for Tennis Field Hockey Running and Outdoor Workouts-Available in Black and White-Sizes XS-XXXL,Game Gear,18.5000,Women,663FD3C5144FD10BD5CA6611A9A5B92D,1
+3031,21.2160,Active,Moving Comfort Women's Endurance Capri,Moving Comfort,52.0000,Women,0CD60EFB5578CD967C3C23894F305800,3
+2510,21.2121,Active,Duofold Women's Expedition Weight Two-Layer Thermal Ankle Length Bottoms #821C,Duofold,54.3900,Women,4E0223A87610176EF0D24EF6D2DCDE3A,10
+2626,16.6994,Active,Danskin Women's Drawcord Pant,Danskin,35.9900,Women,E354FD90B2D5C777BFEC87A352A18976,2
+2602,10.2500,Active,Spalding Women's Ankle Legging,Spalding,25.0000,Women,6403675579F6114559C90DE0014CD3D6,1
+3035,13.2160,Active,Ladies Velour Hoody Tracksuit Kangaroo Pocket Charcoal,FineBrandShop,29.5000,Women,03BFC1D4783966C69CC6AEF8247E0103,7
+2698,9.8211,Active,Woman Within Plus Size Petite Sweat Pants in easy fleece,Woman Within,24.9900,Women,FB4AB556BC42D6F0EE0F9E24EC4D1AF0,5
+2740,37.4400,Active,Skirt Sports Women's Tough Girl Skirt,Skirt Sports,90.0000,Women,96F2B50B5D3613ADF9C27049B2A888C7,10
+2535,11.2500,Active,Duofold Women's Mid Weight Bottom,Duofold,30.0000,Women,0747B9BE4F90056C30EB5241F06BFE9B,10
+3011,24.1920,Active,Everyday Tights (Tall),Fit Couture,56.0000,Women,B1F62FA99DE9F27A048344D55C5EF7A6,1
+3090,42.9240,Active,Sucette Rose Faux Mink Fur Vest in Light or Dark Brown,Sucette Rose,98.0000,Women,748D6B6ED8E13F857CEAA6CFBDCA14B8,3
+2903,29.7500,Active,Icebreaker Women's Long Sleeve Siren Sweetheart Top,Icebreaker,70.0000,Women,3C333AADFC3EE8ECB8D77EE31197D96A,1
+2783,6.6400,Active,Duofold Women's Mid-Weight Two-Layer Ankle length pant Thermal  #627B,Duofold,16.0000,Women,CCD45007DF44DD0F12098F486E7E8A0F,10
+2559,403.6410,Active,NIKE WOMEN'S PRO COMPRESSION SPORTS BRA *Outstanding Support and Comfort*,Nike,903.0000,Women,B5BAA9C23AC3E015AD287B17A3D4AFA3,7
+7558,99.7500,Blazers & Jackets,Vivienne Westwood Anglomania Women's New Petite Jacket,Vivienne Westwood,250.0000,Women,676B58765AD419A5B7AF6A959D4DE341,1
+7487,76.6913,Blazers & Jackets,Robert Rodriguez Women's Tux Boyfriend Blazer,Robert Rodriguez,191.2500,Women,2639BA2137371773AA1E64E7735CDB30,3
+7831,61.4888,Blazers & Jackets,Parker Women's Leather Jacket,Parker,144.3400,Women,EF48E3EF07E359006F7869B04FA07F5E,7
+7937,85.1086,Blazers & Jackets,Anne Klein Collection Women's Shawl Collar Jacket,Anne Klein,223.9700,Women,CA3A856A28DF7D77D948949206FF9FDF,2
+7524,35.7729,Blazers & Jackets,Calvin Klein Women's Plus-Size Open Trim Jacket,Calvin Klein,84.7700,Women,58EC998E5F04921D22AFDD67759DB6E4,3
+7635,6.3281,Blazers & Jackets,Allegra K Ladies Padded Shoulder Fake Pockets Capri Sleeve Outwear White XS,Allegra K,14.9600,Women,C37F36800219DCB5960C40D1D4BADE55,9
+7926,88.2465,Blazers & Jackets,Ralph Lauren Women Plaid Wool Blazer Jacket,Ralph Lauren,249.9900,Women,0DA54AA0B1EE702D0C45AF548B1A54C7,10
+7727,6.1098,Blazers & Jackets,Allegra K Ladies Long Sleeve Knit Flower Neck Decor Bow Tie Back Blazer Black XS,Allegra K,14.4100,Women,2156795824E042092B04E970977114CD,9
+7602,107.5250,Blazers & Jackets,Bailey 44 Women's Zax Jacket,Bailey 44,275.0000,Women,B3D6E130A30B176F2CA5AF7D1E73953F,6
+7486,10.7071,Blazers & Jackets,Collections Etc - Flutter Long Sleeve Jersey Knit Jacket,Samanthas Style Shoppe,26.9700,Women,30543A51B7A21D5312FDDDFEECAFB3D4,6
+7812,45.5670,Blazers & Jackets,Dept Denim Department Women's Glam Chic Sweat Blazer,Dept Denim Department,124.5000,Women,EEFC7BFE8FD6E2C8C01AA6CA7B1AAB1A,2
+7948,20.9840,Blazers & Jackets,MAROON KIMONO DUSTER JACKET LONG STRETCH JERSEY LAGENLOOK - FITS (ONE SIZE) - L XL 1X 2X - U524S LOTUSTRADERS,LOTUSTRADERS,52.9900,Women,596059D266F32A63144D67628A53DB89,8
+7837,72.8775,Blazers & Jackets,Robert Rodriguez Women's Cropped Piped Jacket,Robert Rodriguez,197.5000,Women,168411596E4C04BB30EAF83385D15C96,3
+7511,4.4841,Blazers & Jackets,Allegra K Ladies Metal Leopard Head Brooch Decor Short Blazer Coat White XS,Allegra K,11.4100,Women,1E44FDF9C44D7328FECC02D677ED704D,9
+7701,31.2853,Blazers & Jackets,Sam & Lavi Women's Sparrow Lace Jacket,Sam & Lavi,92.5600,Women,350A7F5EE27D22DBE36698B10930FF96,4
+7572,8.4975,Blazers & Jackets,Allegra K Ladies Stand Collar Long Sleeve One Button Blazer Black XS,Allegra K,23.6700,Women,9B8EF27229C42198631813F1D2F60AAF,9
+8057,41.0841,Clothing Sets,VA VA VOOM Peach Coral Paisley Print Off Shoulder Smocked Silk Romper Jumpsuit,VA VA VOOM,69.9900,Women,C0172EA66506F59C8C435EB66176FB67,3
+8062,46.0920,Clothing Sets,Scrunch Cloth Pants Set / Jacket - Regular,Orvis,69.0000,Women,EE492A6C8F567FB3100B7DC9D3600CBE,8
+8036,121.3696,Clothing Sets,Womens Top Stitch Jacket and Pant Set by City Lights,City Lights,199.9500,Women,750263DBB2FB8547BDD810EE11A08C7A,1
+8032,21.0105,Clothing Sets,Aeropostale Womens; Juniors Long Sleeve Logo Graphic Thermal Henley Shirt Coordinated with Aero's Solid Basic Cami; Camisole,Aeropostale,34.5000,Women,319BE2A70DD4B557266C6CA2C20F6DA7,9
+8047,57.3183,Clothing Sets,After Dinner Set - Black Color,UjENA,95.8500,Women,6DAC4227F4C3D1F6619898D70F2F2B52,5
+8031,42.9800,Clothing Sets,Danny & Nicole Women's Printed Jacket over solid Matte Jersey shell and pant,Danny & Nicole,70.0000,Women,67038AAA05FFAC51830CFFB04441F8C3,9
+8027,35.7985,Clothing Sets,Only Necessities Plus Size Peachskin 3 piece Pantset,Only Necessities,54.9900,Women,E6D80593A7D6BB499229C85E7FA4E7AE,4
+8037,25.5385,Clothing Sets,Jostar Short Sleeve Solid Stretchy Capri Pants Set,Jostar,38.9900,Women,3A9DE64A6C62C8CD6FF8320BAFB8452F,1
+8044,38.9400,Clothing Sets,Scrunch Cloth Pants Set / Pants - Regular,Orvis,59.0000,Women,5588902A8054F6E22ED3484C140FFC62,8
+8052,80.2800,Clothing Sets,N.G.U. Designs 2 piece jacket long skirt spilt up the front with studs,N.G.U.,120.0000,Women,93C83A131FA0FD208E161910A17519C4,8
+8053,37.9200,Clothing Sets,GREY BLOUSE GAUCHO PALAZZO SET ASYM - FITS - 3X 4X 5X - G101S LOTUSTRADERS,LOTUSTRADERS,62.9900,Women,DFCCDB8B1CC7E4DAB6D33DB0FEF12B88,8
+8042,55.2720,Clothing Sets,M.Mac Sea Turtle Pantsets,M.Mac,94.0000,Women,6EBB69FFBEBE9FD95D160FFC29E0FE5D,6
+8058,43.6500,Clothing Sets,Split Front Pant Set - Beautiful Batik Patterns,Taraluna,75.0000,Women,5EE5605917626676F6A285FA4C10F7B0,9
+8040,60.5850,Clothing Sets,Danny & Nicole Women's Sleeve ITY Stretch Pant Set,Danny & Nicole,105.0000,Women,544DEFA9FDDFF50C53B71C43E0DA72BE,9
+8041,81.6570,Clothing Sets,V-neck Zip-front Top And Ankle-pants Set,Orvis,129.0000,Women,1A07BCC79F21590B3ED2622D5807BDD0,8
+8045,76.4970,Clothing Sets,Scrunch Cloth Pants Set / Petite - Only Sale Color(s) Cardinal Strawberry,Orvis,129.0000,Women,704CDDC91E28D1A5517518B2F12BC321,8
+3746,29.3958,Dresses,Blue Banana - Grecian Slinky Dress,Blue Banana,69.9900,Women,E8542A04D734D0CAE36D648B3F519E5C,3
+3580,5.6520,Dresses,VIP Womens Ladies Belted Pleated Skater Party Dress,VIP,13.9900,Women,630B7D8DD49A0BAB667498F287D68C16,1
+3307,31.7460,Dresses,Switchblade Stiletto Womens DARLING DRESS in Choice of Colors and Patterns,Switchblade Stiletto,66.0000,Women,D7AAB42E6B85C49C0F1D3A115E939C74,5
+3640,41.5800,Dresses,Ever Pretty Women's Duchess Lace Long Dress,Ever-Pretty,99.0000,Women,4F11B55F57612F06FE9638B99F6C66E6,8
+3583,10.9250,Dresses,Wrapper Cap-Sleeve Scoop-Neck Maxi Dress,Wrapper,25.0000,Women,69EBA34671B3EF1EF38EE85CAAE6B2A1,2
+3821,15.4901,Dresses,LAT Junior Fine Jersey V-Neck Tee Dress,LAT Sportswear,31.4200,Women,C04C19C2C2474DBF5F7AC4372C5B9AF1,2
+3950,22.2503,Dresses,2B Tropical Stripe Tina Maxi Dress,2b by bebe,44.9500,Women,BB702465F3C3141263DDD046C9585B27,5
+3618,3.9386,Dresses,Allegra K Woman Cowl Neck Stripe Bare Back Mini Dress Blue Black S,Allegra K,8.4700,Women,4DA9D7B6D119DB4D2D564A2197798380,9
+3751,14.7573,Dresses,Collections Etc - Versatile Black A Line Long Sleeve Dress,Samanthas Style Shoppe,34.9700,Women,21CE689121E39821D07D04FAAB328370,6
+3671,18.8277,Dresses,Lindy Bop 'Dolores' Red Vintage 1950'S Sweetheart Neckline Pinup Pencil Party Evening Wiggle Dress,Lindy Bop,43.9900,Women,54EBDFBBFE6C31C39AABA9A1EE83860A,7
+3419,10.0960,Dresses,Womens Ladies Coil Spring Maxi Dress,VIP BOUTIQUE,24.9900,Women,4A533591763DFA743A13AFFAB1A85793,5
+3546,4.4197,Dresses,Allegra K Cyan Black Patchwork Sleeveless Mini Dress M for Women,Allegra K,9.6500,Women,A8166DA05C5A094F7DC03724B41886E5,9
+3359,28.6740,Dresses,Ever Pretty Women's Charm Strapless Polka Mini Dress,Ever-Pretty,59.0000,Women,82B0639A82D0CC70B8F5830FD2B06868,8
+3343,69.3840,Dresses,Retro Glam Lace Dress,Kiyonna,168.0000,Women,21C5BBA1DD6AED9AB48C2B34C1A0ADDE,3
+3897,32.6603,Dresses,Kenneth Cole Women's Tweedy Ikat Print Pleated Dress,Kenneth Cole,67.7600,Women,B957D47523C4E92A822CC38703A3BCC3,6
+3597,5.0065,Dresses,Allegra K Women Scoop Neck Cut out Shoulder Half Sleeve Mini Dress Dark Blue L,Allegra K,11.7800,Women,B89C30965EBC74912DE879F22DA62DBF,9
+2239,21.2080,Fashion Hoodies & Sweatshirts,Ed Hardy Womens Gradient Love is A Gamble Hoodie - Purple,Ed Hardy,44.0000,Women,487D4C6A324446B3FA45B30CFCEE5337,5
+1850,26.4833,Fashion Hoodies & Sweatshirts,John Deere Womens Zip Front Hoodie - Green,John Deere,55.9900,Women,8C3039BD5842DCA3D944FAAB91447818,9
+1790,20.9110,Fashion Hoodies & Sweatshirts,Adult Unisex Live Love Tennis Zip Hoodie Sweatshirt,Activewear Apparel,41.9900,Women,D25414405EB37DAE1C14B18D6A2CAC34,1
+1905,14.0649,Fashion Hoodies & Sweatshirts,Bohemian Hippie Zippered Heart Design Hoodie Jacket Nepal Fair Trade,Gypsy Rose,30.9800,Women,73E0F7487B8E5297182C5A711D20BF26,3
+2307,21.2000,Fashion Hoodies & Sweatshirts,O'Neill Juniors December Hoodie,O'Neill,50.0000,Women,6211080FA89981F66B1A0C9D55C61D0F,8
+2386,21.6660,Fashion Hoodies & Sweatshirts,American Apparel Unisex Shag Fleece Zip Hoodie,American Apparel,46.0000,Women,99F59C0842E83C808DD1813B48A37C6A,8
+1620,8.4715,Fashion Hoodies & Sweatshirts,Allegra K Ladies Long Sleeve Letter Pattern Front Drawstring Hood Sweat Top Red S,Allegra K,19.9800,Women,806BEAFE154032A5B818E97B4420AD98,9
+2234,18.3371,Fashion Hoodies & Sweatshirts,Escargot Sportswear - Crystal Cardinals Novelty Fashion Cotton Sweatshirt in Black Accented with Colored Crystals,Escargot Sportswear,39.9500,Women,653AC11CA60B3E021A8C609C7198ACFC,1
+2085,7.5932,Fashion Hoodies & Sweatshirts,Allegra K Ladies Long Sleeve Zipper Leisure Fall Hooded Hoodie Coat Gray XS,Allegra K,16.4000,Women,E0A209539D1E74AB9FE46B9E01A19A97,9
+1602,12.9948,Fashion Hoodies & Sweatshirts,Aeropostale Juniors Hoodie Sweatshirt - Style 7601,Aeropostale,24.9900,Women,1BC0249A6412EF49B07FE6F62E6DC8DE,9
+2393,48.6650,Fashion Hoodies & Sweatshirts,Joe's Jeans Women's Nouveau Sweater,Joe's Jeans,97.3300,Women,52CF49FEA5FF66588408852F65CF8272,6
+1551,10.6207,Fashion Hoodies & Sweatshirts,Woman Within Plus Size Top sweatshirt in soft colorful thermal knit,Woman Within,24.9900,Women,4E6CD95227CB0C280E99A195BE5F6615,5
+2141,12.1500,Fashion Hoodies & Sweatshirts,Soybu Women's Harmony Hoody V-Neck Hoody Cover Up (FrenchfleurX-Large),Soybu,25.0000,Women,5D6646AAD9BCC0BE55B2C82F69750387,3
+1691,20.9204,Fashion Hoodies & Sweatshirts,Cowgirl Up Flaming Horse with Hood,Wyoming West Designs Llc,44.9900,Women,8303A79B1E19A194F1875981BE5BDB6F,8
+1679,29.4525,Fashion Hoodies & Sweatshirts,Volcom Juniors Moclov Sherpa Zip Hoodie,Volcom,59.5000,Women,E6384711491713D29BC63FC5EEB5BA4F,4
+1547,11.0706,Fashion Hoodies & Sweatshirts,Ecko Juniors Hoodie Sweatshirt - Style ERF_31446,Marc Ecko,24.9900,Women,204DA255AEA2CD4A75ACE6018FAD6B4D,1
+11977,24.9040,Intimates,A3006S013 - Black Diamante Corset with Tutu,Corset Story,44.0000,Women,3F63255531CA8062C18BDF1A16DA0E5A,6
+12234,21.0747,Intimates,Popsi Lingerie Shelf Bra Babydoll With Matching G-String,Popsi Lingerie,39.9900,Women,2FC4A68635C26DB1019047965180CE1B,6
+10821,7.2930,Intimates,Hanes Elegance Nylon Hi-Cut Brief # P573CA,Hanes,13.0000,Women,F0BBF5FB2B067FDA7B491DC2307411E4,3
+10379,41.1443,Intimates,Le Mystere Women's Dream Tisha,Le Mystere,78.3700,Women,C1BA099B22D65B3903891B885DC686F9,8
+11332,42.2650,Intimates,Flattering Me Longline Bridal Bra Bustier 728,Flattering Me,79.0000,Women,F0F072C0DBBE1E8B36AFFFBA199AFA23,4
+10712,5.6346,Intimates,Classics Womens Stretch Sport Bikini Assorted,Hanes,11.5700,Women,87EFE7B5FA21D969F4CA491ED04B0149,3
+11329,26.2000,Intimates,Assets by Sara Blakely Standout Slimmers Tank Slip (1649),Assets,50.0000,Women,DE312DDEFF82ECC47ED90967ED3CBC91,4
+10653,7.3004,Intimates,Comfort Choice Plus Size Bra cotton everyday wirefree Leisure Bra,Comfort Choice,12.9900,Women,4BF9CD0C47AEB311049C6F5BAFD85269,8
+10518,19.2600,Intimates,Maidenform Women's Custom Lift? Tailored Satin Demi Bra #9729,Maidenform,36.0000,Women,2D86C49DB27011BEB778B65B84D15017,9
+11028,5.1600,Intimates,Felina Women's Lace Appeal Low Rise Thong,Felina,10.0000,Women,F9E70773C750B0B4EF0B7B2A0B07FE67,3
+11181,19.8720,Intimates,Bali Women's Lace And Smooth Camisole Top,Bali,36.0000,Women,E46BE61F0050F9CC3A98D5D2192CB0EB,2
+10452,17.7840,Intimates,Lilyette Women's Dream Minimizer,Lilyette,36.0000,Women,3C057CB2B41F22C0E740974D7A428918,4
+11547,12.2451,Intimates,Comfort Choice Plus Size 2-Pack Half Slip 31 Â®,Comfort Choice,24.9900,Women,A74721C39A4065C138540602EC99D2CF,8
+10493,15.4880,Intimates,NuBra Feather Lite,NuBra,32.0000,Women,CE254528E55ECDDB829073C29A8D3A3A,1
+11602,33.1245,Intimates,4 Bone Hoop Skirt Bridal Wedding Slip (140DSXF),BridalPetticoat,64.9500,Women,6412FE12D3B2F5591D7CC7F6121A8A01,10
+11458,4.9355,Intimates,Half Slip 24'' with Snip It All Around Lace,Illusion,8.9900,Women,42A3DDF2E1DF611A280D556F1C81996A,10
+4428,54.0540,Jeans,Lucky Brand Women's Wescoat Sweet N Low Five-Pocket Jean,Lucky Brand,99.0000,Women,1F9B616FADDEDC02339603F3B37D196C,5
+4414,36.1786,Jeans,Lucky Brand Women's Sweet-N-Flare Five Pocket Jean,Lucky Brand,68.6500,Women,9D740BD0F36AAA312C8D504E28C42163,5
+4520,61.8200,Jeans,Not Your Daughter's Jeans Women's Petite Alina Legging,Not Your Daughter's Jeans,110.0000,Women,45E81409831B77407FBC22AFC09F0D78,8
+4645,84.9680,Jeans,AG Adriano Goldschmied Women's Stilt In Willow Jean,AG Adriano Goldschmied,172.0000,Women,A4814FBE4ABDAD91842EF1795DCD465B,4
+4533,36.2183,Jeans,Lucky Brand Women's Sofia Skinny Leg Jean,Lucky Brand,63.9900,Women,56A8DA1D3BCB2E9B334A778BE5B1D781,5
+4893,53.3610,Jeans,Lucky Brand Women's Charlie Skinny Leg Jean,Lucky Brand,99.0000,Women,68D3743587F71FBAA5062152985AFF40,5
+4342,25.2844,Jeans,Levi's Women's 512 Slim Fit Skinny Jean,Levi's,44.9900,Women,1F5E7F2748ADABF08629A6312AC3BFDD,4
+4555,98.8470,Jeans,PAIGE Women's Jimmy Jimmy Skinny Jean,PAIGE,189.0000,Women,90306A0237C000D33F4DBD3F8F41BA7C,7
+4601,46.9920,Jeans,BLANK NYC Women's Vegan Legging,[BLANKNYC],88.0000,Women,6D0C932802F6953F70EB20931645FA40,2
+4652,34.1620,Jeans,Levi's Women's Plus Triple Needle Stitch Skinny Jean,Levi's,58.0000,Women,D8074A35855A7F4935E3E19222D9A9EB,4
+4349,50.0780,Jeans,Not Your Daughter's Jeans Women's Janice Legging,Not Your Daughter's Jeans,98.0000,Women,A6D5AB67798F3A675DC50C1D5B6C03D4,8
+4965,33.7560,Jeans,Levi's Women's Plus Triple Needle Stitch Skinny Mid Rise Jean,Levi's,58.0000,Women,2C6A0BAE0F071CBBF0BB3D5B11D90A82,4
+4272,86.3520,Jeans,7 For All Mankind Women's The Slim Illusion Skinny,7 For All Mankind,168.0000,Women,34609BDC08A07ACE4E1526BBB1777673,8
+4254,119.9250,Jeans,Hudson Women's Krista Skinny,Hudson,205.0000,Women,29C0C0EE223856F336D7EA8052057753,2
+4753,43.5080,Jeans,KUT from the Kloth Women's Diana Skinny Leg Jean,KUT from the Kloth,74.5000,Women,DFC6AA246E88AB3E32CAEAAECF433550,8
+4600,56.2514,Jeans,DL1961 Women's Angel Ankle Skinny Jean,DL1961,100.9900,Women,5C3B99E8F92532E5AD1556E53CEEA00C,7
+4076,11.3442,Jumpsuits & Rompers,Anna-Kaci S/M Fit Brown Wild Cheetah Mock One Shoulder Layer Lace Trim Romper,Anna-Kaci,21.9000,Women,A3147B88259A8E5745EBD59394AEE83E,7
+4071,24.5127,Jumpsuits & Rompers,TAUPE JUMPSUIT LACING POCKETS LAGENLOOK - FITS (ONE SIZE) - L 1X 2X -T592S LOTUSTRADERS,LOTUSTRADERS,45.9900,Women,FA8DBBCB682699544E4E8F2212115F73,8
+4156,5.3606,Jumpsuits & Rompers,Love Tease Print Shortall,Love Tease,10.9400,Women,BBA6BCA05FECDE04C682328E44B974B7,4
+4182,9.4294,Jumpsuits & Rompers,Allegra K Deep V Neck Pullover Tassels Shoulder Sleeveless Romper for Women,Allegra K,17.2700,Women,13E5EBB0FA112FE1B31A1067962D74A7,9
+4101,6.8585,Jumpsuits & Rompers,Allegra K Woman Black Drawstring Waist Pleated Front Romper Jumpsuit S,Allegra K,13.9400,Women,6ABCC8F24321D1EB8C95855EAB78EE95,9
+4129,28.3250,Jumpsuits & Rompers,Jack Women's Tegan Rayon Woven Jumper,Jack,55.0000,Women,7A6A6127FF85640EC69691FB0F7CB1A2,7
+4061,7.6323,Jumpsuits & Rompers,Allegra K S Army Green Drawstring Waist Fringed Jumpsuit for Lady,Allegra K,14.5100,Women,F3A3A63A79EB1831B0A2776BFD20D838,9
+4073,7.5240,Jumpsuits & Rompers,Brave Soul Ladies/Womens Stripe Pattern Summer Play Suit,Brave Soul,13.2000,Women,350A3797CAEA1668D227C8CBE52C793E,1
+4140,37.1330,Jumpsuits & Rompers,Juicy Couture Womens Stripe Shorts Romper,Juicy Couture,71.0000,Women,4F05D4821FE9967817DEA5A20C4E7B35,6
+4146,5.8132,Jumpsuits & Rompers,Allegra K Lady Scoop Neck Sleeveless Drawstring Waist Romper Baby Blue XS,Allegra K,10.1100,Women,109F91266EF89CC3690079B28ABFE9A3,9
+4125,89.9250,Jumpsuits & Rompers,Zinke Brooks Romper Black,Zinke,165.0000,Women,5BF8AAEF51C6E0D363CBE554ACAF3F20,2
+4072,12.6699,Jumpsuits & Rompers,AX Paris One Shoulder Romper,AxParis,24.9900,Women,27669F3F141DA48BFE5E6B7AA37C38F9,4
+4143,26.2025,Jumpsuits & Rompers,TAUPE JUMPSUIT LACING POCKETS LAGENLOOK - FITS - 2X 3X 4X - T593S LOTUSTRADERS,LOTUSTRADERS,47.9900,Women,6195F47DCFF14B8F242AA333CDB2703E,8
+4196,28.7100,Jumpsuits & Rompers,Dallin Chase Women's Felix Romper,Dallin Chase,58.0000,Women,0FD4B8A8354A77A3FA75E3D97E7A34E6,5
+4086,5.8853,Jumpsuits & Rompers,Allegra K Women Hidden Zipper Back Slant Pockets Summer Casual Jumpsuit Pink Baby Blue S,Allegra K,12.0600,Women,46123E470D3226911C48DF4E9867B9DB,9
+4188,6.1383,Jumpsuits & Rompers,Allegra K 5131 Girl Button Closure Front Light Pink Tank Romper Shorts,Allegra K,11.0800,Women,C76DB12C821B79A91D361A4C705CE6B4,9
+5949,291.3743,Leggings,Catherine Malandrino Women's Stretch Leather Pant,Catherine Malandrino,528.8100,Women,0C2A1B8EADA4803ABD90386DF241CBF3,1
+5967,19.4100,Leggings,eloquii Ponte Legging,eloquii,30.0000,Women,8682CC30DB9C025ECD3FEE433F8AB54C,3
+6064,9.1783,Leggings,ililily Nordic reindeer patterned winter leggings Fleece blended winter leggings Full length Stretch Skinny Pants (leggings-021),ililily,15.9900,Women,FB5C2BC1AA847F387022607D16ADC510,6
+5996,13.8066,Leggings,LeggingsQueen Graffiti Leggings,LeggingsQueen,21.9500,Women,8D3215AE97598264AD6529613774A038,4
+6199,14.8750,Leggings,Steve Madden Legwear Women's Lace Front Legging,Steve Madden,25.0000,Women,C2F599841F21AAEFEEABD2A60EF7BFE8,8
+5951,17.1314,Leggings,LeggingsQueen Winter Side Zipper Skirt Leggings,LeggingsQueen,29.9500,Women,800B03685C22049F049801F6841861A2,4
+5938,5.4924,Leggings,Ladies Funky Swirl Print Fake Jean Full Leggings Stretchy Footless Black Small,SK Hat shop,9.9500,Women,62E0973455FD26EB03E91D5741A4A3BB,2
+6048,33.2605,Leggings,Diesel Legging Banos,Diesel,59.5000,Women,6646B06B90BD13DABC11DDBA01270D23,10
+6070,12.8847,Leggings,LeggingsQueen Fancy Floral Leggings,LeggingsQueen,21.9500,Women,A4DF48D0B71376788FEE0B92746FD7D5,4
+6093,9.6276,Leggings,DKNYC Women's Cotton Stretch Leggings Black/Black Small (4-6),DKNYC,16.9500,Women,1438ECB8CB1F6FADFEE2190700789D7B,2
+6225,8.1067,Leggings,New Women's Winter Fashion Leggings - Size S/M - L0423-5365,Dapper World,12.9500,Women,9A0684D9DAD4967DDD09594511DE2C52,5
+5858,15.4840,Leggings,Torrid Plus Size Cobalt Blue Cheetah Leggings,Torrid,24.5000,Women,8336041A6899D0BCE657DCD29409CF7E,9
+5878,9.8658,Leggings,ililily Nordic snowflakes patterned winter leggings Fleece blended winter leggings Full length Stretch Skinny Pants (leggings-022),ililily,15.9900,Women,E0AE4561193DBF6E4CF7E8F4006948E3,6
+5954,5.6317,Leggings,Floral Shimmer Summer Below Knees Capri Short Leggings Stretchy Black S/M,SK Hat shop,9.9500,Women,2F0928C25FF3F884E8D2FA38835BD328,2
+5839,8.6420,Leggings,Anna-Kaci S/M Fit Brown Mini Cheetah Print Slim Chic Ankle Length Tight Leggings,Anna-Kaci,14.9000,Women,F610A13DE080FB8DF6CF972FC01AD93F,7
+6155,12.0207,Leggings,ililily Leg Warmer Leggings Lightweight Full length Stretch Skinny Pants (leggings-wrmr-9211),ililily,18.9900,Women,A47072176BCA825AADACF648034E124B,6
+14915,12.1153,Maternity,Motherhood Maternity: Secret Fit Belly(r) Twill Front Slash Pockets Maternity Crop Pants,Motherhood Maternity,24.9800,Women,EC9B606D4C0673AA256696C06CC9E785,3
+14803,16.3007,Maternity,Motherhood Maternity: Plus Size Petite Secret Fit Belly(r) Maternity Jeans,Motherhood Maternity,34.9800,Women,7CE96E616CFD1A5CAA4127A0CE4BD7FD,3
+15196,23.1840,Maternity,Ingrid & Isabel Banded Bikini Top,Ingrid & Isabel,56.0000,Women,973CF0F1E5CB6A86BCC5A188D698A7BC,4
+15045,15.7850,Maternity,Leading Lady Baby Sees It Cotton Spandex Nursing Softcup #423,Leading Lady,34.3900,Women,FC42BAD715BCB9767DDD95A239552434,3
+15145,15.7850,Maternity,Condessa Veronica Nursing Bra - Sparkling Silver,Condessa,35.0000,Women,C52DC29202C3434F6BA66017A4E5B676,3
+15061,14.1805,Maternity,Motherhood Maternity: Convertible Sleeve Pocket Tee Maternity Blouse,Motherhood Maternity,29.9800,Women,0783683C446CF52F9DF7D90D92BF5239,3
+15152,31.9680,Maternity,Ripe Maternity Women's Penny Stripe Feeding Top,Ripe Maternity,72.0000,Women,DFF4BA680E945E400D3D800A9FA29F3E,3
+14538,10.3584,Maternity,Black Plus Size Maternity Boot Cut Jeans Elastic Waist,FineBrandShop,24.9000,Women,395AF6444DFAB37005C07B8264090296,7
+14739,16.8665,Maternity,Impact Fitness - Impact Training T Maternity Workout Top,Impact Fitness,39.5000,Women,9D4F684BA088D28AD1C2AE7D0AEE496A,4
+15146,6.2665,Maternity,Three Dots Women's Floral Print Tank Shirt,Three Dots,14.7100,Women,EA9FB58CAA31B811B3CD6166E4261C1C,4
+14698,6.7410,Maternity,Motherhood Maternity: 3 Pack Maternity Bikini Panties,Motherhood Maternity,14.9800,Women,D604DD857D8434BD10C0F2FB2C8EEF03,3
+14427,31.1040,Maternity,Prego Babydoll Halter Maternity Swimsuit,Prego,72.0000,Women,76FB6FB9CBEA7011E49166D9D4DDBC48,3
+14670,16.3170,Maternity,Bamboo Nursing Top,Sweet Mommy,36.7500,Women,1FD37CE80D495BEBCB35E0054D7384FE,9
+15109,33.4620,Maternity,Bella Materna Women's Maternity T-Shirt Nursing Bra,Bella Materna,78.0000,Women,ED9CFB0D25F138D1514D4E093F8ACF4B,5
+14697,14.4509,Maternity,Julia Crossover Twist Pregnancy and Nursing Top,Ecoscapes,34.9900,Women,D0EC7DEB55FED8949EFB61CF1FA39004,2
+14692,44.8350,Maternity,Impact Fitness - Ruching Remix Maternity Active Jacket for Yoga Fitness Pregnancy,Impact Fitness,105.0000,Women,AE7D9DC853482EF5146FB11F73F93B0B,4
+8687,12.3949,Outerwear & Coats,Allegra K Ladies Puff Sleeves Tired Lining Tunic Casual Autumn Coat S,Allegra K,30.9100,Women,76330C26DEA62332DE2CA7B4A9EF51EC,9
+8749,39.2400,Outerwear & Coats,Columbia Women's Arch Cape Trench Coat,Columbia,90.0000,Women,C359889A833E7612E0CFF1DC69D272BC,6
+8584,147.0000,Outerwear & Coats,Mountain Hardwear Women's Citilicious Coat,Mountain Hardwear,300.0000,Women,8E5231F0EADAFD174B670E838E42D97D,7
+8413,102.5800,Outerwear & Coats,The North Face S-XL Gotham Jacket,The North Face,230.0000,Women,6B27E88FDD7269394BCA4968B48D8DF4,3
+8389,11.3836,Outerwear & Coats,Womens Duffle Toggle Coat (Inf),INF,25.9900,Women,60A6C4002CC7B29142DEF8871531281A,3
+8660,8.2390,Outerwear & Coats,Harriton Women's 8 oz Full-Zip Fleece Jacket M990W,Harriton,19.5700,Women,BC27ACD4E787C0A32597D6E4B8254851,1
+8463,69.5750,Outerwear & Coats,Knoles & Carter Women's 7/8 Coat with Faux Fur-trimmed Hood,Knoles & Carter,139.9900,Women,C8194823937CBAFCFCEF5B0C21DE59BD,2
+8439,13.3736,Outerwear & Coats,Allegra K Ladies Long Sleeve Convertible Collar Double Breasted Outwear S,Allegra K,29.2000,Women,C480540D4E8C0CF7AD03BA949E3A5280,9
+8412,44.7574,Outerwear & Coats,Larry Levine Women's Hooded Down Coat,Larry Levine,105.5600,Women,831B342D8A83408E5960E9B0C5F31F0C,5
+8437,61.0000,Outerwear & Coats,London Fog Women's Danielle Long Down Coat,London Fog,125.0000,Women,5F8E2FA1718D1BBCADF1CD9C7A54FB8C,7
+8414,11.9373,Outerwear & Coats,Dickies 817455 Youtility Women's Basic Scrub Top,Dickies,28.4900,Women,682E0E796084E163C5CA053DD8573B0C,1
+8498,96.4773,Outerwear & Coats,MICHAEL Michael Kors Women's Hooded Leather Jacket,MICHAEL Michael Kors,211.1100,Women,A2EAB75E37EE14B3ED50BB2B74036617,4
+8760,85.6000,Outerwear & Coats,MICHAEL Michael Kors Women's Leather Zip-Front Jacket,MICHAEL Michael Kors,200.0000,Women,AE95296E27D7F695F891CD26B4F37078,4
+8676,21.6457,Outerwear & Coats,Women's Guide Gear Trailite Long Coat,Guide Gear,49.9900,Women,9F6F2381BC56EF668E94F6D1FB4F6309,3
+8536,40.0799,Outerwear & Coats,Columbia Women's Shadow and Light Jacket,Columbia,99.9500,Women,2C2DC47463AD7F389023F2B0FE1058CF,6
+8422,53.5578,Outerwear & Coats,Jessica Simpson Women's 3/4 Length Down Puffer Coat,Jessica Simpson,113.4700,Women,9DFCF16F0ADBC5E2A55EF02DB36BAC7F,4
+5150,5.8941,Pants & Capris,Allegra K Women Black White Striped Sport Stretchy Skinny Harem Pants S,Allegra K,11.1000,Women,26C0A195973B46BA52A013C89DD82315,9
+5365,9.8318,Pants & Capris,Allegra K Woman Drawstring Elastic Waist Corduroy Harem Pants Army Green M,Allegra K,17.3400,Women,B105E5A192F80EF3EC4EE4756AF089A3,9
+5162,24.3540,Pants & Capris,Hurley Juniors Slam Dunk Pant,Hurley,49.5000,Women,C6C61ABDA705FBC0728C076D60ED74B8,1
+5436,10.0150,Pants & Capris,Woman Within Plus Size Petite leggings capris in stretch knit,Woman Within,19.9900,Women,CF8C9BE2A4508A24AE92C9D3D379131D,5
+5256,21.9249,Pants & Capris,TAUPE PALAZZO PANT SPLIT SKIRT GAUCHO - FITS (ONE SIZE) - L XL 1X 2X - U652S - LOTUSTRADERS,LOTUSTRADERS,42.9900,Women,8819159F9246232ED1299A7414448AB4,8
+5707,47.2560,Pants & Capris,Blank Nyc Women's Mid Rise Velvet Trouser,[BLANKNYC],88.0000,Women,18903E4430783A191B0CFAB439DAAEF8,2
+5640,16.0147,Pants & Capris,Women's cropped and tunic suspender ankle pants,Tops and Bottoms HS,29.9900,Women,D0F5722F11A0CC839FA2CA6EA49D8585,2
+5660,12.9664,Pants & Capris,Alfred Dunner Spring Classics Petite Elastic Waist Pants,Alfred Dunner,22.9900,Women,FA1839C55070BF5CB53FD4A2E523641C,2
+5523,13.3000,Pants & Capris,Kenneth Cole Women's Cropped Paper Bag Waist Pant,Kenneth Cole,25.0000,Women,E92E1B476BB5262D793FD40931E0ED53,6
+5499,17.0751,Pants & Capris,Woman Within Plus Size Petite freedom pants pigment dyed,Woman Within,34.9900,Women,D149231F39B05AE135FA763EDB358064,5
+5706,42.1480,Pants & Capris,IGIGI by Yuliya Raquel Plus Size Karina Wide Leg Pants in Navy Blue,IGIGI by Yuliya Raquel,82.0000,Women,99607461CDB9C26E2BD5F31B12DCF27A,2
+5344,22.0050,Pants & Capris,Ropa Voga Womens Simple Solid Harem Leisure High-waisted Long Pants,ROPA VOGA,45.0000,Women,73F95EE473881DEA4AFD89C06165FA66,7
+5169,12.1701,Pants & Capris,Woman Within Plus Size Lace Trim Stretch Leggings,Woman Within,24.9900,Women,AAB11087C24981EB0E03846792FF5718,5
+5403,6.6666,Pants & Capris,Collections Etc - Classic Pleated Elastic Waist Wide Leg Pant,Samanthas Style Shoppe,12.9700,Women,BB1443CC31D7396BF73E7858CEA114E1,6
+5330,42.0442,Pants & Capris,Anne Klein Women's Herringbone Pant,Anne Klein,72.4900,Women,CBC462E27100DAD71CDBF606D396DDAD,2
+5209,48.3300,Pants & Capris,Calvin Klein Women's Plus-Size Wmn Madison Pant,Calvin Klein,89.5000,Women,7B670D553471AD0FD7491C75BAD587FF,3
+15754,37.8750,Plus,Carhartt Women's Hooded Sweatshirt,Carhartt,75.0000,Women,5B6197F0D9457592CC439FCE42933EBB,3
+15266,7.8259,Plus,Smartwool Women's Jovian Stripe Sock,SmartWool,17.0500,Women,2F4E2FE0D640B5ECA5EAA6DE05759928,2
+15838,18.1555,Plus,Osgoode Marley Eight Hook Zip Key Case with Valet,Osgoode Marley,39.9900,Women,849C1F472F609BB4A3BACAFEF177F541,8
+15847,5.4914,Plus,Woman Within Plus Size Top in soft knit the Perfect cotton V-neck tee,Woman Within,11.9900,Women,2C6037040BF5058A44BE4C0397611909,5
+15234,53.9700,Plus,Carhartt Women's Sandstone Quilt Flannel Lined Active Jacket,Carhartt,105.0000,Women,3DCF9C448778A2C94E663093CADD91AA,3
+15692,2.1758,Plus,collection eighteen Women's Floppy Ribbon Sun Hat,Collection XIIX,4.7300,Women,2E3A567DCC390811E4DFA8D478E4A149,3
+15829,2.0509,Plus,Houndstooth Square Shawl (40x40) Red Black,TrendsBlue,3.9900,Women,DF3D2375DAA4391C1B3F8DFDC2FBCA04,5
+15551,47.4944,Plus,Ray-Ban RB4141 Round Wayfarer Sunglasses,Ray-Ban,91.1600,Women,09094F96926CFF36073B2FEC98E21FB7,2
+15934,34.3040,Plus,Switchblade Stiletto WAIST PENCIL SKIRT- In Choice of Colors and Patterns,Switchblade Stiletto,64.0000,Women,192D80A88B27B3E4115E1A45A782FE1B,5
+15395,1.4151,Plus,Retractable Colorful Rhinestone Lanyards with Breakaway Feature ID Badge Holder & Key Chain,Coloriffics,2.6700,Women,0E2E84A82D94DC94D5749D44D4C6C73B,2
+15410,17.5700,Plus,Olga Women's Luxury Lift,Olga,35.0000,Women,62EDAD6E04E9D5B48519DA6B0257918F,3
+15458,16.6028,Plus,CASHMERE PASHMINA SHAWL (LARGE) from Cashmere Pashmina Group in 55 vibrant colors,Cashmere Pashmina Group,31.9900,Women,226CBFCC90FE1B72BB5BCCF83ED665D9,6
+15649,7.4850,Plus,Collections Etc - Button Front Argyle V-Neck Career Sweater,Samanthas Style Shoppe,14.9700,Women,0FBADCBE8B2B6612B48D0FE109DB849B,6
+15789,6.8340,Plus,Travel Passport Boarding Pass Ticket Wallet Available in Different Colors,Gem Avenue,12.7500,Women,8A27C2DDC3D3FE74AA037F4B7D262E34,4
+15951,13.9620,Plus,collection eighteen Women's Ombre Wrap Scarf,Collection XIIX,26.0000,Women,8441C6AB9E88EE3764BD79B6D72269A1,3
+15313,4.6330,Plus,Soft and Warm Microfiber Fuzzy Socks in Your Choice of Lime Green Merlot Coco or Emerald Green by Foot Traffic,Foot Traffic,9.1200,Women,43303A6B28A9AC364C40BAEC04AA5559,6
+6745,7.3941,Shorts,Allegra K Woman Guipure Cake Layered Black Belted Divided Skirt XS,Allegra K,14.7000,Women,A4ED074907DC9BC3C86CC52904D763E3,9
+6848,20.5040,Shorts,American Apparel Unisex Sateen Kool Short,American Apparel,44.0000,Women,2751FAE77B24C37382CF6464173D145E,8
+6377,36.9720,Shorts,BLANK NYC Women's I Get Around Shorts,[BLANKNYC],78.0000,Women,2EA279CA696946ACEB4337FB1BA9B23A,2
+6448,15.5837,Shorts,Not Your Daughter's Jeans Women's Plus-Size Hannah Short,Not Your Daughter's Jeans,30.9200,Women,92CF3F7EF90630755B955924254E6EC4,8
+6424,9.8605,Shorts,Ladies Charcoal Pocket Large Hoop Shorts,FineBrandShop,18.5000,Women,80E888E0E8706954E2B97EBC980A172E,7
+6459,36.2470,Shorts,Plaid Madras Shorts,Nantucket Brand,67.0000,Women,1CE83E5D4135B07C0B82AFFFBE2B3436,1
+6671,17.7120,Shorts,Flying Monkey Jeans KL72 High Waist Short - Brown,Flying Monkey Jeans,36.0000,Women,A1E865A9B1065392ED6035D8CCD072D9,10
+7040,4.5563,Shorts,Allegra K Lady Slant Pockets Elastic Waist Leather Lining Casual Black Shorts W24,Allegra K,8.8300,Women,1DEF1713EBF17722CBE300CFC1C88558,9
+6882,23.5850,Shorts,Roxy Juniors Ruins Short,Roxy,44.5000,Women,5317B6799188715D5E00A638A4278901,2
+6296,6.3781,Shorts,Woman Within Plus Size Shorts in soft knit with pockets,Woman Within,12.9900,Women,E1FE6165CAD3F7F3F57D409F78E4415F,5
+6742,7.1424,Shorts,Black French Terry Shorts with Drawstring and Side Pockets,FineBrandShop,13.9500,Women,325EAEAC5BEF34937CFDC1BD73034D17,7
+6819,13.0000,Shorts,KUT from the Kloth Women's Gigi Roll Up Short,KUT from the Kloth,25.0000,Women,B6F97E6F0FD175613910D613D574D0CB,8
+6663,21.8820,Shorts,Hurley Juniors Lowrider Trouser Short,Hurley,42.0000,Women,0EF41260A5B096182EE7E45B942CD46D,1
+6787,11.9500,Shorts,frankie b. Women's Summer Girl Short,Frankie B.,25.0000,Women,FCF1D8D2F36C0CDE8ECA4B86A8FE1DF8,2
+6437,22.7897,Shorts,Eddie Bauer Curvy Blakely Legend Wash Shorts,Eddie Bauer,44.9500,Women,498F2C21688F6451D9F5FD09D53EDDA7,2
+6661,20.7935,Shorts,Ralph Lauren Belted Shorts,Ralph Lauren,43.1400,Women,D1AC549DBFDEC4A0D49BAEC903648BB4,10
+7273,8.5753,Skirts,Alfred Dunner Classics Elastic Waist Straight Skirt,Alfred Dunner,22.9900,Women,9D702FFD99AD9C70AC37E506FACC8C38,2
+7424,4.8838,Skirts,Allegra K Woman Plaid Elastic Waist Preppy Above Knee Skirt Gray Black S,Allegra K,12.9200,Women,420824960F755F8721C47B6027EAD6AB,9
+7242,19.3400,Skirts,Purpura Erizo Womens Fuschia Lace Contrasting Floral Trim Pencil Skirt,Purpura Erizo,47.9900,Women,A09B68ADA5E8B2060F380A53C02CF3D8,2
+7259,17.5911,Skirts,Rafaella Women's Tweed Skirt,Rafaella,44.9900,Women,D04CB95BA2BEA9FD2F0DAA8945D70F11,10
+7146,3.5174,Skirts,Allegra K Woman Elastic Waist Low-high Hem Midi Skirt Solid Pink S,Allegra K,9.3300,Women,B2005EA31710DE47466D9E53068EDC71,9
+7299,5.6550,Skirts,Solemio Ruffled Floral Skirt in Floral Navy,Solemio,15.0000,Women,29E11DC359BAD383E1243F730BDBE032,7
+7219,19.9658,Skirts,Ak Anne Klein Women's Petite Jacquard Skirt with Pleats,Anne Klein,52.1300,Women,9C415BDD4DD66723EF7B38853EF35DDB,2
+7159,4.0685,Skirts,Allegra K Woman Low-high Hem Stretchy Waistband Midi Skirt Solid Cyan M,Allegra K,9.3100,Women,42E9FB755426F19231217AFB43E1AEC1,9
+7261,27.3758,Skirts,Anne Klein Women's Floor Length Skirt,Anne Klein,67.9300,Women,8346DB44A721FA863CA38180638BAD3D,2
+7161,22.4640,Skirts,Neon Buddha Women's Retro Rouched Skirt,Neon Buddha,64.0000,Women,8860A4E27CBBE4C63821B429211684A3,1
+7253,38.0160,Skirts,Democracy Women's Full Length Skirt,Democracy,88.0000,Women,7900770ABF7086FAAFD8C122981CC82F,2
+7233,12.3165,Skirts,Womens Mikarose Cream Pencil Skirt with Belt - Womens Skirt - Womens Sizes XS-2XL (0-20),Mikarose,34.9900,Women,012A91467F210472FAB4E11359BBFEF6,1
+7289,12.9085,Skirts,2B Tropical Stripe Pencil Skirt,2b by bebe,29.9500,Women,C4C42505A03F2E969B4C0A97EE9B34E7,5
+7347,18.1020,Skirts,Plus Size Stunning Skirt,Blue Plate,42.0000,Women,2B763288FAEDB7707C0748ABE015AB6C,10
+7295,10.8536,Skirts,Womens Silk Wrap Around Indian Skirt Elegant India Apparel (Multicolor One Size),Maple Clothing,24.7800,Women,F953AD57910572BD6803DA3FAAA6E92B,1
+7191,35.5500,Skirts,GUESS Celeste Skirt,GUESS,79.0000,Women,F06048518FF8DE2035363E00710C6A1D,7
+9589,15.1250,Sleep & Lounge,Intimo Women's Plush Fleece Robe,Intimo,25.0000,Women,2FA6CB0776995363C2A2AE7D57AC3845,8
+9832,50.7760,Sleep & Lounge,Munki Munki Women's Classic Flannel Pajama Set With Contrast Trim,Munki Munki,88.0000,Women,D08726019E4A2A15CB1D49092E4D0522,9
+9912,44.9920,Sleep & Lounge,Eileen West Women's Cascade Ballet Nightgown,Eileen West,74.0000,Women,0E1422EA79781EE046484893CE0010C4,4
+9848,41.7520,Sleep & Lounge,N Natori Women's Mongolia Robe,Natori,68.0000,Women,8635B5FD6BC675033FB72E8A3CCC10A0,2
+10123,67.2000,Sleep & Lounge,The Olian Long Sleeve Contrast Trimmed 3pc Nursing Pajama Set,Olian,112.0000,Women,CA810D7772367FF95527E3F9AB5E6814,2
+10217,24.6090,Sleep & Lounge,Karen Nueburger Women's Plus-Size Glass Slipper 3/4 Sleeve Henley Nightshirt,Karen Nueburger,39.0000,Women,8BC56CF0BAFB2650146F3E48CB85D257,7
+10012,14.5859,Sleep & Lounge,Feels Like Home? Front Open Gown,Medline,23.9900,Women,D3AB9B41F98222AD7B5FF8A822172796,8
+9793,44.2500,Sleep & Lounge,Ibex Women's Woolies Bottom,Ibex,75.0000,Women,897A9A2B554640752D749543235A1B16,8
+9704,27.3910,Sleep & Lounge,Casual Moments Women's 48-Inch Shawl Collar Wrap Robe,Casual Moments,49.0000,Women,30082754836BF11B2C31A0FD3CB4B091,7
+9923,31.4580,Sleep & Lounge,WICKING COOL-JAMS KRISTI NIGHTSHIRT FOR TRAVEL AND HOT NIGHTS- (S-3X),Cool-jams Wicking Sleepwear,49.0000,Women,D9812F756D0DF06C7381945D2E2C7D4B,2
+9818,25.0828,Sleep & Lounge,Spa & Resort White Terry Velour Bathrobe 100% Cotton Full Length 51 Inches. Unisex Design,Spa & Resort,42.9500,Women,7C7077CA5231FD6AD758B9D49A2A1EEB,1
+9969,38.0937,Sleep & Lounge,Flakey Flannel Pajamas,The Pajamagram Company,59.9900,Women,2EF3DCE7C059B268CF8B9E0707EE5594,10
+10105,90.8600,Sleep & Lounge,Natori Women's Plus-Size Zen Floral Chemise Nightgown,Natori,140.0000,Women,4C0A7BDD46CEB88D497EEC5DE360328E,2
+9853,87.4350,Sleep & Lounge,BedHead Pajamas Women's Long Sleeve Ribbon Pajama Set,BedHead,145.0000,Women,A869DD919B898AFFA2C1CB86E968CCD4,7
+9617,90.7200,Sleep & Lounge,Natori Women's Aphrodite Robe,Natori,140.0000,Women,3DA972C3EC85B6F3CC5306ACF034FD23,2
+10287,25.1286,Sleep & Lounge,Hatley Bedtime Horses 100% Cotton Jersey PJ Pants,Hatley,39.9500,Women,982025DF3DC7F9EAE503A74980C29713,2
+9246,25.8795,Socks & Hosiery,CEP Women's Compression Ski Socks,CEP Compression Socks,60.7500,Women,8511DF98C02AB60AEA1B2356C013BC0F,2
+9062,6.4800,Socks & Hosiery,Nine West Women's Floral Textured and Solid Flat Knit 3 Pair Pack Knee High Sock,Nine West,18.0000,Women,E00944D55E6432CCF20F9FDA2492B6FD,10
+9241,8.1467,Socks & Hosiery,Therafirm Light 10-15 mmHg Pantyhose - in your choice of colors,Therafirm,18.9900,Women,30F607DCAB85F4577F6935084E733FD2,7
+9122,5.5500,Socks & Hosiery,Tommy Hilfiger Women's 3 Pack Sport Quarter,Tommy Hilfiger,15.0000,Women,9FDEF890A0A6F2496628626367D39280,1
+9134,13.7000,Socks & Hosiery,Darn Tough Vermont Women's Good Witch Crew Light Socks,Darn Tough,37.9500,Women,9F0609B9D45DD55BED75F892CF095FCF,8
+9136,3.3279,Socks & Hosiery,Berkshire Queen All Day Sheer Pantyhose - Non Control Top Sandalfoot,Berkshire,9.2700,Women,28891CB4AB421830ACC36B1F5FD6C91E,2
+9219,2.3039,Socks & Hosiery,HUE Women's Basic Anklet,HUE,6.4900,Women,71DDB91E8FA0541E426A54E538075A5A,2
+9007,9.0720,Socks & Hosiery,Harmonie Womens 24 Inch Multi-striped Legwarmers,Harmonie,21.0000,Women,64314C17210C549A854F1F1C7ADCE8B6,6
+9279,6.0410,Socks & Hosiery,HUE Women's Model Blend Glen Plaid Knit Sweater Tights,HUE,14.9900,Women,FC1C379653B4FECA4252B4D078352C4D,2
+9320,6.9556,Socks & Hosiery,Opaque Faux Stocking With Suspender Belt - Black Opaque Suspender Designer Pantyhose (Tights),LissKiss,15.9900,Women,827D73770AAF3EA56E4DDBD99F0141F7,3
+8955,11.6000,Socks & Hosiery,Sugar Free Sox Ladies Assorted 3 Pack Diabetic Socks Size 9-11,Sugar Free Sox,29.0000,Women,1C824BE2BE6AC655657C6BC78527DFD7,2
+8850,3.4162,Socks & Hosiery,Sock It To Me Starry Night Knee High Sock (Blue),Sock It To Me,8.9900,Women,26CD8ECADCE0D4EFD6CC8A8725CBD1F8,4
+8885,5.4818,Socks & Hosiery,Fox River Military Wick Dry Maximum Mid Calf Boot Sock,Fox River Socks,12.9900,Women,05E2A0647E260C355DD2B2175EDB45B8,6
+8892,2.8980,Socks & Hosiery,HUE Women's Argyle Knee Sock,HUE,7.0000,Women,10A409F7044F0C29CDA1E2E2930FA6EF,2
+9247,2.8684,Socks & Hosiery,ED HARDY Christian Audigier Fancey Geisha Womens Socks,Ed Hardy,7.9900,Women,20371DAA1DCC7045675CF3C09DC71D6E,5
+8986,6.5920,Socks & Hosiery,Ellen Tracy Women's 3 Pair Opaque Knit Trouser Sock,Ellen Tracy,16.0000,Women,0C2BCF2EE48C024117F6A057105EAD45,8
+8190,61.3939,Suits,Tahari Women's Double Breasted Jacket & Pant Suit 12 [Apparel] [Apparel],Tahari,99.9900,Women,16BB35BA24BAC33D95EE9F1F65A41B53,1
+8220,99.3450,Suits,KASPER Bright Accents Brocade Jacket/Dress Suit,Kasper,179.0000,Women,7C0E0E8DA3C1E8AC3739456178B8F6BA,9
+8085,73.9643,Suits,Nine West Women's Jewel Luxury Pant Suit Teal Black,Nine West,129.9900,Women,5011BF6D8A37692913FCE3A15A51F070,10
+8080,37.1136,Suits,(6252) Pinstripe Tailored Boot Leg Trouser Suit,Ice,57.9900,Women,D4A973E303EC37692CC8923E3148EEF7,1
+8133,73.0632,Suits,Le Suit Citrus Breeze Skirt Suit,Le Suit,127.5100,Women,7AA7B77461BD44A3F9DA9984DA1346FB,7
+8064,60.9254,Suits,Jessica Howard Women's 2 Piece Mandarin Collar Jacket Dress,Jessica Howard,108.9900,Women,FA40B3850046B362217C121A274720FD,3
+8180,89.1608,Suits,Tahari Tiffany Skirt Suit,Tahari,147.1300,Women,6E187996E9CC9D93C5F4452695768290,1
+8141,36.4176,Suits,Danny & Nicole Women's Plus-Size Tweed Jacket Dress,Danny & Nicole,64.8000,Women,F1DE5100906F31712AAA5166689BFDF4,9
+8145,44.8341,Suits,(6249-3) Teddy Style Function Suit with Pencil Skirt Grey,Ice,75.9900,Women,0C0CFD9478C6551FBFE74A7ACB6FC037,1
+8235,87.0240,Suits,ANNE KLEIN Pinstripe Ruffle Collar Pants Suit,Anne Klein,148.0000,Women,9F9A2E9AB3DC74B58EF7C5B974807751,2
+8115,12.3738,Suits,Misses Suede Two Piece Floral Embroidered Pant Set,LabelShopper,19.9900,Women,68DD09B9FF11F0DF5624A690FE0F6729,6
+8096,77.5135,Suits,Roamans Plus Size Pantsuit wtih Ruffled Duster Jacket,Roamans,119.9900,Women,A95AA4E62B22C9BC5BCA4E83CADFAA82,7
+8168,90.7410,Suits,Lesuit Women's Paisley Jacquard Skirt Suit,Lesuit,149.0000,Women,0C9E63B6CEC0627182663AE8FEB204CB,2
+8242,57.8120,Suits,EVAN PICONE Framed Bay Jacket/Skirt Suit,Evan Picone,97.0000,Women,D47BF0AF618A3523A226ED7CADA85CE3,3
+8233,95.1700,Suits,NINE WEST Urban Chic Pinstripe Jacket/Pant Suit-BLACK/MULTI-4P,Nine West,155.0000,Women,B6AF2C9703F203A2794BE03D443AF2E3,10
+8146,44.9272,Suits,Suit Studio Garden Grove Skirt Suit,Suit Studio,69.9800,Women,202ED3792E2CFA7318B12EAD83763C37,4
+1436,67.3480,Sweaters,Lucky Brand Women's Lana Cowl Neck Poncho,Lucky Brand,149.0000,Women,EAA32C96F620053CF442AD32258076B9,5
+1091,21.2617,Sweaters,Ed Hardy Long Sleeve V-Neck Mesh Hooded Sweater -Black,Ed Hardy,48.9900,Women,754DDA4B1BA34C6FA89716B85D68532B,5
+913,18.4909,Sweaters,Blue Banana - Long Sleeve Shrug,Blue Banana,44.9900,Women,8B5040A8A5BAF3E0E67386C2E3A9B903,3
+999,17.7156,Sweaters,Black Tribal Fringe Wool Sweater Cardigan Fits US Size 4 - 8 (Item# 5116B),NI9NE,39.9900,Women,B706835DE79A2B4E80506F582AF3676A,5
+839,39.7449,Sweaters,Design History Women's Jersey Stripe Sweater,Design History,92.4300,Women,8F7D807E1F53EFF5F9EFBE5CB81090FB,5
+982,16.7040,Sweaters,Womens Lambswool Turtle Neck Sweater,Wool Overs,36.0000,Women,FEC8D47D412BCBEECE3D9128AE855A7A,7
+1457,17.3040,Sweaters,Volcom Juniors My Favorite Long Sleeve Cardigan,Volcom,42.0000,Women,01D8BAE291B1E4724443375634CCFA0E,4
+801,41.1730,Sweaters,Isaac Mizrahi Women's Daria Striped Sweater,Isaac Mizrahi Jeans,98.5000,Women,1905AEDAB9BF2477EDC068A355BBA31A,2
+1307,42.6474,Sweaters,Aventura Women's Lockhart Vest,Aventura,98.9500,Women,F93882CBD8FC7FB794C1011D63BE6FB6,6
+1517,72.9135,Sweaters,Design History Women's 100% Cashmere Rectangle-Shape Sweater,Design History,148.5000,Women,81C8727C62E800BE708DBF37C4695DFF,5
+1199,12.3000,Sweaters,Women's buttoned vest with a mini belted cinched back,Tops and Bottoms HS,25.0000,Women,4D2E7BD33C475784381A64E43E50922F,2
+944,20.8768,Sweaters,D.E.P.T. Women's Heavy Knit Cardigan Sweater,D.E.P.T.,46.6000,Women,64223CCF70BBB65A3A4ACEAC37E21016,9
+1231,31.5631,Sweaters,Kenneth Cole Women's Extended Shawl Cardigan,Kenneth Cole,66.1700,Women,6C14DA109E294D1E8155BE8AA4B1CE8E,6
+1512,11.8788,Sweaters,66G Womens Chunky Knit Ladies Studded Long Sleeve Winter Jumper Top,My1stwish,27.9500,Women,0F3D014EEAD934BBDBACB62A01DC4831,4
+1331,17.4668,Sweaters,eloquii Plus Size Striped Colorblock Cardigan,eloquii,35.9400,Women,E077E1A544EEC4F0307CF5C3C721D944,3
+1299,19.2413,Sweaters,ROMEO & JULIET COUTURE Checkered Oversize Sweater [RJ26402],Romeo & Juliet Couture,38.9500,Women,A0833C8A1817526AC555F8D67727CAF6,9
+13041,19.3961,Swim,BLOW OUT PRICE!!! CLOSE OUT PRICE!!! Speedo FastSkin Female High Neck Knee Skin High Performance Competition Swim Suit (MADE IN THE USA) Size-25 --Color: Blue,Speedo,49.9900,Women,2CA1CE4A65BF5B60C60BD7C4A89A33F9,4
+12763,32.3955,Swim,Speedo Women's Mighty Python Xtra Life Lycra Flyback Performance Swimsuit,Speedo,71.9900,Women,E6DA32EEF072F987685B6EDDCA072D4F,4
+13018,83.7855,Swim,Black Affair Underwire,UjENA,193.5000,Women,B79DAEB88B395CD98299AE2A75BA77E5,5
+13072,15.7803,Swim,KENNETH COLE REACTION Tiered Halter & Print Banded Bottom Tankini Set [RS2SL89/RS2SU96] Black,Kenneth Cole REACTION,39.9500,Women,7835A9EF21AC8378A23835829594D598,1
+13032,6.1335,Swim,Black diamond Mini dress Swim cover up,Black Diamond,14.5000,Women,015C11191CBF983956D7C19E3434C0CF,2
+13539,52.0000,Swim,Trina Turk Halter Marrakesh V Neck Colorful Swimsuit,Trina Turk,130.0000,Women,95743904F0DE5AA6327DEE27EFDC81B4,3
+13503,3.8661,Swim,Capelli New York Ladies Loco Rococo Voile Kimono Sleeve V-Neck Cover Up,Capelli New York,9.9900,Women,6CA973F198A5D9B68FB6CF60A53156E8,5
+12813,11.7561,Swim,Cloris Murphy Sexy Black Fringed Tassel Triangle Bikini Halter Top & Scrunch Bottom Swimwear Bathing Suit BN902BK M & L size Black (L),Cloris Murphy,29.9900,Women,8CF40E328089249CF77075692AA0C09B,6
+13451,47.4000,Swim,Luli Fama Sweet Seduction Romper,Luli Fama,120.0000,Women,0AE12DC3676BC09A35FE6ED96926A6B5,1
+12779,36.8050,Swim,Coolibar UPF 50+ Women's Ruche Swim Shirt,Coolibar,85.0000,Women,52C8B8D56837155B4870FC2658B676F0,5
+12903,8.8756,Swim,Cloris Murphy Brazilian Zebra Bikini Halter Top & Scrunchie Butt Bathing Suit AP126ZB One Size Zebra,Cloris Murphy,19.9900,Women,786E3E9F1F618F5E6DCDEF631286543A,6
+13569,54.3830,Swim,La Blanca Samba Solids One Piece Halter,La Blanca,119.0000,Women,CDCFB1C07205F7057B0A305EB21E72D5,8
+12874,6.8470,Swim,Ladies' Tie Dye Swimsuit Cover-up Sarong- by 1 World Sarongs in in your choice of color,1WorldSarong,16.9900,Women,77684C8FDB7C184134E96D5535715990,2
+13264,14.0721,Swim,Blue Halter Swim Dress,Beach Joy,35.9900,Women,E81218F96C55D1006352ED0A3B08D790,10
+13329,6.6352,Swim,Hawaiian Long Sarong- Black With Blue Hibiscus Flowers,East of Maui Hawaiian Store,15.9500,Women,D27BF4D538D65711468835F9DAEF576E,7
+13444,29.0940,Swim,Swim Systems SS Solids Underwire Bra Top,Swim Systems,78.0000,Women,CBDF0B0D70EC00FF3D9E02BC628C01A4,5
+211,17.2692,Tops & Tees,Patty Women Sexy V Neck Ruched Bust Long Sleeve Blouse Top,Patty,31.9800,Women,EB163727917CBBA1EEA208541A643E74,1
+403,5.3442,Tops & Tees,Allegra K Sheer Long Sleeves Round Neck Pullover Shirt L for Ladies,Allegra K,9.7700,Women,BBF94B34EB32268ADA57A3BE5062FE7D,9
+272,14.8690,Tops & Tees,Harriton Ladies 5 oz Easy Blend Polo Shirt. M265W,Harriton,24.9900,Women,7A614FD06C325499F1680B9896BEEDEB,1
+185,26.8339,Tops & Tees,UltraClub Ladies Classic Wrinkle-Free Long-Sleeve Oxford Shirt. 8990,UltraClub,43.9900,Women,EECCA5B6365D9607EE5A9D336962C534,1
+1,27.0480,Tops & Tees,Seven7 Women's Long Sleeve Stripe Belted Top,Seven7,49.0000,Women,C4CA4238A0B923820DCC509A6F75849B,1
+519,7.1540,Tops & Tees,Fruit Of The Loom Ladies' Cotton Ribbed Tank 2 Pack (2R2402),Fruit of the Loom,14.0000,Women,63538FE6EF330C13A05A3ED7E599D5F7,10
+451,38.0900,Tops & Tees,Three Dots Women's Long Sleeve Cowl Neck Top,Three Dots,65.0000,Women,941E1AAABA585B952B62C14A3A175A61,4
+776,15.7622,Tops & Tees,Women's Cotton Crochet Knit Sheer Top with a Scalloped Hem and Slight Bell Sleeves,High Style,26.9900,Women,8C6744C9D42EC2CB9E8885B54FF744D0,2
+535,10.4548,Tops & Tees,Moon Shine Attitude Attire Muddy Girl Camo Edge Black Short Sleeve,Moon Shine Attitude Attire,19.9900,Women,33E8075E9970DE0CFEA955AFD4644BB2,6
+513,9.0117,Tops & Tees,Bella Ladies 6.5 oz. Cotton/Spandex Camisole - WHITE - S,Bella,15.3000,Women,3DC4876F3F08201C7C76CB71FA1DA439,4
+283,14.6191,Tops & Tees,Indian Tunic Top Womens / Kurti Printed Blouse India Clothing,Maple Clothing,24.9900,Women,0F49C89D1E7298BB9930789C8ED59D48,1
+379,16.8084,Tops & Tees,Patty Women Sexy Cowl Neck Cut Out Asym Sleeve Casual Blouse Top,Patty,28.9800,Women,A02FFD91ECE5E7EFEB46DB8F10A74059,1
+793,33.0115,Tops & Tees,Woolrich Women's Sawyer Jac Shirt,Woolrich,64.3500,Women,DA8CE53CF0240070CE6C69C48CD588EE,8
+264,22.5200,Tops & Tees,Flexees Women's Fat Free Tailored Tank Top,Flexees,40.0000,Women,D6BAF65E0B240CE177CF70DA146C8DC8,2
+618,12.2760,Tops & Tees,American Apparel Rib U-Neck Tank,American Apparel,22.0000,Women,EB6FDC36B281B7D5EABF33396C2683A2,8
+331,31.4348,Tops & Tees,Ralph Lauren Women The Skinny Polo Pony Logo T-Shirt,Ralph Lauren,59.9900,Women,6DA37DD3139AA4D9AA55B8D237EC5D4A,10

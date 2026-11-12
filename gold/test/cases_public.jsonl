@@ -1,0 +1,17 @@
+{"case_id": "C03", "snapshot_id": "snapshot_03", "split": "test", "question": "Why did the women's department return rate go up this week?"}
+{"case_id": "C05", "snapshot_id": "snapshot_05", "split": "test", "question": "Returns went up this week. Is Brazil behind the higher return rate?"}
+{"case_id": "C09", "snapshot_id": "snapshot_09", "split": "test", "question": "Total revenue grew strongly this week. Is China the reason?"}
+{"case_id": "C12", "snapshot_id": "snapshot_12", "split": "test", "question": "Brazil's revenue fell this week. Is it because conversion got worse?"}
+{"case_id": "C15", "snapshot_id": "snapshot_15", "split": "test", "question": "Why did the UK's order count fall this week?"}
+{"case_id": "C19", "snapshot_id": "snapshot_19", "split": "test", "question": "Why did Brazil's order count fall this week?"}
+{"case_id": "C22", "snapshot_id": "snapshot_22", "split": "test", "question": "Why did the average order value in the US drop this week?"}
+{"case_id": "C25", "snapshot_id": "snapshot_25", "split": "test", "question": "What explains the decline in Brazil's revenue this week?"}
+{"case_id": "C29", "snapshot_id": "snapshot_29", "split": "test", "question": "Why did US revenue fall this week?"}
+{"case_id": "C33", "snapshot_id": "snapshot_33", "split": "test", "question": "Why are US orders taking longer to ship this week?"}
+{"case_id": "C35", "snapshot_id": "snapshot_35", "split": "test", "question": "Why did China's average delivery time increase this week?"}
+{"case_id": "C39", "snapshot_id": "snapshot_39", "split": "test", "question": "Is the cancellation rate abnormal this week? If so, where is it coming from?"}
+{"case_id": "C42", "snapshot_id": "snapshot_42", "split": "test", "question": "Why did the US conversion rate fall this week?"}
+{"case_id": "C45", "snapshot_id": "snapshot_45", "split": "test", "question": "China's conversion rate dropped this week. Did Google search (Adwords) conversion get worse?"}
+{"case_id": "C49", "snapshot_id": "snapshot_49", "split": "test", "question": "Belgium's return rate jumped this week. Is the site-wide return rate abnormal?"}
+{"case_id": "C52", "snapshot_id": "snapshot_52", "split": "test", "question": "China's revenue dropped sharply versus last week. What went wrong?"}
+{"case_id": "C55", "snapshot_id": "snapshot_55", "split": "test", "question": "Units sold in China fell versus last week. Is Chinese demand slumping?"}

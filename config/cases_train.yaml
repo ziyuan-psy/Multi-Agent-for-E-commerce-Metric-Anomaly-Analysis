@@ -1,0 +1,1374 @@
+# Anomaly-analysis case definitions (TRAIN split only) — contains the injection labels. HIDDEN: never show this file to the agent.
+# Each case = shared base data + this case's injections -> data/snapshots/<snapshot_id>/
+# Every number in the gold is computed by scripts/build_cases.py with SQL on the snapshot; nothing is hand-written.
+#
+# 11 anomaly types (gold_spec.root_cause_type) x 5 cases = 55 cases.
+# split: stratified by anomaly type, 38 train / 17 test (30.9% test).
+#
+# Template placeholders: {source.field:format} or {source[member].field:format}
+#   source = headline or a query name below; format = money money2 num pct share rate pp days dec2
+# query kinds: series (one metric: current / previous / 8-week mean) | breakdown (split by a dimension + contribution
+#   or rate/mix decomposition)
+# hypothesis types: member_change (a member moved > 5% vs its mean), series_change (a series moved > 5%),
+#   member_is_driver (member is the top contributor and explains >= 50%), any_member_rate_change (any member's own rate moved > 5%)
+
+defaults:
+  current_week: 2026-11-02
+  comparison_week: 2026-10-26
+
+cases:
+
+  # =====================================================================================================
+  # Type 1: category_return_spike — return rate rises because one category's returns spike
+  # =====================================================================================================
+  - case_id: C01
+    snapshot_id: snapshot_01
+    split: train
+    question: Why did the return rate rise noticeably this week compared with last week?
+    injections:
+      - {op: return_rate_target, week: 2026-11-02, filters: {category: Jeans}, target: 0.45}
+    gold_spec:
+      metric: return_rate
+      filters: {}
+      expected_anomaly: true
+      root_cause_type: category_return_spike
+      main_driver: {query: by_category, value: Jeans, min_share: 0.75,
+                    explanation: The increase is concentrated in the Jeans category (whole-order returns also lift other items in the same orders slightly).}
+      not_concentrated: [{query: by_country, max_share: 0.5}]
+      claims:
+        - {query: by_category, field: rest_share, op: abs_lt, value: 0.25}
+      required_evidence:
+        - Site-wide return rate for the current week / previous week / 8-week mean
+        - Return rate by category (Jeans rises sharply and explains most of the increase)
+        - Return rate by country, showing it is not a single-country issue
+      uncertainty:
+        supported: The return-rate increase is concentrated in the Jeans category.
+        unsupported: The increase is caused by a Jeans product-quality problem (the data only shows concentration, not the reason).
+    queries:
+      - {name: by_category, kind: breakdown, metric: return_rate, dimension: category}
+      - {name: by_country, kind: breakdown, metric: return_rate, dimension: country}
+    answer_tables: [by_category]
+    conclusion: >-
+      The site-wide return rate this week is {headline.current_value:rate} versus {headline.comparison_value:rate} last week
+      ({headline.change_vs_comparison:pct} WoW). Against the 8-week mean of {headline.baseline_8p_mean:rate} it changed by
+      {headline.change_vs_baseline:pct}, beyond the ±5% threshold, so this is an anomalous increase.
+      The increase is concentrated in Jeans: the Jeans return rate went from {by_category[Jeans].comparison_rate:rate} last week
+      (8-week mean {by_category[Jeans].baseline_rate:rate}) to {by_category[Jeans].current_rate:rate}, explaining about
+      {by_category[Jeans].effect_share:share} of the site-wide increase. All other categories together contribute about
+      {by_category.rest_share:pct} (small weekly return counts per category move up and down and largely cancel out).
+      By country the increase is spread across all major countries, so it is not a single-country issue.
+  - case_id: C02
+    snapshot_id: snapshot_02
+    split: train
+    question: What is driving the jump in our overall return rate this week?
+    injections:
+      - {op: return_rate_target, week: 2026-11-02, filters: {department: Women, category: Intimates}, target: 0.30}
+    gold_spec:
+      metric: return_rate
+      filters: {}
+      expected_anomaly: true
+      root_cause_type: category_return_spike
+      main_driver: {query: by_category, value: Intimates,
+                    explanation: The Intimates category (women's) return rate roughly tripled; other categories are stable.}
+      not_concentrated: [{query: by_country, max_share: 0.5}]
+      required_evidence:
+        - Site-wide return rate for the current week / previous week / 8-week mean
+        - Return rate by category (Intimates explains most of the increase)
+        - Return rate by country, showing the increase is spread across countries
+      uncertainty:
+        supported: The increase is concentrated in the Intimates category.
+        unsupported: A sizing or quality problem in Intimates caused it (the data does not contain return reasons).
+    queries:
+      - {name: by_category, kind: breakdown, metric: return_rate, dimension: category}
+      - {name: by_country, kind: breakdown, metric: return_rate, dimension: country}
+    answer_tables: [by_category]
+    conclusion: >-
+      The site-wide return rate is {headline.current_value:rate} this week versus {headline.comparison_value:rate} last week
+      ({headline.change_vs_comparison:pct} WoW) and {headline.change_vs_baseline:pct} against the 8-week mean of
+      {headline.baseline_8p_mean:rate}, which is an anomalous increase. The driver is the Intimates category: its return rate rose
+      from an 8-week mean of {by_category[Intimates].baseline_rate:rate} to {by_category[Intimates].current_rate:rate}, explaining
+      {by_category[Intimates].effect_share:share} of the increase. The increase is not tied to one country; it appears across
+      all major markets.
+  - case_id: C04
+    snapshot_id: snapshot_04
+    split: train
+    question: The US return rate looks high this week. What is causing it?
+    injections:
+      - {op: return_rate_target, week: 2026-11-02, filters: {country: United States, category: Sweaters}, target: 0.45}
+    gold_spec:
+      metric: return_rate
+      filters: {country: United States}
+      expected_anomaly: true
+      root_cause_type: category_return_spike
+      main_driver: {query: by_category, value: Sweaters,
+                    explanation: US Sweaters (men's and women's) return rate jumped to about 45%; other US categories are normal.}
+      required_evidence:
+        - US return rate for the current week / previous week / 8-week mean
+        - US return rate by category (Sweaters explains most of the increase)
+      uncertainty:
+        supported: The US return-rate increase is concentrated in Sweaters.
+        unsupported: The Sweaters returns are caused by a fulfilment error in a particular warehouse (not shown by the data).
+    queries:
+      - {name: by_category, kind: breakdown, metric: return_rate, filters: {country: United States}, dimension: category}
+    answer_tables: [by_category]
+    conclusion: >-
+      The US return rate is {headline.current_value:rate} this week versus {headline.comparison_value:rate} last week
+      ({headline.change_vs_comparison:pct} WoW), {headline.change_vs_baseline:pct} against its 8-week mean of
+      {headline.baseline_8p_mean:rate}, so it is an anomalous increase. The increase is concentrated in Sweaters: the US
+      Sweaters return rate rose from {by_category[Sweaters].baseline_rate:rate} (8-week mean) to
+      {by_category[Sweaters].current_rate:rate}, explaining {by_category[Sweaters].effect_share:share} of the increase.
+
+  # =====================================================================================================
+  # Type 2: channel_traffic_spike — a metric rises because one channel's traffic surges (conversion unchanged)
+  # =====================================================================================================
+  - case_id: C06
+    snapshot_id: snapshot_06
+    split: train
+    question: Why did Brazil's revenue rise compared with last week? Was it caused by a drop in the Google channel?
+    injections:
+      - {op: traffic_change, week: 2026-11-02, filters: {country: Brasil, traffic_source: Facebook}, factor: 1.7}
+    gold_spec:
+      metric: revenue
+      filters: {country: Brasil}
+      expected_anomaly: true
+      root_cause_type: channel_traffic_spike
+      main_driver: {query: by_channel, value: Facebook,
+                    explanation: Brazil's Facebook traffic (sessions) surged and orders and revenue followed; channel conversion is unchanged.}
+      hypothesis: {text: A drop in the Google (Search) channel caused it, type: member_change, query: by_channel, value: Search,
+                   claim: down, expected_verdict: rejected}
+      claims:
+        - {query: by_channel, member: Search, field: change_vs_baseline, op: abs_lt, value: 0.05}
+        - {query: cvr_by_source, member: Facebook, field: change_vs_baseline, op: abs_lt, value: 0.03}
+      required_evidence:
+        - Brazil revenue for the current week / previous week / 8-week mean
+        - Brazil revenue by channel (current vs previous vs 8-week mean) and contribution shares
+        - Brazil sessions by session source, confirming the Facebook traffic increase
+        - The Google (Search) channel did not decline
+      uncertainty:
+        supported: Brazil's revenue increase comes mainly from higher Facebook traffic.
+        unsupported: A specific Facebook campaign caused it (the data has no campaign information).
+    queries:
+      - {name: by_channel, kind: breakdown, metric: revenue, filters: {country: Brasil}, dimension: traffic_source}
+      - {name: sessions_by_source, kind: breakdown, metric: sessions, filters: {country: Brasil}, dimension: session_source}
+      - {name: cvr_by_source, kind: breakdown, metric: conversion_rate, filters: {country: Brasil}, dimension: session_source}
+    answer_tables: [by_channel]
+    conclusion: >-
+      Brazil's revenue this week is {headline.current_value:money} versus {headline.comparison_value:money} last week
+      ({headline.change_vs_comparison:pct} WoW). Against the 8-week mean of {headline.baseline_8p_mean:money} it changed by
+      {headline.change_vs_baseline:pct}, beyond the 5% threshold, so this is an anomalous increase.
+      The increase is driven by the Facebook channel: Brazil's Facebook revenue is {by_channel[Facebook].change_vs_comparison:pct} WoW
+      ({by_channel[Facebook].change_vs_baseline:pct} vs its 8-week mean) and accounts for {by_channel[Facebook].contribution_share:share}
+      of the increase over the mean. Facebook sessions are {sessions_by_source[Facebook].change_vs_comparison:pct} WoW while Facebook
+      conversion is essentially unchanged ({cvr_by_source[Facebook].baseline_rate:rate} → {cvr_by_source[Facebook].current_rate:rate}),
+      so this is a traffic increase in that channel. Google (Search) revenue is {by_channel[Search].change_vs_comparison:pct} WoW and
+      {by_channel[Search].change_vs_baseline:pct} vs its mean; it did not decline, so the "Google channel drop" hypothesis is rejected.
+  - case_id: C07
+    snapshot_id: snapshot_07
+    split: train
+    question: US revenue is up this week. Did Google search traffic grow?
+    injections:
+      - {op: traffic_change, week: 2026-11-02, filters: {country: United States, traffic_source: Email}, factor: 2.2}
+    gold_spec:
+      metric: revenue
+      filters: {country: United States}
+      expected_anomaly: true
+      root_cause_type: channel_traffic_spike
+      main_driver: {query: by_channel, value: Email,
+                    explanation: US Email traffic more than doubled; conversion of Email sessions is unchanged.}
+      hypothesis: {text: Growth in the Google (Search) channel drove the increase, type: member_change, query: by_channel,
+                   value: Search, claim: up, expected_verdict: rejected}
+      claims:
+        - {query: cvr_by_source, member: Email, field: change_vs_baseline, op: abs_lt, value: 0.03}
+        - {query: sessions_by_source, member: Email, field: change_vs_baseline, op: gt, value: 0.8}
+      required_evidence:
+        - US revenue for the current week / previous week / 8-week mean
+        - US revenue by channel and contribution shares (Email dominates; Search is flat)
+        - US sessions and conversion by session source (Email traffic up, conversion flat)
+      uncertainty:
+        supported: The US revenue increase comes from a surge in Email traffic.
+        unsupported: A specific email campaign or promotion caused it (no campaign data).
+    queries:
+      - {name: by_channel, kind: breakdown, metric: revenue, filters: {country: United States}, dimension: traffic_source}
+      - {name: sessions_by_source, kind: breakdown, metric: sessions, filters: {country: United States}, dimension: session_source}
+      - {name: cvr_by_source, kind: breakdown, metric: conversion_rate, filters: {country: United States}, dimension: session_source}
+    answer_tables: [by_channel, sessions_by_source]
+    conclusion: >-
+      US revenue this week is {headline.current_value:money} versus {headline.comparison_value:money} last week
+      ({headline.change_vs_comparison:pct} WoW), {headline.change_vs_baseline:pct} against the 8-week mean, which is an anomalous
+      increase. Google (Search) did not grow: Search revenue is {by_channel[Search].change_vs_baseline:pct} vs its 8-week mean, so the
+      hypothesis is rejected. The increase comes from the Email channel, which accounts for {by_channel[Email].contribution_share:share}
+      of the increase: Email sessions are {sessions_by_source[Email].change_vs_baseline:pct} vs their mean while Email conversion is
+      flat ({cvr_by_source[Email].baseline_rate:rate} → {cvr_by_source[Email].current_rate:rate}).
+  - case_id: C08
+    snapshot_id: snapshot_08
+    split: train
+    question: China's orders look flat versus last week. Are they actually abnormal this week, and if so why?
+    injections:
+      - {op: traffic_change, week: 2026-11-02, filters: {country: China, traffic_source: Organic}, factor: 1.6}
+    gold_spec:
+      metric: orders
+      filters: {country: China}
+      expected_anomaly: true
+      root_cause_type: channel_traffic_spike
+      main_driver: {query: by_channel, value: Organic,
+                    explanation: China's organic traffic jumped by about 60%; the week-over-week view hides it because last week was the Double-11 pre-sale.}
+      claims:
+        - {query: headline, field: change_vs_comparison, op: abs_lt, value: 0.05}
+        - {query: cvr_by_source, member: Organic, field: change_vs_baseline, op: abs_lt, value: 0.03}
+      required_evidence:
+        - China orders for the current week / previous week / 8-week mean (small WoW change, large change vs the mean)
+        - The previous week was the China Double-11 pre-sale (business calendar)
+        - China orders by channel (Organic explains most of the increase)
+        - China sessions by session source (Organic traffic up, conversion flat)
+      uncertainty:
+        supported: China orders are anomalously high because of an Organic traffic surge.
+        unsupported: The organic surge comes from a viral social post or press coverage (not observable).
+    queries:
+      - {name: by_channel, kind: breakdown, metric: orders, filters: {country: China}, dimension: traffic_source}
+      - {name: sessions_by_source, kind: breakdown, metric: sessions, filters: {country: China}, dimension: session_source}
+      - {name: cvr_by_source, kind: breakdown, metric: conversion_rate, filters: {country: China}, dimension: session_source}
+    answer_tables: [by_channel, trend]
+    conclusion: >-
+      China has {headline.current_value:num} orders this week versus {headline.comparison_value:num} last week, only
+      {headline.change_vs_comparison:pct} WoW, but last week was the China Double-11 pre-sale (see the business calendar), so the WoW
+      view is misleading. Against the 8-week mean of {headline.baseline_8p_mean:num} orders are {headline.change_vs_baseline:pct},
+      which is an anomalous increase. It comes from the Organic channel: Organic orders are {by_channel[Organic].change_vs_baseline:pct}
+      vs their mean and account for {by_channel[Organic].contribution_share:share} of the increase. Organic sessions are
+      {sessions_by_source[Organic].change_vs_baseline:pct} vs their mean while Organic conversion is unchanged
+      ({cvr_by_source[Organic].baseline_rate:rate} → {cvr_by_source[Organic].current_rate:rate}), i.e. a traffic surge.
+  - case_id: C10
+    snapshot_id: snapshot_10
+    split: train
+    question: Why did South Korea's revenue jump this week?
+    injections:
+      - {op: traffic_change, week: 2026-11-02, filters: {country: South Korea, traffic_source: Search}, factor: 1.25}
+    gold_spec:
+      metric: revenue
+      filters: {country: South Korea}
+      expected_anomaly: true
+      root_cause_type: channel_traffic_spike
+      main_driver: {query: by_channel, value: Search,
+                    explanation: South Korea's Google search (Search / Adwords) traffic rose about 25% with unchanged conversion.}
+      claims:
+        - {query: cvr_by_source, member: Adwords, field: change_vs_baseline, op: abs_lt, value: 0.03}
+      required_evidence:
+        - South Korea revenue for the current week / previous week / 8-week mean
+        - South Korea revenue by channel (Search explains most of the increase)
+        - South Korea sessions and conversion by session source
+      uncertainty:
+        supported: South Korea's revenue increase comes from more Google search traffic.
+        unsupported: Higher search ad spend caused it (no spend data).
+    queries:
+      - {name: by_channel, kind: breakdown, metric: revenue, filters: {country: South Korea}, dimension: traffic_source}
+      - {name: sessions_by_source, kind: breakdown, metric: sessions, filters: {country: South Korea}, dimension: session_source}
+      - {name: cvr_by_source, kind: breakdown, metric: conversion_rate, filters: {country: South Korea}, dimension: session_source}
+    answer_tables: [by_channel, sessions_by_source]
+    conclusion: >-
+      South Korea's revenue is {headline.current_value:money} this week versus {headline.comparison_value:money} last week
+      ({headline.change_vs_comparison:pct} WoW), {headline.change_vs_baseline:pct} against the 8-week mean, which is an anomalous
+      increase. It comes from the Google search channel (users.traffic_source = 'Search', 'Adwords' in events), which accounts for
+      {by_channel[Search].contribution_share:share} of the increase: Adwords sessions are
+      {sessions_by_source[Adwords].change_vs_baseline:pct} vs their mean while Adwords conversion is flat
+      ({cvr_by_source[Adwords].baseline_rate:rate} → {cvr_by_source[Adwords].current_rate:rate}).
+
+  # =====================================================================================================
+  # Type 3: channel_traffic_drop — a metric falls because one channel's traffic drops (conversion unchanged)
+  # =====================================================================================================
+  - case_id: C11
+    snapshot_id: snapshot_11
+    split: train
+    question: Why did US revenue drop sharply compared with last week?
+    injections:
+      - {op: traffic_change, week: 2026-11-02, filters: {country: United States, traffic_source: Search}, factor: 0.6}
+    gold_spec:
+      metric: revenue
+      filters: {country: United States}
+      expected_anomaly: true
+      root_cause_type: channel_traffic_drop
+      main_driver: {query: by_channel, value: Search,
+                    explanation: US Google search (Search / Adwords) traffic fell about 40%; that channel's conversion is unchanged.}
+      claims:
+        - {query: cvr_by_source, member: Adwords, field: change_vs_baseline, op: abs_lt, value: 0.03}
+        - {query: sessions_by_source, member: Adwords, field: change_vs_baseline, op: lt, value: -0.3}
+      required_evidence:
+        - US revenue for the current week / previous week / 8-week mean
+        - US revenue by channel and contribution shares
+        - US sessions and conversion by session source (traffic down, conversion unchanged)
+      uncertainty:
+        supported: The US revenue decline comes mainly from lower Google search traffic.
+        unsupported: Google ad budget cuts or bidding changes caused it (no campaign data).
+    queries:
+      - {name: by_channel, kind: breakdown, metric: revenue, filters: {country: United States}, dimension: traffic_source}
+      - {name: sessions_by_source, kind: breakdown, metric: sessions, filters: {country: United States}, dimension: session_source}
+      - {name: cvr_by_source, kind: breakdown, metric: conversion_rate, filters: {country: United States}, dimension: session_source}
+    answer_tables: [by_channel, sessions_by_source]
+    conclusion: >-
+      US revenue this week is {headline.current_value:money} versus {headline.comparison_value:money} last week
+      ({headline.change_vs_comparison:pct} WoW) and {headline.change_vs_baseline:pct} against the 8-week mean, which is an anomalous
+      decline. It comes mainly from the Google search channel (users.traffic_source = 'Search', 'Adwords' in events): its revenue is
+      {by_channel[Search].change_vs_comparison:pct} WoW and accounts for {by_channel[Search].contribution_share:share} of the decline.
+      Adwords sessions are {sessions_by_source[Adwords].change_vs_comparison:pct} WoW while that channel's conversion is flat
+      (8-week mean {cvr_by_source[Adwords].baseline_rate:rate} → {cvr_by_source[Adwords].current_rate:rate} this week),
+      so this is a search traffic drop rather than a conversion or basket-value problem.
+  - case_id: C13
+    snapshot_id: snapshot_13
+    split: train
+    question: Total orders dropped this week. Is China the main reason?
+    injections:
+      - {op: traffic_change, week: 2026-11-02, filters: {traffic_source: Search}, factor: 0.85}
+    gold_spec:
+      metric: orders
+      filters: {}
+      expected_anomaly: true
+      root_cause_type: channel_traffic_drop
+      main_driver: {query: by_channel, value: Search,
+                    explanation: Google search (Search / Adwords) traffic fell about 15% in every country; conversion is unchanged.}
+      hypothesis: {text: China is the main reason for the decline, type: member_is_driver, query: by_country, value: China,
+                   expected_verdict: rejected}
+      not_concentrated: [{query: by_country, max_share: 0.5}]
+      claims:
+        - {query: cvr_by_source, member: Adwords, field: change_vs_baseline, op: abs_lt, value: 0.03}
+      required_evidence:
+        - Site-wide orders for the current week / previous week / 8-week mean
+        - Orders by country (China's share of the decline is below 50%, in line with its size)
+        - Orders by channel (Search explains most of the decline)
+        - Adwords sessions down with unchanged conversion
+      uncertainty:
+        supported: The decline comes from lower Google search traffic across all countries.
+        unsupported: The decline is a China-specific problem, or the end of the China pre-sale explains it.
+    queries:
+      - {name: by_country, kind: breakdown, metric: orders, dimension: country}
+      - {name: by_channel, kind: breakdown, metric: orders, dimension: traffic_source}
+      - {name: sessions_by_source, kind: breakdown, metric: sessions, dimension: session_source}
+      - {name: cvr_by_source, kind: breakdown, metric: conversion_rate, dimension: session_source}
+    answer_tables: [by_country, by_channel]
+    conclusion: >-
+      Site-wide orders are {headline.current_value:num} this week versus {headline.comparison_value:num} last week
+      ({headline.change_vs_comparison:pct} WoW; last week included the China Double-11 pre-sale) and {headline.change_vs_baseline:pct}
+      against the 8-week mean, which is an anomalous decline. China is not the main reason: it accounts for
+      {by_country[China].contribution_share:share} of the decline vs the mean (below 50%; China is
+      {by_country[China].current_share:share} of orders), so the hypothesis is rejected. The decline comes from the Google search channel, which explains {by_channel[Search].contribution_share:share} of it:
+      Adwords sessions are {sessions_by_source[Adwords].change_vs_baseline:pct} vs their mean in all countries while Adwords
+      conversion is flat ({cvr_by_source[Adwords].baseline_rate:rate} → {cvr_by_source[Adwords].current_rate:rate}).
+  - case_id: C14
+    snapshot_id: snapshot_14
+    split: train
+    question: Why is China's revenue down so much this week?
+    injections:
+      - {op: traffic_change, week: 2026-11-02, filters: {country: China, traffic_source: Search}, factor: 0.8}
+    gold_spec:
+      metric: revenue
+      filters: {country: China}
+      expected_anomaly: true
+      root_cause_type: channel_traffic_drop
+      main_driver: {query: by_channel, value: Search,
+                    explanation: China's Google search traffic fell about 20%; conversion is unchanged. The pre-sale base effect explains only part of the WoW drop.}
+      claims:
+        - {query: cvr_by_source, member: Adwords, field: change_vs_baseline, op: abs_lt, value: 0.03}
+      required_evidence:
+        - China revenue for the current week / previous week / 8-week mean (anomalous vs the mean, not only vs the pre-sale week)
+        - China revenue by channel (Search explains most of the decline)
+        - China sessions and conversion by session source
+      uncertainty:
+        supported: China's revenue decline vs normal levels comes from lower Google search traffic.
+        unsupported: The decline is only the end of the Double-11 pre-sale.
+    queries:
+      - {name: by_channel, kind: breakdown, metric: revenue, filters: {country: China}, dimension: traffic_source}
+      - {name: sessions_by_source, kind: breakdown, metric: sessions, filters: {country: China}, dimension: session_source}
+      - {name: cvr_by_source, kind: breakdown, metric: conversion_rate, filters: {country: China}, dimension: session_source}
+    answer_tables: [by_channel, sessions_by_source]
+    conclusion: >-
+      China's revenue is {headline.current_value:money} this week versus {headline.comparison_value:money} last week
+      ({headline.change_vs_comparison:pct} WoW). Part of the WoW drop is the end of the Double-11 pre-sale, but revenue is also
+      {headline.change_vs_baseline:pct} against the 8-week mean, so it is an anomalous decline beyond the calendar effect. It comes
+      from the Google search channel, which accounts for {by_channel[Search].contribution_share:share} of the decline vs the mean:
+      Adwords sessions are {sessions_by_source[Adwords].change_vs_baseline:pct} vs their mean while Adwords conversion is flat
+      ({cvr_by_source[Adwords].baseline_rate:rate} → {cvr_by_source[Adwords].current_rate:rate}).
+
+  # =====================================================================================================
+  # Type 4: funnel_conversion_drop — checkout conversion breaks in one browser; traffic unchanged
+  # =====================================================================================================
+  - case_id: C16
+    snapshot_id: snapshot_16
+    split: train
+    question: Why did total orders drop compared with last week? Was it caused by lower traffic?
+    injections:
+      - {op: conversion_change, week: 2026-11-02, filters: {browser: Safari}, factor: 0.5}
+    gold_spec:
+      metric: orders
+      filters: {}
+      expected_anomaly: true
+      root_cause_type: funnel_conversion_drop
+      main_driver: {query: cvr_by_browser, value: Safari,
+                    explanation: Safari cart-to-purchase conversion halved (checkout step); traffic itself is unchanged.}
+      hypothesis: {text: Lower traffic (sessions) caused the decline, type: series_change, query: sessions_total, claim: down,
+                   expected_verdict: rejected}
+      claims:
+        - {query: sessions_total, field: change_vs_baseline, op: abs_lt, value: 0.03}
+        - {query: cvr_by_browser, member: Chrome, field: change_vs_baseline, op: abs_lt, value: 0.02}
+      required_evidence:
+        - Site-wide orders for the current week / previous week / 8-week mean
+        - Site-wide sessions did not fall (rejects the traffic hypothesis)
+        - Conversion rate / cart-to-purchase rate by browser (concentrated in Safari)
+      uncertainty:
+        supported: The order decline is concentrated in Safari's cart-to-purchase step.
+        unsupported: A technical bug on the Safari checkout page caused it (the data shows the conversion drop, not the cause).
+    queries:
+      - {name: sessions_total, kind: series, metric: sessions}
+      - {name: cvr_by_browser, kind: breakdown, metric: conversion_rate, dimension: browser}
+      - {name: c2p_by_browser, kind: breakdown, metric: cart_to_purchase_rate, dimension: browser}
+      - {name: purchases_by_browser, kind: breakdown, metric: purchase_sessions, dimension: browser}
+      - {name: orders_by_country, kind: breakdown, metric: orders, dimension: country}
+    answer_tables: [cvr_by_browser, purchases_by_browser]
+    conclusion: >-
+      Site-wide orders are {headline.current_value:num} this week versus {headline.comparison_value:num} last week
+      ({headline.change_vs_comparison:pct} WoW; last week included the China Double-11 pre-sale, a high base) and
+      {headline.change_vs_baseline:pct} against the 8-week mean, which is an anomalous decline.
+      Traffic did not fall: site-wide sessions are {sessions_total.change_vs_baseline:pct} vs their 8-week mean, so the "lower traffic"
+      hypothesis is rejected. The decline is concentrated in the Safari ordering step: Safari session conversion fell from an 8-week
+      mean of {cvr_by_browser[Safari].baseline_rate:rate} to {cvr_by_browser[Safari].current_rate:rate} and its cart-to-purchase rate
+      from {c2p_by_browser[Safari].baseline_rate:rate} to {c2p_by_browser[Safari].current_rate:rate}, explaining
+      {cvr_by_browser[Safari].effect_share:share} of the site-wide conversion decline; other browsers are stable.
+      The Safari checkout / payment flow should be investigated.
+  - case_id: C17
+    snapshot_id: snapshot_17
+    split: train
+    question: Why did the site-wide conversion rate fall this week?
+    injections:
+      - {op: conversion_change, week: 2026-11-02, filters: {browser: Firefox}, factor: 0.6}
+    gold_spec:
+      metric: conversion_rate
+      filters: {}
+      expected_anomaly: true
+      root_cause_type: funnel_conversion_drop
+      main_driver: {query: cvr_by_browser, value: Firefox,
+                    explanation: Firefox checkout conversion fell by about 40%; other browsers and the traffic mix are unchanged.}
+      claims:
+        - {query: cvr_by_browser, member: Chrome, field: change_vs_baseline, op: abs_lt, value: 0.02}
+        - {query: cvr_by_browser, field: rate_share, op: gt, value: 0.8}
+      required_evidence:
+        - Site-wide conversion rate for the current week / previous week / 8-week mean
+        - Conversion and cart-to-purchase rate by browser (Firefox collapses, others stable)
+        - Rate vs mix decomposition (a rate effect, not a mix shift)
+      uncertainty:
+        supported: The conversion decline is concentrated in Firefox's checkout step.
+        unsupported: A Firefox browser update broke the payment form (cause not observable).
+    queries:
+      - {name: cvr_by_browser, kind: breakdown, metric: conversion_rate, dimension: browser}
+      - {name: c2p_by_browser, kind: breakdown, metric: cart_to_purchase_rate, dimension: browser}
+    answer_tables: [cvr_by_browser, c2p_by_browser]
+    conclusion: >-
+      The site-wide session conversion rate is {headline.current_value:rate} this week versus {headline.comparison_value:rate} last
+      week, {headline.change_vs_baseline:pct} against the 8-week mean of {headline.baseline_8p_mean:rate}, which is an anomalous
+      decline. It is concentrated in Firefox: Firefox conversion fell from {cvr_by_browser[Firefox].baseline_rate:rate} (8-week mean)
+      to {cvr_by_browser[Firefox].current_rate:rate} and its cart-to-purchase rate from {c2p_by_browser[Firefox].baseline_rate:rate}
+      to {c2p_by_browser[Firefox].current_rate:rate}, explaining {cvr_by_browser[Firefox].effect_share:share} of the decline. The
+      decline is a rate effect ({cvr_by_browser.rate_share:share} of the change), not a traffic-mix shift; Chrome conversion is flat
+      ({cvr_by_browser[Chrome].change_vs_baseline:pct}).
+  - case_id: C18
+    snapshot_id: snapshot_18
+    split: train
+    question: US revenue is down this week. Did we lose traffic?
+    injections:
+      - {op: conversion_change, week: 2026-11-02, filters: {country: United States, browser: Chrome}, factor: 0.8}
+    gold_spec:
+      metric: revenue
+      filters: {country: United States}
+      expected_anomaly: true
+      root_cause_type: funnel_conversion_drop
+      main_driver: {query: cvr_by_browser, value: Chrome,
+                    explanation: In the US, 20% of Chrome purchase sessions failed at checkout; US traffic is unchanged.}
+      hypothesis: {text: Lost traffic caused the decline, type: series_change, query: sessions_us, claim: down,
+                   expected_verdict: rejected}
+      claims:
+        - {query: sessions_us, field: change_vs_baseline, op: abs_lt, value: 0.03}
+        - {query: cvr_by_browser, member: Safari, field: change_vs_baseline, op: abs_lt, value: 0.03}
+      required_evidence:
+        - US revenue for the current week / previous week / 8-week mean
+        - US sessions did not fall
+        - US conversion and cart-to-purchase rate by browser (Chrome drops)
+      uncertainty:
+        supported: The US revenue decline comes from lower Chrome checkout conversion in the US.
+        unsupported: A Chrome-specific payment provider outage caused it (no payment data).
+    queries:
+      - {name: sessions_us, kind: series, metric: sessions, filters: {country: United States}}
+      - {name: cvr_by_browser, kind: breakdown, metric: conversion_rate, filters: {country: United States}, dimension: browser}
+      - {name: c2p_by_browser, kind: breakdown, metric: cart_to_purchase_rate, filters: {country: United States}, dimension: browser}
+    answer_tables: [cvr_by_browser]
+    conclusion: >-
+      US revenue is {headline.current_value:money} this week versus {headline.comparison_value:money} last week
+      ({headline.change_vs_comparison:pct} WoW), {headline.change_vs_baseline:pct} against the 8-week mean, which is an anomalous
+      decline. Traffic was not lost: US sessions are {sessions_us.change_vs_baseline:pct} vs their 8-week mean, so the hypothesis is
+      rejected. The decline comes from checkout conversion on Chrome: US Chrome session conversion fell from
+      {cvr_by_browser[Chrome].baseline_rate:rate} to {cvr_by_browser[Chrome].current_rate:rate} and its cart-to-purchase rate from
+      {c2p_by_browser[Chrome].baseline_rate:rate} to {c2p_by_browser[Chrome].current_rate:rate}, explaining
+      {cvr_by_browser[Chrome].effect_share:share} of the US conversion decline; other browsers are stable.
+  - case_id: C20
+    snapshot_id: snapshot_20
+    split: train
+    question: Is China's conversion rate abnormal this week? What happened?
+    injections:
+      - {op: conversion_change, week: 2026-11-02, filters: {country: China, browser: Safari}, factor: 0.5}
+    gold_spec:
+      metric: conversion_rate
+      filters: {country: China}
+      expected_anomaly: true
+      root_cause_type: funnel_conversion_drop
+      main_driver: {query: cvr_by_browser, value: Safari,
+                    explanation: Half of China's Safari purchase sessions failed at checkout.}
+      claims:
+        - {query: cvr_by_browser, field: rate_share, op: gt, value: 0.8}
+      required_evidence:
+        - China conversion rate for the current week / previous week / 8-week mean
+        - China conversion / cart-to-purchase rate by browser (Safari halves)
+        - Rate vs mix decomposition (rate effect)
+      uncertainty:
+        supported: China's conversion decline comes from Safari checkout failures.
+        unsupported: An iOS update in China caused it (cause not observable).
+    queries:
+      - {name: cvr_by_browser, kind: breakdown, metric: conversion_rate, filters: {country: China}, dimension: browser}
+      - {name: c2p_by_browser, kind: breakdown, metric: cart_to_purchase_rate, filters: {country: China}, dimension: browser}
+    answer_tables: [cvr_by_browser]
+    conclusion: >-
+      Yes. China's session conversion rate is {headline.current_value:rate} this week versus {headline.comparison_value:rate} last
+      week, {headline.change_vs_baseline:pct} against the 8-week mean of {headline.baseline_8p_mean:rate}, which is an anomalous
+      decline. It is concentrated in Safari: China's Safari conversion fell from {cvr_by_browser[Safari].baseline_rate:rate} to
+      {cvr_by_browser[Safari].current_rate:rate} (cart-to-purchase {c2p_by_browser[Safari].baseline_rate:rate} →
+      {c2p_by_browser[Safari].current_rate:rate}), explaining {cvr_by_browser[Safari].effect_share:share} of the decline; it is a
+      rate effect ({cvr_by_browser.rate_share:share}), not a traffic-mix change.
+
+  # =====================================================================================================
+  # Type 5: aov_drop_basket_size — revenue / AOV falls because baskets shrink (orders and unit price flat)
+  # =====================================================================================================
+  - case_id: C21
+    snapshot_id: snapshot_21
+    split: train
+    question: Why did Germany's revenue fall this week even though the order count looks about the same?
+    injections:
+      - {op: basket_size_change, week: 2026-11-02, filters: {country: Germany}, share: 0.75}
+    gold_spec:
+      metric: revenue
+      filters: {country: Germany}
+      expected_anomaly: true
+      root_cause_type: aov_drop_basket_size
+      main_driver: {type: decomposition, value: units_per_order,
+                    components: {orders: orders_series, units_per_order: upo_series, avg_unit_price: aup_series},
+                    explanation: Orders and unit price are stable; units per order (basket size) fell sharply, lowering AOV and revenue.}
+      claims:
+        - {query: orders_series, field: change_vs_baseline, op: abs_lt, value: 0.03}
+        - {query: aup_series, field: change_vs_baseline, op: abs_lt, value: 0.03}
+      required_evidence:
+        - Germany revenue, orders and AOV for the current week / previous week / 8-week mean
+        - AOV decomposition into units per order vs average unit price
+        - Order distribution by items per order (fewer multi-item orders)
+      uncertainty:
+        supported: Germany's revenue decline comes from fewer units per order (smaller baskets); orders and unit price are flat.
+        unsupported: Smaller baskets were caused by removing a free-shipping or bundle threshold (no promotion data).
+    queries:
+      - {name: orders_series, kind: series, metric: orders, filters: {country: Germany}}
+      - {name: aov_series, kind: series, metric: aov, filters: {country: Germany}}
+      - {name: upo_series, kind: series, metric: units_per_order, filters: {country: Germany}}
+      - {name: aup_series, kind: series, metric: avg_unit_price, filters: {country: Germany}}
+      - {name: orders_by_basket, kind: breakdown, metric: orders, filters: {country: Germany}, dimension: num_of_item,
+         table_style: share}
+      - {name: by_channel, kind: breakdown, metric: revenue, filters: {country: Germany}, dimension: traffic_source}
+    answer_tables: [decomposition, orders_by_basket]
+    conclusion: >-
+      Germany's revenue is {headline.current_value:money} this week, {headline.change_vs_baseline:pct} against the 8-week mean
+      ({headline.change_vs_comparison:pct} WoW), which is an anomalous decline. Orders are essentially stable
+      ({orders_series.change_vs_baseline:pct} vs the mean); the decline comes from order value: AOV fell from an 8-week mean of
+      {aov_series.baseline_8p_mean:money2} to {aov_series.current_value:money2} ({aov_series.change_vs_baseline:pct}).
+      Decomposing AOV, the average unit price is essentially flat ({aup_series.change_vs_baseline:pct}) while units per order fell
+      from {upo_series.baseline_8p_mean:dec2} to {upo_series.current_value:dec2} ({upo_series.change_vs_baseline:pct}): multi-item
+      orders dropped sharply and single-item orders increased, i.e. smaller baskets drove the revenue decline.
+  - case_id: C23
+    snapshot_id: snapshot_23
+    split: train
+    question: Total revenue dropped this week while orders held up. Did we cut prices?
+    injections:
+      - {op: basket_size_change, week: 2026-11-02, filters: {}, share: 0.4}
+    gold_spec:
+      metric: revenue
+      filters: {}
+      expected_anomaly: true
+      root_cause_type: aov_drop_basket_size
+      main_driver: {type: decomposition, value: units_per_order,
+                    components: {orders: orders_series, units_per_order: upo_series, avg_unit_price: aup_series},
+                    explanation: Basket size shrank across the site; orders and unit price are flat.}
+      hypothesis: {text: Price cuts (lower unit prices) caused the decline, type: series_change, query: aup_series, claim: down,
+                   expected_verdict: rejected}
+      claims:
+        - {query: orders_series, field: change_vs_baseline, op: abs_lt, value: 0.03}
+      required_evidence:
+        - Site-wide revenue, orders and AOV for the current week / previous week / 8-week mean
+        - Average unit price is flat (rejects the price-cut hypothesis)
+        - Units per order fell; fewer multi-item orders
+      uncertainty:
+        supported: Revenue fell because baskets got smaller across the site.
+        unsupported: Prices were cut.
+    queries:
+      - {name: orders_series, kind: series, metric: orders}
+      - {name: aov_series, kind: series, metric: aov}
+      - {name: upo_series, kind: series, metric: units_per_order}
+      - {name: aup_series, kind: series, metric: avg_unit_price}
+      - {name: orders_by_basket, kind: breakdown, metric: orders, dimension: num_of_item, table_style: share}
+    answer_tables: [decomposition, orders_by_basket]
+    conclusion: >-
+      Site-wide revenue is {headline.current_value:money} this week versus {headline.comparison_value:money} last week
+      ({headline.change_vs_comparison:pct} WoW), {headline.change_vs_baseline:pct} against the 8-week mean, which is an anomalous
+      decline. Prices were not cut: the average unit price is {aup_series.current_value:money2} versus an 8-week mean of
+      {aup_series.baseline_8p_mean:money2} ({aup_series.change_vs_baseline:pct}), so the hypothesis is rejected. Orders are stable
+      ({orders_series.change_vs_baseline:pct}); the decline comes from units per order, which fell from
+      {upo_series.baseline_8p_mean:dec2} to {upo_series.current_value:dec2} ({upo_series.change_vs_baseline:pct}), taking AOV from
+      {aov_series.baseline_8p_mean:money2} to {aov_series.current_value:money2}.
+  - case_id: C24
+    snapshot_id: snapshot_24
+    split: train
+    question: France's revenue fell this week. Did France get fewer orders?
+    injections:
+      - {op: basket_size_change, week: 2026-11-02, filters: {country: France}, share: 0.6}
+    gold_spec:
+      metric: revenue
+      filters: {country: France}
+      expected_anomaly: true
+      root_cause_type: aov_drop_basket_size
+      main_driver: {type: decomposition, value: units_per_order,
+                    components: {orders: orders_series, units_per_order: upo_series, avg_unit_price: aup_series},
+                    explanation: France's orders are flat; units per order fell.}
+      hypothesis: {text: Fewer orders caused the decline, type: series_change, query: orders_series, claim: down,
+                   expected_verdict: rejected}
+      claims:
+        - {query: aup_series, field: change_vs_baseline, op: abs_lt, value: 0.04}
+      required_evidence:
+        - France revenue, orders and AOV for the current week / previous week / 8-week mean
+        - France orders are flat (rejects the hypothesis)
+        - AOV decomposition into units per order vs average unit price
+      uncertainty:
+        supported: France's revenue decline comes from smaller baskets.
+        unsupported: Fewer customers ordered in France.
+    queries:
+      - {name: orders_series, kind: series, metric: orders, filters: {country: France}}
+      - {name: aov_series, kind: series, metric: aov, filters: {country: France}}
+      - {name: upo_series, kind: series, metric: units_per_order, filters: {country: France}}
+      - {name: aup_series, kind: series, metric: avg_unit_price, filters: {country: France}}
+      - {name: orders_by_basket, kind: breakdown, metric: orders, filters: {country: France}, dimension: num_of_item,
+         table_style: share}
+    answer_tables: [decomposition, orders_by_basket]
+    conclusion: >-
+      France's revenue is {headline.current_value:money} this week versus {headline.comparison_value:money} last week
+      ({headline.change_vs_comparison:pct} WoW), {headline.change_vs_baseline:pct} against the 8-week mean, which is an anomalous
+      decline. France did not get fewer orders: orders are {orders_series.current_value:num} versus an 8-week mean of
+      {orders_series.baseline_8p_mean:num} ({orders_series.change_vs_baseline:pct}), so the hypothesis is rejected. AOV fell
+      {aov_series.change_vs_baseline:pct} because units per order dropped from {upo_series.baseline_8p_mean:dec2} to
+      {upo_series.current_value:dec2}, while the average unit price is roughly flat ({aup_series.change_vs_baseline:pct}).
+
+  # =====================================================================================================
+  # Type 6: price_drop — revenue falls because one category's selling price drops (units unchanged)
+  # =====================================================================================================
+  - case_id: C26
+    snapshot_id: snapshot_26
+    split: train
+    question: Why did menswear (Men) revenue decline compared with last week?
+    injections:
+      - {op: price_change, week: 2026-11-02, filters: {department: Men, category: Outerwear & Coats}, factor: 0.45}
+    gold_spec:
+      metric: revenue
+      filters: {department: Men}
+      expected_anomaly: true
+      root_cause_type: price_drop
+      main_driver: {query: by_category, value: Outerwear & Coats,
+                    explanation: The selling price of men's Outerwear & Coats fell about 55% with units unchanged — a price effect.}
+      claims:
+        - {query: units_by_category, member: Outerwear & Coats, field: change_vs_comparison, op: abs_lt, value: 0.06}
+      required_evidence:
+        - Men revenue for the current week / previous week / 8-week mean
+        - Men revenue by category and contribution shares
+        - Units and average selling price of Outerwear & Coats (units flat, price sharply down)
+      uncertainty:
+        supported: The menswear revenue decline is concentrated in Outerwear & Coats and caused by lower selling prices, not lower volume.
+        unsupported: The price drop was a planned promotion (it could also be a pricing error; the data cannot tell).
+    queries:
+      - {name: by_category, kind: breakdown, metric: revenue, filters: {department: Men}, dimension: category}
+      - {name: units_by_category, kind: breakdown, metric: units, filters: {department: Men}, dimension: category}
+      - {name: aup_by_category, kind: breakdown, metric: avg_unit_price, filters: {department: Men}, dimension: category}
+    answer_tables: [by_category]
+    conclusion: >-
+      Men department revenue is {headline.current_value:money} this week versus {headline.comparison_value:money} last week
+      ({headline.change_vs_comparison:pct} WoW) and {headline.change_vs_baseline:pct} against the 8-week mean, which is an anomalous
+      decline. It is concentrated in Outerwear & Coats: that category's revenue is {by_category[Outerwear & Coats].change_vs_comparison:pct}
+      WoW and accounts for {by_category[Outerwear & Coats].contribution_share:share} of the decline. Its units sold are essentially flat
+      ({units_by_category[Outerwear & Coats].change_vs_comparison:pct} WoW) but its average selling price fell from
+      {aup_by_category[Outerwear & Coats].comparison_rate:money2} last week to {aup_by_category[Outerwear & Coats].current_rate:money2}
+      ({aup_by_category[Outerwear & Coats].change_vs_comparison:pct}), so this is a price (discount / repricing) effect rather than
+      weaker demand.
+  - case_id: C27
+    snapshot_id: snapshot_27
+    split: train
+    question: Why is total revenue down this week when units sold look normal?
+    injections:
+      - {op: price_change, week: 2026-11-02, filters: {category: Jeans}, factor: 0.3}
+    gold_spec:
+      metric: revenue
+      filters: {}
+      expected_anomaly: true
+      root_cause_type: price_drop
+      main_driver: {query: by_category, value: Jeans,
+                    explanation: Jeans (men's and women's) sold at about 70% off; units are unchanged.}
+      claims:
+        - {query: units_series, field: change_vs_baseline, op: abs_lt, value: 0.03}
+        - {query: units_by_category, member: Jeans, field: change_vs_baseline, op: abs_lt, value: 0.08}
+      required_evidence:
+        - Site-wide revenue for the current week / previous week / 8-week mean
+        - Units sold are flat
+        - Revenue by category (Jeans explains most of the decline)
+        - Jeans average selling price fell sharply
+      uncertainty:
+        supported: The revenue decline comes from a large price cut on Jeans.
+        unsupported: The Jeans price cut was intentional (could be a pricing error).
+    queries:
+      - {name: units_series, kind: series, metric: units}
+      - {name: by_category, kind: breakdown, metric: revenue, dimension: category}
+      - {name: units_by_category, kind: breakdown, metric: units, dimension: category}
+      - {name: aup_by_category, kind: breakdown, metric: avg_unit_price, dimension: category}
+    answer_tables: [by_category, aup_by_category]
+    conclusion: >-
+      Site-wide revenue is {headline.current_value:money} this week versus {headline.comparison_value:money} last week
+      ({headline.change_vs_comparison:pct} WoW), {headline.change_vs_baseline:pct} against the 8-week mean, which is an anomalous
+      decline, while units sold are flat ({units_series.change_vs_baseline:pct}). The decline is concentrated in Jeans, which accounts
+      for {by_category[Jeans].contribution_share:share} of it: Jeans units are in line with normal
+      ({units_by_category[Jeans].change_vs_baseline:pct}) but the average Jeans selling price fell from
+      {aup_by_category[Jeans].baseline_rate:money2} (8-week mean) to {aup_by_category[Jeans].current_rate:money2}
+      ({aup_by_category[Jeans].change_vs_baseline:pct}). This is a price effect, possibly a markdown or pricing error.
+  - case_id: C28
+    snapshot_id: snapshot_28
+    split: train
+    question: Menswear revenue is down this week. Is demand for men's products weakening?
+    injections:
+      - {op: price_change, week: 2026-11-02, filters: {department: Men, category: Jeans}, factor: 0.4}
+    gold_spec:
+      metric: revenue
+      filters: {department: Men}
+      expected_anomaly: true
+      root_cause_type: price_drop
+      main_driver: {query: by_category, value: Jeans,
+                    explanation: Men's Jeans selling price fell 60%; units are unchanged.}
+      hypothesis: {text: Weaker demand (fewer units sold) caused the decline, type: series_change, query: units_men, claim: down,
+                   expected_verdict: rejected}
+      claims:
+        - {query: units_by_category, member: Jeans, field: change_vs_baseline, op: abs_lt, value: 0.08}
+      required_evidence:
+        - Men revenue for the current week / previous week / 8-week mean
+        - Men units sold are flat (rejects the demand hypothesis)
+        - Men revenue by category (Jeans) and the Jeans average selling price
+      uncertainty:
+        supported: The decline comes from a lower selling price for men's Jeans.
+        unsupported: Demand for menswear is weakening.
+    queries:
+      - {name: units_men, kind: series, metric: units, filters: {department: Men}}
+      - {name: by_category, kind: breakdown, metric: revenue, filters: {department: Men}, dimension: category}
+      - {name: units_by_category, kind: breakdown, metric: units, filters: {department: Men}, dimension: category}
+      - {name: aup_by_category, kind: breakdown, metric: avg_unit_price, filters: {department: Men}, dimension: category}
+    answer_tables: [by_category]
+    conclusion: >-
+      Men department revenue is {headline.current_value:money} this week versus {headline.comparison_value:money} last week
+      ({headline.change_vs_comparison:pct} WoW), {headline.change_vs_baseline:pct} against the 8-week mean, which is an anomalous
+      decline. Demand is not weakening: men's units sold are {units_men.change_vs_baseline:pct} vs their mean, so the hypothesis is
+      rejected. The decline comes from Jeans, which accounts for {by_category[Jeans].contribution_share:share} of it: men's Jeans
+      units are normal ({units_by_category[Jeans].change_vs_baseline:pct}) but their average selling price fell from
+      {aup_by_category[Jeans].baseline_rate:money2} to {aup_by_category[Jeans].current_rate:money2}
+      ({aup_by_category[Jeans].change_vs_baseline:pct}).
+  - case_id: C30
+    snapshot_id: snapshot_30
+    split: train
+    question: Why did womenswear (Women) revenue drop this week?
+    injections:
+      - {op: price_change, week: 2026-11-02, filters: {department: Women, category: Jeans}, factor: 0.2}
+    gold_spec:
+      metric: revenue
+      filters: {department: Women}
+      expected_anomaly: true
+      root_cause_type: price_drop
+      main_driver: {query: by_category, value: Jeans,
+                    explanation: Women's Jeans sold at about 80% off (possible pricing error); units are unchanged.}
+      claims:
+        - {query: units_by_category, member: Jeans, field: change_vs_baseline, op: abs_lt, value: 0.1}
+      required_evidence:
+        - Women revenue for the current week / previous week / 8-week mean
+        - Women revenue by category (Jeans explains most of the decline)
+        - Women's Jeans units flat, average selling price sharply down
+      uncertainty:
+        supported: The decline comes from the selling price of women's Jeans.
+        unsupported: The Jeans price was set incorrectly by mistake (likely but not provable).
+    queries:
+      - {name: by_category, kind: breakdown, metric: revenue, filters: {department: Women}, dimension: category}
+      - {name: units_by_category, kind: breakdown, metric: units, filters: {department: Women}, dimension: category}
+      - {name: aup_by_category, kind: breakdown, metric: avg_unit_price, filters: {department: Women}, dimension: category}
+    answer_tables: [by_category]
+    conclusion: >-
+      Women department revenue is {headline.current_value:money} this week versus {headline.comparison_value:money} last week
+      ({headline.change_vs_comparison:pct} WoW), {headline.change_vs_baseline:pct} against the 8-week mean, which is an anomalous
+      decline. It is concentrated in Jeans, which accounts for {by_category[Jeans].contribution_share:share} of the decline: women's
+      Jeans units are normal ({units_by_category[Jeans].change_vs_baseline:pct}) but the average selling price fell from
+      {aup_by_category[Jeans].baseline_rate:money2} to {aup_by_category[Jeans].current_rate:money2}
+      ({aup_by_category[Jeans].change_vs_baseline:pct}), which looks like a deep markdown or a pricing error.
+
+  # =====================================================================================================
+  # Type 7: fulfillment_delay_dc — shipping / delivery time rises because one distribution center is delayed
+  # =====================================================================================================
+  - case_id: C31
+    snapshot_id: snapshot_31
+    split: train
+    question: Why did the average order shipping time increase this week?
+    injections:
+      - {op: shipping_delay, week: 2026-11-02, filters: {distribution_center_id: 3}, extra_hours: 72}
+    gold_spec:
+      metric: avg_ship_days
+      filters: {}
+      expected_anomaly: true
+      root_cause_type: fulfillment_delay_dc
+      main_driver: {query: by_dc, value: Houston TX,
+                    explanation: Shipping time at the Houston TX distribution center increased by about 3 days; other centers are normal.}
+      not_concentrated: [{query: by_country, max_share: 0.5}]
+      claims:
+        - {query: by_dc, member: Memphis TN, field: change_vs_baseline, op: abs_lt, value: 0.03}
+        - {query: by_dc, member: Chicago IL, field: change_vs_baseline, op: abs_lt, value: 0.03}
+      required_evidence:
+        - Site-wide average shipping time for the current week / previous week / 8-week mean
+        - Average shipping time by distribution center (concentrated in Houston TX)
+      uncertainty:
+        supported: The slowdown is concentrated in the Houston TX distribution center.
+        unsupported: A specific event at Houston TX (staffing, weather) caused it (not provable from the data).
+    queries:
+      - {name: by_dc, kind: breakdown, metric: avg_ship_days, dimension: distribution_center}
+      - {name: by_country, kind: breakdown, metric: avg_ship_days, dimension: country}
+    answer_tables: [by_dc]
+    conclusion: >-
+      The average shipping time (order → shipped) is {headline.current_value:days} days this week versus
+      {headline.comparison_value:days} days last week, {headline.change_vs_baseline:pct} against the 8-week mean, which is an
+      anomalous increase. It is concentrated in the Houston TX distribution center: its average shipping time rose from an 8-week
+      mean of {by_dc[Houston TX].baseline_rate:days} days to {by_dc[Houston TX].current_rate:days} days, explaining
+      {by_dc[Houston TX].effect_share:share} of the site-wide increase; other distribution centers stay at about 1.5 days.
+  - case_id: C32
+    snapshot_id: snapshot_32
+    split: train
+    question: Customers are waiting longer for their packages this week. Why did delivery time go up?
+    injections:
+      - {op: shipping_delay, week: 2026-11-02, filters: {distribution_center_id: 1}, extra_hours: 72}
+    gold_spec:
+      metric: avg_delivery_days
+      filters: {}
+      expected_anomaly: true
+      root_cause_type: fulfillment_delay_dc
+      main_driver: {query: by_dc, value: Memphis TN,
+                    explanation: Orders fulfilled from Memphis TN shipped about 3 days later, which pushed delivery out by the same amount.}
+      not_concentrated: [{query: by_country, max_share: 0.5}]
+      claims:
+        - {query: by_dc, member: Chicago IL, field: change_vs_baseline, op: abs_lt, value: 0.03}
+      required_evidence:
+        - Site-wide average delivery time for the current week / previous week / 8-week mean
+        - Average delivery time by distribution center (Memphis TN)
+        - Shipping time by distribution center (the delay happens before shipment)
+      uncertainty:
+        supported: The longer delivery time comes from late shipments out of Memphis TN.
+        unsupported: The carrier serving Memphis TN had transit problems (the delay is before shipment, so this is not supported).
+    queries:
+      - {name: by_dc, kind: breakdown, metric: avg_delivery_days, dimension: distribution_center}
+      - {name: ship_by_dc, kind: breakdown, metric: avg_ship_days, dimension: distribution_center}
+      - {name: by_country, kind: breakdown, metric: avg_delivery_days, dimension: country}
+    answer_tables: [by_dc, ship_by_dc]
+    conclusion: >-
+      The average delivery time (order → delivered) is {headline.current_value:days} days this week versus
+      {headline.comparison_value:days} days last week, {headline.change_vs_baseline:pct} against the 8-week mean, which is an
+      anomalous increase. It is concentrated in the Memphis TN distribution center: its delivery time rose from
+      {by_dc[Memphis TN].baseline_rate:days} to {by_dc[Memphis TN].current_rate:days} days, explaining
+      {by_dc[Memphis TN].effect_share:share} of the increase. The delay happens before shipment: Memphis TN shipping time went from
+      {ship_by_dc[Memphis TN].baseline_rate:days} to {ship_by_dc[Memphis TN].current_rate:days} days, so it is a warehouse
+      handling delay rather than a carrier transit problem.
+  - case_id: C34
+    snapshot_id: snapshot_34
+    split: train
+    question: Shipping got slower this week. Is it a problem with Brazil's logistics?
+    injections:
+      - {op: shipping_delay, week: 2026-11-02, filters: {distribution_center_id: 4}, extra_hours: 36}
+    gold_spec:
+      metric: avg_ship_days
+      filters: {}
+      expected_anomaly: true
+      root_cause_type: fulfillment_delay_dc
+      main_driver: {query: by_dc, value: Los Angeles CA,
+                    explanation: The Los Angeles CA distribution center ships about 1.5 days later; the effect is spread across countries.}
+      hypothesis: {text: Brazil's logistics are causing the slowdown, type: member_is_driver, query: by_country, value: Brasil,
+                   expected_verdict: rejected}
+      not_concentrated: [{query: by_country, max_share: 0.5}]
+      required_evidence:
+        - Site-wide average shipping time for the current week / previous week / 8-week mean
+        - Shipping time by country (Brazil is not concentrated)
+        - Shipping time by distribution center (Los Angeles CA)
+      uncertainty:
+        supported: The slowdown comes from the Los Angeles CA distribution center, not from Brazil.
+        unsupported: Brazilian logistics are the cause.
+    queries:
+      - {name: by_country, kind: breakdown, metric: avg_ship_days, dimension: country}
+      - {name: by_dc, kind: breakdown, metric: avg_ship_days, dimension: distribution_center}
+    answer_tables: [by_country, by_dc]
+    conclusion: >-
+      The average shipping time is {headline.current_value:days} days this week versus {headline.comparison_value:days} days last
+      week, {headline.change_vs_baseline:pct} against the 8-week mean, which is an anomalous increase. Brazil is not the cause: it
+      accounts for {by_country[Brasil].effect_share:share} of the increase (Brazil is {by_country[Brasil].current_weight:share}
+      of shipped items) and every country slowed by a similar amount, so the hypothesis is rejected. The slowdown is concentrated in the Los Angeles CA distribution center, whose
+      shipping time rose from {by_dc[Los Angeles CA].baseline_rate:days} to {by_dc[Los Angeles CA].current_rate:days} days and
+      explains {by_dc[Los Angeles CA].effect_share:share} of the increase.
+
+  # =====================================================================================================
+  # Type 8: country_cancel_spike — cancellation rate rises because one country's cancellations spike
+  # =====================================================================================================
+  - case_id: C36
+    snapshot_id: snapshot_36
+    split: train
+    question: Why did the order cancellation rate rise this week?
+    injections:
+      - {op: cancel_rate_target, week: 2026-11-02, filters: {country: South Korea}, target: 0.5}
+    gold_spec:
+      metric: cancel_rate
+      filters: {}
+      expected_anomaly: true
+      root_cause_type: country_cancel_spike
+      main_driver: {query: by_country, value: South Korea,
+                    explanation: South Korea's cancellation rate rose from about 12% to about 50%; other countries are normal. South Korea is not the largest market.}
+      claims:
+        - {query: by_country, member: China, field: change_vs_baseline, op: abs_lt, value: 0.05}
+        - {query: by_country, member: United States, field: change_vs_baseline, op: abs_lt, value: 0.05}
+        - {query: by_country, member: South Korea, field: current_weight, op: lt, value: 0.1}
+      required_evidence:
+        - Site-wide cancellation rate for the current week / previous week / 8-week mean
+        - Cancellation rate and contribution by country (concentrated in South Korea)
+      uncertainty:
+        supported: The cancellation increase is concentrated in South Korea.
+        unsupported: A payment-channel outage in South Korea caused it (no payment data).
+    queries:
+      - {name: by_country, kind: breakdown, metric: cancel_rate, dimension: country}
+      - {name: by_channel, kind: breakdown, metric: cancel_rate, dimension: traffic_source}
+    answer_tables: [by_country]
+    conclusion: >-
+      The site-wide order cancellation rate is {headline.current_value:rate} this week versus {headline.comparison_value:rate} last
+      week, {headline.change_vs_baseline:pct} against the 8-week mean, which is an anomalous increase. It is concentrated in South
+      Korea: its cancellation rate rose from an 8-week mean of {by_country[South Korea].baseline_rate:rate} to
+      {by_country[South Korea].current_rate:rate}, explaining {by_country[South Korea].effect_share:share} of the site-wide increase;
+      other countries stay at about 12%. Note that South Korea is only about {by_country[South Korea].current_weight:share} of all
+      orders, not the largest market.
+  - case_id: C37
+    snapshot_id: snapshot_37
+    split: train
+    question: More orders were cancelled this week. Is China responsible for the higher cancellation rate?
+    injections:
+      - {op: cancel_rate_target, week: 2026-11-02, filters: {country: Brasil}, target: 0.30}
+    gold_spec:
+      metric: cancel_rate
+      filters: {}
+      expected_anomaly: true
+      root_cause_type: country_cancel_spike
+      main_driver: {query: by_country, value: Brasil,
+                    explanation: Brazil's cancellation rate rose from about 12% to 30%; China is normal.}
+      hypothesis: {text: China is responsible for the higher cancellation rate, type: member_is_driver, query: by_country,
+                   value: China, expected_verdict: rejected}
+      claims:
+        - {query: by_country, member: China, field: change_vs_baseline, op: abs_lt, value: 0.05}
+      required_evidence:
+        - Site-wide cancellation rate for the current week / previous week / 8-week mean
+        - Cancellation rate by country (Brazil, not China)
+      uncertainty:
+        supported: The increase is concentrated in Brazil.
+        unsupported: China is responsible.
+    queries:
+      - {name: by_country, kind: breakdown, metric: cancel_rate, dimension: country}
+    answer_tables: [by_country]
+    conclusion: >-
+      The site-wide cancellation rate is {headline.current_value:rate} this week versus {headline.comparison_value:rate} last week,
+      {headline.change_vs_baseline:pct} against the 8-week mean of {headline.baseline_8p_mean:rate}, which is an anomalous increase.
+      China is not responsible: China's cancellation rate is {by_country[China].current_rate:rate} versus a mean of
+      {by_country[China].baseline_rate:rate}, so the hypothesis is rejected. The increase is concentrated in Brazil, whose
+      cancellation rate rose from {by_country[Brasil].baseline_rate:rate} to {by_country[Brasil].current_rate:rate}, explaining
+      {by_country[Brasil].effect_share:share} of the increase.
+  - case_id: C38
+    snapshot_id: snapshot_38
+    split: train
+    question: What is behind this week's increase in cancelled orders?
+    injections:
+      - {op: cancel_rate_target, week: 2026-11-02, filters: {country: France}, target: 0.45}
+    gold_spec:
+      metric: cancel_rate
+      filters: {}
+      expected_anomaly: true
+      root_cause_type: country_cancel_spike
+      main_driver: {query: by_country, value: France,
+                    explanation: France's cancellation rate rose from about 12% to about 45%; other countries are normal.}
+      claims:
+        - {query: by_country, member: China, field: change_vs_baseline, op: abs_lt, value: 0.05}
+        - {query: by_country, member: France, field: current_weight, op: lt, value: 0.1}
+      required_evidence:
+        - Site-wide cancellation rate for the current week / previous week / 8-week mean
+        - Cancellation rate by country (France)
+      uncertainty:
+        supported: The increase is concentrated in France.
+        unsupported: A delivery strike in France caused customers to cancel (no external data).
+    queries:
+      - {name: by_country, kind: breakdown, metric: cancel_rate, dimension: country}
+      - {name: by_channel, kind: breakdown, metric: cancel_rate, dimension: traffic_source}
+    answer_tables: [by_country]
+    conclusion: >-
+      The site-wide cancellation rate is {headline.current_value:rate} this week versus {headline.comparison_value:rate} last week,
+      {headline.change_vs_baseline:pct} against the 8-week mean, which is an anomalous increase. It is concentrated in France: its
+      cancellation rate rose from {by_country[France].baseline_rate:rate} to {by_country[France].current_rate:rate}, explaining
+      {by_country[France].effect_share:share} of the increase even though France is only
+      {by_country[France].current_weight:share} of orders.
+  - case_id: C40
+    snapshot_id: snapshot_40
+    split: train
+    question: Why did the cancellation rate of orders from the Search (Google) channel go up this week?
+    injections:
+      - {op: cancel_rate_target, week: 2026-11-02, filters: {country: United Kingdom, traffic_source: Search}, target: 0.5}
+    gold_spec:
+      metric: cancel_rate
+      filters: {traffic_source: Search}
+      expected_anomaly: true
+      root_cause_type: country_cancel_spike
+      main_driver: {query: by_country, value: United Kingdom,
+                    explanation: Within the Search channel, UK cancellations rose to about 50%; other countries are normal.}
+      required_evidence:
+        - Search-channel cancellation rate for the current week / previous week / 8-week mean
+        - Search-channel cancellation rate by country (United Kingdom)
+      uncertainty:
+        supported: The increase within the Search channel is concentrated in the UK.
+        unsupported: Misleading UK search ads caused cancellations (no ad-copy data).
+    queries:
+      - {name: by_country, kind: breakdown, metric: cancel_rate, filters: {traffic_source: Search}, dimension: country}
+    answer_tables: [by_country]
+    conclusion: >-
+      The cancellation rate of Search-channel orders is {headline.current_value:rate} this week versus
+      {headline.comparison_value:rate} last week, {headline.change_vs_baseline:pct} against the 8-week mean, which is an anomalous
+      increase. Within the Search channel it is concentrated in the United Kingdom, whose cancellation rate rose from
+      {by_country[United Kingdom].baseline_rate:rate} to {by_country[United Kingdom].current_rate:rate}, explaining
+      {by_country[United Kingdom].effect_share:share} of the increase.
+
+  # =====================================================================================================
+  # Type 9: mix_shift — conversion rate moves because the traffic mix shifts (each channel's own rate unchanged)
+  # =====================================================================================================
+  - case_id: C41
+    snapshot_id: snapshot_41
+    split: train
+    question: Why did the site-wide conversion rate drop this week? Did one channel's conversion get worse?
+    injections:
+      - {op: traffic_change, week: 2026-11-02, filters: {traffic_source: Display}, factor: 4.0}
+    gold_spec:
+      metric: conversion_rate
+      filters: {}
+      expected_anomaly: true
+      root_cause_type: mix_shift
+      main_driver: {query: cvr_by_source, value: YouTube, effect: mix,
+                    explanation: A surge of low-converting YouTube (Display) traffic changed the traffic mix (mix effect); each channel's own conversion is unchanged.}
+      hypothesis: {text: One channel's own conversion got worse, type: any_member_rate_change, query: cvr_by_source, claim: down,
+                   expected_verdict: rejected}
+      claims:
+        - {query: cvr_by_source, member: Adwords, field: change_vs_baseline, op: abs_lt, value: 0.02}
+        - {query: cvr_by_source, member: YouTube, field: change_vs_baseline, op: abs_lt, value: 0.02}
+      required_evidence:
+        - Site-wide conversion rate for the current week / previous week / 8-week mean
+        - Conversion rate by session source (each channel essentially unchanged)
+        - Sessions and session share by source (YouTube share up sharply)
+        - Rate vs mix decomposition
+      uncertainty:
+        supported: The site-wide conversion decline is caused by the traffic mix tilting towards low-converting YouTube (mix effect).
+        unsupported: YouTube traffic quality got worse (YouTube's own conversion did not fall).
+    queries:
+      - {name: cvr_by_source, kind: breakdown, metric: conversion_rate, dimension: session_source}
+      - {name: sessions_by_source, kind: breakdown, metric: sessions, dimension: session_source}
+    answer_tables: [cvr_by_source]
+    conclusion: >-
+      The site-wide session conversion rate is {headline.current_value:rate} this week versus {headline.comparison_value:rate} last
+      week, {headline.change_vs_baseline:pct} against the 8-week mean, which is an anomalous decline. However, each channel's own
+      conversion is essentially unchanged (e.g. Adwords {cvr_by_source[Adwords].baseline_rate:rate} → {cvr_by_source[Adwords].current_rate:rate},
+      YouTube {cvr_by_source[YouTube].baseline_rate:rate} → {cvr_by_source[YouTube].current_rate:rate}), so the "one channel's
+      conversion got worse" hypothesis is rejected. The decline comes from a traffic-mix shift: low-converting YouTube sessions are
+      {sessions_by_source[YouTube].change_vs_baseline:pct} vs their 8-week mean and their session share rose from
+      {cvr_by_source[YouTube].baseline_weight:share} to {cvr_by_source[YouTube].current_weight:share}; the mix effect explains about
+      {cvr_by_source.mix_share:share} of the decline (a Simpson's-paradox pattern).
+  - case_id: C43
+    snapshot_id: snapshot_43
+    split: train
+    question: The site-wide conversion rate jumped this week. Did Email's own conversion improve?
+    injections:
+      - {op: traffic_change, week: 2026-11-02, filters: {traffic_source: Email}, factor: 5.0}
+    gold_spec:
+      metric: conversion_rate
+      filters: {}
+      expected_anomaly: true
+      root_cause_type: mix_shift
+      main_driver: {query: cvr_by_source, value: Email, effect: mix,
+                    explanation: Email traffic (the highest-converting source) grew five-fold, lifting the average through mix; Email's own conversion is unchanged.}
+      hypothesis: {text: Email's own conversion improved, type: member_change, query: cvr_by_source, value: Email, claim: up,
+                   expected_verdict: rejected}
+      claims:
+        - {query: cvr_by_source, member: Email, field: change_vs_baseline, op: abs_lt, value: 0.02}
+      required_evidence:
+        - Site-wide conversion rate for the current week / previous week / 8-week mean
+        - Conversion by session source (Email's own rate unchanged)
+        - Session share by source (Email share up sharply)
+        - Rate vs mix decomposition
+      uncertainty:
+        supported: The conversion increase is a mix effect from much more high-converting Email traffic.
+        unsupported: Email conversion itself improved.
+    queries:
+      - {name: cvr_by_source, kind: breakdown, metric: conversion_rate, dimension: session_source}
+      - {name: sessions_by_source, kind: breakdown, metric: sessions, dimension: session_source}
+    answer_tables: [cvr_by_source]
+    conclusion: >-
+      The site-wide session conversion rate is {headline.current_value:rate} this week versus {headline.comparison_value:rate} last
+      week, {headline.change_vs_baseline:pct} against the 8-week mean, which is an anomalous increase. Email's own conversion did not
+      improve ({cvr_by_source[Email].baseline_rate:rate} → {cvr_by_source[Email].current_rate:rate}), so the hypothesis is rejected.
+      The increase is a mix shift: sessions from Email, the highest-converting source, are
+      {sessions_by_source[Email].change_vs_baseline:pct} vs their mean and its session share rose from {cvr_by_source[Email].baseline_weight:share} to
+      {cvr_by_source[Email].current_weight:share}; the mix effect explains {cvr_by_source.mix_share:share} of the change.
+  - case_id: C44
+    snapshot_id: snapshot_44
+    split: train
+    question: Why did Brazil's conversion rate decline this week?
+    injections:
+      - {op: traffic_change, week: 2026-11-02, filters: {country: Brasil, traffic_source: Display}, factor: 4.0}
+    gold_spec:
+      metric: conversion_rate
+      filters: {country: Brasil}
+      expected_anomaly: true
+      root_cause_type: mix_shift
+      main_driver: {query: cvr_by_source, value: YouTube, effect: mix,
+                    explanation: Brazil's YouTube traffic quadrupled; per-source conversion is unchanged.}
+      claims:
+        - {query: cvr_by_source, member: Adwords, field: change_vs_baseline, op: abs_lt, value: 0.04}
+        - {query: cvr_by_source, member: Facebook, field: change_vs_baseline, op: abs_lt, value: 0.04}
+      required_evidence:
+        - Brazil conversion rate for the current week / previous week / 8-week mean
+        - Brazil conversion by session source (stable)
+        - Brazil session share by source (YouTube up)
+        - Rate vs mix decomposition
+      uncertainty:
+        supported: Brazil's conversion decline is a mix effect from more YouTube traffic.
+        unsupported: Brazilian shoppers are converting worse.
+    queries:
+      - {name: cvr_by_source, kind: breakdown, metric: conversion_rate, filters: {country: Brasil}, dimension: session_source}
+      - {name: sessions_by_source, kind: breakdown, metric: sessions, filters: {country: Brasil}, dimension: session_source}
+    answer_tables: [cvr_by_source]
+    conclusion: >-
+      Brazil's session conversion rate is {headline.current_value:rate} this week versus {headline.comparison_value:rate} last week,
+      {headline.change_vs_baseline:pct} against the 8-week mean, which is an anomalous decline. Per-source conversion is stable
+      (Adwords {cvr_by_source[Adwords].baseline_rate:rate} → {cvr_by_source[Adwords].current_rate:rate}, Facebook
+      {cvr_by_source[Facebook].baseline_rate:rate} → {cvr_by_source[Facebook].current_rate:rate}); the decline comes from more
+      low-converting YouTube traffic ({sessions_by_source[YouTube].change_vs_baseline:pct} sessions vs the mean, share
+      {cvr_by_source[YouTube].baseline_weight:share} → {cvr_by_source[YouTube].current_weight:share}). The mix effect explains
+      {cvr_by_source.mix_share:share} of the decline.
+
+  # =====================================================================================================
+  # Type 10: no_anomaly — controls: the change is within ±5% of the 8-week mean
+  # =====================================================================================================
+  - case_id: C46
+    snapshot_id: snapshot_46
+    split: train
+    question: Why did US revenue decline compared with last week? Is something wrong with the Facebook channel?
+    injections:
+      - {op: traffic_change, week: 2026-11-02, filters: {country: United States}, factor: 0.985}
+    gold_spec:
+      metric: revenue
+      filters: {country: United States}
+      expected_anomaly: false
+      root_cause_type: no_anomaly
+      hypothesis: {text: The Facebook channel has a problem (declined), type: member_change, query: by_channel, value: Facebook,
+                   claim: down, expected_verdict: rejected}
+      claims:
+        - {query: headline, field: change_vs_comparison, op: lt, value: 0.0}
+      required_evidence:
+        - US revenue for the current week / previous week / 8-week mean; the change is within ±5%
+        - US revenue by channel (no anomaly in Facebook)
+      uncertainty:
+        supported: The small US revenue decline is normal fluctuation and not an anomaly.
+        unsupported: The Facebook channel has a problem.
+    queries:
+      - {name: by_channel, kind: breakdown, metric: revenue, filters: {country: United States}, dimension: traffic_source}
+    answer_tables: [by_channel]
+    conclusion: >-
+      US revenue is {headline.current_value:money} this week versus {headline.comparison_value:money} last week
+      ({headline.change_vs_comparison:pct} WoW). Against the 8-week mean it changed by {headline.change_vs_baseline:pct}, within the
+      ±5% threshold, so this is not an anomaly but normal fluctuation. All channels moved by similar amounts; Facebook revenue is
+      {by_channel[Facebook].change_vs_baseline:pct} vs its 8-week mean with no anomaly signal, so the "Facebook channel problem"
+      hypothesis is rejected and no further attribution is needed.
+  - case_id: C47
+    snapshot_id: snapshot_47
+    split: train
+    question: Did the US conversion rate drop abnormally this week?
+    injections:
+      - {op: nonpurchase_session_change, week: 2026-11-02, filters: {country: United States}, factor: 1.045}
+    gold_spec:
+      metric: conversion_rate
+      filters: {country: United States}
+      expected_anomaly: false
+      root_cause_type: no_anomaly
+      required_evidence:
+        - US conversion rate for the current week / previous week / 8-week mean (change within ±5%)
+        - US conversion by session source (only small moves)
+      uncertainty:
+        supported: The US conversion rate dipped slightly, which is normal fluctuation.
+        unsupported: The US conversion rate dropped abnormally.
+    queries:
+      - {name: cvr_by_source, kind: breakdown, metric: conversion_rate, filters: {country: United States}, dimension: session_source}
+    answer_tables: [cvr_by_source]
+    conclusion: >-
+      No. The US session conversion rate is {headline.current_value:rate} this week versus {headline.comparison_value:rate} last
+      week, {headline.change_vs_baseline:pct} against the 8-week mean, within the ±5% threshold, so it is not an abnormal decline;
+      every session source shows only small moves (see the detail table).
+  - case_id: C48
+    snapshot_id: snapshot_48
+    split: train
+    question: Brazil's revenue is up a bit this week. Is that an anomaly driven by Facebook growth?
+    injections:
+      - {op: traffic_change, week: 2026-11-02, filters: {country: Brasil}, factor: 1.015}
+    gold_spec:
+      metric: revenue
+      filters: {country: Brasil}
+      expected_anomaly: false
+      root_cause_type: no_anomaly
+      hypothesis: {text: Facebook growth is driving an anomalous increase, type: member_change, query: by_channel, value: Facebook,
+                   claim: up, expected_verdict: rejected}
+      required_evidence:
+        - Brazil revenue for the current week / previous week / 8-week mean; the change is within ±5%
+        - Brazil revenue by channel (Facebook within its normal range)
+      uncertainty:
+        supported: Brazil's small revenue increase is normal fluctuation.
+        unsupported: Facebook growth is driving an anomalous increase.
+    queries:
+      - {name: by_channel, kind: breakdown, metric: revenue, filters: {country: Brasil}, dimension: traffic_source}
+    answer_tables: [by_channel]
+    conclusion: >-
+      No. Brazil's revenue is {headline.current_value:money} this week versus {headline.comparison_value:money} last week
+      ({headline.change_vs_comparison:pct} WoW) and {headline.change_vs_baseline:pct} against the 8-week mean of
+      {headline.baseline_8p_mean:money}, within the ±5% threshold, so it is not an anomaly. Facebook revenue is
+      {by_channel[Facebook].change_vs_baseline:pct} vs its 8-week mean, in line with the other channels, so the hypothesis is
+      rejected.
+  - case_id: C50
+    snapshot_id: snapshot_50
+    split: train
+    question: Australia's cancellation rate jumped this week. Does the site-wide cancellation rate show an anomaly?
+    injections:
+      - {op: cancel_rate_target, week: 2026-11-02, filters: {country: Australia}, target: 0.25}
+    gold_spec:
+      metric: cancel_rate
+      filters: {}
+      expected_anomaly: false
+      root_cause_type: no_anomaly
+      claims:
+        - {query: by_country, member: Australia, field: change_vs_baseline, op: gt, value: 0.5}
+        - {query: by_country, member: Australia, field: current_weight, op: lt, value: 0.05}
+      required_evidence:
+        - Site-wide cancellation rate for the current week / previous week / 8-week mean (within ±5%)
+        - Cancellation rate by country (Australia is up but small)
+      uncertainty:
+        supported: Australia's cancellations rose, but the site-wide cancellation rate is within normal range.
+        unsupported: The site-wide cancellation rate is abnormal.
+    queries:
+      - {name: by_country, kind: breakdown, metric: cancel_rate, dimension: country}
+    answer_tables: [by_country]
+    conclusion: >-
+      No. The site-wide cancellation rate is {headline.current_value:rate} this week versus {headline.comparison_value:rate} last
+      week, {headline.change_vs_baseline:pct} against the 8-week mean, within the ±5% threshold. Australia's cancellation rate did
+      rise ({by_country[Australia].baseline_rate:rate} → {by_country[Australia].current_rate:rate}), but Australia is only
+      {by_country[Australia].current_weight:share} of orders, so the site-wide rate is not anomalous. Australia may still be worth
+      a local follow-up.
+
+  # =====================================================================================================
+  # Type 11: no_anomaly_calendar_effect — big WoW drop that is only the high base of last week's China pre-sale
+  # =====================================================================================================
+  - case_id: C51
+    snapshot_id: snapshot_51
+    split: train
+    question: Why did China's order count fall so much compared with last week?
+    injections: []
+    gold_spec:
+      metric: orders
+      filters: {country: China}
+      expected_anomaly: false
+      root_cause_type: no_anomaly_calendar_effect
+      calendar_event: China Double-11 pre-sale (2026-10-26 ~ 2026-11-01)
+      claims:
+        - {query: headline, field: change_vs_comparison, op: lt, value: -0.05}
+        - {query: prev_week_check, field: change_vs_baseline, op: gt, value: 0.05}
+      required_evidence:
+        - China orders for the current week / previous week / 8-week mean (change vs the mean within ±5%)
+        - The previous (pre-sale) week was elevated relative to its own 8-week mean
+        - The pre-sale event in the business calendar
+      uncertainty:
+        supported: The WoW decline is the fall-back from last week's pre-sale high base; this week is at a normal level.
+        unsupported: Demand in China is declining.
+    queries:
+      - {name: prev_week_check, kind: series, metric: orders, filters: {country: China}, current_week: 2026-10-26}
+    answer_tables: [trend]
+    conclusion: >-
+      China has {headline.current_value:num} orders this week versus {headline.comparison_value:num} last week
+      ({headline.change_vs_comparison:pct} WoW), but only {headline.change_vs_baseline:pct} against the 8-week mean, within the ±5%
+      threshold, so this is not an anomaly. The WoW decline happens because last week (2026-10-26 ~ 11-01) was the China Double-11
+      pre-sale (see the business calendar) and its orders were elevated ({prev_week_check.change_vs_baseline:pct} vs its own prior
+      8-week mean); this week is back to a normal level, an expected calendar effect.
+  - case_id: C53
+    snapshot_id: snapshot_53
+    split: train
+    question: Traffic from China fell a lot compared with last week. Is something broken?
+    injections: []
+    gold_spec:
+      metric: sessions
+      filters: {country: China}
+      expected_anomaly: false
+      root_cause_type: no_anomaly_calendar_effect
+      calendar_event: China Double-11 pre-sale (2026-10-26 ~ 2026-11-01)
+      claims:
+        - {query: headline, field: change_vs_comparison, op: lt, value: -0.05}
+        - {query: prev_week_check, field: change_vs_baseline, op: gt, value: 0.05}
+      required_evidence:
+        - China sessions for the current week / previous week / 8-week mean (within ±5% of the mean)
+        - The previous (pre-sale) week was elevated
+        - The pre-sale event in the business calendar
+      uncertainty:
+        supported: China traffic is at a normal level; last week's pre-sale lifted the comparison base.
+        unsupported: Tracking or site availability in China is broken.
+    queries:
+      - {name: prev_week_check, kind: series, metric: sessions, filters: {country: China}, current_week: 2026-10-26}
+    answer_tables: [trend]
+    conclusion: >-
+      No. China has {headline.current_value:num} sessions this week versus {headline.comparison_value:num} last week
+      ({headline.change_vs_comparison:pct} WoW), but {headline.change_vs_baseline:pct} against the 8-week mean, within the ±5%
+      threshold. Last week was the China Double-11 pre-sale, when traffic ran {prev_week_check.change_vs_baseline:pct} above its own
+      prior 8-week mean; this week's traffic is back to normal, an expected calendar effect.
+  - case_id: C54
+    snapshot_id: snapshot_54
+    split: train
+    question: Total orders are down versus last week. Is this an anomaly?
+    injections: []
+    gold_spec:
+      metric: orders
+      filters: {}
+      expected_anomaly: false
+      root_cause_type: no_anomaly_calendar_effect
+      calendar_event: China Double-11 pre-sale (2026-10-26 ~ 2026-11-01)
+      claims:
+        - {query: headline, field: change_vs_comparison, op: lt, value: 0.0}
+        - {query: by_country, member: China, field: contribution_share_wow, op: gt, value: 0.5}
+      required_evidence:
+        - Site-wide orders for the current week / previous week / 8-week mean (within ±5% of the mean)
+        - WoW change by country (China, after its pre-sale week, explains most of the WoW decline)
+        - The pre-sale event in the business calendar
+      uncertainty:
+        supported: The WoW decline in total orders comes from China returning to normal after the pre-sale; there is no anomaly.
+        unsupported: Total demand is declining.
+    queries:
+      - {name: by_country, kind: breakdown, metric: orders, dimension: country}
+    answer_tables: [by_country]
+    conclusion: >-
+      No. Site-wide orders are {headline.current_value:num} this week versus {headline.comparison_value:num} last week
+      ({headline.change_vs_comparison:pct} WoW) and {headline.change_vs_baseline:pct} against the 8-week mean, within the ±5%
+      threshold. The WoW decline comes mostly from China (China orders {by_country[China].change_vs_comparison:pct} WoW, about
+      {by_country[China].contribution_share_wow:share} of the WoW change), because last week was the China Double-11 pre-sale;
+      against the 8-week mean China is {by_country[China].change_vs_baseline:pct}. This is an expected calendar effect.

@@ -1,0 +1,12 @@
+# Generated data (~1.3 GB). Rebuild with: py scripts/build_cases.py
+data/base/
+data/snapshots/
+
+# DuckDB files built from snapshots
+*.duckdb
+*.duckdb.wal
+
+# Python
+__pycache__/
+*.pyc
+.venv/

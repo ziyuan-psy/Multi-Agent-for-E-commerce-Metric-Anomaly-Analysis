@@ -10,6 +10,7 @@ Inputs
 Outputs
     data/base/*.csv                        clean baseline (no injection), for inspection only
     data/snapshots/<snapshot_id>/*.csv.gz  what the agent sees for that case
+    data/packed/                           compact committed copy: gzipped base + per-snapshot deltas (see delta.py)
     gold/<split>/cases/<case_id>.yaml/.md  gold output per case (SQL + SQL results + expected answer)
     gold/<split>/gold_cases.jsonl          gold records of that split (for the evaluator)
     gold/<split>/cases_public.jsonl        case_id / snapshot_id / question only (safe to give the agent)
@@ -713,6 +714,7 @@ def main():
     ap.add_argument("--only", nargs="*", help="case ids to build")
     ap.add_argument("--plain", action="store_true", help="write snapshots as plain .csv")
     ap.add_argument("--skip-base-write", action="store_true")
+    ap.add_argument("--no-pack", action="store_true", help="do not refresh data/packed (base + deltas) after the build")
     a = ap.parse_args()
 
     # case definitions live in one file per split; each case's `split` must match its file
@@ -832,6 +834,10 @@ def main():
             (GOLD / sp / "validation_report.md").write_text("\n".join(val), encoding="utf-8")
     n_fail = sum(not all(v["passed"] for v in r["validation"]) for r in records)
     print(f"done in {time.time() - t0:.1f}s; cases={len(records)} failed={n_fail}")
+    if not a.no_pack:
+        # keep the committed compact copy (data/packed: base + per-snapshot deltas) in sync with the snapshots
+        import delta
+        delta.pack(only=None if not a.only else [c["snapshot_id"] for c in cases])
     sys.exit(1 if n_fail else 0)
 
 

@@ -1,4 +1,5 @@
-# Generated data (~1.3 GB). Rebuild with: py scripts/build_cases.py
+# Full data (~1.3 GB) is not committed; data/packed/ (base + deltas, ~40 MB) is.
+# Restore with: py scripts/delta.py unpack   (or regenerate with: py scripts/build_cases.py)
 data/base/
 data/snapshots/
 

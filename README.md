@@ -46,10 +46,12 @@ anomaly_dataset/
 │   ├── synth.py                 # base generation + 8 injection operators (keeps referential integrity across the 7 tables)
 │   ├── build_cases.py           # builds base, every case snapshot, gold, split files and self-checks
 │   ├── load_snapshot.py         # CSV <-> DuckDB (fixed schema)
+│   ├── delta.py                 # pack snapshots as base + deltas (data/packed) / unpack them back
 │   └── check_integrity.py       # 23 integrity checks (foreign keys / statuses / timestamps ...)
 ├── data/
-│   ├── base/*.csv               # clean base without injections (inspection only)
-│   └── snapshots/snapshot_XX/*.csv.gz   # the 7-table snapshot the agent gets for case CXX
+│   ├── packed/                  # committed to git (~25 MB): base/*.csv.gz + deltas/snapshot_XX/ (rows added / removed vs base)
+│   ├── base/*.csv               # clean base without injections (inspection only; not in git, restored by unpack)
+│   └── snapshots/snapshot_XX/*.csv.gz   # the 7-table snapshot the agent gets for case CXX (not in git, restored by unpack)
 └── gold/
     ├── train/                   # everything for the 38 train cases (free to inspect while building the agent)
     │   ├── cases/CXX.yaml / CXX.md  # gold per case (structured + readable)
@@ -64,11 +66,15 @@ anomaly_dataset/
 
 ## Quick start
 
-> **`data/` is not in the git repository** (about 1.3 GB). After cloning, run `py scripts/build_cases.py` once to generate
-> `data/base/` and all 55 snapshots. The build is deterministic, so you get exactly the data the committed gold was computed on.
+> **The full snapshots are not stored in git** (about 1.3 GB). The repository instead ships `data/packed/` (about 25 MB):
+> the gzipped base plus, for each snapshot, only the rows that differ from the base. After cloning, run
+> `py scripts/delta.py unpack` once (about a minute) to restore `data/base/` and all 55 `data/snapshots/`. The restored files
+> are byte-identical to what the build writes. Alternatively, `py scripts/build_cases.py` regenerates everything from scratch.
 
 ```bash
 py -m pip install duckdb pandas pyyaml
+py scripts/delta.py unpack         # restore data/base + 55 snapshots from data/packed (after cloning)
+py scripts/delta.py unpack snapshot_06   # restore selected snapshots only
 py scripts/build_cases.py          # ~6 min: base + 55 snapshots + gold + split + self-checks (exit 0 if all pass)
 py scripts/build_cases.py --only C06 C12   # rebuild selected cases
 py scripts/check_integrity.py      # integrity checks

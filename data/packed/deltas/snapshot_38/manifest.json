@@ -1,0 +1,19 @@
+{
+ "snapshot_id": "snapshot_38",
+ "rows": {
+  "distribution_centers.added": 0,
+  "distribution_centers.removed": 0,
+  "products.added": 0,
+  "products.removed": 0,
+  "users.added": 0,
+  "users.removed": 0,
+  "orders.added": 38,
+  "orders.removed": 38,
+  "order_items.added": 52,
+  "order_items.removed": 52,
+  "inventory_items.added": 52,
+  "inventory_items.removed": 52,
+  "events.added": 0,
+  "events.removed": 0
+ }
+}

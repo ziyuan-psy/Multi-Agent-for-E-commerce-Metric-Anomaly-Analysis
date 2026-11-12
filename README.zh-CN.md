@@ -47,10 +47,12 @@ anomaly_dataset/
 │   ├── synth.py                 # 生成底座 + 8 个注入算子（保持 7 张表之间的引用完整性）
 │   ├── build_cases.py           # 构建底座、每个 case 的 snapshot、gold、划分文件，并自检
 │   ├── load_snapshot.py         # CSV <-> DuckDB（固定 schema）
+│   ├── delta.py                 # 把 snapshot 打包成底座 + 差异（data/packed）/ 再还原
 │   └── check_integrity.py       # 23 项完整性检查（外键 / 状态 / 时间戳 ...）
 ├── data/
-│   ├── base/*.csv               # 未注入的干净底座（仅供检查）
-│   └── snapshots/snapshot_XX/*.csv.gz   # case CXX 交给 agent 的 7 表 snapshot
+│   ├── packed/                  # 存入 git（约 25 MB）：base/*.csv.gz + deltas/snapshot_XX/（相对底座新增 / 删除的行）
+│   ├── base/*.csv               # 未注入的干净底座（仅供检查；不在 git 中，由 unpack 还原）
+│   └── snapshots/snapshot_XX/*.csv.gz   # case CXX 交给 agent 的 7 表 snapshot（不在 git 中，由 unpack 还原）
 └── gold/
     ├── train/                   # 38 个 train case 的全部 gold（搭建 agent 时可以随意查看）
     │   ├── cases/CXX.yaml / CXX.md  # 每个 case 的 gold（结构化 + 可读版）
@@ -65,11 +67,14 @@ anomaly_dataset/
 
 ## 快速开始
 
-> **git 仓库中不包含 `data/`**（约 1.3 GB）。clone 之后先运行一次 `py scripts/build_cases.py`，生成 `data/base/` 和全部
-> 55 个 snapshot。构建过程是确定性的，生成的数据与仓库中 gold 所依据的数据完全一致。
+> **git 仓库中不存放完整的 snapshot**（约 1.3 GB），而是存放 `data/packed/`（约 25 MB）：压缩后的底座，以及每个
+> snapshot 相对底座的差异行。clone 之后运行一次 `py scripts/delta.py unpack`（约 1 分钟），即可还原 `data/base/` 和全部
+> 55 个 `data/snapshots/`，还原结果与构建脚本生成的文件逐字节一致。也可以用 `py scripts/build_cases.py` 从头重新生成。
 
 ```bash
 py -m pip install duckdb pandas pyyaml
+py scripts/delta.py unpack         # clone 后：从 data/packed 还原 data/base + 55 个 snapshot
+py scripts/delta.py unpack snapshot_06   # 只还原指定的 snapshot
 py scripts/build_cases.py          # 约 6 分钟：底座 + 55 个 snapshot + gold + 划分 + 自检（全部通过则 exit 0）
 py scripts/build_cases.py --only C06 C12   # 只重建指定 case
 py scripts/check_integrity.py      # 完整性检查

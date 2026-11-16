@@ -41,6 +41,14 @@ Every revision restates the original question and keeps the target metric and
 overall population fixed. Code binds headline values to overall query totals;
 session/conversion queries supply mechanism evidence only.
 
+For a non-anomalous metric, the Agent returns `no_anomaly` and `main_driver=null`;
+the existing calendar-specific no-anomaly type remains available for documented
+calendar explanations. A named-channel concern in the original question remains
+an explicit hypothesis even in this branch: it must be tested against the member's
+own baseline, not erased or rejected solely because another member contributes more.
+The validator rejects forced anomaly attribution without forcing an unnecessary
+SQL/session action just to correct categorical fields.
+
 `reporting.py` binds the three headline numbers to overall query totals and builds
 the report's typed numeric facts with units and evidence IDs. The model supplies
 categorical decisions and qualitative prose without numeric claims. `result.json`
@@ -48,6 +56,20 @@ keeps both the raw `model_prediction` and code-bound `prediction`; `report.md`
 uses code-generated numbers, and `report_facts.json` keeps their raw values.
 The numeric part of gold evaluation now measures system output rather than
 model-generated arithmetic. The dictionary specifies money but no currency code.
+
+Calendar statements are code-generated only after matching documented events to
+the overall SQL's country filter and the fixed analysis periods. A match alone
+does not establish causation. Revenue contribution text is also code-generated,
+using channel increments versus the eight-week mean and reconciling channel
+totals to the headline. If the required channel columns are absent, the existing
+same-Agent feedback requests the complete revenue SQL template. Model prose
+must omit calendar and channel ranking/contribution claims, including negations;
+hypothesis explanations compare the named member with its own baseline.
+
+`report_check.json` records separate report consistency checks. The checker also
+compares the published Markdown with the checked facts, context and prose; it
+uses no gold, extra model or second Agent. This is targeted consistency checking,
+not an unrestricted semantic judge of every possible explanation.
 
 Each invocation creates `runs/C06/<run-id>/` containing `report.md`, `result.json`,
 `queries.json` (SQL and actual results), and `events.json` (visible messages and
@@ -109,6 +131,16 @@ a missing verdict does not receive that credit; explicit gold verdicts stay stri
 .\.venv\Scripts\python.exe -X utf8 scripts/evaluate_case.py --case-id C11 --run runs/C11/case_eval_mwjms14b
 ```
 
+Run report acceptance separately from the nine structured gold fields:
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 scripts/check_report.py --run runs/C46/<run-id>
+```
+
+This writes `report_check.json` and `report_check.md`, exits nonzero on failure,
+and leaves the original runtime status unchanged. Full acceptance requires
+original `completed`, gold 9/9 and a separately passed report check.
+
 The cross-case check used unchanged Agent code and settings, one full run each.
 C07 returned original `completed`, gold 9/9, 3 tools, 32,252 tokens and 21.04
 seconds. C11 returned `failed_checks`, 4 tools, 67,347 tokens and 57.23 seconds:
@@ -160,6 +192,60 @@ a `mix_shift` draft to `channel_traffic_drop`; all requests are included in thos
 statistics. All 34 offline tests pass. Low, the 600-second deadline, logging and
 other settings remain unchanged. The earlier 8/9 run is preserved. See the
 [C11 final verification](runs/C11/low_no_hypothesis_mwjopxe3/verification_zh.md).
+
+An unchanged-code C46 coverage run returned original `failed_checks`, gold 6/9,
+6 tools, 9 model requests, 103,381 reported tokens and 46.18 seconds. It correctly
+reported `anomaly_exists=false` and matched the totals and hypothesis verdict,
+but still selected `mix_shift` and Search instead of `no_anomaly` with no driver.
+Two existing same-Agent revisions did not correct that result. There were no SQL
+errors, HTTP errors or timeouts during the full run. A preceding process failed
+on a DuckDB allocation during startup, before any model request or analysis tool
+call; the original configuration then passed a startup check. Both records are
+retained. See the [C46 coverage verification](runs/C46/coverage_retry_mwjq0b6x/verification_zh.md).
+
+After the no-anomaly correction and explicit-hypothesis reminder, a fresh C46
+run returned original `completed`, `checks=[]` and gold **9/9**. The raw model
+returned `no_anomaly`, a null driver and `rejected` for the retained Facebook
+concern. It used 5 tools, 7 model requests, 65,406 reported tokens and 42.21
+seconds, with no SQL error, HTTP error or timeout. One existing feedback revision
+obtained the missing comparison headline through the complete revenue template.
+All 35 offline tests pass. An earlier attempt in this task completed with 8/9
+because it erased the hypothesis; it remains intact. Both attempts consumed
+137,332 reported tokens. Low, the 600-second deadline, logging and other settings
+remain unchanged. The report still mentions unsubstantiated calendar effects
+and incorrectly says no channel dominates the delta; structured 9/9 is not a
+full narrative score. See the
+[C46 final verification](runs/C46/low_no_anomaly_hypothesis_mwjqlzxi/verification_zh.md).
+
+After calendar/contribution ownership and separate report acceptance were added,
+a fresh C46 run returned original `completed`, `checks=[]`, gold **9/9** and
+`report_consistency_passed=true`. The United States scope has no matching
+documented calendar event; code reports Search's **53.46%** contribution to the
+overall change versus the eight-week mean, while keeping `no_anomaly` and a null
+driver. Five channel totals reconcile with the headline for all three periods.
+The final report keeps money, sessions and percentage units separate.
+
+This run used 6 tools, 9 model requests, 111,238 reported tokens (104,152 input,
+7,086 output) and 60.22 seconds. Two existing same-Agent revisions corrected
+anomaly/mix-shift/driver and prose errors. There were no SQL errors, HTTP errors
+or timeouts. All 40 offline tests pass. Low, the 600-second deadline, budgets and
+request logging remain unchanged. The checks target calendar country/time,
+code-generated contributions and controlled report consistency; they are not a
+general semantic judge or a stability estimate.
+
+A preceding full attempt had gold 9/9 but original `failed_checks` and failed
+report acceptance, consuming 50,238 tokens. Its model kept ranking prose and its
+partial channel SQL could not support the code-generated paragraph. Feedback now
+names the offending prose fields and requests the existing complete SQL template
+when channel columns are missing. The successful run already had the required
+channel columns; that missing-column feedback path is covered offline, not shown
+to have been exercised in this run. An earlier attempt ended without a result,
+leaving one request-start record and unknown usage/cause. Both originals remain
+intact. The two runs with known usage consumed 161,476 tokens; the interrupted
+request is additional unknown usage. See the
+[C46 report verification](runs/C46/low_report_feedback_mwjst1/verification_zh.md),
+[report acceptance](runs/C46/low_report_feedback_mwjst1/report_check.md) and
+[published report](runs/C46/low_report_feedback_mwjst1/report.md).
 
 ## C06 verification
 
@@ -231,7 +317,7 @@ more model calls. Original files remain intact; see
 [validated_report.md](runs/C06/eebd1b25/validated_report.md) and
 [validation.json](runs/C06/eebd1b25/validation.json).
 
-C06, C07 and C11 have completed with 9/9 structured fields in individual runs.
+C06, C07, C11 and C46 have completed with 9/9 structured fields in individual runs.
 The historical C06 result below is not a full narrative score or a stability
 claim: its wording that Google did not drop is too strong (its revenue
 was down about 0.7% WoW, while up about 1.0% versus baseline). Retain this issue

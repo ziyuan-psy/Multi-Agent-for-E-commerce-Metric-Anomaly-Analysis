@@ -1,0 +1,55 @@
+{
+  "case_id": "C46",
+  "snapshot_id": "snapshot_46",
+  "question": "Why did US revenue decline compared with last week? Is something wrong with the Facebook channel?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "model_calls": 9,
+    "input_tokens": 104152,
+    "output_tokens": 7086,
+    "total_tokens": 111238,
+    "usage_available": true,
+    "tool_calls": 6,
+    "max_tool_calls": 15,
+    "seconds": 60.22
+  },
+  "prediction": {
+    "conclusion": "The US revenue move is within normal variation and does not constitute an anomaly. The Facebook channel shows softer results relative to its own baseline, but the data indicate broader softness beyond a single channel.",
+    "metric": "revenue",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "There is remaining uncertainty about whether recent results reflect a temporary lull or a longer-term shift in demand. The observed Facebook softness is informative for channel health, but it does not establish a channel-specific failure as the sole reason for the week’s performance.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "Is something wrong with the Facebook channel?",
+      "evidence": "Qualitative review shows Facebook revenue is softer than its own eight-week baseline, but the week’s revenue change aligns with broader channel movements and does not indicate a channel-wide failure singularly driving the result.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 41206.31000000005,
+    "comparison_period_value": 42195.440000000046,
+    "baseline_8p_mean": 41619.68625000006
+  },
+  "model_prediction": {
+    "conclusion": "The US revenue move is within normal variation and does not constitute an anomaly. The Facebook channel shows softer results relative to its own baseline, but the data indicate broader softness beyond a single channel.",
+    "metric": "revenue",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "There is remaining uncertainty about whether recent results reflect a temporary lull or a longer-term shift in demand. The observed Facebook softness is informative for channel health, but it does not establish a channel-specific failure as the sole reason for the week’s performance.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "Is something wrong with the Facebook channel?",
+      "evidence": "Qualitative review shows Facebook revenue is softer than its own eight-week baseline, but the week’s revenue change aligns with broader channel movements and does not indicate a channel-wide failure singularly driving the result.",
+      "verdict": "rejected"
+    }
+  },
+  "final_text": "{\"conclusion\":\"The US revenue move is within normal variation and does not constitute an anomaly. The Facebook channel shows softer results relative to its own baseline, but the data indicate broader softness beyond a single channel.\",\"metric\":\"revenue\",\"root_cause_type\":\"no_anomaly\",\"uncertainty\":\"There is remaining uncertainty about whether recent results reflect a temporary lull or a longer-term shift in demand. The observed Facebook softness is informative for channel health, but it does not establish a channel-specific failure as the sole reason for the week’s performance.\",\"anomaly_exists\":false,\"main_driver\":null,\"hypothesis_check\":{\"hypothesis\":\"Is something wrong with the Facebook channel?\",\"evidence\":\"Qualitative review shows Facebook revenue is softer than its own eight-week baseline, but the week’s revenue change aligns with broader channel movements and does not indicate a channel-wide failure singularly driving the result.\",\"verdict\":\"rejected\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": true
+}

@@ -1,0 +1,59 @@
+[
+  {
+    "tool": "get_schema",
+    "ok": true
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q2",
+    "query": "SELECT\n  AVG(CASE WHEN week_start >= DATE '2026-09-07' AND week_start < DATE '2026-11-02' THEN revenue END) AS baseline_8p_mean,\n  SUM(CASE WHEN week_start >= DATE '2026-11-02' AND week_start < DATE '2026-11-09' THEN revenue END) AS current_value,\n  SUM(CASE WHEN week_start >= DATE '2026-10-26' AND week_start < DATE '2026-11-02' THEN revenue END) AS comparison_value\nFROM (\n  SELECT DATE_TRUNC('week', oi.created_at) AS week_start,\n         SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue\n  FROM order_items oi JOIN users u ON u.id = oi.user_id\n  WHERE u.country = 'United States'\n  GROUP BY 1\n) w",
+    "ok": true,
+    "rows": [
+      {
+        "baseline_8p_mean": 41619.68625000002,
+        "current_value": 41206.31000000001,
+        "comparison_value": 42195.43999999998
+      }
+    ],
+    "truncated": false
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q3",
+    "query": "SELECT traffic_source, SUM(CASE WHEN week_start = DATE '2026-11-02' THEN revenue ELSE 0 END) AS current, SUM(CASE WHEN week_start = DATE '2026-10-26' THEN revenue ELSE 0 END) AS prior, SUM(CASE WHEN week_start < DATE '2026-11-02' THEN revenue ELSE 0 END) AS baseline\nFROM (\n  SELECT DATE_TRUNC('week', oi.created_at) AS week_start, u.traffic_source, SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue\n  FROM order_items oi JOIN users u ON u.id = oi.user_id\n  WHERE u.country = 'United States'\n  GROUP BY 1,2\n) t\nGROUP BY traffic_source\nORDER BY current - prior DESC;",
+    "ok": true,
+    "rows": [
+      {
+        "traffic_source": "Email",
+        "current": 3724.0299999999997,
+        "prior": 3717.639999999998,
+        "baseline": 55557.52999999997
+      },
+      {
+        "traffic_source": "Display",
+        "current": 2122.9500000000003,
+        "prior": 2129.1899999999996,
+        "baseline": 31156.68
+      },
+      {
+        "traffic_source": "Facebook",
+        "current": 4492.609999999999,
+        "prior": 4627.739999999997,
+        "baseline": 67767.56999999995
+      },
+      {
+        "traffic_source": "Organic",
+        "current": 6088.239999999997,
+        "prior": 6354.779999999995,
+        "baseline": 92996.41999999994
+      },
+      {
+        "traffic_source": "Search",
+        "current": 24778.480000000054,
+        "prior": 25366.090000000055,
+        "baseline": 370892.5000000008
+      }
+    ],
+    "truncated": false
+  }
+]

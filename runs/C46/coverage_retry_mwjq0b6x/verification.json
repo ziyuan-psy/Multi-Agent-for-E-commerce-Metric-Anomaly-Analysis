@@ -1,0 +1,111 @@
+{
+  "case_id": "C46",
+  "original_status": "failed_checks",
+  "original_checks": [
+    "mix_shift in this task concerns ratio denominator weights; investigate the mechanism of the additive metric instead."
+  ],
+  "gold_fields_passed": 6,
+  "gold_fields_total": 9,
+  "acceptance_passed": false,
+  "failed_gold_fields": [
+    {
+      "field": "root_cause_type",
+      "actual": "mix_shift",
+      "gold": "no_anomaly",
+      "passed": false
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "traffic_source",
+      "gold": null,
+      "passed": false
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "Search",
+      "gold": null,
+      "passed": false
+    }
+  ],
+  "stats": {
+    "model_calls": 9,
+    "input_tokens": 98347,
+    "output_tokens": 5034,
+    "total_tokens": 103381,
+    "usage_available": true,
+    "tool_calls": 6,
+    "max_tool_calls": 15,
+    "seconds": 46.18
+  },
+  "source_unchanged_verified": true,
+  "source_commit": "8aef6aa6f27062e910433f73978490502948d6ae",
+  "http_errors_or_timeouts_observed": false,
+  "sql_errors": 0,
+  "model_request_seconds": [
+    10.08,
+    6.452,
+    4.533,
+    4.302,
+    6.822,
+    1.845,
+    4.527,
+    1.943,
+    3.647
+  ],
+  "requests_usage_matches_stats": true,
+  "same_agent_revisions": 2,
+  "draft_summaries": [
+    {
+      "anomaly_exists": false,
+      "root_cause_type": "mix_shift",
+      "main_driver": {
+        "dimension": "traffic_source",
+        "value": "Search"
+      }
+    },
+    {
+      "anomaly_exists": false,
+      "root_cause_type": "mix_shift",
+      "main_driver": {
+        "dimension": "traffic_source",
+        "value": "Search"
+      }
+    },
+    {
+      "anomaly_exists": false,
+      "root_cause_type": "mix_shift",
+      "main_driver": {
+        "dimension": "traffic_source",
+        "value": "Search"
+      }
+    }
+  ],
+  "headline_values": {
+    "current_period_value": 41206.31000000005,
+    "comparison_period_value": 42195.440000000046,
+    "baseline_8p_mean": 41619.68625000006
+  },
+  "headline_changes": {
+    "vs_comparison": -0.023441632555555647,
+    "vs_baseline": -0.009932228886036065
+  },
+  "report_headlines_match_prediction": true,
+  "startup_attempt": {
+    "folder": "runs/C46/coverage_mwjpxme3",
+    "model_requests": 0,
+    "tool_calls": 0,
+    "tokens": 0,
+    "failure": "DuckDB allocation failure during QueryTools initialization, before the Agent timer and result writer",
+    "cause": "Not established; original read-only configuration subsequently opened successfully"
+  },
+  "original_raw_sha256": {
+    "result.json": "2a0f83c3874ac58ea595683893307fc244033d07dc32aab88184cffe4074fd12",
+    "queries.json": "0236465bb13818ef25cf92efc27d81015eb4fb1a5a23f26ae4a1355bc36fe1e2",
+    "events.json": "5baa090fcdef40d3bb632619587977d74d7b5b83066d4a472db098c1d25e7c9c",
+    "requests.jsonl": "c2ae6b60c45a3f27d5c14c97a6e3558109943ec74019eeb62d58b79ffcbfe162",
+    "report.md": "4ce539b3b62a91a7ba3355d599044743b31e7012463730f462f4a0f7f246d391",
+    "report_facts.json": "c571e2ebe2050c8d0920b6acbb2ca0f3345ee7e27f227055dc439c90197ea046"
+  },
+  "scope": "One full run after one pre-model startup failure. Existing two same-Agent revisions included. Code and all settings unchanged. Gold scored only after completion; no automatic fixes or extra paid run.",
+  "no_key_in_run_artifacts": true
+}

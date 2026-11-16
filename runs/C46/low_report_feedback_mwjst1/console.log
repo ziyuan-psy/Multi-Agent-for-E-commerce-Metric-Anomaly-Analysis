@@ -1,0 +1,9 @@
+[tool] get_schema
+[tool] run_sql
+[tool] run_sql
+[tool] get_sessions
+[check] Revision requested from the same investigator.
+[tool] get_sessions
+[check] Revision requested from the same investigator.
+[tool] get_sessions
+{"status": "completed", "model_calls": 9, "input_tokens": 104152, "output_tokens": 7086, "total_tokens": 111238, "usage_available": true, "tool_calls": 6, "max_tool_calls": 15, "seconds": 60.22, "output": "D:\\OneDrive\\文档\\A UTAustin\\26 fall\\agentic\\DA_group project 2\\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\\runs\\C46\\low_report_feedback_mwjst1"}

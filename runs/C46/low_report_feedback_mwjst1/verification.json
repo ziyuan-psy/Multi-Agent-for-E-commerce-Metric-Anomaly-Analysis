@@ -1,0 +1,128 @@
+{
+  "case_id": "C46",
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "gold_fields": "9/9",
+  "gold_acceptance_passed": true,
+  "report_consistency_passed": true,
+  "stats": {
+    "model_calls": 9,
+    "input_tokens": 104152,
+    "output_tokens": 7086,
+    "total_tokens": 111238,
+    "usage_available": true,
+    "tool_calls": 6,
+    "max_tool_calls": 15,
+    "seconds": 60.22
+  },
+  "settings": {
+    "reasoning_effort": "low",
+    "max_completion_tokens": 16384,
+    "timeout": 120,
+    "num_retries": 0,
+    "parallel_tool_calls": false
+  },
+  "limits": {
+    "tool_calls": 15,
+    "model_calls": 18,
+    "observed_tokens": 120000,
+    "total_seconds": 600
+  },
+  "offline_tests_passed": 40,
+  "sql_errors": 0,
+  "http_errors": 0,
+  "timeouts": 0,
+  "request_starts": 9,
+  "request_ends": 9,
+  "request_usage_matches_result": true,
+  "all_request_ids_retained": true,
+  "request_seconds": [
+    11.684,
+    9.61,
+    5.875,
+    3.786,
+    7.86,
+    1.55,
+    7.106,
+    2.846,
+    7.612
+  ],
+  "feedback_revisions": 2,
+  "revision_note": "Two existing same-Agent revisions corrected anomaly/mix_shift/driver and forbidden prose; categorical values came from the raw model, not code or gold. Repeated session actions came from the unchanged required-action feedback path.",
+  "calendar": {
+    "scope_validated": true,
+    "country": "United States",
+    "matched_events": []
+  },
+  "channel_contribution": {
+    "member": "Search",
+    "share": 0.5346158614579432,
+    "delta": -220.99750000000859,
+    "basis": "eight-week mean",
+    "evidence_id": "Q3"
+  },
+  "independent_channel_arithmetic": {
+    "all_five_channels_reconcile": true,
+    "current": 41206.31000000005,
+    "comparison": 42195.440000000046,
+    "baseline": 41619.68625000005,
+    "leader": "Search",
+    "share": 0.5346158614579526
+  },
+  "facebook_change_vs_own_baseline": -0.01617792016783115,
+  "anomaly_change_vs_baseline": -0.009932228886035843,
+  "model_categories_unchanged_by_code": true,
+  "production_source_hashes_verified": true,
+  "prior_run_files_unchanged": true,
+  "preceding_failed_files_unchanged": true,
+  "credential_scan_passed": true,
+  "prior_run": {
+    "folder": "runs/C46/low_no_anomaly_hypothesis_mwjqlzxi",
+    "stats": {
+      "model_calls": 7,
+      "input_tokens": 60810,
+      "output_tokens": 4596,
+      "total_tokens": 65406,
+      "usage_available": true,
+      "tool_calls": 5,
+      "max_tool_calls": 15,
+      "seconds": 42.21
+    },
+    "runtime_status": "completed",
+    "structured_gold": "9/9",
+    "known_narrative_errors": [
+      "Unsupported calendar effects in United States scope",
+      "No-channel-dominates wording despite Search accounting for 53.46% of baseline delta"
+    ]
+  },
+  "preceding_attempts": [
+    {
+      "folder": "runs/C46/low_report_consistency_mwjs0oxi",
+      "runtime_status": "no_result",
+      "observed_request_starts": 1,
+      "tokens": null,
+      "cause": "Unknown; only request_start remains, no Python process or result. Do not classify as HTTP 500 or timeout."
+    },
+    {
+      "folder": "runs/C46/low_report_consistency_retry_mwjsr1",
+      "runtime_status": "failed_checks",
+      "gold_fields": "9/9",
+      "report_consistency_passed": false,
+      "reported_tokens": 50238,
+      "seconds": 41.68
+    }
+  ],
+  "known_reported_tokens_this_task": 161476,
+  "total_usage_known": false,
+  "scope": "Targeted report consistency: calendar country/time, code-generated baseline contribution, controlled prose and checked rendering. No extra model or unrestricted semantic judge; one successful execution is not a stability estimate.",
+  "original_artifact_sha256": {
+    "result.json": "bd9aa89317423a654099144da97de16d1c6c211536f8d07d19a942e45d1ffb43",
+    "queries.json": "850983fd94877ae13f7efddd074f438945b16ee1145898b656ab938be4b8d58f",
+    "events.json": "768e6deee44129e0ce83906a820c6144afeef294fcf08db04a6fc80bf8765f81",
+    "report.md": "dff6813646e2f1516ab3fbda226bf5fe71f1f97d7ce2d08291a3cdc8143b2dfd",
+    "report_facts.json": "c571e2ebe2050c8d0920b6acbb2ca0f3345ee7e27f227055dc439c90197ea046",
+    "requests.jsonl": "c0c730791d99a97fe7f9cdcea2e669dc8f533fa6c5a89db2ece728759eb1cb7f",
+    "gold_check.json": "cb59a945130f02091754918f684375cbd50b912e54b2619f080130da9eb9ad78",
+    "report_check.json": "1cffc6cbd9be9dd07ef28e2628504611f5a212303f6b33a1e87ab26658fde2cc"
+  }
+}

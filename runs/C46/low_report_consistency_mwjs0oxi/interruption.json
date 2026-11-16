@@ -1,0 +1,14 @@
+{
+  "status": "interrupted_without_result",
+  "observed_at_utc": "2026-11-16T21:53:41.043438+00:00",
+  "observations": [
+    "Only request_start for request 1 was persisted; no request_end or result.json.",
+    "No python/pythonw process remained when checked.",
+    "Original execution output was unavailable after tool/context interruption."
+  ],
+  "cause": "Unknown; no evidence establishing HTTP 500, request timeout, or token usage.",
+  "observed_request_starts": 1,
+  "usage_available": false,
+  "original_artifacts_preserved": true,
+  "counts_as_acceptance": false
+}

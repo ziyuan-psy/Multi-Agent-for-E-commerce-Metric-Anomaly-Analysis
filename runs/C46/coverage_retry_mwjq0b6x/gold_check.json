@@ -1,0 +1,106 @@
+{
+  "folder": "runs\\C46\\coverage_retry_mwjq0b6x",
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "mix_shift in this task concerns ratio denominator weights; investigate the mechanism of the additive metric instead."
+  ],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [
+    "mix_shift in this task concerns ratio denominator weights; investigate the mechanism of the additive metric instead."
+  ],
+  "gold_fields_passed": 6,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": false,
+      "gold": false,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 41619.68625000006,
+      "gold": 41619.68625,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 42195.440000000046,
+      "gold": 42195.44,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 41206.31000000005,
+      "gold": 41206.31,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "mix_shift",
+      "gold": "no_anomaly",
+      "passed": false
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "traffic_source",
+      "gold": null,
+      "passed": false
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "Search",
+      "gold": null,
+      "passed": false
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "rejected",
+      "gold": "rejected",
+      "passed": true
+    }
+  ],
+  "stats": {
+    "model_calls": 9,
+    "input_tokens": 98347,
+    "output_tokens": 5034,
+    "total_tokens": 103381,
+    "usage_available": true,
+    "tool_calls": 6,
+    "max_tool_calls": 15,
+    "seconds": 46.18
+  },
+  "prediction": {
+    "conclusion": "The US revenue decline is not due to Facebook alone. Channel attribution shows the largest drag came from the Search channel, with Facebook contributing a smaller, additional pull. The overall week-over-week drop appears driven by a shift in channel mix rather than a single channel fault, though calendar effects and variability in smaller channels may influence the precise shares.",
+    "metric": "revenue",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "Channel attribution relies on weekly deltas and the eight-week baseline. While Search is the primary negative driver, multiple channels contribute to the total change, and calendar effects or sampling variance in smaller channels can affect attribution shares.",
+    "anomaly_exists": false,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Search"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Facebook channel",
+      "evidence": "Channel-level deltas show Facebook declined, but the dominant negative delta comes from Search, which explains the majority of the overall revenue change. Therefore attributing the decline primarily to Facebook is not supported by the attribution results.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 41206.31000000005,
+    "comparison_period_value": 42195.440000000046,
+    "baseline_8p_mean": 41619.68625000006
+  },
+  "sql_successes": 5,
+  "sql_errors": 0,
+  "case_id": "C46",
+  "snapshot_id": "snapshot_46",
+  "split": "train",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

@@ -1,0 +1,16 @@
+[
+  {
+    "scope": "Overall question population",
+    "metric": "revenue",
+    "unit": "money",
+    "current": 41206.31000000001,
+    "comparison": 42195.43999999998,
+    "baseline": 41619.68625000002,
+    "evidence_id": "Q2",
+    "source_evidence": {
+      "current_period_value": "Q2",
+      "comparison_period_value": "Q2",
+      "baseline_8p_mean": "Q2"
+    }
+  }
+]

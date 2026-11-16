@@ -1,0 +1,103 @@
+{
+  "folder": "runs\\C46\\low_report_consistency_retry_mwjsr1",
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose."
+  ],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose."
+  ],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": false,
+      "gold": false,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 41619.68625000002,
+      "gold": 41619.68625,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 42195.43999999998,
+      "gold": 42195.44,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 41206.31000000001,
+      "gold": 41206.31,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "no_anomaly",
+      "gold": "no_anomaly",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": null,
+      "gold": null,
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": null,
+      "gold": null,
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "rejected",
+      "gold": "rejected",
+      "passed": true
+    }
+  ],
+  "stats": {
+    "model_calls": 6,
+    "input_tokens": 46485,
+    "output_tokens": 3753,
+    "total_tokens": 50238,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 41.68
+  },
+  "prediction": {
+    "conclusion": "US revenue declined modestly relative to last week, consistent with ordinary weekly fluctuation rather than a systemic problem, and the Facebook channel is not the sole or primary driver of the change.",
+    "metric": "revenue",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "Eight-week baseline remains a stable reference; current week is near that mean with only a small deviation. The Facebook channel moved downward slightly but does not dominate the week’s total revenue movement; multiple channels show mixed changes that together shape the week.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "Facebook channel has a problem causing US revenue to decline",
+      "evidence": "Facebook revenue shows a small week-over-week decrease, but the change is not large and Facebook does not constitute the largest portion of total US revenue. Other channels exhibit varying shifts, and no single channel explains the entire decline, indicating ordinary weekly fluctuation rather than a Facebook-specific issue.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 41206.31000000001,
+    "comparison_period_value": 42195.43999999998,
+    "baseline_8p_mean": 41619.68625000002
+  },
+  "sql_successes": 2,
+  "sql_errors": 0,
+  "case_id": "C46",
+  "snapshot_id": "snapshot_46",
+  "split": "train",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

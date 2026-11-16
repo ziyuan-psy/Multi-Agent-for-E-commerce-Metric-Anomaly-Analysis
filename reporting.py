@@ -1,6 +1,10 @@
 """Bind report numbers and units to query evidence; the model supplies prose."""
 import math
 import re
+from datetime import date
+
+import sqlglot
+from sqlglot import exp
 
 
 HEADLINE = {"current_period_value": "current_value",
@@ -60,11 +64,117 @@ def bind_headline_values(prediction, trace):
 
 
 def explanation_errors(prediction):
-    texts = [prediction.get("conclusion", ""), prediction.get("uncertainty", ""),
-             prediction.get("hypothesis_check", {}).get("evidence", "")]
+    fields = {"conclusion": prediction.get("conclusion", ""), "uncertainty": prediction.get("uncertainty", ""),
+              "hypothesis explanation": prediction.get("hypothesis_check", {}).get("evidence", "")}
+    texts = fields.values()
+    errors = []
     if any(re.search(r"[\d%$€£¥]", text) for text in texts):
-        return ["Use qualitative explanations only, without numerals, currency symbols or percentages; code fills the report facts and units."]
-    return []
+        errors.append("Use qualitative explanations only, without numerals, currency symbols or percentages; code fills the report facts and units.")
+    if any(re.search(r"\b(calendar|holidays?|festivals?|pre[- ]?sale)\b", text, re.I) for text in texts):
+        errors.append("Leave calendar statements to the code-generated country/time check; remove them from model prose.")
+    ranks = r"\b(contribut\w*|dominat\w*|dominan\w*|largest|biggest|smallest|majority|minority)\b|\b(main|primary|leading)\s+(driver|drag)\b"
+    blocked = [name for name, text in fields.items() if re.search(ranks, text, re.I)]
+    if blocked:
+        errors.append("Leave channel contribution and ranking statements to code; remove them from model prose. "
+                      "Rewrite these fields: " + ", ".join(blocked) + ". Delete all cross-channel comparisons, including negations "
+                      "such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY "
+                      "against its OWN baseline; do not compare its size or role with other channels.")
+    return errors
+
+
+def calendar_context(trace, calendar):
+    """Match documented events to the headline SQL's country and fixed periods."""
+    headline, _ = headline_query(trace)
+    scopes = []
+    if headline:
+        sources = set(headline.get("headline_sources", {"all": headline["evidence_id"]}).values())
+        for source in sources:
+            query = next((q for q in trace if q.get("evidence_id") == source), {})
+            try:
+                tree = sqlglot.parse_one(query.get("query", ""), read="duckdb")
+                wheres = list(tree.find_all(exp.Where))
+                countries = {right.this for where in wheres for eq in where.find_all(exp.EQ)
+                             for left, right in ((eq.left, eq.right), (eq.right, eq.left))
+                             if isinstance(left, exp.Column) and left.name.lower() == "country"
+                             and isinstance(right, exp.Literal) and right.is_string}
+                filtered = any(col.name.lower() == "country" for where in wheres for col in where.find_all(exp.Column))
+                if len(countries) > 1 or (filtered and not countries):
+                    return {"scope_validated": False, "country": None, "matched_events": []}
+                scopes.append(next(iter(countries), None))
+            except (sqlglot.errors.ParseError, AttributeError):
+                return {"scope_validated": False, "country": None, "matched_events": []}
+    resolved = bool(scopes) and all(scope == scopes[0] for scope in scopes)
+    country = scopes[0] if resolved else None
+    matched = []
+    if resolved:
+        for event in calendar.get("events", []):
+            if event.get("scope", {}).get("country") not in (None, country):
+                continue
+            start, end = (date.fromisoformat(str(event[key])) for key in ("start", "end"))
+            periods = [name for name, period in calendar["periods"].items()
+                       if start <= date.fromisoformat(str(period["end"]))
+                       and date.fromisoformat(str(period["start"])) <= end]
+            if periods:
+                matched.append({"name": event["name"], "country": event.get("scope", {}).get("country"),
+                                "start": str(start), "end": str(end), "overlapping_periods": periods})
+    return {"scope_validated": resolved, "country": country, "matched_events": matched}
+
+
+def check_report(question, status, prediction, trace, calendar, dictionary, report_text=None, runtime_errors=()):
+    """Targeted report acceptance, independent of gold and model calls."""
+    if not isinstance(prediction, dict):
+        return {"passed": False, "errors": ["No valid prediction for report acceptance."], "statements": [],
+                "calendar": None, "contribution": None, "scope": "Targeted report consistency checks."}
+    errors = explanation_errors(prediction)
+    context = calendar_context(trace, calendar)
+    statements = []
+    if not context["scope_validated"]:
+        errors.append("Calendar scope requires consistent country filters in the overall SQL results.")
+    scope = context["country"] or "all countries"
+    if context["matched_events"]:
+        for event in context["matched_events"]:
+            statements.append(f"Documented event matching {scope}: {event['name']} "
+                              f"({event['start']} to {event['end']}; {', '.join(event['overlapping_periods'])}). "
+                              "A scope/time match alone does not establish causation.")
+    else:
+        statements.append(f"No documented calendar event matches the overall {scope} scope and analysis periods; no calendar attribution is made.")
+    if prediction.get("root_cause_type") == "no_anomaly_calendar_effect" and not context["matched_events"]:
+        errors.append("The calendar root-cause label has no event matching this country and time range.")
+    facts = report_facts(prediction, trace, calendar, dictionary)
+    channels = [fact for fact in facts if fact["metric"] == "revenue" and fact["scope"].startswith("Channel ")]
+    contribution = None
+    if not channels and prediction.get("metric") == "revenue":
+        errors.append("Missing full channel contribution evidence. Call run_sql now with the FULL "
+                      "get_schema.revenue_attribution_query_template; copy it verbatim and replace ONLY {country} "
+                      "for the original question. Keep all channels and current_revenue, comparison_revenue, "
+                      "baseline_revenue plus the overall headline columns. Code needs these columns to generate "
+                      "the contribution paragraph; unbounded baseline sums or differently named partial rows are insufficient.")
+    if channels and prediction.get("metric") == "revenue":
+        overall = facts[0]
+        totals = ("current", "baseline", "comparison") if all(row["comparison"] is not None for row in channels) else ("current", "baseline")
+        if any(not math.isclose(sum(row[key] for row in channels), overall[key], rel_tol=1e-6, abs_tol=1e-6)
+               for key in totals):
+            errors.append("Channel contribution evidence does not reconcile with the overall current/comparison/baseline totals.")
+        delta = overall["current"] - overall["baseline"]
+        if abs(delta) > 1e-9:
+            leader = (max if delta > 0 else min)(channels, key=lambda row: row["current"] - row["baseline"])
+            share = (leader["current"] - leader["baseline"]) / delta
+            contribution = {"member": leader["scope"].removeprefix("Channel "), "share": share,
+                            "delta": leader["current"] - leader["baseline"], "basis": "eight-week mean",
+                            "evidence_id": leader["evidence_id"]}
+            statements.append(f"{contribution['member']} has the largest same-direction revenue contribution "
+                              f"versus the eight-week mean: {share:.2%} of the overall change ({leader['evidence_id']}).")
+        else:
+            statements.append("Overall revenue equals its eight-week mean; net-change contribution shares are undefined.")
+        if prediction.get("anomaly_exists") is False:
+            statements.append("These channel changes describe ordinary variation; no anomaly driver is assigned.")
+    if report_text is not None:
+        expected = render_report(question, status, prediction, facts, runtime_errors, statements)
+        if report_text != expected:
+            errors.append("Published report differs from the checked prose, calendar statements, contribution statements or numeric facts.")
+    return {"passed": not errors, "errors": errors, "calendar": context, "contribution": contribution,
+            "statements": statements,
+            "scope": "Country/time-matched calendar statements, code-generated channel contributions, controlled prose and report rendering; not unrestricted semantic judging."}
 
 
 def report_facts(prediction, trace, calendar, dictionary):
@@ -113,7 +223,7 @@ def report_facts(prediction, trace, calendar, dictionary):
     return facts
 
 
-def render_report(question, status, prediction, facts, errors):
+def render_report(question, status, prediction, facts, errors, statements=()):
     def number(value, unit):
         if value is None:
             return "N/A"
@@ -124,7 +234,10 @@ def render_report(question, status, prediction, facts, errors):
     lines = ["# Single-agent investigation", "", f"Status: {status}", "", question, "",
              "## Explanation", "", prose.get("conclusion", "Explanation requires revision."), "",
              prose.get("hypothesis_check", {}).get("evidence", ""), "",
-             prose.get("uncertainty", ""), "", "## Verified numeric facts", "",
+             prose.get("uncertainty", ""), ""]
+    if statements:
+        lines += ["## Checked context and contribution", "", "\n\n".join(statements), ""]
+    lines += ["## Verified numeric facts", "",
              "Revenue uses the dictionary's money unit; a currency is not specified in that dictionary.", "",
              "| Scope | Measure | Unit | Current | Comparison | Eight-week mean | Evidence |",
              "| --- | --- | --- | ---: | ---: | ---: | --- |"]

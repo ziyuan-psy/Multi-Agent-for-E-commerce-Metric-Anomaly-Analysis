@@ -1,0 +1,9 @@
+{
+  "original_read_only_config_opened": true,
+  "tables": 7,
+  "model_calls": 0,
+  "analysis_tool_calls": 0,
+  "free_physical_memory_kib_at_recheck": 5243476,
+  "free_virtual_memory_kib_at_recheck": 5292528,
+  "startup_allocation_failure_cause": "Not established. Later checks succeeded without changing source or configuration."
+}

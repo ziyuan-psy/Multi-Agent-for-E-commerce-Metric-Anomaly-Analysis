@@ -19,7 +19,7 @@ from dotenv import dotenv_values
 import yaml
 
 from agent_tools import BudgetExceeded, MAX_TOOL_CALLS, QueryTools
-from reporting import bind_headline_values, explanation_errors, render_report, report_facts
+from reporting import bind_headline_values, check_report, explanation_errors, render_report, report_facts
 
 ROOT = Path(__file__).resolve().parent
 MODEL = "@30875-fall26-openai/gpt-5-nano"
@@ -27,9 +27,15 @@ INSTRUCTION = """You are the sole e-commerce metric anomaly investigator.
 Use get_schema first, including its glossary and SQL grain templates. Then use a
 ReAct loop: query once, inspect the actual result/error, decide the next step.
 Use aggregate SQL, fix errors, and stay within 15 total tool calls. Never invent data.
-This task is not complete after the headline: investigate a relevant dimension,
-identify its main contributor, verify the mechanism, and answer the user's exact
-hypothesis. If evidence is still pending and calls remain, continue investigating.
+First check the headline against the anomaly threshold. When anomaly_exists=true,
+investigate a relevant dimension, identify its main contributor and verify the
+mechanism. When anomaly_exists=false, return root_cause_type="no_anomaly" and
+main_driver=null; ordinary fluctuations do not require an anomaly cause or driver.
+Use no_anomaly_calendar_effect only if the documented calendar explains the
+comparison; main_driver remains null. In either branch, still query and test any
+explicit user hypothesis. No overall anomaly does not by itself settle that
+hypothesis, and it does not make an explicit hypothesis not_applicable. If needed
+evidence is still pending and calls remain, continue investigating.
 The original question fixes the target metric and overall population throughout
 all revisions. Channel/session queries supply mechanism evidence only; they do
 not change the target metric or narrow the headline population to the driver.
@@ -67,6 +73,10 @@ The cause mix_shift means a RATIO changed because denominator weights changed wh
 member rates stayed stable; a growing revenue channel alone is not mix_shift.
 Only test a candidate cause explicitly proposed in the ORIGINAL QUESTION. A
 general question asking why a metric changed does not propose a hypothesis.
+A question asking whether a named channel or entity has a problem IS an explicit
+user hypothesis. Keep and test that concern even when the overall metric is not
+anomalous. Test the named member's own change against its baseline; being a
+smaller contributor than another member does not settle whether it has a problem.
 If no explicit user hypothesis is present, return hypothesis_check with
 hypothesis="", verdict="not_applicable", evidence="". Never invent a user hypothesis
 from your discovered root cause. Otherwise quote the user's exact hypothesis in
@@ -80,6 +90,10 @@ Write qualitative prose only in conclusion, hypothesis_check.evidence and
 uncertainty: no numerals, amounts, currency symbols or percentages. Code binds the
 three overall headline values from query results and fills the report facts with
 units; do not put those numeric fields in your JSON or repeat numbers in prose.
+Code also generates all calendar and channel-contribution statements. Do not
+mention calendar/holiday effects, contribution shares, dominance, largest/smallest
+contributors or contribution rankings in prose. Describe the observed mechanism
+and test the user's hypothesis qualitatively; code supplies those checked facts.
 root_cause_type must be one of: category_return_spike, channel_traffic_spike,
 channel_traffic_drop, funnel_conversion_drop, aov_drop_basket_size, price_drop,
 fulfillment_delay_dc, country_cancel_spike, mix_shift, no_anomaly,
@@ -103,6 +117,11 @@ def check_prediction(prediction, trace):
     driver = prediction["main_driver"]
     if prediction["anomaly_exists"] is True and driver is None:
         errors.append("An anomaly report needs a main driver supported by a dimension breakdown; continue investigating.")
+    if prediction["anomaly_exists"] is False and (driver is not None or prediction["root_cause_type"] not in
+            ("no_anomaly", "no_anomaly_calendar_effect")):
+        errors.append("The metric is not anomalous: return root_cause_type='no_anomaly' and main_driver=null; "
+                      "use no_anomaly_calendar_effect only for a comparison explained by the documented calendar. "
+                      "Still assess the user's explicit hypothesis; do not assign an anomaly cause or driver.")
     if driver is not None and (not isinstance(driver, dict)
             or driver.get("dimension") not in dictionary["dimension_labels"]):
         errors.append("main_driver.dimension must use a dictionary dimension identifier.")
@@ -110,7 +129,8 @@ def check_prediction(prediction, trace):
     hypothesis = prediction["hypothesis_check"]
     if isinstance(hypothesis, dict) and hypothesis.get("hypothesis") and hypothesis.get("verdict") == "not_applicable":
         errors.append("A stated user hypothesis must be tested and supported or rejected, not left not_applicable.")
-    if prediction["root_cause_type"] == "mix_shift" and dictionary["metrics"].get(prediction["metric"], {}).get("type") != "ratio":
+    if (prediction["anomaly_exists"] is True and prediction["root_cause_type"] == "mix_shift"
+            and dictionary["metrics"].get(prediction["metric"], {}).get("type") != "ratio"):
         errors.append("mix_shift in this task concerns ratio denominator weights; investigate the mechanism of the additive metric instead.")
     aliases = {
         "current_period_value": {"current_period_value", "current_value", "current_week_revenue", "current_revenue"},
@@ -162,7 +182,7 @@ def check_prediction(prediction, trace):
                 leader = choose(channels, key=lambda row: row["current_revenue"] - row["baseline_revenue"])
                 if driver.get("value") != leader["traffic_source"]:
                     errors.append(f"Main-driver contribution evidence selects {leader['traffic_source']!r} by revenue_delta, not current revenue size.")
-    if prediction["root_cause_type"] in ("channel_traffic_spike", "channel_traffic_drop"):
+    if prediction["anomaly_exists"] is True and prediction["root_cause_type"] in ("channel_traffic_spike", "channel_traffic_drop"):
         source = (dictionary["glossary"]["channels"]["mapping"].get(driver.get("value"))
                   if isinstance(driver, dict) and driver.get("dimension") == "traffic_source"
                   else driver.get("value") if isinstance(driver, dict) and driver.get("dimension") == "session_source" else None)
@@ -187,19 +207,21 @@ def output_format(metric_names):
     fields = {name: {"type": "string"} for name in ("conclusion", "metric", "root_cause_type", "uncertainty")}
     fields["metric"]["enum"] = list(metric_names)
     fields["metric"]["description"] = "The metric asked in the original question; supporting session/conversion queries do not change it."
+    fields["root_cause_type"]["description"] = "When anomaly_exists=false, use no_anomaly; use no_anomaly_calendar_effect only for a documented calendar explanation. Do not force an anomaly cause."
     fields["anomaly_exists"] = {"type": "boolean"}
     for name in ("conclusion", "uncertainty"):
-        fields[name]["description"] = "Qualitative explanation only, without numerals, amounts or percentages; code supplies report facts."
+        fields[name]["description"] = "Qualitative mechanism explanation only; no numerals, calendar claims, channel-contribution or dominance/ranking statements. Code supplies those checked facts."
     fields["main_driver"] = {"type": ["object", "null"], "properties": {
         "dimension": {"type": "string"}, "value": {"type": "string"}},
         "required": ["dimension", "value"], "additionalProperties": False}
+    fields["main_driver"]["description"] = "Must be null when anomaly_exists=false, even if ordinary channel changes or an explicit user hypothesis are examined."
     fields["hypothesis_check"] = {"type": "object", "properties": {
         "hypothesis": {"type": "string"}, "evidence": {"type": "string"},
         "verdict": {"type": "string", "enum": ["supported", "rejected", "not_applicable"]}},
         "required": ["hypothesis", "evidence", "verdict"], "additionalProperties": False}
-    fields["hypothesis_check"]["properties"]["evidence"]["description"] = "Qualitative evidence explanation only; no numeric claims."
-    fields["hypothesis_check"]["properties"]["hypothesis"]["description"] = "Quote only a candidate cause explicitly proposed in the original question; empty string if none. Never substitute your discovered cause."
-    fields["hypothesis_check"]["properties"]["verdict"]["description"] = "Use not_applicable with empty hypothesis and evidence when the original question supplies no explicit hypothesis. Otherwise test that hypothesis as supported or rejected."
+    fields["hypothesis_check"]["properties"]["evidence"]["description"] = "Explain the named member's own observations qualitatively; no numeric, calendar, contribution or dominance/ranking claims. Code supplies those checked facts."
+    fields["hypothesis_check"]["properties"]["hypothesis"]["description"] = "Keep the original user's explicit concern, including a question about a named channel having a problem. Do not clear it when anomaly_exists=false. Empty only if the original question has no hypothesis; never substitute your discovered cause."
+    fields["hypothesis_check"]["properties"]["verdict"]["description"] = "An explicit user hypothesis must be supported or rejected, even when anomaly_exists=false. Use not_applicable with empty hypothesis/evidence ONLY when the original question supplies no explicit hypothesis."
     return {"type": "json_schema", "json_schema": {"name": "investigation", "strict": True,
         "schema": {"type": "object", "properties": fields,
                    "required": list(fields), "additionalProperties": False}}}
@@ -245,11 +267,19 @@ async def investigate(case_id, database, output):
             "Code fills current_period_value, comparison_period_value and baseline_8p_mean for that overall target, "
             "not the main_driver slice. Session/conversion queries are supporting evidence only. "
             "Call get_sessions(country) for session evidence; write qualitative explanations without numeric claims. "
-            "Code fills all key report numbers and units from the query evidence.")
+            "Code fills all key report numbers and units from the query evidence. "
+            "Code also writes calendar and channel contribution/ranking paragraphs. In conclusion, uncertainty "
+            "and hypothesis_check.evidence, omit ALL cross-channel comparisons, including 'no channel dominates' "
+            "or 'not the primary driver'. Explain the named member against its OWN baseline only. "
+            "Keep any explicit hypothesis or named-channel concern from the ORIGINAL QUESTION in hypothesis_check "
+            "through every revision, including when anomaly_exists=false. Test it as supported or rejected; "
+            "no_anomaly is not a reason to clear it or mark it not_applicable.")
     if not database.is_file():
         raise FileNotFoundError(f"Snapshot database not found: {database}")
     context = "\n\n".join((ROOT / "config" / name).read_text(encoding="utf-8")
                              for name in ("metric_dictionary.yaml", "business_calendar.yaml"))
+    calendar = yaml.safe_load((ROOT / "config/business_calendar.yaml").read_text(encoding="utf-8"))
+    dictionary = yaml.safe_load((ROOT / "config/metric_dictionary.yaml").read_text(encoding="utf-8"))
     tools = QueryTools(database)
     stats = {"model_calls": 0, "input_tokens": 0, "output_tokens": 0, "total_tokens": 0,
              "usage_available": True}
@@ -316,6 +346,8 @@ async def investigate(case_id, database, output):
                     model_prediction = json.loads(final_text.strip().removeprefix("```json").removesuffix("```").strip())
                     prediction = bind_headline_values(model_prediction, tools.trace)
                     errors = check_prediction(prediction, tools.trace)
+                    report_check = check_report(original_question, "draft", prediction, tools.trace, calendar, dictionary)
+                    errors += [error for error in report_check["errors"] if error not in errors]
                 except (ValueError, TypeError) as error:
                     errors = [f"Invalid final JSON: {error}"]
                 if not errors:
@@ -342,14 +374,17 @@ async def investigate(case_id, database, output):
                   "model": model_name, "status": status, "checks": errors, "stats": stats,
                   "prediction": prediction, "model_prediction": model_prediction, "final_text": final_text,
                   "packages": {p: version(p) for p in ("google-adk", "litellm", "duckdb", "sqlglot")}}
-        for name, value in [("result.json", result), ("queries.json", tools.trace), ("events.json", events_log)]:
-            (output / name).write_text(json.dumps(value, ensure_ascii=False, indent=2, default=str).replace(api_key, "[REDACTED]") + "\n", encoding="utf-8")
-        facts = report_facts(prediction, tools.trace,
-            yaml.safe_load((ROOT / "config/business_calendar.yaml").read_text(encoding="utf-8")),
-            yaml.safe_load((ROOT / "config/metric_dictionary.yaml").read_text(encoding="utf-8"))) if prediction else []
+        facts = report_facts(prediction, tools.trace, calendar, dictionary) if prediction else []
         (output / "report_facts.json").write_text(json.dumps(facts, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        report = render_report(case["question"], status, prediction or {}, facts, errors)
+        report_check = check_report(original_question, status, prediction, tools.trace, calendar, dictionary)
+        report = render_report(case["question"], status, prediction or {}, facts, errors, report_check["statements"])
         (output / "report.md").write_text(report.replace(api_key, "[REDACTED]"), encoding="utf-8")
+        report_check = check_report(original_question, status, prediction, tools.trace, calendar, dictionary,
+                                    report_text=report, runtime_errors=errors)
+        result["report_consistency_passed"] = report_check["passed"]
+        for name, value in [("result.json", result), ("queries.json", tools.trace), ("events.json", events_log),
+                            ("report_check.json", report_check)]:
+            (output / name).write_text(json.dumps(value, ensure_ascii=False, indent=2, default=str).replace(api_key, "[REDACTED]") + "\n", encoding="utf-8")
     print(json.dumps({"status": status, **stats, "output": str(output)}, ensure_ascii=False))
     if errors:
         print("\n".join(errors))

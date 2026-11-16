@@ -1,0 +1,109 @@
+{
+  "case_id": "C46",
+  "original_status": "completed",
+  "original_checks": [],
+  "acceptance_passed": true,
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "stats": {
+    "model_calls": 7,
+    "input_tokens": 60810,
+    "output_tokens": 4596,
+    "total_tokens": 65406,
+    "usage_available": true,
+    "tool_calls": 5,
+    "max_tool_calls": 15,
+    "seconds": 42.21
+  },
+  "raw_model_categorical_fields": {
+    "anomaly_exists": false,
+    "root_cause_type": "no_anomaly",
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "Why did US revenue decline compared with last week? Is something wrong with the Facebook channel?",
+      "evidence": "The eight-week baseline for United States revenue remains close to the current week's level, indicating no anomaly. Facebook revenue did drop modestly versus the prior week, but other channels also show declines and no single channel dominates the delta. The overall picture is consistent with ordinary fluctuations and calendar-related effects rather than a Facebook-specific failure.",
+      "verdict": "rejected"
+    }
+  },
+  "facebook_query_evidence": {
+    "revenue_current": 4492.609999999999,
+    "revenue_comparison": 4627.739999999997,
+    "revenue_baseline": 4566.486249999997,
+    "revenue_change_vs_baseline": -0.01617792016783115,
+    "sessions_current": 241,
+    "sessions_comparison": 248,
+    "sessions_baseline": 244.0,
+    "conversion_current": 0.24896265560165975,
+    "conversion_comparison": 0.25
+  },
+  "same_agent_revisions": 1,
+  "revision_reason": "Missing comparison headline: existing feedback required the complete revenue template; Q5 supplied it.",
+  "this_task_attempts": [
+    {
+      "folder": "runs/C46/low_no_anomaly_mwjq9pct",
+      "original_status": "completed",
+      "gold_fields_passed": 8,
+      "stats": {
+        "model_calls": 7,
+        "input_tokens": 67249,
+        "output_tokens": 4677,
+        "total_tokens": 71926,
+        "usage_available": true,
+        "tool_calls": 5,
+        "max_tool_calls": 15,
+        "seconds": 40.36
+      }
+    },
+    {
+      "folder": "runs/C46/low_no_anomaly_hypothesis_mwjqlzxi",
+      "original_status": "completed",
+      "gold_fields_passed": 9,
+      "stats": {
+        "model_calls": 7,
+        "input_tokens": 60810,
+        "output_tokens": 4596,
+        "total_tokens": 65406,
+        "usage_available": true,
+        "tool_calls": 5,
+        "max_tool_calls": 15,
+        "seconds": 42.21
+      }
+    }
+  ],
+  "this_task_combined_reported_tokens": 137332,
+  "http_errors_or_timeouts_observed": false,
+  "sql_errors": 0,
+  "source_hashes_match_run_provenance": true,
+  "requests_usage_matches_stats": true,
+  "overall_values_reconcile_with_channels_and_report": true,
+  "previous_run_files_unchanged": true,
+  "original_raw_sha256": {
+    "result.json": "f9820721e4e53adaf62606a43b1c56924bf03318913403ccafc58a5655f013dc",
+    "queries.json": "0e0ec2e0b4ec5fccd505f0bb9d076c36e48008d171793126e1518f4f50730e42",
+    "events.json": "699855cb9799e34c2db0de159a90383f5b26e9f679b49f1e65f9b94fe9ec829c",
+    "requests.jsonl": "2214932b3e08855c73e66b6441a909c39a5fdd6898de1972b6898da236cee707",
+    "report.md": "afa574162cf43f017ab746269e232d0f0d0fbe85653cdc9a0758556f407bbc0b",
+    "report_facts.json": "4098410be532f2708f08ac3ce724508ccd8e63e76ef936961c6e3d19849b0cbe"
+  },
+  "offline_tests_passed": 35,
+  "model_request_seconds": [
+    11.717,
+    7.888,
+    2.276,
+    2.513,
+    5.342,
+    4.854,
+    5.96
+  ],
+  "narrative_limitations": [
+    "The model mentions calendar-related effects without supplying supporting evidence for the US scope.",
+    "The model says no single channel dominates the delta, while Search supplies about 53.46% of the baseline delta. This does not change the non-anomalous overall classification, but the wording is inaccurate."
+  ],
+  "scope": "Fresh actual completed + structured gold 9/9 after no-anomaly and explicit-hypothesis corrections. No categorical fields were rewritten; first completed 8/9 attempt retained. Not a full narrative or stability score.",
+  "no_key_in_run_artifacts": true,
+  "first_attempt_request_audit": {
+    "responses": 7,
+    "all_responses_normal": true,
+    "reported_tokens": 71926
+  }
+}

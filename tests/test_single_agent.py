@@ -110,6 +110,32 @@ class QueryBoundaryTests(unittest.TestCase):
         prediction["comparison_period_value"] = 90
         self.assertTrue(check_prediction(prediction, trace))
 
+    def test_no_anomaly_has_no_driver_but_still_requires_a_stated_hypothesis_verdict(self):
+        trace = [{"ok": True, "rows": [{"current_value": 101,
+            "comparison_value": 102, "baseline_8p_mean": 100}]}]
+        prediction = dict(conclusion="Within the normal range.", metric="revenue", anomaly_exists=False,
+            current_period_value=101, comparison_period_value=102, baseline_8p_mean=100,
+            root_cause_type="no_anomaly", main_driver=None,
+            hypothesis_check={"hypothesis": "A channel declined", "verdict": "rejected", "evidence": "The channel stayed steady."},
+            uncertainty="")
+        for root in ("no_anomaly", "no_anomaly_calendar_effect"):
+            prediction["root_cause_type"] = root
+            self.assertEqual(check_prediction(prediction, trace), [])
+        for root, driver in [("mix_shift", {"dimension": "traffic_source", "value": "Example"}),
+                ("mix_shift", None), ("no_anomaly", {"dimension": "traffic_source", "value": "Example"}),
+                ("channel_traffic_drop", None)]:
+            with self.subTest(root=root, driver=driver):
+                prediction.update(root_cause_type=root, main_driver=driver)
+                errors = check_prediction(prediction, trace)
+                self.assertTrue(any("not anomalous" in error for error in errors))
+                # A categorical correction must not force another SQL/session query.
+                self.assertFalse(any("evidence" in error or "investigat" in error for error in errors))
+        prediction.update(root_cause_type="no_anomaly", main_driver=None)
+        prediction["hypothesis_check"]["verdict"] = "not_applicable"
+        self.assertTrue(any("stated user hypothesis" in error for error in check_prediction(prediction, trace)))
+        prediction["hypothesis_check"]["verdict"] = "supported"
+        self.assertEqual(check_prediction(prediction, trace), [])
+
     def test_calendar_ranges_include_last_day_and_exclude_next_midnight(self):
         periods = self.tools.get_schema()["periods"]
         result = self.tools.get_sessions("Brasil")

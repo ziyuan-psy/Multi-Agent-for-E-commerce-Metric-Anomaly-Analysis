@@ -1,10 +1,14 @@
 """Regression tests for scope binding and the sessions-as-money report error."""
 from pathlib import Path
+import copy
+import json
+import tempfile
 import unittest
 
 import yaml
 
-from reporting import bind_headline_values, explanation_errors, render_report, report_facts
+from reporting import bind_headline_values, calendar_context, check_report, explanation_errors, render_report, report_facts
+from scripts.check_report import evaluate_report
 
 
 class ReportingTests(unittest.TestCase):
@@ -14,7 +18,8 @@ class ReportingTests(unittest.TestCase):
         self.dictionary = yaml.safe_load((root / "config/metric_dictionary.yaml").read_text(encoding="utf-8"))
         self.prediction = {"metric": "revenue", "conclusion": "Traffic grew while conversion remained steady.",
                            "uncertainty": "Campaign details are unavailable.", "hypothesis_check": {"evidence": "The channel evidence supports the increase."}}
-        self.trace = [{"tool": "run_sql", "ok": True, "evidence_id": "Q2", "rows": [
+        self.trace = [{"tool": "run_sql", "ok": True, "evidence_id": "Q2",
+            "query": "SELECT * FROM sample WHERE country = 'United States'", "rows": [
             {"traffic_source": "Email", "current_revenue": 200, "comparison_revenue": 100,
              "baseline_revenue": 100, "current_value": 1110, "comparison_value": 1000, "baseline_8p_mean": 1000},
             {"traffic_source": "Search", "current_revenue": 910, "comparison_revenue": 900,
@@ -139,3 +144,78 @@ class ReportingTests(unittest.TestCase):
             {"tool": "run_sql", "ok": True, "evidence_id": "Q3", "rows": [{"baseline_8p_mean": 1000}]}]
         with self.assertRaises(ValueError):
             bind_headline_values(self.prediction, trace)
+
+    def test_calendar_checks_country_and_time_before_accepting_a_calendar_label(self):
+        self.assertEqual(calendar_context(self.trace, self.calendar)["matched_events"], [])
+        self.trace[0]["query"] = self.trace[0]["query"].replace("United States", "China")
+        context = calendar_context(self.trace, self.calendar)
+        self.assertEqual(context["country"], "China")
+        self.assertEqual(context["matched_events"][0]["overlapping_periods"], ["comparison_period", "baseline"])
+        expired = copy.deepcopy(self.calendar)
+        expired["events"][0].update(start="2025-10-26", end="2025-11-01")
+        self.assertEqual(calendar_context(self.trace, expired)["matched_events"], [])
+        self.prediction["root_cause_type"] = "no_anomaly_calendar_effect"
+        checked = check_report("Why did revenue change?", "draft", self.prediction, self.trace, expired, self.dictionary)
+        self.assertFalse(checked["passed"])
+        self.assertTrue(any("no event matching" in error for error in checked["errors"]))
+
+    def test_code_contribution_describes_normal_variation_and_rejects_incomplete_totals(self):
+        self.prediction.update(anomaly_exists=False, root_cause_type="no_anomaly", main_driver=None)
+        for row in self.trace[0]["rows"]:
+            row["current_value"] = 990
+        self.trace[0]["rows"][0]["current_revenue"] = 90
+        self.trace[0]["rows"][1]["current_revenue"] = 900
+        checked = check_report("Why did revenue change?", "completed", self.prediction, self.trace, self.calendar, self.dictionary)
+        self.assertTrue(checked["passed"], checked["errors"])
+        self.assertEqual(checked["contribution"]["member"], "Email")
+        self.assertEqual(checked["contribution"]["share"], 1)
+        self.assertIn("100.00%", " ".join(checked["statements"]))
+        self.assertIn("no anomaly driver is assigned", " ".join(checked["statements"]))
+        self.trace[0]["rows"][0]["comparison_revenue"] = 99
+        self.assertFalse(check_report("Why did revenue change?", "completed", self.prediction,
+                                      self.trace, self.calendar, self.dictionary)["passed"])
+        self.trace[0]["rows"][0]["comparison_revenue"] = 100
+        self.trace[0]["rows"].pop()
+        checked = check_report("Why did revenue change?", "completed", self.prediction, self.trace, self.calendar, self.dictionary)
+        self.assertFalse(checked["passed"])
+        self.assertTrue(any("reconcile" in error for error in checked["errors"]))
+
+    def test_model_calendar_and_channel_dominance_claims_are_not_published_or_accepted(self):
+        self.prediction["conclusion"] = "Calendar-related effects explain the change and no single channel dominates the delta."
+        checked = check_report("Why did revenue change?", "completed", self.prediction, self.trace, self.calendar, self.dictionary)
+        self.assertFalse(checked["passed"])
+        self.assertTrue(any("calendar statements" in error for error in checked["errors"]))
+        self.assertTrue(any("contribution and ranking" in error for error in checked["errors"]))
+        facts = report_facts(self.prediction, self.trace, self.calendar, self.dictionary)
+        report = render_report("Why did revenue change?", "failed_checks", self.prediction, facts, checked["errors"], checked["statements"])
+        self.assertNotIn(self.prediction["conclusion"], report)
+
+    def test_missing_channel_columns_request_the_existing_full_template(self):
+        trace = copy.deepcopy(self.trace)
+        trace[0]["rows"] = [{"current_value": 1110, "comparison_value": 1000, "baseline_8p_mean": 1000}]
+        self.prediction["conclusion"] = "Facebook is not the primary driver."
+        checked = check_report("Why did revenue change?", "draft", self.prediction, trace, self.calendar, self.dictionary)
+        self.assertFalse(checked["passed"])
+        messages = " ".join(checked["errors"])
+        self.assertIn("Rewrite these fields: conclusion", messages)
+        self.assertIn("including negations", messages)
+        self.assertIn("Missing full channel contribution evidence", messages)
+        self.assertIn("Call run_sql now", messages)
+        self.assertIn("get_schema.revenue_attribution_query_template", messages)
+
+    def test_separate_report_acceptance_catches_tampering_without_changing_completed_result(self):
+        bound = bind_headline_values(self.prediction, self.trace)
+        question = "Why did US revenue change?"
+        checked = check_report(question, "completed", bound, self.trace, self.calendar, self.dictionary)
+        facts = report_facts(bound, self.trace, self.calendar, self.dictionary)
+        report = render_report(question, "completed", bound, facts, [], checked["statements"])
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            result = {"question": question, "status": "completed", "prediction": bound, "checks": []}
+            (folder / "result.json").write_text(json.dumps(result), encoding="utf-8")
+            (folder / "queries.json").write_text(json.dumps(self.trace), encoding="utf-8")
+            (folder / "report.md").write_text(report, encoding="utf-8")
+            self.assertTrue(evaluate_report(folder)["passed"])
+            (folder / "report.md").write_text(report.replace("90.91%", "10.00%"), encoding="utf-8")
+            self.assertFalse(evaluate_report(folder)["passed"])
+            self.assertEqual(json.loads((folder / "result.json").read_text(encoding="utf-8")), result)

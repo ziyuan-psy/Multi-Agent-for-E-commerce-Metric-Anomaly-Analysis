@@ -1,0 +1,59 @@
+{
+  "case_id": "C46",
+  "snapshot_id": "snapshot_46",
+  "commit": "8aef6aa6f27062e910433f73978490502948d6ae",
+  "comparison_base": "runs/C11/low_no_hypothesis_mwjopxe3",
+  "changes": [],
+  "source_sha256": {
+    "single_agent.py": "273b6e2709aacac40395a370d49a413d780398ad97a016fc011e574542ea3dfa",
+    "agent_tools.py": "cbfb49379bdaa00eea6feb7ee324e424241fdd57aedbb406edbfc792de579a5a",
+    "reporting.py": "c7f519a932221a20f22ce1234219c0f6b596021cb7d256d09253bb5354d6f963",
+    "request_logging.py": "7bb3d6c2cff85b8497e01d81feea1b85e76c6f23aa1a5a241b7dec351c163665",
+    "config/metric_dictionary.yaml": "e6b8be4112fc87fd6e3cc6356972ad149cbc5af99f9dfc044ae3980ee3205b49",
+    "config/business_calendar.yaml": "273dd14d2e9d2bc4af0283c0d1d7520c16664bf93949f216d3d0d55ee6e0aa80",
+    "tests/test_single_agent.py": "3662be600d12f6fc758fff04346d1f4bfc5edc08337fe58b4d16b1c6dee16144",
+    "tests/test_reporting.py": "0df43436b6a9eff357a18b92b24d8986d4da849ef2d2547495b4c56539f1ab61",
+    "scripts/compare_c06_effort.py": "f1d1fc930dac15f8e6051b2626ab926ffc6b699d3d5d3e7fb4f1831425084891",
+    "scripts/evaluate_case.py": "1c8beb03494205c16eb81f410675b71a6e8064eb6fb5cb7e13e881962a6d755a",
+    "tests/test_evaluate_case.py": "15f88c1c634e2623413052a1e7a8aee16f55e0f3350d89ac33c89da442cdc04d"
+  },
+  "agent_tools_reporting_scorer_logging_settings_unchanged_verified": true,
+  "settings": {
+    "reasoning_effort": "low",
+    "max_completion_tokens": 16384,
+    "timeout": 120,
+    "num_retries": 0,
+    "parallel_tool_calls": false
+  },
+  "limits": {
+    "tool_calls": 15,
+    "model_calls": 18,
+    "observed_tokens": 120000,
+    "total_seconds": 600
+  },
+  "unchanged_code_reference_tests_passed": 34,
+  "offline_tests_rerun": false,
+  "data_preparation": [
+    "scripts/delta.py unpack snapshot_46",
+    "scripts/load_snapshot.py data/snapshots/snapshot_46 --to-duckdb snap46.duckdb"
+  ],
+  "database": "snap46.duckdb",
+  "loaded_table_row_counts": {
+    "distribution_centers": 10,
+    "products": 576,
+    "users": 20611,
+    "orders": 39059,
+    "order_items": 56642,
+    "inventory_items": 65153,
+    "events": 592336
+  },
+  "scope": "One full C46 execution after a documented pre-model startup allocation failure; same source, settings, database and existing budgets. Score gold only after execution.",
+  "startup_attempt": "runs/C46/coverage_mwjpxme3",
+  "startup_attempt_note": "Previous process failed during QueryTools construction, before model calls/tool calls/timer/result writer. No request log was created.",
+  "recovery_preflight": {
+    "original_read_only_config_opened": true,
+    "tables": 7,
+    "model_calls": 0,
+    "analysis_tool_calls": 0
+  }
+}

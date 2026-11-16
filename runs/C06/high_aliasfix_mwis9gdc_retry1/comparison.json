@@ -1,0 +1,225 @@
+{
+  "case_id": "C06",
+  "low": {
+    "folder": "runs\\C06\\eebd1b25",
+    "runtime_status": "failed_checks",
+    "runtime_checks": [
+      "A channel traffic cause needs actual session/conversion evidence from events."
+    ],
+    "prediction_present": true,
+    "rechecked_with_current_validator": [],
+    "gold_fields_passed": 9,
+    "gold_fields_total": 9,
+    "gold_checks": [
+      {
+        "field": "metric",
+        "actual": "revenue",
+        "gold": "revenue",
+        "passed": true
+      },
+      {
+        "field": "anomaly_exists",
+        "actual": true,
+        "gold": true,
+        "passed": true
+      },
+      {
+        "field": "baseline_8p_mean",
+        "actual": 27004.906250000065,
+        "gold": 27004.90625,
+        "passed": true
+      },
+      {
+        "field": "comparison_period_value",
+        "actual": 27319.890000000065,
+        "gold": 27319.89,
+        "passed": true
+      },
+      {
+        "field": "current_period_value",
+        "actual": 32069.52000000012,
+        "gold": 32069.52,
+        "passed": true
+      },
+      {
+        "field": "root_cause_type",
+        "actual": "channel_traffic_spike",
+        "gold": "channel_traffic_spike",
+        "passed": true
+      },
+      {
+        "field": "main_driver.dimension",
+        "actual": "traffic_source",
+        "gold": "traffic_source",
+        "passed": true
+      },
+      {
+        "field": "main_driver.value",
+        "actual": "Facebook",
+        "gold": "Facebook",
+        "passed": true
+      },
+      {
+        "field": "hypothesis_check.verdict",
+        "actual": "rejected",
+        "gold": "rejected",
+        "passed": true
+      }
+    ],
+    "stats": {
+      "model_calls": 11,
+      "input_tokens": 92089,
+      "output_tokens": 9468,
+      "total_tokens": 101557,
+      "usage_available": true,
+      "tool_calls": 8,
+      "max_tool_calls": 15,
+      "seconds": 67.99
+    },
+    "prediction": {
+      "conclusion": "Brazil revenue rose vs last week driven by a Facebook traffic spike with strong conversion, not by a drop in Google/Search. Session/conversion evidence from events confirms Facebook had 612 sessions and 153 purchases in Brazil for the current week, yielding 0.25 conversion, while Search had 547 sessions and 164 purchases with 0.2998 conversion. No channel shows a drop in Google; Facebook is the main driver.",
+      "metric": "revenue",
+      "root_cause_type": "channel_traffic_spike",
+      "uncertainty": "Eight-week baseline; small per-channel samples can swing; evidence now shows Facebook uplift with healthy conversion.",
+      "anomaly_exists": true,
+      "current_period_value": 32069.52000000012,
+      "comparison_period_value": 27319.890000000065,
+      "baseline_8p_mean": 27004.906250000065,
+      "main_driver": {
+        "dimension": "traffic_source",
+        "value": "Facebook"
+      },
+      "hypothesis_check": {
+        "hypothesis": "Brazil revenue increase was caused by a drop in the Google channel (Search).",
+        "evidence": "Current-week Brazil session/conversion evidence shows Facebook had 612 sessions with 153 purchases (0.25 CVR) and Search had 547 sessions with 164 purchases (0.2998 CVR). There is no drop in Search; Facebook uplift dominates.",
+        "verdict": "rejected"
+      }
+    },
+    "sql_successes": 5,
+    "sql_errors": 2
+  },
+  "high": {
+    "folder": "runs\\C06\\high_aliasfix_mwis9gdc_retry1",
+    "runtime_status": "stopped",
+    "runtime_checks": [
+      "TimeoutError: "
+    ],
+    "prediction_present": false,
+    "rechecked_with_current_validator": [
+      "Final response must be a JSON object."
+    ],
+    "gold_fields_passed": 0,
+    "gold_fields_total": 9,
+    "gold_checks": [
+      {
+        "field": "metric",
+        "actual": null,
+        "gold": "revenue",
+        "passed": false
+      },
+      {
+        "field": "anomaly_exists",
+        "actual": null,
+        "gold": true,
+        "passed": false
+      },
+      {
+        "field": "baseline_8p_mean",
+        "actual": null,
+        "gold": 27004.90625,
+        "passed": false
+      },
+      {
+        "field": "comparison_period_value",
+        "actual": null,
+        "gold": 27319.89,
+        "passed": false
+      },
+      {
+        "field": "current_period_value",
+        "actual": null,
+        "gold": 32069.52,
+        "passed": false
+      },
+      {
+        "field": "root_cause_type",
+        "actual": null,
+        "gold": "channel_traffic_spike",
+        "passed": false
+      },
+      {
+        "field": "main_driver.dimension",
+        "actual": null,
+        "gold": "traffic_source",
+        "passed": false
+      },
+      {
+        "field": "main_driver.value",
+        "actual": null,
+        "gold": "Facebook",
+        "passed": false
+      },
+      {
+        "field": "hypothesis_check.verdict",
+        "actual": null,
+        "gold": "rejected",
+        "passed": false
+      }
+    ],
+    "stats": {
+      "model_calls": 3,
+      "input_tokens": 8250,
+      "output_tokens": 32768,
+      "total_tokens": 41018,
+      "usage_available": true,
+      "tool_calls": 0,
+      "max_tool_calls": 15,
+      "seconds": 300.08
+    },
+    "prediction": null,
+    "sql_successes": 0,
+    "sql_errors": 0
+  },
+  "comparison_caveat": "Historical low run predates the purchases/purchase_sessions alias fix and passed offline revalidation; its measured cost includes the old validator's extra revision. These are two individual runs, not a controlled same-version A/B or a stability estimate.",
+  "scope": "Nine structured gold fields and actual query checks; no full narrative score.",
+  "token_note": "Usage totals cover returned model responses. An interrupted in-flight request may have no reported usage.",
+  "gold_assessment_status": "not_evaluable_no_prediction",
+  "interpretation": "Zero matching fields means no prediction was produced, not nine incorrect answers.",
+  "previous_high": {
+    "folder": "runs/C06/high_mwippzr6",
+    "status": "stopped",
+    "stats": {
+      "model_calls": 5,
+      "input_tokens": 22324,
+      "output_tokens": 39716,
+      "total_tokens": 62040,
+      "usage_available": true,
+      "tool_calls": 3,
+      "max_tool_calls": 15,
+      "seconds": 300.09
+    }
+  },
+  "initial_500_attempt": {
+    "folder": "runs/C06/high_aliasfix_mwis9gdc",
+    "status": "stopped",
+    "checks": [
+      "InternalServerError: litellm.InternalServerError: InternalServerError: OpenAIException - Internal Server Error"
+    ],
+    "stats": {
+      "model_calls": 1,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total_tokens": 0,
+      "usage_available": true,
+      "tool_calls": 0,
+      "max_tool_calls": 15,
+      "seconds": 56.99
+    }
+  },
+  "observations": [
+    "Only the two aliases changed in the solver; all settings unchanged.",
+    "Five offline tests passed. Replaying previous high results removed both alias false positives while preserving the genuine mix_shift error.",
+    "The new high retry timed out before any tool execution; alias evidence checks were not reached.",
+    "Two no-parseable-JSON feedback events were recorded. Returned output-token totals equal 32768; no per-response finish_reason or separate reasoning-token counts were recorded, so exact cause cannot be proven."
+  ]
+}

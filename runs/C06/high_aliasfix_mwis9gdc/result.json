@@ -1,0 +1,28 @@
+{
+  "case_id": "C06",
+  "snapshot_id": "snapshot_06",
+  "question": "Why did Brazil's revenue rise compared with last week? Was it caused by a drop in the Google channel?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "stopped",
+  "checks": [
+    "InternalServerError: litellm.InternalServerError: InternalServerError: OpenAIException - Internal Server Error"
+  ],
+  "stats": {
+    "model_calls": 1,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "usage_available": true,
+    "tool_calls": 0,
+    "max_tool_calls": 15,
+    "seconds": 56.99
+  },
+  "prediction": null,
+  "final_text": "",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  }
+}

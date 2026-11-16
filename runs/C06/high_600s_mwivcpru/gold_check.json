@@ -1,0 +1,80 @@
+{
+  "folder": "runs\\C06\\high_600s_mwivcpru",
+  "runtime_status": "stopped",
+  "runtime_checks": [
+    "InternalServerError: litellm.InternalServerError: InternalServerError: OpenAIException - Internal Server Error"
+  ],
+  "prediction_present": false,
+  "rechecked_with_current_validator": null,
+  "gold_fields_passed": null,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": null,
+      "gold": "revenue",
+      "passed": null
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": null,
+      "gold": true,
+      "passed": null
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": null,
+      "gold": 27004.90625,
+      "passed": null
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": null,
+      "gold": 27319.89,
+      "passed": null
+    },
+    {
+      "field": "current_period_value",
+      "actual": null,
+      "gold": 32069.52,
+      "passed": null
+    },
+    {
+      "field": "root_cause_type",
+      "actual": null,
+      "gold": "channel_traffic_spike",
+      "passed": null
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": null,
+      "gold": "traffic_source",
+      "passed": null
+    },
+    {
+      "field": "main_driver.value",
+      "actual": null,
+      "gold": "Facebook",
+      "passed": null
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": null,
+      "gold": "rejected",
+      "passed": null
+    }
+  ],
+  "stats": {
+    "model_calls": 2,
+    "input_tokens": 4104,
+    "output_tokens": 13461,
+    "total_tokens": 17565,
+    "usage_available": true,
+    "tool_calls": 1,
+    "max_tool_calls": 15,
+    "seconds": 155.87
+  },
+  "prediction": null,
+  "sql_successes": 0,
+  "sql_errors": 0
+}

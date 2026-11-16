@@ -1,0 +1,147 @@
+[
+  {
+    "tool": "get_schema",
+    "ok": true
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q2",
+    "query": "SELECT date_trunc('week', oi.created_at) AS week_start,\n       SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN users u ON u.id = o.user_id\nWHERE u.country = 'Brazil'\n  AND oi.created_at >= TIMESTAMP '2026-10-26'  -- current_week start prev week start\n  AND oi.created_at < TIMESTAMP '2026-11-09'\nGROUP BY week_start\nORDER BY week_start;",
+    "ok": true,
+    "rows": [],
+    "truncated": false
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q3",
+    "query": "SELECT date_trunc('week', oi.created_at) AS week_start,\n       SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN users u ON u.id = o.user_id\nWHERE u.country = 'Brasil' OR u.country = 'Brazil'\n  AND oi.created_at >= TIMESTAMP '2026-09-07'\n  AND oi.created_at < TIMESTAMP '2026-11-09'\nGROUP BY week_start\nORDER BY week_start;",
+    "ok": true,
+    "rows": [
+      {
+        "week_start": "2026-07-20T00:00:00",
+        "revenue": 26421.36000000007
+      },
+      {
+        "week_start": "2026-07-27T00:00:00",
+        "revenue": 26711.160000000054
+      },
+      {
+        "week_start": "2026-08-03T00:00:00",
+        "revenue": 26489.76000000006
+      },
+      {
+        "week_start": "2026-08-10T00:00:00",
+        "revenue": 26631.100000000057
+      },
+      {
+        "week_start": "2026-08-17T00:00:00",
+        "revenue": 26314.08000000005
+      },
+      {
+        "week_start": "2026-08-24T00:00:00",
+        "revenue": 26618.1000000001
+      },
+      {
+        "week_start": "2026-08-31T00:00:00",
+        "revenue": 26448.000000000065
+      },
+      {
+        "week_start": "2026-09-07T00:00:00",
+        "revenue": 27020.910000000065
+      },
+      {
+        "week_start": "2026-09-14T00:00:00",
+        "revenue": 26772.670000000053
+      },
+      {
+        "week_start": "2026-09-21T00:00:00",
+        "revenue": 27049.470000000063
+      },
+      {
+        "week_start": "2026-09-28T00:00:00",
+        "revenue": 27234.42000000009
+      },
+      {
+        "week_start": "2026-10-05T00:00:00",
+        "revenue": 26951.000000000062
+      },
+      {
+        "week_start": "2026-10-12T00:00:00",
+        "revenue": 26749.980000000058
+      },
+      {
+        "week_start": "2026-10-19T00:00:00",
+        "revenue": 26940.91000000006
+      },
+      {
+        "week_start": "2026-10-26T00:00:00",
+        "revenue": 27319.890000000065
+      },
+      {
+        "week_start": "2026-11-02T00:00:00",
+        "revenue": 32069.52000000012
+      }
+    ],
+    "truncated": false
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q4",
+    "query": "SELECT date_trunc('week', oi.created_at) AS week_start,\n       u.country AS country,\n       u.traffic_source AS traffic_source,\n       SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN users u ON u.id = o.user_id\nWHERE u.country = 'Brazil' AND oi.created_at >= TIMESTAMP '2026-09-07' AND oi.created_at < TIMESTAMP '2026-11-09'\nGROUP BY week_start, country, traffic_source\nORDER BY week_start, traffic_source;",
+    "ok": true,
+    "rows": [],
+    "truncated": false
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q5",
+    "query": "SELECT u.country AS country, u.traffic_source AS traffic_source, date_trunc('week', oi.created_at) AS week_start,\n       SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN users u ON u.id = o.user_id\nWHERE u.country = 'Brazil' AND oi.created_at >= TIMESTAMP '2026-11-02' AND oi.created_at < TIMESTAMP '2026-11-09'\nGROUP BY country, traffic_source, week_start\nORDER BY week_start, traffic_source;",
+    "ok": true,
+    "rows": [],
+    "truncated": false
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q6",
+    "query": "SELECT date_trunc('week', oi.created_at) AS week_start,\n       u.traffic_source AS traffic_source,\n       SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN users u ON u.id = o.user_id\nWHERE u.country = 'Brazil' AND oi.created_at >= TIMESTAMP '2026-10-26' AND oi.created_at < TIMESTAMP '2026-11-09'\nGROUP BY week_start, traffic_source\nORDER BY week_start, traffic_source;",
+    "ok": true,
+    "rows": [],
+    "truncated": false
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q7",
+    "query": "SELECT u.traffic_source AS traffic_source, SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN users u ON u.id = o.user_id\nWHERE u.country = 'Brazil' AND oi.created_at >= TIMESTAMP '2026-11-02' AND oi.created_at < TIMESTAMP '2026-11-09'\nGROUP BY traffic_source\nORDER BY revenue DESC;",
+    "ok": true,
+    "rows": [],
+    "truncated": false
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q8",
+    "query": "WITH br AS (\n  SELECT date_trunc('week', oi.created_at) AS week_start,\n         SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue\n  FROM order_items oi\n  JOIN orders o ON o.order_id = oi.order_id\n  JOIN users u ON u.id = o.user_id\n  WHERE u.country = 'Brazil'\n  AND oi.created_at >= TIMESTAMP '2026-09-07'\n  AND oi.created_at < TIMESTAMP '2026-11-09'\n  GROUP BY week_start\n)\nSELECT\n  (SELECT revenue FROM br WHERE week_start = TIMESTAMP '2026-11-02 00:00:00') AS current_week_revenue,\n  (SELECT revenue FROM br WHERE week_start = TIMESTAMP '2026-10-26 00:00:00') AS previous_week_revenue,\n  AVG(revenue) FILTER (WHERE week_start < TIMESTAMP '2026-11-02 00:00:00') AS baseline_8p_mean\nFROM br\nWHERE week_start < TIMESTAMP '2026-11-02 00:00:00' ;",
+    "ok": true,
+    "rows": [
+      {
+        "current_week_revenue": null,
+        "previous_week_revenue": null,
+        "baseline_8p_mean": null
+      }
+    ],
+    "truncated": false
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q9",
+    "query": "WITH br AS (\n  SELECT date_trunc('week', oi.created_at) AS week_start,\n         SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue\n  FROM order_items oi\n  JOIN orders o ON o.order_id = oi.order_id\n  JOIN users u ON u.id = o.user_id\n  WHERE u.country = 'Brazil'\n  AND oi.created_at >= TIMESTAMP '2026-09-07'\n  AND oi.created_at < TIMESTAMP '2026-11-09'\n  GROUP BY week_start\n)\nSELECT\n  MAX(CASE WHEN week_start = TIMESTAMP '2026-11-02 00:00:00' THEN revenue END) AS current_week_revenue,\n  MAX(CASE WHEN week_start = TIMESTAMP '2026-10-26 00:00:00' THEN revenue END) AS previous_week_revenue,\n  AVG(revenue) FILTER (WHERE week_start < TIMESTAMP '2026-11-02 00:00:00') AS baseline_8p_mean\nFROM br;",
+    "ok": true,
+    "rows": [
+      {
+        "current_week_revenue": null,
+        "previous_week_revenue": null,
+        "baseline_8p_mean": null
+      }
+    ],
+    "truncated": false
+  }
+]

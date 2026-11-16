@@ -1,0 +1,46 @@
+{
+  "case_id": "C06",
+  "snapshot_id": "snapshot_06",
+  "question": "Why did Brazil's revenue rise compared with last week? Was it caused by a drop in the Google channel?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "stopped",
+  "checks": [
+    "TimeoutError: "
+  ],
+  "stats": {
+    "model_calls": 5,
+    "input_tokens": 22324,
+    "output_tokens": 39716,
+    "total_tokens": 62040,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 300.09
+  },
+  "prediction": {
+    "conclusion": "Brazil revenue rose in the current week primarily due to a large channel mix shift, anchored by a major spike in the Facebook channel, not a drop in Google (Search). Google’s contribution was small and did not decline enough to explain the total increase.",
+    "metric": "revenue",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "Moderate. Baseline is eight weeks and channel-level signals are limited to two recent weeks. While Facebook is the dominant delta driver and Google/Search shows minimal change, unobserved promotions or calendar effects could contribute modestly.",
+    "anomaly_exists": true,
+    "current_period_value": 32069.52000000012,
+    "comparison_period_value": 27319.89,
+    "baseline_8p_mean": 27004.906250000065,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Facebook"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Revenue rise in Brazil was caused by a drop in the Google channel.",
+      "evidence": "Current Brazil revenue (2026-11-02) = 32069.52 vs last week (2026-10-26) = 27319.89; Baseline 8-week mean = 27004.91. Channel contributions show Facebook drove most of the delta (current_rev 13134.12 vs baseline 7598.82; delta 5535.30; share of total delta ~0.99). Google/Search channel had a small delta (+59.10) and did not exhibit a drop; conversion rates across channels remained roughly stable, and Google sessions decreased only slightly (553 -> 547) with no clear negative impact on overall revenue.",
+      "verdict": "rejected"
+    }
+  },
+  "final_text": "",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  }
+}

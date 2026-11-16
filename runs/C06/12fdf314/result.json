@@ -1,0 +1,50 @@
+{
+  "case_id": "C06",
+  "snapshot_id": "snapshot_06",
+  "question": "Why did Brazil's revenue rise compared with last week? Was it caused by a drop in the Google channel?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "failed_checks",
+  "checks": [
+    "A channel traffic cause needs cited session and conversion evidence from events."
+  ],
+  "stats": {
+    "model_calls": 5,
+    "input_tokens": 23556,
+    "output_tokens": 27645,
+    "total_tokens": 51201,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 181.19
+  },
+  "prediction": {
+    "conclusion": "Brazilian revenue rose this week primarily due to a Facebook-driven spike in activity, not a drop in Google (Search). Current week revenue: 36253.23 vs last week: 31105.42; baseline 8-week mean: 6132.07. Facebook contributed the vast majority of the increase (contribution_share ~0.99); Google/Search showed only a small week-over-week change (about +0.4% vs baseline), insufficient to explain the total rise.",
+    "metric": "revenue",
+    "anomaly_exists": true,
+    "current_period_value": 36253.22999999998,
+    "comparison_period_value": 31105.41999999998,
+    "baseline_8p_mean": 6132.066249999997,
+    "root_cause_type": "channel_traffic_spike",
+    "main_driver": {
+      "dimension": "channel",
+      "value": "Facebook"
+    },
+    "hypothesis_check": {
+      "verdict": "rejected",
+      "evidence": "Facebook shows a dominant positive contribution to the revenue increase (current_rev 13134.12 vs base_mean 7598.82; contribution_share 0.9897). Google/Search exhibits only a small week-over-week change (current_rev 13941.17 vs prev_rev 14120.61; base_mean 13882.07; change_rate ~0.43%), not enough to drive the overall rise."
+    },
+    "headline_evidence_id": "Q2",
+    "evidence_ids": [
+      "Q2",
+      "Q3"
+    ],
+    "uncertainty": "Moderate: baseline uses eight prior complete weeks; channel-level volumes are substantial but some small channels have variability. Additional session-level and campaign data could refine attribution further."
+  },
+  "final_text": "{\n  \"conclusion\": \"Brazilian revenue rose this week primarily due to a Facebook-driven spike in activity, not a drop in Google (Search). Current week revenue: 36253.23 vs last week: 31105.42; baseline 8-week mean: 6132.07. Facebook contributed the vast majority of the increase (contribution_share ~0.99); Google/Search showed only a small week-over-week change (about +0.4% vs baseline), insufficient to explain the total rise.\",\n  \"metric\": \"revenue\",\n  \"anomaly_exists\": true,\n  \"current_period_value\": 36253.22999999998,\n  \"comparison_period_value\": 31105.41999999998,\n  \"baseline_8p_mean\": 6132.066249999997,\n  \"root_cause_type\": \"channel_traffic_spike\",\n  \"main_driver\": {\n    \"dimension\": \"channel\",\n    \"value\": \"Facebook\"\n  },\n  \"hypothesis_check\": {\n    \"verdict\": \"rejected\",\n    \"evidence\": \"Facebook shows a dominant positive contribution to the revenue increase (current_rev 13134.12 vs base_mean 7598.82; contribution_share 0.9897). Google/Search exhibits only a small week-over-week change (current_rev 13941.17 vs prev_rev 14120.61; base_mean 13882.07; change_rate ~0.43%), not enough to drive the overall rise.\"\n  },\n  \"headline_evidence_id\": \"Q2\",\n  \"evidence_ids\": [\"Q2\", \"Q3\"],\n  \"uncertainty\": \"Moderate: baseline uses eight prior complete weeks; channel-level volumes are substantial but some small channels have variability. Additional session-level and campaign data could refine attribution further.\"\n}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  }
+}

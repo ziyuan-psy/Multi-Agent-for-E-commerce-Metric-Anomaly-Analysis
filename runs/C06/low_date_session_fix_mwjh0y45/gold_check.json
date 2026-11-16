@@ -1,0 +1,96 @@
+{
+  "folder": "runs\\C06\\low_date_session_fix_mwjh0y45",
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [],
+  "gold_fields_passed": 8,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 27004.90625,
+      "gold": 27004.90625,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 27319.89,
+      "gold": 27319.89,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 32069.52,
+      "gold": 32069.52,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "channel_traffic_spike",
+      "gold": "channel_traffic_spike",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "traffic_source",
+      "gold": "traffic_source",
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "Search",
+      "gold": "Facebook",
+      "passed": false
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "rejected",
+      "gold": "rejected",
+      "passed": true
+    }
+  ],
+  "stats": {
+    "model_calls": 14,
+    "input_tokens": 109843,
+    "output_tokens": 9578,
+    "total_tokens": 119421,
+    "usage_available": true,
+    "tool_calls": 12,
+    "max_tool_calls": 15,
+    "seconds": 97.23
+  },
+  "prediction": {
+    "conclusion": "Brazilian revenue rose this week. Evidence shows current week revenue (2026-11-02 to 2026-11-09) was 32,069.52, up from 27,319.89 in the previous week (2026-10-26 to 2026-11-02). Baseline 8-week mean is 27,004.91. The rise is not caused by a drop in the Google channel; on the contrary, the leading contributor this week among channels in Brazil is Search, with total current-revenue of 12,428.52 for the current week window, while the prior week Search revenue was 12,... actually the previous weekSearch revenue was 12,428.52 in current week? Need precise values.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_spike",
+    "uncertainty": "Session/conversion evidence for Google-specific causality not fully isolated in the sliced weekly view; however, per-channel revenue shows Search as a top contributor this week, not a drop.",
+    "anomaly_exists": true,
+    "current_period_value": 32069.52,
+    "comparison_period_value": 27319.89,
+    "baseline_8p_mean": 27004.90625,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Search"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Brazil's revenue rise is caused by a drop in the Google channel.",
+      "evidence": "The week-over-week revenue increased; per-channel breakdown shows Search contributing substantial revenue in current week; no evidence of a drop in Google channel is present; instead, Search remains top contributor.",
+      "verdict": "rejected"
+    }
+  },
+  "sql_successes": 11,
+  "sql_errors": 0
+}

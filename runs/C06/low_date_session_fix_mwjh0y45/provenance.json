@@ -1,0 +1,30 @@
+{
+  "comparison_base": "runs/C06/low_600s_mwiw0zkg",
+  "agent_settings_and_loop_unchanged_verified": true,
+  "changes": [
+    "Calendar-derived half-open date bounds in get_schema",
+    "Self-contained session query template using dictionary grain",
+    "Specific missing-CTE error and targeted date/session instructions"
+  ],
+  "source_sha256": {
+    "single_agent.py": "0ad215d1cb343a6e7fe39198fb9c1d654a4250bc1e8edd946dcce8dc62aa23d1",
+    "request_logging.py": "7bb3d6c2cff85b8497e01d81feea1b85e76c6f23aa1a5a241b7dec351c163665",
+    "agent_tools.py": "c56cd32d0802e6129a585913e9331dbee60e070691f107419db50dc005c7ef10",
+    "config/metric_dictionary.yaml": "e6b8be4112fc87fd6e3cc6356972ad149cbc5af99f9dfc044ae3980ee3205b49",
+    "config/business_calendar.yaml": "273dd14d2e9d2bc4af0283c0d1d7520c16664bf93949f216d3d0d55ee6e0aa80"
+  },
+  "settings": {
+    "reasoning_effort": "low",
+    "max_completion_tokens": 16384,
+    "timeout": 120,
+    "num_retries": 0,
+    "parallel_tool_calls": false
+  },
+  "limits": {
+    "tool_calls": 15,
+    "model_calls": 18,
+    "observed_tokens": 120000,
+    "total_seconds": 600
+  },
+  "offline_tests_passed": 11
+}

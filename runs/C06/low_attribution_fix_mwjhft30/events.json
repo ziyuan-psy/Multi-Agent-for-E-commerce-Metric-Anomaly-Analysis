@@ -1,0 +1,10 @@
+[
+  {
+    "author": "investigator",
+    "text": "{\n  \"conclusion\": \"Brazilian revenue rose vs last week, driven primarily by a sharp increase in Facebook (Display) channel contribution, not by a drop in Google/Search. The overall rise is large relative to the 8-week baseline, and the main driver is Facebook, with Search showing only a slight WoW fluctuation in the opposite direction.\",\n  \"metric\": \"revenue\",\n  \"root_cause_type\": \"channel_traffic_spike\",\n  \"uncertainty\": \"Channel-level attribution is based on weekly sums by traffic_source. While Facebook shows a large delta, small sample sizes in some channels could introduce noise. The analysis uses eight-week baseline and current/week deltas as defined; calendar-patterns or unobserved campaigns could slightly shift attributions in edge weeks.\",\n  \"anomaly_exists\": true,\n  \"current_period_value\": 32069.51999999998,\n  \"comparison_period_value\": 27319.889999999985,\n  \"baseline_8p_mean\": 27004.90624999999,\n  \"main_driver\": {\n    \"dimension\": \"traffic_source\",\n    \"value\": \"Facebook\"\n  },\n  \"hypothesis_check\": {\n    \"hypothesis\": \"Brazil's revenue rose because Google/Search channel dropped.\",\n    \"evidence\": \"Channel-level breakdown for Brazil: Facebook current_revenue = 11740.23 vs baseline 6689.70 with a delta of +5050.53; Search current_revenue = 12340.43 vs comparison_revenue 12428.52 and baseline 12224.20, indicating no drop in Search; the net effect is driven by Facebook, not a Google drop.\",\n    \"verdict\": \"rejected\"\n  }\n}",
+    "final": true
+  },
+  {
+    "code_feedback": "Programmatic checks failed: Main-driver evidence needs the full revenue_attribution_query_template result; rank revenue_delta, not revenue size.; A channel traffic cause needs current/comparison session and conversion evidence from events for session_source='Facebook', with week_start; country totals are insufficient.. Correct the JSON using your query evidence; query again only if needed. Take the missing investigative action now with run_sql before drafting another answer."
+  }
+]

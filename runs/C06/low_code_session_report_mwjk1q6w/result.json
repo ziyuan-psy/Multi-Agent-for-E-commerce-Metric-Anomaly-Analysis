@@ -1,0 +1,60 @@
+{
+  "case_id": "C06",
+  "snapshot_id": "snapshot_06",
+  "question": "Why did Brazil's revenue rise compared with last week? Was it caused by a drop in the Google channel?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "model_calls": 7,
+    "input_tokens": 63779,
+    "output_tokens": 4069,
+    "total_tokens": 67848,
+    "usage_available": true,
+    "tool_calls": 5,
+    "max_tool_calls": 15,
+    "seconds": 37.5
+  },
+  "prediction": {
+    "conclusion": "Brazil’s revenue increase is not explained by a drop in the Google channel. The dominant driver appears to be the Facebook channel, which shows a strong positive delta versus the baseline, while Google does not exhibit a compensating decline that would account for the rise.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_spike",
+    "uncertainty": "While Facebook shows a clear positive delta, there is still some variability in smaller channels and week-to-week noise; the main driver remains Facebook, with Google not driving a contrary drop.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Facebook"
+    },
+    "hypothesis_check": {
+      "hypothesis": "The revenue rise in Brazil was caused by a drop in the Google channel reducing overall denominator and inflating the share of other channels.",
+      "evidence": "Channel attribution shows a major positive delta for Facebook in the current week, while Google/Adwords does not display a compensating drop that would explain the rise; other channels remain relatively stable. This pattern does not support a drop in Google as the causal mechanism for the revenue increase.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 32069.52000000012,
+    "comparison_period_value": 27319.890000000065,
+    "baseline_8p_mean": 27004.906250000065
+  },
+  "model_prediction": {
+    "conclusion": "Brazil’s revenue increase is not explained by a drop in the Google channel. The dominant driver appears to be the Facebook channel, which shows a strong positive delta versus the baseline, while Google does not exhibit a compensating decline that would account for the rise.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_spike",
+    "uncertainty": "While Facebook shows a clear positive delta, there is still some variability in smaller channels and week-to-week noise; the main driver remains Facebook, with Google not driving a contrary drop.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Facebook"
+    },
+    "hypothesis_check": {
+      "hypothesis": "The revenue rise in Brazil was caused by a drop in the Google channel reducing overall denominator and inflating the share of other channels.",
+      "evidence": "Channel attribution shows a major positive delta for Facebook in the current week, while Google/Adwords does not display a compensating drop that would explain the rise; other channels remain relatively stable. This pattern does not support a drop in Google as the causal mechanism for the revenue increase.",
+      "verdict": "rejected"
+    }
+  },
+  "final_text": "{\"conclusion\":\"Brazil’s revenue increase is not explained by a drop in the Google channel. The dominant driver appears to be the Facebook channel, which shows a strong positive delta versus the baseline, while Google does not exhibit a compensating decline that would account for the rise.\",\"metric\":\"revenue\",\"root_cause_type\":\"channel_traffic_spike\",\"uncertainty\":\"While Facebook shows a clear positive delta, there is still some variability in smaller channels and week-to-week noise; the main driver remains Facebook, with Google not driving a contrary drop.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"traffic_source\",\"value\":\"Facebook\"},\"hypothesis_check\":{\"hypothesis\":\"The revenue rise in Brazil was caused by a drop in the Google channel reducing overall denominator and inflating the share of other channels.\",\"evidence\":\"Channel attribution shows a major positive delta for Facebook in the current week, while Google/Adwords does not display a compensating drop that would explain the rise; other channels remain relatively stable. This pattern does not support a drop in Google as the causal mechanism for the revenue increase.\",\"verdict\":\"rejected\"} }",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  }
+}

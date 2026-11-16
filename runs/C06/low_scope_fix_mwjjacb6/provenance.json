@@ -1,0 +1,32 @@
+{
+  "purpose": "Fresh full C06 run after minimal original-question/scope anchoring; require original completed and gold 9/9.",
+  "comparison_base": "runs/C06/low_completed_confirm_mwjier07",
+  "changes": [
+    "Reassert original question and immutable target/scope in every model instruction and revision message",
+    "Describe numeric headline fields as overall target values; sessions remain explanatory evidence"
+  ],
+  "source_sha256": {
+    "single_agent.py": "a45155d514be34e9c7039a7053a59545c65c9fe09e4381a863a5284f1a67b356",
+    "request_logging.py": "7bb3d6c2cff85b8497e01d81feea1b85e76c6f23aa1a5a241b7dec351c163665",
+    "agent_tools.py": "258303730abf0165cb6fc55d60b348e7663944a5e22d1e5b9cdd00ff045989c6",
+    "config/metric_dictionary.yaml": "e6b8be4112fc87fd6e3cc6356972ad149cbc5af99f9dfc044ae3980ee3205b49",
+    "config/business_calendar.yaml": "273dd14d2e9d2bc4af0283c0d1d7520c16664bf93949f216d3d0d55ee6e0aa80",
+    "tests/test_single_agent.py": "2fa817e8582997f611ad8c636cc9ee619f660c69f190a8a5b66002710c5604a8"
+  },
+  "settings_preserved_verified": true,
+  "tools_calendar_logging_and_tests_unchanged_verified": true,
+  "settings": {
+    "reasoning_effort": "low",
+    "max_completion_tokens": 16384,
+    "timeout": 120,
+    "num_retries": 0,
+    "parallel_tool_calls": false
+  },
+  "limits": {
+    "tool_calls": 15,
+    "model_calls": 18,
+    "observed_tokens": 120000,
+    "total_seconds": 600
+  },
+  "offline_tests_passed": 16
+}

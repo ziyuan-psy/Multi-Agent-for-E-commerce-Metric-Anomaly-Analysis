@@ -1,0 +1,102 @@
+{
+  "folder": "runs\\C06\\high_mwippzr6",
+  "runtime_status": "stopped",
+  "runtime_checks": [
+    "TimeoutError: "
+  ],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [
+    "mix_shift in this task concerns ratio denominator weights; investigate the mechanism of the additive metric instead.",
+    "current_period_value needs actual query evidence under an alias in ['current_period_value', 'current_value', 'current_week_revenue'].",
+    "comparison_period_value needs actual query evidence under an alias in ['comparison_period_value', 'comparison_value', 'previous_week_revenue']."
+  ],
+  "gold_fields_passed": 8,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 27004.906250000065,
+      "gold": 27004.90625,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 27319.89,
+      "gold": 27319.89,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 32069.52000000012,
+      "gold": 32069.52,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "mix_shift",
+      "gold": "channel_traffic_spike",
+      "passed": false
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "traffic_source",
+      "gold": "traffic_source",
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "Facebook",
+      "gold": "Facebook",
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "rejected",
+      "gold": "rejected",
+      "passed": true
+    }
+  ],
+  "stats": {
+    "model_calls": 5,
+    "input_tokens": 22324,
+    "output_tokens": 39716,
+    "total_tokens": 62040,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 300.09
+  },
+  "prediction": {
+    "conclusion": "Brazil revenue rose in the current week primarily due to a large channel mix shift, anchored by a major spike in the Facebook channel, not a drop in Google (Search). Google’s contribution was small and did not decline enough to explain the total increase.",
+    "metric": "revenue",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "Moderate. Baseline is eight weeks and channel-level signals are limited to two recent weeks. While Facebook is the dominant delta driver and Google/Search shows minimal change, unobserved promotions or calendar effects could contribute modestly.",
+    "anomaly_exists": true,
+    "current_period_value": 32069.52000000012,
+    "comparison_period_value": 27319.89,
+    "baseline_8p_mean": 27004.906250000065,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Facebook"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Revenue rise in Brazil was caused by a drop in the Google channel.",
+      "evidence": "Current Brazil revenue (2026-11-02) = 32069.52 vs last week (2026-10-26) = 27319.89; Baseline 8-week mean = 27004.91. Channel contributions show Facebook drove most of the delta (current_rev 13134.12 vs baseline 7598.82; delta 5535.30; share of total delta ~0.99). Google/Search channel had a small delta (+59.10) and did not exhibit a drop; conversion rates across channels remained roughly stable, and Google sessions decreased only slightly (553 -> 547) with no clear negative impact on overall revenue.",
+      "verdict": "rejected"
+    }
+  },
+  "sql_successes": 3,
+  "sql_errors": 0
+}

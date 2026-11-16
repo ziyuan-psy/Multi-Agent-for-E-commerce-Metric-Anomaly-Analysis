@@ -1,0 +1,68 @@
+{
+  "passed": true,
+  "original_run_status": "failed_checks",
+  "revalidation_note": "Original run was rejected solely because purchases was not recognized as an equivalent alias of purchase_sessions. Rechecked unchanged model prediction and SQL results with the corrected validator; no new model calls.",
+  "programmatic_checks": [],
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "expected": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "channel_traffic_spike",
+      "expected": "channel_traffic_spike",
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 32069.52000000012,
+      "expected": 32069.52,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 27319.890000000065,
+      "expected": 27319.89,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 27004.906250000065,
+      "expected": 27004.90625,
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "traffic_source",
+      "expected": "traffic_source",
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "Facebook",
+      "expected": "Facebook",
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "rejected",
+      "expected": "rejected",
+      "passed": true
+    }
+  ],
+  "code_sha256": {
+    "single_agent.py": "12d2c14f41efeef647a8d5b7a51042df006e7261120f27f6953b79d839e4a7ee",
+    "agent_tools.py": "50f4c4f53bbfaadf485d409e4a800afa17f8070f86a5b64571b67ec945ecc380",
+    "requirements-agent.txt": "d23a2f95a7476b46e1d0804e25828bc3f4a413616a55c057b2df0631628b5a00"
+  },
+  "scope": "Structured fields and arithmetic/query evidence; no full narrative score or held-out evaluation."
+}

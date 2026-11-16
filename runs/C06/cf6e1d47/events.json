@@ -1,0 +1,26 @@
+[
+  {
+    "author": "investigator",
+    "text": "{\n  \"conclusion\": \"Brazil’s revenue rose by about 18.8% versus the eight-week baseline and about 17.1% versus last week. The rise is not caused by a drop in Google's channel; the Google/Search revenue actually fell slightly while Facebook-led channels drove most of the gain.\",\n  \"metric\": {\n    \"current_value\": 32069.52000000012,\n    \"comparison_value\": 27319.890000000065,\n    \"baseline_8p_mean\": 27004.906250000065\n  },\n  \"anomaly_exists\": true,\n  \"root_cause_type\": \"channel_traffic_spike\",\n  \"main_driver\": {\n    \"dimension\": \"traffic_source\",\n    \"value\": \"Facebook\"\n  },\n  \"hypothesis_check\": {\n    \"hypothesis\": \"Why did Brazil's revenue rise compared with last week? Was it caused by a drop in the Google channel?\",\n    \"verdict\": \"rejected\",\n    \"evidence\": \"Google/Search revenue in Brazil declined slightly week-over-week (current 12,340.43 vs previous 12,428.52, a drop of about -88.09). The overall revenue rise occurred despite this drop, with Facebook revenue increasing notably (current week: 11,740.23; prior week: 6,875.81).\"\n  },\n  \"uncertainty\": \"Moderate. The data shows a strong contribution from Facebook in the current week, but per-channel baseline values are not fully decomposed here. Returns, cancellations, and calendar effects could still influence marginal portions.\"\n}",
+    "final": true
+  },
+  {
+    "code_feedback": "Programmatic checks failed: Missing fields: ['baseline_8p_mean', 'comparison_period_value', 'current_period_value']. Correct the JSON using your query evidence; query again only if needed."
+  },
+  {
+    "author": "investigator",
+    "text": "{\n  \"conclusion\": \"Brazil’s revenue rose versus last week, driven mainly by Facebook, not by a drop in the Google channel.\",\n  \"metric\": {\n    \"current_period_value\": 32069.52000000012,\n    \"comparison_period_value\": 27319.890000000065,\n    \"baseline_8p_mean\": 27004.906250000065\n  },\n  \"anomaly_exists\": true,\n  \"root_cause_type\": \"channel_traffic_spike\",\n  \"main_driver\": {\n    \"dimension\": \"traffic_source\",\n    \"value\": \"Facebook\"\n  },\n  \"hypothesis_check\": {\n    \"hypothesis\": \"Why did Brazil's revenue rise compared with last week? Was it caused by a drop in the Google channel?\",\n    \"verdict\": \"rejected\",\n    \"evidence\": \"Google/Search revenue in Brazil declined slightly week-over-week (current 12,340.43 vs previous 12,428.52). The overall revenue rise occurred despite this drop, with Facebook revenue increasing notably (current week 11,740.23; prior week 6,875.81).\"\n  },\n  \"uncertainty\": \"Moderate. The per-channel baseline values are not fully decomposed here; returns/cancellations and calendar effects could still influence marginal portions.\"\n}",
+    "final": true
+  },
+  {
+    "code_feedback": "Programmatic checks failed: Missing fields: ['baseline_8p_mean', 'comparison_period_value', 'current_period_value']. Correct the JSON using your query evidence; query again only if needed."
+  },
+  {
+    "author": "investigator",
+    "text": "{\n  \"conclusion\": \"Brazil’s revenue rose versus last week, driven mainly by Facebook, not by a drop in the Google channel.\",\n  \"metric\": {\n    \"current_period_value\": 32069.52000000012,\n    \"comparison_period_value\": 27319.890000000065,\n    \"baseline_8p_mean\": 27004.906250000065\n  },\n  \"anomaly_exists\": true,\n  \"root_cause_type\": \"channel_traffic_spike\",\n  \"main_driver\": {\n    \"dimension\": \"traffic_source\",\n    \"value\": \"Facebook\"\n  },\n  \"hypothesis_check\": {\n    \"hypothesis\": \"Why did Brazil's revenue rise compared with last week? Was it caused by a drop in the Google channel?\",\n    \"verdict\": \"rejected\",\n    \"evidence\": \"Google/Search revenue in Brazil declined slightly week-over-week (current 12,340.43 vs previous 12,428.52). The overall revenue rise occurred despite this drop, with Facebook revenue increasing notably (current week 11,740.23; prior week 6,875.81).\"\n  },\n  \"uncertainty\": \"Moderate. The per-channel baseline values are not fully decomposed here; returns/cancellations and calendar effects could still influence marginal portions.\"\n}",
+    "final": true
+  },
+  {
+    "code_feedback": "Programmatic checks failed: Missing fields: ['baseline_8p_mean', 'comparison_period_value', 'current_period_value']. Correct the JSON using your query evidence; query again only if needed."
+  }
+]

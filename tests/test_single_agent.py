@@ -1,0 +1,254 @@
+"""Offline boundary tests: no credentials, model requests, or gold answers."""
+from datetime import date, timedelta
+from pathlib import Path
+import tempfile
+import unittest
+
+import duckdb
+
+from agent_tools import BudgetExceeded, QueryTools
+from single_agent import check_prediction
+
+
+class QueryBoundaryTests(unittest.TestCase):
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.path = Path(self.directory.name) / "sample.duckdb"
+        with duckdb.connect(str(self.path), config={"threads": 1}) as con:
+            con.execute("CREATE TABLE users AS SELECT 1 AS id, 'Brasil' AS country, 'private@example.invalid' AS email")
+            con.execute("CREATE TABLE orders AS SELECT 10 AS order_id, 1 AS user_id")
+            con.execute("""CREATE TABLE events AS SELECT session_id,
+                CAST(created_at AS TIMESTAMP) AS created_at, event_type,
+                1 AS user_id, 'Chrome' AS browser, 'Facebook' AS traffic_source
+                FROM (VALUES
+                    ('outside_before', '2026-09-06 23:59:59', 'purchase'),
+                    ('baseline_start', '2026-09-07 00:00:00', 'home'),
+                    ('sunday', '2026-11-01 23:59:58', 'home'),
+                    ('sunday', '2026-11-01 23:59:59', 'purchase'),
+                    ('monday', '2026-11-02 00:00:00', 'home'),
+                    ('monday', '2026-11-02 00:00:01', 'purchase'),
+                    ('current_end', '2026-11-08 23:59:59', 'home'),
+                    ('outside_after', '2026-11-09 00:00:00', 'purchase')
+                ) AS fixture(session_id, created_at, event_type)""")
+        self.tools = QueryTools(self.path)
+
+    def tearDown(self):
+        self.tools.close()
+        self.directory.cleanup()
+
+    def test_fifteen_calls_and_no_sixteenth_execution(self):
+        self.tools.get_schema()
+        for _ in range(14):
+            self.assertTrue(self.tools.run_sql("SELECT COUNT(*) AS n FROM orders")["ok"])
+        with self.assertRaises(BudgetExceeded):
+            self.tools.run_sql("SELECT COUNT(*) AS n FROM orders")
+        self.assertEqual(self.tools.calls, 15)
+        self.assertEqual(len(self.tools.trace), 15)
+
+    def test_no_writes_files_private_columns_or_multi_statements(self):
+        for query in ["DELETE FROM orders", "SELECT 1; SELECT 2", "SELECT email FROM users",
+                      "SELECT COUNT(*) FROM read_csv('secret.csv')",
+                      "SELECT COUNT(*) FROM main.users"]:
+            with self.subTest(query=query):
+                self.assertFalse(self.tools.run_sql(query)["ok"])
+        self.assertEqual(self.tools.run_sql("SELECT COUNT(*) AS n FROM orders")["rows"], [{"n": 1}])
+        with self.assertRaises(duckdb.Error):
+            self.tools.con.execute("DELETE FROM orders")
+        with self.assertRaises(duckdb.Error):
+            self.tools.con.execute("SELECT * FROM read_csv('secret.csv')")
+
+    def test_projection_hides_private_fields_even_in_row_structs(self):
+        self.assertNotIn("email", self.tools.get_schema()["tables"]["users"])
+        rows = self.tools.run_sql("SELECT to_json(users) AS record FROM users")["rows"]
+        self.assertNotIn("email", rows[0]["record"])
+        self.assertNotIn("private@", rows[0]["record"])
+        self.assertEqual(self.tools.run_sql("SELECT * FROM users")["rows"], [{"id": 1, "country": "Brasil"}])
+
+    def test_headline_checks_reject_invented_numbers(self):
+        trace = [{"evidence_id": "Q2", "ok": True, "rows": [
+            {"current_value": 120, "comparison_value": 110, "baseline_8p_mean": 100}]}]
+        prediction = dict(conclusion="Increase", metric="revenue", anomaly_exists=True,
+            current_period_value=120, comparison_period_value=110, baseline_8p_mean=100,
+            root_cause_type="price_drop", main_driver={"dimension": "category", "value": "Example"},
+            hypothesis_check={}, headline_evidence_id="Q2", evidence_ids=["Q2"], uncertainty="")
+        self.assertEqual(check_prediction(prediction, trace), [])
+        prediction["current_period_value"] = 150
+        self.assertTrue(check_prediction(prediction, trace))
+        prediction["current_period_value"] = 120
+        prediction["anomaly_exists"] = False
+        self.assertTrue(check_prediction(prediction, trace))
+        prediction["anomaly_exists"] = True
+        prediction["metric"] = "Revenue (GMV)"
+        self.assertTrue(check_prediction(prediction, trace))
+        prediction["metric"] = "revenue"
+        prediction["root_cause_type"] = "channel_traffic_spike"
+        self.assertTrue(check_prediction(prediction, trace))
+        prediction["main_driver"] = {"dimension": "traffic_source", "value": "Email"}
+        trace.append({"ok": True, "rows": [{"traffic_source": "Email", "current_revenue": 120,
+            "comparison_revenue": 110, "baseline_revenue": 100, "revenue_delta": 20,
+            "contribution_share": 1.0}]})
+        trace.append({"evidence_id": "Q3", "ok": True, "query": "SELECT ... FROM events",
+                      "rows": [{"session_source": "Email", "week_start": week,
+                                "sessions": 20, "purchases": 5, "conversion_rate": 0.25}
+                               for week in ["2026-10-26", "2026-11-02"]]})
+        self.assertEqual(check_prediction(prediction, trace), [])
+        trace[-1]["rows"][0]["conversion_rate"] = 1.0
+        self.assertTrue(check_prediction(prediction, trace))
+
+    def test_revenue_aliases_accept_evidence_but_reject_wrong_values(self):
+        trace = [{"ok": True, "rows": [{"current_revenue": 120,
+            "comparison_revenue": 110, "baseline_8p_mean": 100}]}]
+        prediction = dict(conclusion="Increase", metric="revenue", anomaly_exists=True,
+            current_period_value=120, comparison_period_value=110, baseline_8p_mean=100,
+            root_cause_type="price_drop", main_driver={"dimension": "category", "value": "Example"},
+            hypothesis_check={}, uncertainty="")
+        self.assertEqual(check_prediction(prediction, trace), [])
+        prediction["current_period_value"] = 150
+        self.assertTrue(check_prediction(prediction, trace))
+
+        prediction["current_period_value"] = 120
+        prediction["comparison_period_value"] = 90
+        self.assertTrue(check_prediction(prediction, trace))
+
+    def test_calendar_ranges_include_last_day_and_exclude_next_midnight(self):
+        periods = self.tools.get_schema()["periods"]
+        result = self.tools.get_sessions("Brasil")
+        self.assertTrue(result["ok"], result)
+        for period, expected in [("baseline", 2), ("comparison_period", 1), ("current_period", 2)]:
+            with self.subTest(period=period):
+                bounds = periods[period]
+                count = sum(row["sessions"] for row in result["rows"]
+                            if bounds["start"] <= row["week_start"][:10] < bounds["end_exclusive"])
+                self.assertEqual(count, expected)
+
+    def test_session_template_counts_sessions_instead_of_event_rows(self):
+        result = self.tools.get_sessions("Brazil")
+        self.assertTrue(result["ok"], result)
+        rows = result["rows"]
+        self.assertEqual(sum(row["sessions"] for row in rows), 4)
+        self.assertEqual(sum(row["purchase_sessions"] for row in rows), 2)
+        current = next(row for row in rows if row["week_start"].startswith("2026-11-02"))
+        self.assertEqual(current["sessions"], 2)
+        self.assertEqual(current["conversion_rate"], 0.5)
+
+    def test_session_tool_is_parameterized_and_counts_only_once(self):
+        result = self.tools.get_sessions("Brasil' OR 1=1 --")
+        self.assertTrue(result["ok"], result)
+        self.assertEqual(result["rows"], [])
+        self.assertEqual(self.tools.calls, 1)
+        self.assertEqual(result["tool"], "get_sessions")
+        self.assertEqual(result["parameters"], ["Brasil' OR 1=1 --"])
+        self.assertIn("u.country = ?", result["query"])
+
+    def test_raw_event_sql_requires_the_session_tool(self):
+        result = self.tools.run_sql("SELECT COUNT(*) AS sessions FROM events")
+        self.assertFalse(result["ok"])
+        self.assertIn("get_sessions(country)", result["error"])
+
+    def test_unknown_cte_names_are_reported_and_corrected_query_executes(self):
+        rejected = self.tools.run_sql("WITH current AS (SELECT 1 AS sessions) SELECT sessions FROM current_calc")
+        self.assertFalse(rejected["ok"])
+        self.assertIn("Unknown table/CTE 'current_calc'", rejected["error"])
+        self.assertIn("same run_sql call", rejected["error"])
+        fixed = self.tools.run_sql("WITH current_calc AS (SELECT 1 AS sessions) SELECT sessions FROM current_calc")
+        self.assertEqual(fixed["rows"], [{"sessions": 1}])
+
+    @staticmethod
+    def channel_evidence():
+        prediction = dict(conclusion="Growth", metric="revenue", anomaly_exists=True,
+            current_period_value=1110, comparison_period_value=1000, baseline_8p_mean=1000,
+            root_cause_type="channel_traffic_spike",
+            main_driver={"dimension": "traffic_source", "value": "Email"},
+            hypothesis_check={}, uncertainty="")
+        trace = [{"ok": True, "rows": [
+            {"traffic_source": "Email", "current_revenue": 200, "comparison_revenue": 100,
+             "baseline_revenue": 100, "revenue_delta": 100, "contribution_share": 100/110,
+             "current_value": 1110, "comparison_value": 1000, "baseline_8p_mean": 1000},
+            {"traffic_source": "Search", "current_revenue": 910, "comparison_revenue": 900,
+             "baseline_revenue": 900, "revenue_delta": 10, "contribution_share": 10/110}]}]
+        trace.append({"ok": True, "query": "SELECT ... FROM events", "rows": [
+            {"session_source": "Email", "week_start": "2026-10-26", "sessions": 10,
+             "purchase_sessions": 2, "conversion_rate": 0.2},
+            {"session_source": "Email", "week_start": "2026-11-02", "sessions": 20,
+             "purchase_sessions": 4, "conversion_rate": 0.2},
+            {"session_source": "Adwords", "week_start": "2026-10-26", "sessions": 100,
+             "purchase_sessions": 20, "conversion_rate": 0.2},
+            {"session_source": "Adwords", "week_start": "2026-11-02", "sessions": 100,
+             "purchase_sessions": 20, "conversion_rate": 0.2}]})
+        return prediction, trace
+
+    def test_attribution_selects_increment_not_largest_revenue(self):
+        prediction, trace = self.channel_evidence()
+        self.assertEqual(check_prediction(prediction, trace), [])
+        prediction["main_driver"]["value"] = "Search"
+        self.assertTrue(any("revenue_delta" in error for error in check_prediction(prediction, trace)))
+        prediction["main_driver"]["value"] = "Email"
+        trace[0]["rows"][0]["contribution_share"] = 0.5
+        self.assertTrue(any("reconcile" in error for error in check_prediction(prediction, trace)))
+        prediction, trace = self.channel_evidence()
+        trace[0]["rows"] = trace[0]["rows"][:1]
+        self.assertTrue(any("reconcile" in error for error in check_prediction(prediction, trace)))
+
+    def test_session_evidence_must_match_driver_and_both_weeks(self):
+        for missing in ["channel_label", "matching_channel", "comparison_week"]:
+            with self.subTest(missing=missing):
+                prediction, trace = self.channel_evidence()
+                if missing == "channel_label":
+                    for row in trace[-1]["rows"]:
+                        row.pop("session_source")
+                elif missing == "matching_channel":
+                    trace[-1]["rows"] = [row for row in trace[-1]["rows"] if row["session_source"] == "Adwords"]
+                else:
+                    trace[-1]["rows"] = [row for row in trace[-1]["rows"] if row["week_start"] == "2026-11-02"]
+                self.assertTrue(any("session_source" in error for error in check_prediction(prediction, trace)))
+
+    def test_attribution_computes_contributions_from_equivalent_baseline_alias(self):
+        prediction, trace = self.channel_evidence()
+        trace.insert(0, {"ok": True, "rows": [{"current_value": 1110,
+            "comparison_value": 1000, "baseline_8p_mean": 1000}]})
+        for row in trace[1]["rows"]:
+            row["baseline_8p_mean"] = row.pop("baseline_revenue")
+            row.pop("revenue_delta")
+            row.pop("contribution_share")
+        self.assertEqual(check_prediction(prediction, trace), [])
+        prediction["main_driver"]["value"] = "Search"
+        self.assertTrue(any("revenue_delta" in error for error in check_prediction(prediction, trace)))
+
+    def test_revenue_template_computes_country_totals_and_channel_contributions(self):
+        self.tools.close()
+        with duckdb.connect(str(self.path), config={"threads": 1}) as con:
+            con.execute("ALTER TABLE users ADD COLUMN traffic_source VARCHAR")
+            con.execute("UPDATE users SET traffic_source = 'Email'")
+            con.execute("INSERT INTO users VALUES (2, 'Brasil', 'unused@example.invalid', 'Search'), (3, 'Elsewhere', 'other@example.invalid', 'Other')")
+            con.execute("CREATE TABLE order_items(user_id INTEGER, created_at TIMESTAMP, sale_price DOUBLE, status VARCHAR)")
+            items = [(user, date(2026, 9, 7) + timedelta(weeks=week), value, "Complete")
+                     for week in range(8) for user, value in [(1, 100), (2, 900)]]
+            items += [(1, date(2026, 11, 2), 200, "Complete"),
+                      (1, date(2026, 11, 2), 5000, "Cancelled"),
+                      (2, date(2026, 11, 2), 900, "Complete"),
+                      (2, date(2026, 11, 2), 10, "Returned"),
+                      (3, date(2026, 11, 2), 10000, "Complete")]
+            con.executemany("INSERT INTO order_items VALUES (?, ?, ?, ?)", items)
+        self.tools = QueryTools(self.path)
+        schema = self.tools.get_schema()
+        result = self.tools.run_sql(schema["revenue_attribution_query_template"].replace("{country}", "Brasil"))
+        self.assertTrue(result["ok"], result)
+        rows = result["rows"]
+        self.assertEqual([row["traffic_source"] for row in rows], ["Email", "Search"])
+        self.assertEqual([row["revenue_delta"] for row in rows], [100, 10])
+        self.assertAlmostEqual(rows[0]["contribution_share"], 100/110)
+        self.assertEqual(rows[0]["current_value"], 1110)
+        self.assertEqual(rows[0]["comparison_value"], 1000)
+        self.assertEqual(rows[0]["baseline_8p_mean"], 1000)
+
+    def test_baseline_contribution_accepts_latest_complete_result_without_previous_column(self):
+        prediction, trace = self.channel_evidence()
+        stale = [{**row, "baseline_revenue": row["baseline_revenue"] * 8} for row in trace[0]["rows"]]
+        trace.insert(0, {"ok": True, "rows": stale})
+        for row in trace[1]["rows"]:
+            row.pop("comparison_revenue")
+        self.assertEqual(check_prediction(prediction, trace), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

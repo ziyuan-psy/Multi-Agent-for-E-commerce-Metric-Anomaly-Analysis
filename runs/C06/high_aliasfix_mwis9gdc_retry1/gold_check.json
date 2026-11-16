@@ -1,0 +1,82 @@
+{
+  "folder": "runs\\C06\\high_aliasfix_mwis9gdc_retry1",
+  "runtime_status": "stopped",
+  "runtime_checks": [
+    "TimeoutError: "
+  ],
+  "prediction_present": false,
+  "rechecked_with_current_validator": [
+    "Final response must be a JSON object."
+  ],
+  "gold_fields_passed": 0,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": null,
+      "gold": "revenue",
+      "passed": false
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": null,
+      "gold": true,
+      "passed": false
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": null,
+      "gold": 27004.90625,
+      "passed": false
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": null,
+      "gold": 27319.89,
+      "passed": false
+    },
+    {
+      "field": "current_period_value",
+      "actual": null,
+      "gold": 32069.52,
+      "passed": false
+    },
+    {
+      "field": "root_cause_type",
+      "actual": null,
+      "gold": "channel_traffic_spike",
+      "passed": false
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": null,
+      "gold": "traffic_source",
+      "passed": false
+    },
+    {
+      "field": "main_driver.value",
+      "actual": null,
+      "gold": "Facebook",
+      "passed": false
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": null,
+      "gold": "rejected",
+      "passed": false
+    }
+  ],
+  "stats": {
+    "model_calls": 3,
+    "input_tokens": 8250,
+    "output_tokens": 32768,
+    "total_tokens": 41018,
+    "usage_available": true,
+    "tool_calls": 0,
+    "max_tool_calls": 15,
+    "seconds": 300.08
+  },
+  "prediction": null,
+  "sql_successes": 0,
+  "sql_errors": 0
+}

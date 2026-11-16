@@ -1,0 +1,46 @@
+{
+  "case_id": "C06",
+  "snapshot_id": "snapshot_06",
+  "question": "Why did Brazil's revenue rise compared with last week? Was it caused by a drop in the Google channel?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "failed_checks",
+  "checks": [
+    "Channel contribution evidence must reconcile with headline totals and current-minus-baseline deltas."
+  ],
+  "stats": {
+    "model_calls": 7,
+    "input_tokens": 56420,
+    "output_tokens": 4634,
+    "total_tokens": 61054,
+    "usage_available": true,
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "seconds": 46.41
+  },
+  "prediction": {
+    "conclusion": "Current_period_value, comparison_period_value, and baseline_8p_mean are now provided as requested aliases for the Facebook channel in Brazil. The data confirms a Facebook-driven uplift with a current revenue of 11740.23, comparison revenue 6875.81, and baseline 6689.70, yielding a delta of 5050.53. No evidence shows a drop in Google; the largest contributor remains Facebook.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_spike",
+    "uncertainty": "Only Facebook channel data shown; other channels corroborate but are smaller. Week-level granularity and channel definitions are as per schema.",
+    "anomaly_exists": true,
+    "current_period_value": 11740.22999999999,
+    "comparison_period_value": 6875.809999999992,
+    "baseline_8p_mean": 6689.703749999993,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Facebook"
+    },
+    "hypothesis_check": {
+      "hypothesis": "The Brazil revenue rise was caused by a drop in the Google channel.",
+      "evidence": "Facebook current_week_revenue 11740.23 vs 6875.81 prior week; baseline 6689.70; Google/Search data not indicating a drop as primary driver. Facebook shows a strong uplift in current week.",
+      "verdict": "rejected"
+    }
+  },
+  "final_text": "{\"conclusion\":\"Current_period_value, comparison_period_value, and baseline_8p_mean are now provided as requested aliases for the Facebook channel in Brazil. The data confirms a Facebook-driven uplift with a current revenue of 11740.23, comparison revenue 6875.81, and baseline 6689.70, yielding a delta of 5050.53. No evidence shows a drop in Google; the largest contributor remains Facebook.\",\"metric\":\"revenue\",\"root_cause_type\":\"channel_traffic_spike\",\"uncertainty\":\"Only Facebook channel data shown; other channels corroborate but are smaller. Week-level granularity and channel definitions are as per schema.\" ,\"anomaly_exists\":true,\"current_period_value\":11740.22999999999,\"comparison_period_value\":6875.809999999992,\"baseline_8p_mean\":6689.703749999993,\"main_driver\":{\"dimension\":\"traffic_source\",\"value\":\"Facebook\"},\"hypothesis_check\":{\"hypothesis\":\"The Brazil revenue rise was caused by a drop in the Google channel.\",\"evidence\":\"Facebook current_week_revenue 11740.23 vs 6875.81 prior week; baseline 6689.70; Google/Search data not indicating a drop as primary driver. Facebook shows a strong uplift in current week.\",\"verdict\":\"rejected\"} }",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  }
+}

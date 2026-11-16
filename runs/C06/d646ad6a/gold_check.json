@@ -1,0 +1,60 @@
+{
+  "purpose": "Post-run developer comparison; gold was not available to the solving Agent. Structured fields only; not a full narrative/evidence score.",
+  "passed": false,
+  "checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "expected": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "mix_shift",
+      "expected": "channel_traffic_spike",
+      "passed": false
+    },
+    {
+      "field": "current_period_value",
+      "actual": 32069.52,
+      "expected": 32069.52,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 27319.89,
+      "expected": 27319.89,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 26910.535,
+      "expected": 27004.90625,
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": null,
+      "expected": "traffic_source",
+      "passed": false
+    },
+    {
+      "field": "main_driver.value",
+      "actual": null,
+      "expected": "Facebook",
+      "passed": false
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "not_applicable",
+      "expected": "rejected",
+      "passed": false
+    }
+  ]
+}

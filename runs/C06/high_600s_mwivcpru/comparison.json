@@ -1,0 +1,192 @@
+{
+  "case_id": "C06",
+  "low": {
+    "folder": "runs\\C06\\eebd1b25",
+    "runtime_status": "failed_checks",
+    "runtime_checks": [
+      "A channel traffic cause needs actual session/conversion evidence from events."
+    ],
+    "prediction_present": true,
+    "rechecked_with_current_validator": [],
+    "gold_fields_passed": 9,
+    "gold_fields_total": 9,
+    "gold_checks": [
+      {
+        "field": "metric",
+        "actual": "revenue",
+        "gold": "revenue",
+        "passed": true
+      },
+      {
+        "field": "anomaly_exists",
+        "actual": true,
+        "gold": true,
+        "passed": true
+      },
+      {
+        "field": "baseline_8p_mean",
+        "actual": 27004.906250000065,
+        "gold": 27004.90625,
+        "passed": true
+      },
+      {
+        "field": "comparison_period_value",
+        "actual": 27319.890000000065,
+        "gold": 27319.89,
+        "passed": true
+      },
+      {
+        "field": "current_period_value",
+        "actual": 32069.52000000012,
+        "gold": 32069.52,
+        "passed": true
+      },
+      {
+        "field": "root_cause_type",
+        "actual": "channel_traffic_spike",
+        "gold": "channel_traffic_spike",
+        "passed": true
+      },
+      {
+        "field": "main_driver.dimension",
+        "actual": "traffic_source",
+        "gold": "traffic_source",
+        "passed": true
+      },
+      {
+        "field": "main_driver.value",
+        "actual": "Facebook",
+        "gold": "Facebook",
+        "passed": true
+      },
+      {
+        "field": "hypothesis_check.verdict",
+        "actual": "rejected",
+        "gold": "rejected",
+        "passed": true
+      }
+    ],
+    "stats": {
+      "model_calls": 11,
+      "input_tokens": 92089,
+      "output_tokens": 9468,
+      "total_tokens": 101557,
+      "usage_available": true,
+      "tool_calls": 8,
+      "max_tool_calls": 15,
+      "seconds": 67.99
+    },
+    "prediction": {
+      "conclusion": "Brazil revenue rose vs last week driven by a Facebook traffic spike with strong conversion, not by a drop in Google/Search. Session/conversion evidence from events confirms Facebook had 612 sessions and 153 purchases in Brazil for the current week, yielding 0.25 conversion, while Search had 547 sessions and 164 purchases with 0.2998 conversion. No channel shows a drop in Google; Facebook is the main driver.",
+      "metric": "revenue",
+      "root_cause_type": "channel_traffic_spike",
+      "uncertainty": "Eight-week baseline; small per-channel samples can swing; evidence now shows Facebook uplift with healthy conversion.",
+      "anomaly_exists": true,
+      "current_period_value": 32069.52000000012,
+      "comparison_period_value": 27319.890000000065,
+      "baseline_8p_mean": 27004.906250000065,
+      "main_driver": {
+        "dimension": "traffic_source",
+        "value": "Facebook"
+      },
+      "hypothesis_check": {
+        "hypothesis": "Brazil revenue increase was caused by a drop in the Google channel (Search).",
+        "evidence": "Current-week Brazil session/conversion evidence shows Facebook had 612 sessions with 153 purchases (0.25 CVR) and Search had 547 sessions with 164 purchases (0.2998 CVR). There is no drop in Search; Facebook uplift dominates.",
+        "verdict": "rejected"
+      }
+    },
+    "sql_successes": 5,
+    "sql_errors": 2
+  },
+  "high": {
+    "folder": "runs\\C06\\high_600s_mwivcpru",
+    "runtime_status": "stopped",
+    "runtime_checks": [
+      "InternalServerError: litellm.InternalServerError: InternalServerError: OpenAIException - Internal Server Error"
+    ],
+    "prediction_present": false,
+    "rechecked_with_current_validator": null,
+    "gold_fields_passed": null,
+    "gold_fields_total": 9,
+    "gold_checks": [
+      {
+        "field": "metric",
+        "actual": null,
+        "gold": "revenue",
+        "passed": null
+      },
+      {
+        "field": "anomaly_exists",
+        "actual": null,
+        "gold": true,
+        "passed": null
+      },
+      {
+        "field": "baseline_8p_mean",
+        "actual": null,
+        "gold": 27004.90625,
+        "passed": null
+      },
+      {
+        "field": "comparison_period_value",
+        "actual": null,
+        "gold": 27319.89,
+        "passed": null
+      },
+      {
+        "field": "current_period_value",
+        "actual": null,
+        "gold": 32069.52,
+        "passed": null
+      },
+      {
+        "field": "root_cause_type",
+        "actual": null,
+        "gold": "channel_traffic_spike",
+        "passed": null
+      },
+      {
+        "field": "main_driver.dimension",
+        "actual": null,
+        "gold": "traffic_source",
+        "passed": null
+      },
+      {
+        "field": "main_driver.value",
+        "actual": null,
+        "gold": "Facebook",
+        "passed": null
+      },
+      {
+        "field": "hypothesis_check.verdict",
+        "actual": null,
+        "gold": "rejected",
+        "passed": null
+      }
+    ],
+    "stats": {
+      "model_calls": 2,
+      "input_tokens": 4104,
+      "output_tokens": 13461,
+      "total_tokens": 17565,
+      "usage_available": true,
+      "tool_calls": 1,
+      "max_tool_calls": 15,
+      "seconds": 155.87
+    },
+    "prediction": null,
+    "sql_successes": 0,
+    "sql_errors": 0
+  },
+  "comparison_caveat": "Historical low run predates the purchases/purchase_sessions alias fix and passed offline revalidation; its measured cost includes the old validator's extra revision. These are two individual runs, not a controlled same-version A/B or a stability estimate.",
+  "scope": "Nine structured gold fields and actual query checks; no full narrative score.",
+  "token_note": "Usage totals cover returned model responses. An interrupted in-flight request may have no reported usage.",
+  "high_request_error": {
+    "request_number": 2,
+    "seconds": 55.453,
+    "http_status": 500,
+    "request_id_from_error_body": "220b2b51-3b38-45cd-a526-e3804464e7db",
+    "cf_ray": "a5b45f1df9faa014-DFW",
+    "raw_error_response": "{\"status\":\"failure\",\"message\":\"Internal Server Error\",\"request_id\":\"220b2b51-3b38-45cd-a526-e3804464e7db\"}"
+  }
+}

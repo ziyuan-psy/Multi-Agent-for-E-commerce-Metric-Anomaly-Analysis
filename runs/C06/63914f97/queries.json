@@ -1,0 +1,403 @@
+[
+  {
+    "tool": "get_schema",
+    "ok": true
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q2",
+    "query": "WITH weekly AS (\n  SELECT date_trunc('week', o.created_at) AS wk,\n         SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue\n  FROM orders o\n  JOIN order_items oi ON oi.order_id = o.order_id\n  JOIN users u ON u.id = o.user_id\n  WHERE u.country = 'Brasil'\n  GROUP BY wk\n)\nSELECT\n  (SELECT revenue FROM weekly WHERE wk = DATE '2026-11-02') AS current_value,\n  (SELECT revenue FROM weekly WHERE wk = DATE '2026-10-26') AS comparison_value,\n  (SELECT AVG(revenue) FROM weekly WHERE wk IN (\n      DATE '2026-09-07', DATE '2026-09-14', DATE '2026-09-21', DATE '2026-09-28',\n      DATE '2026-10-05', DATE '2026-10-12', DATE '2026-10-19', DATE '2026-10-26'\n  )) AS baseline_8p_mean\nORDER BY 1 NULLS LAST;\n",
+    "ok": true,
+    "rows": [
+      {
+        "current_value": 32069.52000000012,
+        "comparison_value": 27319.890000000065,
+        "baseline_8p_mean": 27004.906250000065
+      }
+    ],
+    "truncated": false
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q3",
+    "query": "WITH weekly_by_channel AS (\n  SELECT date_trunc('week', o.created_at) AS wk,\n         u.country AS country,\n         u.traffic_source AS channel,\n         SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue\n  FROM orders o\n  JOIN order_items oi ON oi.order_id = o.order_id\n  JOIN users u ON u.id = o.user_id\n  WHERE u.country = 'Brasil'\n  GROUP BY wk, country, channel\n)\nSELECT wk, channel, revenue\nFROM weekly_by_channel\nWHERE wk IN (DATE '2026-11-02', DATE '2026-10-26')\nORDER BY channel, wk;\n",
+    "ok": true,
+    "rows": [
+      {
+        "wk": "2026-10-26T00:00:00",
+        "channel": "Display",
+        "revenue": 1853.45
+      },
+      {
+        "wk": "2026-11-02T00:00:00",
+        "channel": "Display",
+        "revenue": 1880.9500000000003
+      },
+      {
+        "wk": "2026-10-26T00:00:00",
+        "channel": "Email",
+        "revenue": 2445.7599999999993
+      },
+      {
+        "wk": "2026-11-02T00:00:00",
+        "channel": "Email",
+        "revenue": 2390.7699999999995
+      },
+      {
+        "wk": "2026-10-26T00:00:00",
+        "channel": "Facebook",
+        "revenue": 6875.809999999992
+      },
+      {
+        "wk": "2026-11-02T00:00:00",
+        "channel": "Facebook",
+        "revenue": 11740.22999999999
+      },
+      {
+        "wk": "2026-10-26T00:00:00",
+        "channel": "Organic",
+        "revenue": 3716.3499999999985
+      },
+      {
+        "wk": "2026-11-02T00:00:00",
+        "channel": "Organic",
+        "revenue": 3717.1399999999985
+      },
+      {
+        "wk": "2026-10-26T00:00:00",
+        "channel": "Search",
+        "revenue": 12428.519999999993
+      },
+      {
+        "wk": "2026-11-02T00:00:00",
+        "channel": "Search",
+        "revenue": 12340.429999999991
+      }
+    ],
+    "truncated": false
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q4",
+    "query": "WITH sessions_by_week AS (\n  SELECT date_trunc('week', e.created_at) AS wk,\n         u.country AS country,\n         e.traffic_source AS channel,\n         COUNT(DISTINCT e.session_id) AS sessions,\n         SUM(CASE WHEN e.event_type = 'purchase' THEN 1 ELSE 0 END) AS purchases\n  FROM events e\n  JOIN users u ON u.id = e.user_id\n  WHERE u.country = 'Brasil'\n  GROUP BY wk, country, channel\n)\nSELECT wk, channel,\n       max(sessions) FILTER (WHERE channel = 'Facebook') AS facebook_sessions,\n       max(purchases) FILTER (WHERE channel = 'Facebook') AS facebook_purchases,\n       max(sessions) FILTER (WHERE channel = 'Facebook') * 1.0 / NULLIF(max(sessions) FILTER (WHERE channel = 'Facebook'),0) AS facebook_conversion\nFROM sessions_by_week\nWHERE wk IN (DATE '2026-11-02', DATE '2026-10-26', DATE '2026-09-07', DATE '2026-09-14', DATE '2026-09-21', DATE '2026-09-28', DATE '2026-10-05', DATE '2026-10-12', DATE '2026-10-19', DATE '2026-10-26')\nGROUP BY wk, channel\nORDER BY wk, channel;\n",
+    "ok": true,
+    "rows": [
+      {
+        "wk": "2026-09-07T00:00:00",
+        "channel": "Adwords",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-09-07T00:00:00",
+        "channel": "Email",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-09-07T00:00:00",
+        "channel": "Facebook",
+        "facebook_sessions": 360,
+        "facebook_purchases": 90,
+        "facebook_conversion": 1.0
+      },
+      {
+        "wk": "2026-09-07T00:00:00",
+        "channel": "Organic",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-09-07T00:00:00",
+        "channel": "YouTube",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-09-14T00:00:00",
+        "channel": "Adwords",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-09-14T00:00:00",
+        "channel": "Email",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-09-14T00:00:00",
+        "channel": "Facebook",
+        "facebook_sessions": 352,
+        "facebook_purchases": 88,
+        "facebook_conversion": 1.0
+      },
+      {
+        "wk": "2026-09-14T00:00:00",
+        "channel": "Organic",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-09-14T00:00:00",
+        "channel": "YouTube",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-09-21T00:00:00",
+        "channel": "Adwords",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-09-21T00:00:00",
+        "channel": "Email",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-09-21T00:00:00",
+        "channel": "Facebook",
+        "facebook_sessions": 356,
+        "facebook_purchases": 89,
+        "facebook_conversion": 1.0
+      },
+      {
+        "wk": "2026-09-21T00:00:00",
+        "channel": "Organic",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-09-21T00:00:00",
+        "channel": "YouTube",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-09-28T00:00:00",
+        "channel": "Adwords",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-09-28T00:00:00",
+        "channel": "Email",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-09-28T00:00:00",
+        "channel": "Facebook",
+        "facebook_sessions": 364,
+        "facebook_purchases": 91,
+        "facebook_conversion": 1.0
+      },
+      {
+        "wk": "2026-09-28T00:00:00",
+        "channel": "Organic",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-09-28T00:00:00",
+        "channel": "YouTube",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-10-05T00:00:00",
+        "channel": "Adwords",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-10-05T00:00:00",
+        "channel": "Email",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-10-05T00:00:00",
+        "channel": "Facebook",
+        "facebook_sessions": 356,
+        "facebook_purchases": 89,
+        "facebook_conversion": 1.0
+      },
+      {
+        "wk": "2026-10-05T00:00:00",
+        "channel": "Organic",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-10-05T00:00:00",
+        "channel": "YouTube",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-10-12T00:00:00",
+        "channel": "Adwords",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-10-12T00:00:00",
+        "channel": "Email",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-10-12T00:00:00",
+        "channel": "Facebook",
+        "facebook_sessions": 356,
+        "facebook_purchases": 89,
+        "facebook_conversion": 1.0
+      },
+      {
+        "wk": "2026-10-12T00:00:00",
+        "channel": "Organic",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-10-12T00:00:00",
+        "channel": "YouTube",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-10-19T00:00:00",
+        "channel": "Adwords",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-10-19T00:00:00",
+        "channel": "Email",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-10-19T00:00:00",
+        "channel": "Facebook",
+        "facebook_sessions": 356,
+        "facebook_purchases": 89,
+        "facebook_conversion": 1.0
+      },
+      {
+        "wk": "2026-10-19T00:00:00",
+        "channel": "Organic",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-10-19T00:00:00",
+        "channel": "YouTube",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-10-26T00:00:00",
+        "channel": "Adwords",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-10-26T00:00:00",
+        "channel": "Email",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-10-26T00:00:00",
+        "channel": "Facebook",
+        "facebook_sessions": 364,
+        "facebook_purchases": 91,
+        "facebook_conversion": 1.0
+      },
+      {
+        "wk": "2026-10-26T00:00:00",
+        "channel": "Organic",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-10-26T00:00:00",
+        "channel": "YouTube",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-11-02T00:00:00",
+        "channel": "Adwords",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-11-02T00:00:00",
+        "channel": "Email",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-11-02T00:00:00",
+        "channel": "Facebook",
+        "facebook_sessions": 612,
+        "facebook_purchases": 153,
+        "facebook_conversion": 1.0
+      },
+      {
+        "wk": "2026-11-02T00:00:00",
+        "channel": "Organic",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      },
+      {
+        "wk": "2026-11-02T00:00:00",
+        "channel": "YouTube",
+        "facebook_sessions": null,
+        "facebook_purchases": null,
+        "facebook_conversion": null
+      }
+    ],
+    "truncated": false
+  }
+]

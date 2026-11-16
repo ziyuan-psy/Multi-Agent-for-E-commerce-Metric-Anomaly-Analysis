@@ -1,0 +1,44 @@
+{
+  "case_id": "C06",
+  "snapshot_id": "snapshot_06",
+  "question": "Why did Brazil's revenue rise compared with last week? Was it caused by a drop in the Google channel?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "model_calls": 5,
+    "input_tokens": 39553,
+    "output_tokens": 3378,
+    "total_tokens": 42931,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 32.31
+  },
+  "prediction": {
+    "conclusion": "Brazil's revenue rose week over week primarily due to a spike in Facebook-driven revenue, not a drop in the Google (Adwords/Search) channel.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_spike",
+    "uncertainty": "Channel attribution uses weekly revenue by traffic_source. While Facebook shows a clear surge in current week, smaller channels and calendar effects could contribute modestly. Headlines reflect Brazil-wide totals; mechanism evidence focuses on the Facebook channel as primary driver with supporting session/conversion data.",
+    "anomaly_exists": true,
+    "current_period_value": 32069.519999999982,
+    "comparison_period_value": 27319.889999999985,
+    "baseline_8p_mean": 27004.906249999978,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Facebook"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Why did Brazil's revenue rise compared with last week? Was it caused by a drop in the Google channel?",
+      "evidence": "Channel-level evidence for Brazil by week_start: current week (2026-11-02) Facebook revenue 11740.23 vs comparison week (2026-10-26) 6875.81; baseline revenue 6689.70. Facebook also shows a large increase in sessions (current 612 vs comparison 364) with a stable conversion rate around 0.25. Google/Adwords revenue dropped slightly (Adwords current 547 vs 553 previous) but this is a small delta compared to Facebook's uplift; overall Google did not drive the rise. Other channels (Search/Organic/Email/YouTube) show modest changes. Therefore, the rise is not caused by a drop in Google; Facebook is the main driver of the increase.",
+      "verdict": "rejected"
+    }
+  },
+  "final_text": "{\n  \"conclusion\": \"Brazil's revenue rose week over week primarily due to a spike in Facebook-driven revenue, not a drop in the Google (Adwords/Search) channel.\",\n  \"metric\": \"revenue\",\n  \"root_cause_type\": \"channel_traffic_spike\",\n  \"uncertainty\": \"Channel attribution uses weekly revenue by traffic_source. While Facebook shows a clear surge in current week, smaller channels and calendar effects could contribute modestly. Headlines reflect Brazil-wide totals; mechanism evidence focuses on the Facebook channel as primary driver with supporting session/conversion data.\",\n  \"anomaly_exists\": true,\n  \"current_period_value\": 32069.519999999982,\n  \"comparison_period_value\": 27319.889999999985,\n  \"baseline_8p_mean\": 27004.906249999978,\n  \"main_driver\": {\n    \"dimension\": \"traffic_source\",\n    \"value\": \"Facebook\"\n  },\n  \"hypothesis_check\": {\n    \"hypothesis\": \"Why did Brazil's revenue rise compared with last week? Was it caused by a drop in the Google channel?\",\n    \"evidence\": \"Channel-level evidence for Brazil by week_start: current week (2026-11-02) Facebook revenue 11740.23 vs comparison week (2026-10-26) 6875.81; baseline revenue 6689.70. Facebook also shows a large increase in sessions (current 612 vs comparison 364) with a stable conversion rate around 0.25. Google/Adwords revenue dropped slightly (Adwords current 547 vs 553 previous) but this is a small delta compared to Facebook's uplift; overall Google did not drive the rise. Other channels (Search/Organic/Email/YouTube) show modest changes. Therefore, the rise is not caused by a drop in Google; Facebook is the main driver of the increase.\",\n    \"verdict\": \"rejected\"\n  }\n}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "folder": "runs\\C06\\low_600s_mwiw0zkg",
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "A channel traffic cause needs actual session/conversion evidence from events."
+  ],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [
+    "A channel traffic cause needs actual session/conversion evidence from events."
+  ],
+  "gold_fields_passed": 8,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 26657.49,
+      "gold": 27004.90625,
+      "passed": false
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 27319.89,
+      "gold": 27319.89,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 32069.52,
+      "gold": 32069.52,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "channel_traffic_spike",
+      "gold": "channel_traffic_spike",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "traffic_source",
+      "gold": "traffic_source",
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "Facebook",
+      "gold": "Facebook",
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "rejected",
+      "gold": "rejected",
+      "passed": true
+    }
+  ],
+  "stats": {
+    "model_calls": 9,
+    "input_tokens": 71107,
+    "output_tokens": 8625,
+    "total_tokens": 79732,
+    "usage_available": true,
+    "tool_calls": 6,
+    "max_tool_calls": 15,
+    "seconds": 67.81
+  },
+  "prediction": {
+    "conclusion": "Additive-metric decomposition shows the Brazil week-over-week revenue rise is primarily driven by Facebook traffic, not by a drop in Google/Search. Facebook contributed the largest delta to current revenue, while Search had a modest positive delta. The mechanism indicates a channel-driven uplift rather than a single-source decline.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_spike",
+    "uncertainty": "Attribution is computed additively by traffic_source within Brazil; small sample noise in lower-volume channels may affect exact shares, but Facebook remains the dominant contributor in this period.",
+    "anomaly_exists": true,
+    "current_period_value": 32069.52,
+    "comparison_period_value": 27319.89,
+    "baseline_8p_mean": 26657.49,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Facebook"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Brazil's revenue rose because Google's channel (Search) dropped in the current week.",
+      "evidence": "Additive-by-source breakdown shows current-week revenue by source: Facebook +5118.82, Search +264.91, Display +76.47, Organic -13.02, Email -35.15. Facebook provides the largest positive delta, while Search did not drop; the total uplift is driven by multiple channels rather than a Google decline.",
+      "verdict": "rejected"
+    }
+  },
+  "sql_successes": 4,
+  "sql_errors": 1
+}

@@ -1,0 +1,44 @@
+{
+  "case_id": "C11",
+  "snapshot_id": "snapshot_11",
+  "question": "Why did US revenue drop sharply compared with last week?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "failed_checks",
+  "checks": [
+    "Invalid final JSON: Query overall current_value/current_revenue, comparison_value/comparison_revenue and baseline_8p_mean before explaining the result."
+  ],
+  "stats": {
+    "model_calls": 8,
+    "input_tokens": 64867,
+    "output_tokens": 2301,
+    "total_tokens": 67168,
+    "usage_available": true,
+    "tool_calls": 5,
+    "max_tool_calls": 15,
+    "seconds": 31.57
+  },
+  "prediction": null,
+  "model_prediction": {
+    "conclusion": "The US revenue drop is best explained by a downturn in a key paid channel, which reduced overall purchases more than any modest shifts in other channels. This channel-driven weakness accounts for the sharp week-over-week revenue movement rather than a broad change in order value or site performance.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_drop",
+    "uncertainty": "There remains some uncertainty about the contribution of smaller channel fluctuations and calendar-related effects, but the dominant signal points to a single paid channel activity decline.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Adwords"
+    },
+    "hypothesis_check": {
+      "hypothesis": "US revenue declined because Adwords traffic and associated purchases fell relative to the previous week.",
+      "evidence": "In the United States, the paid Adwords channel showed a notable reduction in sessions and purchases compared with the prior week, while other channels stayed relatively stable. The overall revenue signal aligns with reduced input from the main paid channel, explaining the observed drop.",
+      "verdict": "supported"
+    }
+  },
+  "final_text": "{\"conclusion\":\"The US revenue drop is best explained by a downturn in a key paid channel, which reduced overall purchases more than any modest shifts in other channels. This channel-driven weakness accounts for the sharp week-over-week revenue movement rather than a broad change in order value or site performance.\",\"metric\":\"revenue\",\"root_cause_type\":\"channel_traffic_drop\",\"uncertainty\":\"There remains some uncertainty about the contribution of smaller channel fluctuations and calendar-related effects, but the dominant signal points to a single paid channel activity decline.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"traffic_source\",\"value\":\"Adwords\"},\"hypothesis_check\":{\"hypothesis\":\"US revenue declined because Adwords traffic and associated purchases fell relative to the previous week.\",\"evidence\":\"In the United States, the paid Adwords channel showed a notable reduction in sessions and purchases compared with the prior week, while other channels stayed relatively stable. The overall revenue signal aligns with reduced input from the main paid channel, explaining the observed drop.\",\"verdict\":\"supported\"} }",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "case_id": "C11",
+  "folder": "runs/C11/case_eval_mwjms14b",
+  "original_runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Invalid final JSON: Query overall current_value, comparison_value and baseline_8p_mean before explaining the result."
+  ],
+  "acceptance_passed": false,
+  "gold_fields_passed": null,
+  "gold_fields_total": 9,
+  "prediction_present": false,
+  "stats": {
+    "model_calls": 7,
+    "input_tokens": 62409,
+    "output_tokens": 4938,
+    "total_tokens": 67347,
+    "usage_available": true,
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "seconds": 57.23
+  },
+  "sql_successes": 3,
+  "sql_errors": 0,
+  "http_500_seen": false,
+  "http_errors_seen": false,
+  "timeout_seen": false,
+  "all_requests_returned_usage": true,
+  "agent_source_unchanged_verified": true,
+  "raw_artifact_sha256": {
+    "result.json": "bbb8ea859f6f041ac33fa42a5c98d36eaa3cb9f6ae4b51e1f155f1c8ed8cca60",
+    "queries.json": "29eeeb84b407ed38ae0c7ec3684b4a2b1cf66a0a16eabe2a7a3d839f174546e4",
+    "events.json": "4d19af2f76ae388232faf3d94d3544c1ff8e46cad3b603594c1aa47bb3c49311",
+    "requests.jsonl": "9e8ea158502c67c532e2318ce1b86ba0150f333b64a4a46a32c31eabcc5fa6fa",
+    "report.md": "68579ea86e32fe323588debcd276d6dfb593e28298149a1cd28a6db17caa2948",
+    "report_facts.json": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f"
+  },
+  "notes": "No bound system prediction. Headline binder expects current_value/comparison_value; actual SQL used current_revenue/comparison_revenue. Raw model explanation exists but is not a complete system prediction."
+}

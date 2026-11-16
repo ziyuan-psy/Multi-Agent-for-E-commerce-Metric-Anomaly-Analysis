@@ -90,6 +90,77 @@ Any developer comparison with gold must happen after the run, outside this modul
 
 These tests use a small temporary database and make no model calls.
 
+## Score a saved train-case run
+
+The generic offline evaluator selects gold by `case_id` and checks the run's
+case ID, snapshot ID and original question before scoring. `--case` is an alias
+of `--case-id`. It makes no model calls and produces `gold_check.json` and
+`evaluation.md`; a nonzero exit means the run did not pass full acceptance.
+
+Only an explicitly proposed cause in the original question is a user hypothesis.
+For a general question without one, the model returns empty `hypothesis` and
+`evidence`, with `verdict="not_applicable"`. The offline scorer accepts this
+representation for explicit gold `hypothesis_check: null`, preserving both raw
+values and a comparison note. An invented hypothesis, `supported`/`rejected` or
+a missing verdict does not receive that credit; explicit gold verdicts stay strict.
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 scripts/evaluate_case.py --case-id C07 --run runs/C07/case_eval_mwjms14b
+.\.venv\Scripts\python.exe -X utf8 scripts/evaluate_case.py --case-id C11 --run runs/C11/case_eval_mwjms14b
+```
+
+The cross-case check used unchanged Agent code and settings, one full run each.
+C07 returned original `completed`, gold 9/9, 3 tools, 32,252 tokens and 21.04
+seconds. C11 returned `failed_checks`, 4 tools, 67,347 tokens and 57.23 seconds:
+its SQL returned `current_revenue` / `comparison_revenue` while the headline
+binder requires `current_value` / `comparison_value`. No bound system prediction
+was produced, so its gold score is N/A. Both runs had no observed HTTP errors or
+timeouts. All 26 offline tests passed. See the
+[C07/C11 summary](reports/single_agent/c07_c11_case_eval_mwjms14b/summary_zh.md).
+
+Headline binding and the numeric report now accept `current_revenue` /
+`comparison_revenue`, preferring canonical overall columns. Three separate
+one-row, one-column headline queries are also accepted, with a source evidence
+ID for each value. Finite-number checks, revenue metric checks and full channel
+reconciliation remain in place. All 31 offline tests pass, and replaying the
+original C11 SQL confirms the aliases bind identically in JSON and report.
+
+Two fresh C11 attempts still returned original `failed_checks`, with no bound
+prediction and gold N/A. The first exposed the separate-query binding gap. In
+the second, the model rewrote the attribution template and omitted the overall
+headline columns; a later average query also omitted its alias. The latest run
+used 5 tools, 8 model requests, 82,436 reported tokens and 44.19 seconds. Both
+attempts had no observed HTTP error or timeout and consumed 149,604 tokens in
+total. Low, the 600-second deadline, logging and other Agent settings remain
+unchanged. This does **not** meet `completed` plus gold 9/9. See the
+[C11 binding verification](runs/C11/low_headline_alias_split_mwjnnpvn/verification_zh.md).
+
+Missing overall evidence now explicitly requests `run_sql` with the full existing
+`revenue_attribution_query_template`, replacing only the original country and
+retaining every CTE and SELECT column. This uses the existing required-tool-action
+path; no new tool, retry loop or model setting was added. All 32 offline tests pass.
+
+One fresh C11 run returned original `completed`, `checks=[]`, but gold **8/9**:
+the model invented a user Search hypothesis and marked it `supported`, while the
+question supplied no specific cause hypothesis (gold verdict lookup is null).
+The three totals, root cause and Search driver all matched. The run used 3 tools,
+4 model requests, 31,889 reported tokens and 22.26 seconds, with no SQL error,
+HTTP error or timeout. It executed the full template on its first attempt, so
+the new feedback branch was exercised only offline; this single run does not
+show that feedback caused the improved completion status. Low, the 600-second
+deadline and logging remain unchanged. See the
+[C11 template-feedback verification](runs/C11/low_full_template_feedback_mwjo38z3/verification_zh.md).
+
+After the no-hypothesis instruction and null-gold compatibility correction, one
+fresh C11 run returned original `completed`, `checks=[]` and gold **9/9**.
+The raw model output itself used empty hypothesis/evidence and `not_applicable`.
+It used 4 tools, 6 model requests, 59,090 reported tokens and 34.90 seconds, with
+no SQL error, HTTP error or timeout. One existing same-Agent revision corrected
+a `mix_shift` draft to `channel_traffic_drop`; all requests are included in those
+statistics. All 34 offline tests pass. Low, the 600-second deadline, logging and
+other settings remain unchanged. The earlier 8/9 run is preserved. See the
+[C11 final verification](runs/C11/low_no_hypothesis_mwjopxe3/verification_zh.md).
+
 ## C06 verification
 
 The latest code-session/report run genuinely returned original status
@@ -160,8 +231,9 @@ more model calls. Original files remain intact; see
 [validated_report.md](runs/C06/eebd1b25/validated_report.md) and
 [validation.json](runs/C06/eebd1b25/validation.json).
 
-Only C06 has been verified. This is not a full narrative score or a stability
-claim: the report's wording that Google did not drop is too strong (its revenue
+C06, C07 and C11 have completed with 9/9 structured fields in individual runs.
+The historical C06 result below is not a full narrative score or a stability
+claim: its wording that Google did not drop is too strong (its revenue
 was down about 0.7% WoW, while up about 1.0% versus baseline). Retain this issue
 for later report-quality evaluation. Other `runs/` folders are development
 attempts and should not be counted as a final benchmark.

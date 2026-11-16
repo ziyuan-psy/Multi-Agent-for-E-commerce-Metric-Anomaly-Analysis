@@ -33,14 +33,22 @@ def assess(folder, gold):
     checks = []
     for field in fields:
         got, expected = lookup(prediction, field), lookup(gold, field)
+        comparison_note = None
         if not prediction_present:
             passed = None  # An API failure without an answer has no accuracy score.
         elif field in numeric:
             passed = type(got) in (int, float) and math.isclose(
                 got, expected, rel_tol=gold["expected_values"]["tolerance"]["relative"])
+        elif field == "hypothesis_check.verdict" and "hypothesis_check" in gold and gold["hypothesis_check"] is None:
+            hypothesis = prediction.get("hypothesis_check")
+            passed = (isinstance(hypothesis, dict) and got == "not_applicable"
+                      and isinstance(hypothesis.get("hypothesis"), str) and not hypothesis["hypothesis"].strip())
+            comparison_note = "Gold hypothesis_check=null means no user hypothesis; accept only not_applicable with empty hypothesis text."
         else:
             passed = type(got) is type(expected) and got == expected
         checks.append({"field": field, "actual": got, "gold": expected, "passed": passed})
+        if comparison_note:
+            checks[-1]["comparison_note"] = comparison_note
     sql = [q for q in trace if "query" in q]
     assessment = {"folder": str(folder.relative_to(ROOT)), "runtime_status": result["status"],
         "runtime_checks": result["checks"], "prediction_present": prediction_present,

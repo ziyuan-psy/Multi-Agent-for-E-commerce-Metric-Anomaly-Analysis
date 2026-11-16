@@ -65,8 +65,12 @@ its session counts and conversion rates, and evaluate the user's named channel
 separately. Use existing query results instead of repeating correct queries.
 The cause mix_shift means a RATIO changed because denominator weights changed while
 member rates stayed stable; a growing revenue channel alone is not mix_shift.
-Check the USER'S exact hypothesis, not your own explanation. Quote that hypothesis
-in hypothesis_check.hypothesis and mark supported/rejected/not_applicable.
+Only test a candidate cause explicitly proposed in the ORIGINAL QUESTION. A
+general question asking why a metric changed does not propose a hypothesis.
+If no explicit user hypothesis is present, return hypothesis_check with
+hypothesis="", verdict="not_applicable", evidence="". Never invent a user hypothesis
+from your discovered root cause. Otherwise quote the user's exact hypothesis in
+hypothesis_check.hypothesis and mark it supported or rejected using the evidence.
 Do not infer unobserved campaigns or product defects. State uncertainty if needed.
 Return only one JSON object with: conclusion (short English explanation), metric
 (exact metric dictionary key), anomaly_exists (boolean), root_cause_type,
@@ -194,6 +198,8 @@ def output_format(metric_names):
         "verdict": {"type": "string", "enum": ["supported", "rejected", "not_applicable"]}},
         "required": ["hypothesis", "evidence", "verdict"], "additionalProperties": False}
     fields["hypothesis_check"]["properties"]["evidence"]["description"] = "Qualitative evidence explanation only; no numeric claims."
+    fields["hypothesis_check"]["properties"]["hypothesis"]["description"] = "Quote only a candidate cause explicitly proposed in the original question; empty string if none. Never substitute your discovered cause."
+    fields["hypothesis_check"]["properties"]["verdict"]["description"] = "Use not_applicable with empty hypothesis and evidence when the original question supplies no explicit hypothesis. Otherwise test that hypothesis as supported or rejected."
     return {"type": "json_schema", "json_schema": {"name": "investigation", "strict": True,
         "schema": {"type": "object", "properties": fields,
                    "required": list(fields), "additionalProperties": False}}}

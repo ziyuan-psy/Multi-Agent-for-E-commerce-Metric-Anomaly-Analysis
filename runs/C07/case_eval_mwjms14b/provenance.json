@@ -1,0 +1,34 @@
+{
+  "case_id": "C07",
+  "snapshot_id": "snapshot_07",
+  "agent_source_unchanged_from_c06": true,
+  "source_sha256": {
+    "single_agent.py": "062d6f6de41e20b8c7a8029f5a29fec58f6e82b917ede5dd2f55e02aae0a6a9f",
+    "agent_tools.py": "cbfb49379bdaa00eea6feb7ee324e424241fdd57aedbb406edbfc792de579a5a",
+    "reporting.py": "6c58d4808b6d9aa40b875d3c0fa5068c65e28603f52a599de5e3ec3112ae17ba",
+    "request_logging.py": "7bb3d6c2cff85b8497e01d81feea1b85e76c6f23aa1a5a241b7dec351c163665",
+    "config/metric_dictionary.yaml": "e6b8be4112fc87fd6e3cc6356972ad149cbc5af99f9dfc044ae3980ee3205b49",
+    "config/business_calendar.yaml": "273dd14d2e9d2bc4af0283c0d1d7520c16664bf93949f216d3d0d55ee6e0aa80",
+    "tests/test_single_agent.py": "3662be600d12f6fc758fff04346d1f4bfc5edc08337fe58b4d16b1c6dee16144",
+    "tests/test_reporting.py": "b25f909cfa25650f8e4ae55127c9e7445749bd502fb51b67dd4305ec7bca93a8",
+    "scripts/compare_c06_effort.py": "e3cc640d0cf6050d51151c89252e27638973370e4cf4ac2ceda0ac841ba36e7d",
+    "scripts/evaluate_case.py": "1c8beb03494205c16eb81f410675b71a6e8064eb6fb5cb7e13e881962a6d755a",
+    "tests/test_evaluate_case.py": "1221d40fbf2d141642187f1414ea811c9365805e38de038597081d86e59d1197"
+  },
+  "settings": {
+    "reasoning_effort": "low",
+    "max_completion_tokens": 16384,
+    "timeout": 120,
+    "num_retries": 0,
+    "parallel_tool_calls": false
+  },
+  "limits": {
+    "tool_calls": 15,
+    "model_calls": 18,
+    "observed_tokens": 120000,
+    "total_seconds": 600
+  },
+  "offline_tests_passed": 26,
+  "scoring_command": "python scripts/evaluate_case.py --case-id C07 --run runs/C07/case_eval_mwjms14b",
+  "scope": "Train case. The solving Agent receives only its public question and snapshot; gold is read by post-run evaluation."
+}

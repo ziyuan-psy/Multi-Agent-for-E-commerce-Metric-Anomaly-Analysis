@@ -1,0 +1,52 @@
+{
+  "case_id": "C11",
+  "snapshot_id": "snapshot_11",
+  "comparison_base": "runs/C11/low_full_template_feedback_mwjo38z3",
+  "changes": [
+    "Prompt and schema descriptions: only test an explicitly proposed user hypothesis; otherwise empty hypothesis/evidence and not_applicable, never invent one from discovered cause",
+    "Offline scorer: explicit gold hypothesis_check=null accepts not_applicable only with empty hypothesis text; preserves raw actual/gold and documents normalization",
+    "Synthetic regression tests protect null compatibility and explicit supported/rejected verdicts"
+  ],
+  "source_sha256": {
+    "single_agent.py": "273b6e2709aacac40395a370d49a413d780398ad97a016fc011e574542ea3dfa",
+    "agent_tools.py": "cbfb49379bdaa00eea6feb7ee324e424241fdd57aedbb406edbfc792de579a5a",
+    "reporting.py": "c7f519a932221a20f22ce1234219c0f6b596021cb7d256d09253bb5354d6f963",
+    "request_logging.py": "7bb3d6c2cff85b8497e01d81feea1b85e76c6f23aa1a5a241b7dec351c163665",
+    "config/metric_dictionary.yaml": "e6b8be4112fc87fd6e3cc6356972ad149cbc5af99f9dfc044ae3980ee3205b49",
+    "config/business_calendar.yaml": "273dd14d2e9d2bc4af0283c0d1d7520c16664bf93949f216d3d0d55ee6e0aa80",
+    "tests/test_single_agent.py": "3662be600d12f6fc758fff04346d1f4bfc5edc08337fe58b4d16b1c6dee16144",
+    "tests/test_reporting.py": "0df43436b6a9eff357a18b92b24d8986d4da849ef2d2547495b4c56539f1ab61",
+    "scripts/compare_c06_effort.py": "f1d1fc930dac15f8e6051b2626ab926ffc6b699d3d5d3e7fb4f1831425084891",
+    "scripts/evaluate_case.py": "1c8beb03494205c16eb81f410675b71a6e8064eb6fb5cb7e13e881962a6d755a",
+    "tests/test_evaluate_case.py": "15f88c1c634e2623413052a1e7a8aee16f55e0f3350d89ac33c89da442cdc04d"
+  },
+  "sql_tools_reporting_logging_config_unchanged_verified": true,
+  "settings": {
+    "reasoning_effort": "low",
+    "max_completion_tokens": 16384,
+    "timeout": 120,
+    "num_retries": 0,
+    "parallel_tool_calls": false
+  },
+  "limits": {
+    "tool_calls": 15,
+    "model_calls": 18,
+    "observed_tokens": 120000,
+    "total_seconds": 600
+  },
+  "offline_tests_passed": 34,
+  "previous_run_artifact_sha256": {
+    "evaluation.md": "cdeaf5f8228f5791319594e8ae15167da977909fe1cc9e762c5ee309c319701b",
+    "events.json": "83b6e7a0fcd3b1e5b5529d5dbc6d9304c56ff3a6fcda6fa039341fddcc143dca",
+    "gold_check.json": "fe75f2fbeefc77df07a4d709926411d58b73dabe1ecc187ac139603059bc851e",
+    "provenance.json": "cfb56fa9f95c15dfa3043befcdae1de1395ae89e5f2c56c5e97ff1b20297628c",
+    "queries.json": "987231ec69a9e0c18ae0b3f97a8b37d094f1a92794d24e34eb14340f87dcf462",
+    "report.md": "5d0cda2b643842994b5f94ae23ecd040061663073533fa6e6c5b22dfe2c9e539",
+    "report_facts.json": "d17d8691994f5454d795c79dee665f297cdb5c3245deebaaccae64bb0d387e8f",
+    "requests.jsonl": "bbb70bf05f49385292dc621576a2e2e48e6aad06a6ffa1ccf7fe96fade5f48b8",
+    "result.json": "49897215b565a58b2b814014b74629ff868e4cd2de4a886af8c62cc82df11d50",
+    "verification.json": "3017cd8219106c601cc2a06730b58e087d58dd06c1dcf06987bd78f2cf248a4a",
+    "verification_zh.md": "6c5265bd9710a6de3b75f84bea76c5183b5244ce3b72d27a2361d8c15afd0dc5"
+  },
+  "scope": "One fresh full C11 execution; original completed, checks=[], gold 9/9 required. No gold or case identifiers enter the solving Agent; null normalization is offline scoring only."
+}

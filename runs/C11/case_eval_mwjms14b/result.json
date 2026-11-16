@@ -1,0 +1,44 @@
+{
+  "case_id": "C11",
+  "snapshot_id": "snapshot_11",
+  "question": "Why did US revenue drop sharply compared with last week?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "failed_checks",
+  "checks": [
+    "Invalid final JSON: Query overall current_value, comparison_value and baseline_8p_mean before explaining the result."
+  ],
+  "stats": {
+    "model_calls": 7,
+    "input_tokens": 62409,
+    "output_tokens": 4938,
+    "total_tokens": 67347,
+    "usage_available": true,
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "seconds": 57.23
+  },
+  "prediction": null,
+  "model_prediction": {
+    "conclusion": "The US revenue decline is explained by a shift in where buyers are coming from, with the Search channel contributing less than usual while other channels show only modest changes. This points to a channel-mix effect rather than a broad, uniform downturn across all traffic sources.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_drop",
+    "uncertainty": "Attribution rests on channel-level totals within the eight week baseline. If channel mappings or data capture change, the inferred driver could shift. The narrative relies on observed channel deltas and the overall revenue movement within the fixed window.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Search"
+    },
+    "hypothesis_check": {
+      "hypothesis": "The revenue drop in the United States is caused by a sharp decline in the Search channel relative to the eight-week baseline, rather than a universal downturn across all channels.",
+      "evidence": "Channel-level deltas show the Search channel as the primary negative mover while other channels display smaller, mixed changes; the total revenue movement is consistent with a channel-mix effect rather than a site-wide collapse.",
+      "verdict": "supported"
+    }
+  },
+  "final_text": "{\"conclusion\":\"The US revenue decline is explained by a shift in where buyers are coming from, with the Search channel contributing less than usual while other channels show only modest changes. This points to a channel-mix effect rather than a broad, uniform downturn across all traffic sources.\",\"metric\":\"revenue\",\"root_cause_type\":\"channel_traffic_drop\",\"uncertainty\":\"Attribution rests on channel-level totals within the eight week baseline. If channel mappings or data capture change, the inferred driver could shift. The narrative relies on observed channel deltas and the overall revenue movement within the fixed window.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"traffic_source\",\"value\":\"Search\"},\"hypothesis_check\":{\"hypothesis\":\"The revenue drop in the United States is caused by a sharp decline in the Search channel relative to the eight-week baseline, rather than a universal downturn across all channels.\",\"evidence\":\"Channel-level deltas show the Search channel as the primary negative mover while other channels display smaller, mixed changes; the total revenue movement is consistent with a channel-mix effect rather than a site-wide collapse.\",\"verdict\":\"supported\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "case_id": "C11",
+  "snapshot_id": "snapshot_11",
+  "question": "Why did US revenue drop sharply compared with last week?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "failed_checks",
+  "checks": [
+    "Invalid final JSON: Query overall current_value/current_revenue, comparison_value/comparison_revenue and baseline_8p_mean before explaining the result."
+  ],
+  "stats": {
+    "model_calls": 8,
+    "input_tokens": 76210,
+    "output_tokens": 6226,
+    "total_tokens": 82436,
+    "usage_available": true,
+    "tool_calls": 5,
+    "max_tool_calls": 15,
+    "seconds": 44.19
+  },
+  "prediction": null,
+  "model_prediction": {
+    "conclusion": "The United States revenue decline relative to last week is best explained by a channel-specific drop, with Search contributing the largest negative delta and not fully offset by gains in other channels. This indicates a channel traffic issue rather than a site-wide sales problem or a broad conversion issue.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_drop",
+    "uncertainty": "Calendar effects and small-channel fluctuations can influence attribution. The dominant signal remains a Search channel weakness, though minor movements in other channels may contribute to the net change.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Search"
+    },
+    "hypothesis_check": {
+      "hypothesis": "US revenue drop compared with last week is primarily caused by a sharp decline in the Search channel, indicating a channel traffic drop rather than a broad mix shift or conversion problem.",
+      "evidence": "Channel-level deltas show the largest negative movement coming from the Search channel, while other channels exhibit small changes that do not fully offset that shortfall. The overall weekly revenue remains below the eight-week mean, consistent with a channel-specific weakness rather than a site-wide anomaly.",
+      "verdict": "supported"
+    }
+  },
+  "final_text": "{\"conclusion\":\"The United States revenue decline relative to last week is best explained by a channel-specific drop, with Search contributing the largest negative delta and not fully offset by gains in other channels. This indicates a channel traffic issue rather than a site-wide sales problem or a broad conversion issue.\",\"metric\":\"revenue\",\"root_cause_type\":\"channel_traffic_drop\",\"uncertainty\":\"Calendar effects and small-channel fluctuations can influence attribution. The dominant signal remains a Search channel weakness, though minor movements in other channels may contribute to the net change.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"traffic_source\",\"value\":\"Search\"},\"hypothesis_check\":{\"hypothesis\":\"US revenue drop compared with last week is primarily caused by a sharp decline in the Search channel, indicating a channel traffic drop rather than a broad mix shift or conversion problem.\",\"evidence\":\"Channel-level deltas show the largest negative movement coming from the Search channel, while other channels exhibit small changes that do not fully offset that shortfall. The overall weekly revenue remains below the eight-week mean, consistent with a channel-specific weakness rather than a site-wide anomaly.\",\"verdict\":\"supported\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  }
+}

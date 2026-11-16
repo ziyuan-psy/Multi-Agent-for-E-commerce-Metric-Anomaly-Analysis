@@ -40,6 +40,26 @@ class ReportingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             bind_headline_values(self.prediction, self.trace)
 
+    def test_missing_headlines_require_a_full_template_query_before_another_answer(self):
+        partial = [{"tool": "run_sql", "ok": True, "evidence_id": "Q2", "rows": [
+            {"traffic_source": "Search", "current_revenue": 200, "comparison_revenue": 300,
+             "baseline_revenue": 300}]}]
+        weekly = [{"tool": "run_sql", "ok": True, "evidence_id": "Q3", "rows": [
+            {"week_start": "2026-11-02", "revenue": 200, "rolling_avg_8_weeks": 300}]},
+            {"tool": "run_sql", "ok": True, "evidence_id": "Q4", "rows": [{"avg(revenue)": 300}]}]
+        for trace in (partial, partial + weekly):
+            with self.subTest(trace=trace), self.assertRaises(ValueError) as raised:
+                bind_headline_values(self.prediction, trace)
+            message = str(raised.exception)
+            self.assertIn("evidence", message)  # Existing revision logic requires a real tool action.
+            self.assertIn("Call run_sql now", message)
+            self.assertIn("get_schema.revenue_attribution_query_template", message)
+            self.assertIn("replace ONLY {country}", message)
+            for field in ("current_value", "comparison_value", "baseline_8p_mean"):
+                self.assertIn(field, message)
+            bound = bind_headline_values(self.prediction, trace + self.trace[:1])
+            self.assertEqual(bound["current_period_value"], 1110)
+
     def test_report_distinguishes_search_money_sessions_and_percent_units(self):
         bound = bind_headline_values(self.prediction, self.trace)
         facts = report_facts(bound, self.trace, self.calendar, self.dictionary)
@@ -62,3 +82,60 @@ class ReportingTests(unittest.TestCase):
         text = render_report("Why did revenue grow?", "failed_checks", bound, facts, ["Revise explanation"])
         self.assertNotIn("Adwords revenue fell", text)
         self.assertIn("Explanation requires revision.", text)
+
+    def test_overall_revenue_aliases_bind_identically_in_json_and_report(self):
+        for current in ("current_value", "current_revenue"):
+            for previous in ("comparison_value", "comparison_revenue"):
+                with self.subTest(current=current, previous=previous):
+                    row = {current: 1110, previous: 1000, "baseline_8p_mean": 1000}
+                    trace = [{"tool": "run_sql", "ok": True, "evidence_id": "Q1", "rows": [row]}]
+                    original = dict(row)
+                    bound = bind_headline_values(self.prediction, trace)
+                    facts = report_facts(bound, trace, self.calendar, self.dictionary)
+                    self.assertEqual(bound["current_period_value"], 1110)
+                    self.assertEqual(bound["comparison_period_value"], 1000)
+                    self.assertEqual(facts[0]["current"], bound["current_period_value"])
+                    self.assertEqual(facts[0]["comparison"], bound["comparison_period_value"])
+                    self.assertEqual(facts[0]["unit"], "money")
+                    self.assertEqual(row, original)
+
+    def test_canonical_totals_take_priority_over_later_channel_aliases(self):
+        self.trace.append({"tool": "run_sql", "ok": True, "evidence_id": "Q4", "rows": [
+            {"traffic_source": "Email", "current_revenue": 200,
+             "comparison_revenue": 100, "baseline_8p_mean": 100}]})
+        bound = bind_headline_values(self.prediction, self.trace)
+        self.assertEqual(bound["current_period_value"], 1110)
+        facts = report_facts(bound, self.trace, self.calendar, self.dictionary)
+        self.assertEqual(facts[0]["current"], 1110)
+
+    def test_revenue_aliases_still_reject_mixed_channel_scope(self):
+        trace = [{"tool": "run_sql", "ok": True, "evidence_id": "Q1", "rows": [
+            {"current_revenue": 200, "comparison_revenue": 100, "baseline_8p_mean": 100},
+            {"current_revenue": 910, "comparison_revenue": 900, "baseline_8p_mean": 900}]}]
+        with self.assertRaisesRegex(ValueError, "overall population"):
+            bind_headline_values(self.prediction, trace)
+
+    def test_separate_scalar_headlines_retain_each_value_source(self):
+        trace = [{"tool": "run_sql", "ok": True, "evidence_id": source, "rows": [{column: value}]}
+                 for source, column, value in [("Q1", "current_revenue", 1110),
+                    ("Q2", "comparison_revenue", 1000), ("Q3", "baseline_8p_mean", 1000)]]
+        bound = bind_headline_values(self.prediction, trace)
+        self.assertEqual(bound["current_period_value"], 1110)
+        self.assertEqual(bound["comparison_period_value"], 1000)
+        self.assertEqual(bound["baseline_8p_mean"], 1000)
+        facts = report_facts(bound, trace, self.calendar, self.dictionary)
+        self.assertEqual(facts[0]["evidence_id"], "Q1/Q2/Q3")
+        self.assertEqual(facts[0]["source_evidence"], {"current_period_value": "Q1",
+            "comparison_period_value": "Q2", "baseline_8p_mean": "Q3"})
+        self.assertEqual(facts[0]["current"], 1110)
+
+        with self.assertRaisesRegex(ValueError, "totals are revenue"):
+            bind_headline_values({**self.prediction, "metric": "sessions"}, trace)
+
+    def test_split_headlines_do_not_take_values_from_dimension_rows(self):
+        trace = [{"tool": "run_sql", "ok": True, "evidence_id": "Q1", "rows": [
+            {"traffic_source": "Email", "current_revenue": 200}]},
+            {"tool": "run_sql", "ok": True, "evidence_id": "Q2", "rows": [{"comparison_revenue": 1000}]},
+            {"tool": "run_sql", "ok": True, "evidence_id": "Q3", "rows": [{"baseline_8p_mean": 1000}]}]
+        with self.assertRaises(ValueError):
+            bind_headline_values(self.prediction, trace)

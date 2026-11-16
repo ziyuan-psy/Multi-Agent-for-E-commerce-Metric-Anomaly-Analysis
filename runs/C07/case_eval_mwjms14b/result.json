@@ -1,0 +1,60 @@
+{
+  "case_id": "C07",
+  "snapshot_id": "snapshot_07",
+  "question": "US revenue is up this week. Did Google search traffic grow?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "model_calls": 4,
+    "input_tokens": 30068,
+    "output_tokens": 2184,
+    "total_tokens": 32252,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 21.04
+  },
+  "prediction": {
+    "conclusion": "The US revenue did not rise due to Google search traffic; the gain is driven primarily by Email channel spending and by overall shifts across channels rather than a Google search traffic increase. The Google search (Adwords) channel shows a flat to slightly negative change versus baseline, while Email shows a strong positive contribution to the total, indicating a channel shift rather than a universal uplift from search. There is an overall anomaly in the US revenue relative to the eight-week baseline, but the root cause is more consistent with a mix of channel movements rather than a simple search growth driver.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_spike",
+    "uncertainty": "Calendar effects and channel mix can influence weekly results; while Email is the dominant driver this week, occasional volatility in smaller channels means the situation should be monitored in the next few weeks for persistence.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Email"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Google search traffic grew this week and drove higher revenue in the US.",
+      "evidence": "Channel-level revenue shows Google search (Search/Adwords) contribution decreased versus baseline while Email revenue rose notably, indicating the revenue gain is not driven by Google search traffic and the original hypothesis is not supported.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 46074.17000000004,
+    "comparison_period_value": 42195.440000000046,
+    "baseline_8p_mean": 41619.68625000006
+  },
+  "model_prediction": {
+    "conclusion": "The US revenue did not rise due to Google search traffic; the gain is driven primarily by Email channel spending and by overall shifts across channels rather than a Google search traffic increase. The Google search (Adwords) channel shows a flat to slightly negative change versus baseline, while Email shows a strong positive contribution to the total, indicating a channel shift rather than a universal uplift from search. There is an overall anomaly in the US revenue relative to the eight-week baseline, but the root cause is more consistent with a mix of channel movements rather than a simple search growth driver.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_spike",
+    "uncertainty": "Calendar effects and channel mix can influence weekly results; while Email is the dominant driver this week, occasional volatility in smaller channels means the situation should be monitored in the next few weeks for persistence.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Email"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Google search traffic grew this week and drove higher revenue in the US.",
+      "evidence": "Channel-level revenue shows Google search (Search/Adwords) contribution decreased versus baseline while Email revenue rose notably, indicating the revenue gain is not driven by Google search traffic and the original hypothesis is not supported.",
+      "verdict": "rejected"
+    }
+  },
+  "final_text": "{\"conclusion\":\"The US revenue did not rise due to Google search traffic; the gain is driven primarily by Email channel spending and by overall shifts across channels rather than a Google search traffic increase. The Google search (Adwords) channel shows a flat to slightly negative change versus baseline, while Email shows a strong positive contribution to the total, indicating a channel shift rather than a universal uplift from search. There is an overall anomaly in the US revenue relative to the eight-week baseline, but the root cause is more consistent with a mix of channel movements rather than a simple search growth driver.\", \"metric\":\"revenue\", \"root_cause_type\":\"channel_traffic_spike\", \"uncertainty\":\"Calendar effects and channel mix can influence weekly results; while Email is the dominant driver this week, occasional volatility in smaller channels means the situation should be monitored in the next few weeks for persistence.\", \"anomaly_exists\":true, \"main_driver\":{\"dimension\":\"traffic_source\",\"value\":\"Email\"}, \"hypothesis_check\":{\"hypothesis\":\"Google search traffic grew this week and drove higher revenue in the US.\",\"evidence\":\"Channel-level revenue shows Google search (Search/Adwords) contribution decreased versus baseline while Email revenue rose notably, indicating the revenue gain is not driven by Google search traffic and the original hypothesis is not supported.\",\"verdict\":\"rejected\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  }
+}

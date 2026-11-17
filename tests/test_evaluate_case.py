@@ -68,6 +68,18 @@ class EvaluateCaseTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             evaluator.evaluate_case("C99", self.folder)
 
+    def test_absolute_relative_and_combined_numeric_tolerances(self):
+        path = self.root / "gold/train/cases/C07.yaml"
+        for tolerance, expected, score in [({"absolute": .01}, 101.005, 9),
+                                           ({"absolute": .01}, 101.02, 8),
+                                           ({"relative": .01}, 101.5, 9),
+                                           ({"relative": .00001, "absolute": .01}, 101.005, 9)]:
+            with self.subTest(tolerance=tolerance, expected=expected):
+                gold = {**self.prediction, "current_period_value": expected,
+                        "expected_values": {"tolerance": tolerance}}
+                path.write_text(yaml.safe_dump({"gold": gold}), encoding="utf-8")
+                self.assertEqual(evaluator.evaluate_case("C07", self.folder)["gold_fields_passed"], score)
+
     def test_failed_run_without_prediction_has_no_accuracy_score(self):
         self.result.update(status="stopped", prediction=None, checks=["HTTP error"])
         self.trace = []

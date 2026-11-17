@@ -11,8 +11,31 @@ HEADLINE = {"current_period_value": "current_value",
             "comparison_period_value": "comparison_value", "baseline_8p_mean": "baseline_8p_mean"}
 
 
-def headline_query(trace):
-    validated = [q for q in trace if q.get("tool") == "get_revenue" and q.get("ok") and q.get("rows")]
+def question_target(question, dictionary):
+    """Resolve explicit metric words and country names; no country means all."""
+    aliases = {key: key for key in dictionary["metrics"]}
+    aliases.update({key.replace("_", " "): key for key in dictionary["metrics"]})
+    for words, metric in dictionary.get("glossary", {}).get("metrics", {}).items():
+        if metric in dictionary["metrics"]:
+            aliases.update({word.strip(): metric for word in words.split(" / ")})
+    matches = [(match.start(), -len(word), metric) for word, metric in aliases.items()
+               if (match := re.search(r"(?<!\w)" + re.escape(word) + r"(?!\w)", question, re.I))]
+    metric = min(matches)[2] if matches else None
+    countries = {}
+    for words, country in dictionary.get("glossary", {}).get("countries", {}).get("aliases", {}).items():
+        countries[country] = country
+        countries.update({word.strip(): country for word in words.split(" / ")})
+    country_matches = [(match.start(), country) for word, country in countries.items()
+                       if (match := re.search(r"(?<!\w)" + re.escape(word) + r"(?!\w)", question,
+                                              0 if word == "US" else re.I))]
+    return {"metric": metric, "country": min(country_matches)[1] if country_matches else None}
+
+
+def headline_query(trace, metric=None):
+    trace = [q for q in trace if metric in (None, "revenue") or q.get("tool") != "get_revenue"]
+    validated = [q for q in trace if q.get("ok") and q.get("rows") and (
+        (q.get("tool") == "get_revenue" and metric in (None, "revenue")) or
+        (q.get("tool") == "get_return_rates" and q.get("dimension") == "overall" and metric in (None, "return_rate")))]
     if validated:
         return validated[-1], HEADLINE
     # Prefer canonical overall columns before falling back to revenue aliases.
@@ -44,7 +67,11 @@ def headline_query(trace):
 
 
 def bind_headline_values(prediction, trace):
-    query, columns = headline_query(trace)
+    if prediction.get("metric") == "return_rate" and not any(q.get("tool") == "get_return_rates"
+            and q.get("ok") and q.get("rows") and q.get("dimension") == "overall" for q in trace):
+        raise ValueError("Missing overall return-rate evidence. Call get_return_rates(dimension='overall') "
+                         "for the original population; code supplies current/comparison/eight-week rates. Do not use revenue tools.")
+    query, columns = headline_query(trace, prediction.get("metric"))
     if query is None:
         message = ("Missing overall headline evidence: query current_value/current_revenue, "
                    "comparison_value/comparison_revenue and baseline_8p_mean before explaining the result.")
@@ -87,14 +114,17 @@ def explanation_errors(prediction):
     return errors
 
 
-def calendar_context(trace, calendar):
+def calendar_context(trace, calendar, metric=None):
     """Match documented events to the headline SQL's country and fixed periods."""
-    headline, _ = headline_query(trace)
+    headline, _ = headline_query(trace, metric)
     scopes = []
     if headline:
         sources = set(headline.get("headline_sources", {"all": headline["evidence_id"]}).values())
         for source in sources:
             query = next((q for q in trace if q.get("evidence_id") == source), {})
+            if query.get("tool") == "get_return_rates":
+                scopes.append(query["scope_country"])
+                continue
             if query.get("tool") == "get_revenue" and len(query.get("parameters", [])) == 1:
                 scopes.append(query["parameters"][0])  # Bound country in the code-owned template.
                 continue
@@ -134,7 +164,16 @@ def check_report(question, status, prediction, trace, calendar, dictionary, repo
         return {"passed": False, "errors": ["No valid prediction for report acceptance."], "statements": [],
                 "calendar": None, "contribution": None, "scope": "Targeted report consistency checks."}
     errors = explanation_errors(prediction)
-    context = calendar_context(trace, calendar)
+    context = calendar_context(trace, calendar, prediction.get("metric"))
+    target = question_target(question, dictionary)
+    if target["metric"] and target["metric"] != prediction.get("metric"):
+        errors.append(f"Original question metric is {target['metric']!r}; the report must not switch to {prediction.get('metric')!r}.")
+    if target["metric"] and context["scope_validated"] and context["country"] != target["country"]:
+        errors.append(f"Original question overall scope is {target['country'] or 'all countries'}; "
+                      f"the headline query uses {context['country'] or 'all countries'}.")
+    if target["metric"] == "return_rate" and any(q.get("tool") == "get_return_rates" and q.get("ok")
+            and q.get("scope_country") != target["country"] for q in trace):
+        errors.append("Return-rate breakdown scope differs from the original question population.")
     statements = []
     if not context["scope_validated"]:
         errors.append("Calendar scope requires consistent country filters in the overall SQL results.")
@@ -193,17 +232,17 @@ def check_report(question, status, prediction, trace, calendar, dictionary, repo
         if report_text != expected:
             errors.append("Published report differs from the checked prose, calendar statements, contribution statements or numeric facts.")
     return {"passed": not errors, "errors": errors, "calendar": context, "contribution": contribution,
-            "statements": statements,
+            "statements": statements, "question_target": target,
             "scope": "Country/time-matched calendar statements, code-generated channel contributions, controlled prose and report rendering; not unrestricted semantic judging."}
 
 
 def report_facts(prediction, trace, calendar, dictionary):
     """Return typed numeric facts taken from evidence, without parsing model prose."""
     queries = [q for q in trace if q.get("ok") and q.get("rows")]
-    headline, columns = headline_query(queries)
     metric = prediction["metric"]
+    headline, columns = headline_query(queries, metric)
     facts = [{"scope": "Overall question population", "metric": metric,
-              "unit": dictionary["metrics"][metric]["unit"],
+              "unit": "%" if dictionary["metrics"][metric]["unit"] == "rate" else dictionary["metrics"][metric]["unit"],
               "current": headline["rows"][0][columns["current_period_value"]],
               "comparison": headline["rows"][0][columns["comparison_period_value"]],
               "baseline": headline["rows"][0]["baseline_8p_mean"], "evidence_id": headline["evidence_id"],
@@ -211,7 +250,7 @@ def report_facts(prediction, trace, calendar, dictionary):
     channels = next((q for q in reversed(queries) if q.get("tool") == "get_revenue"), None) or next((q for q in reversed(queries) if all(
         {"traffic_source", "current_revenue"} <= row.keys()
         and ("baseline_revenue" in row or "baseline_8p_mean" in row) for row in q["rows"])), None)
-    if channels:
+    if channels and metric == "revenue":
         channel_rows = [{**row, "baseline_revenue": row.get("baseline_revenue", row.get("baseline_8p_mean"))}
                         for row in channels["rows"]]
         total_delta = sum(row["current_revenue"] - row["baseline_revenue"] for row in channel_rows)
@@ -223,6 +262,18 @@ def report_facts(prediction, trace, calendar, dictionary):
             facts.append({"scope": scope, "metric": "contribution_to_baseline_change", "unit": "%",
                           "current": (row["current_revenue"] - row["baseline_revenue"]) / total_delta if total_delta else None,
                           "comparison": None, "baseline": None, "evidence_id": channels["evidence_id"]})
+    if metric == "return_rate":
+        for dimension, label in (("overall", "Overall question population"), ("category", "Category"), ("country", "Country")):
+            query = next((q for q in reversed(queries) if q.get("tool") == "get_return_rates"
+                          and q.get("dimension") == dimension), None)
+            for row in query["rows"] if query else []:
+                scope = label if dimension == "overall" else f"{label} {row[dimension]}"
+                if dimension != "overall":
+                    facts.append({"scope": scope, "metric": "return_rate", "unit": "%", "current": row["current_value"],
+                                  "comparison": row["comparison_value"], "baseline": row["baseline_8p_mean"], "evidence_id": query["evidence_id"]})
+                for measure, field in (("returned_items", "numerator"), ("non_cancelled_items", "denominator")):
+                    facts.append({"scope": scope, "metric": measure, "unit": "count", "current": row[f"current_{field}"],
+                                  "comparison": row[f"comparison_{field}"], "baseline": row[f"baseline_{field}"], "evidence_id": query["evidence_id"]})
     decomposition = next((q for q in reversed(queries) if q.get("tool") == "get_revenue_decomposition"
                           and q.get("period_summary")), None)
     if decomposition:
@@ -276,7 +327,8 @@ def render_report(question, status, prediction, facts, errors, statements=()):
     if statements:
         lines += ["## Checked context and contribution", "", "\n\n".join(statements), ""]
     lines += ["## Verified numeric facts", "",
-             "Revenue uses the dictionary's money unit; a currency is not specified in that dictionary.", "",
+             ("Revenue uses the dictionary's money unit; a currency is not specified in that dictionary."
+              if any(fact["unit"] == "money" for fact in facts) else "Rates with unit % are displayed as percentages."), "",
              "| Scope | Measure | Unit | Current | Comparison | Eight-week mean | Evidence |",
              "| --- | --- | --- | ---: | ---: | ---: | --- |"]
     for fact in facts:

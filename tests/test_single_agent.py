@@ -412,6 +412,56 @@ class QueryBoundaryTests(unittest.TestCase):
                 fields = output_format(["revenue"], question)["json_schema"]["schema"]["properties"]["hypothesis_check"]["properties"]
                 self.assertIn("supported", fields["verdict"]["enum"])
 
+    def test_return_rate_queries_preserve_all_countries_cancelled_boundary_and_weekly_mean(self):
+        self.tools.close()
+        with duckdb.connect(str(self.path), config={"threads": 1}) as con:
+            con.execute("INSERT INTO users VALUES (2, 'Elsewhere', 'other@example.invalid')")
+            con.execute("CREATE TABLE products AS SELECT 1 AS id, 'Jeans' AS category UNION ALL SELECT 2, 'Shirts'")
+            con.execute("CREATE TABLE order_items(user_id INTEGER, product_id INTEGER, created_at TIMESTAMP, status VARCHAR)")
+            items = []
+            for week in range(9):
+                stamp = date(2026, 9, 7) + timedelta(weeks=week)
+                for user, product, returned, complete, cancelled in [(1, 1, 5 if week==8 else 1, 5 if week==8 else 9, 90),
+                                                                    (2, 2, 2, 18, 2)]:
+                    for status, count in [("Returned", returned), ("Complete", complete), ("Cancelled", cancelled)]:
+                        items += [(user, product, stamp, status)] * count
+            items += [(1, 1, date(2026, 9, 6), "Returned"), (1, 1, date(2026, 11, 9), "Returned")]
+            con.executemany("INSERT INTO order_items VALUES (?, ?, ?, ?)", items)
+        self.tools = QueryTools(self.path)
+        overall = self.tools.get_return_rates()
+        category = self.tools.get_return_rates("category")
+        country = self.tools.get_return_rates("country")
+        self.assertTrue(overall["ok"], overall)
+        self.assertTrue(category["ok"], category)
+        self.assertTrue(country["ok"], country)
+        row = overall["rows"][0]
+        self.assertEqual((row["current_numerator"], row["current_denominator"]), (7, 30))
+        self.assertAlmostEqual(row["current_value"], 7/30)
+        self.assertAlmostEqual(row["baseline_8p_mean"], .1)
+        self.assertIsNone(overall["scope_country"])
+        self.assertEqual(category["dominant_member"], "Jeans")
+        jeans = next(row for row in category["rows"] if row["category"] == "Jeans")
+        self.assertAlmostEqual(jeans["current_value"], .5)
+        self.assertAlmostEqual(jeans["rate_effect"], .4/3)
+        scoped = self.tools.get_return_rates(country="Brazil")
+        self.assertEqual(scoped["parameters"], ["Brasil"])
+        self.assertEqual(scoped["scope_country"], "Brasil")
+        self.assertAlmostEqual(scoped["rows"][0]["current_value"], .5)
+        self.assertEqual(self.tools.get_return_rates(country="Brasil' OR 1=1 --")["rows"], [])
+        self.assertFalse(self.tools.get_return_rates("invalid")["ok"])
+        self.assertEqual(self.tools.calls, 6)
+        prediction = dict(conclusion="Returns rose in this category.", metric="return_rate", anomaly_exists=True,
+            current_period_value=7/30, comparison_period_value=.1, baseline_8p_mean=.1,
+            root_cause_type="category_return_spike", main_driver={"dimension":"category","value":"Jeans"},
+            hypothesis_check={"hypothesis":"","evidence":"","verdict":"not_applicable"}, uncertainty="")
+        self.assertEqual(check_prediction(prediction, [overall, category]), [])
+        prediction["main_driver"]["value"] = "Shirts"
+        self.assertTrue(check_prediction(prediction, [overall, category]))
+
+    def test_return_rate_native_schema_cannot_switch_to_revenue(self):
+        fields = output_format(["return_rate", "revenue"], "Why did the return rate rise?")["json_schema"]["schema"]["properties"]
+        self.assertEqual(fields["metric"]["enum"], ["return_rate"])
+
 
 if __name__ == "__main__":
     unittest.main()

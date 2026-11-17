@@ -4,6 +4,18 @@ One ADK Investigator uses `get_schema()`, `run_sql()`, `get_revenue()`,
 `get_revenue_decomposition()` and `get_sessions()` to investigate a train
 case. There is no second agent, MCP server, web UI or persistent conversation memory.
 
+Return-rate questions use a smaller tool set: schema, `get_return_rates(dimension)`
+and read-only SQL. The model has no revenue/session tools on this path. Metric
+words and dictionary country names in the original question define a fixed target;
+no named country means all countries. The native schema fixes the metric, and the
+return-rate tool's wrapper binds that population without exposing a country argument.
+Its overall/category/country views use Returned divided by non-Cancelled items,
+average the eight prior weekly rates, and provide canonical headlines and category
+rate/mix effects. Headline binding is metric-aware. Independent report acceptance
+checks the original metric and both headline and breakdown scopes, as well as
+the typed rate/count facts. This is dictionary-phrase matching, not a general
+natural-language parser.
+
 The code adapts the instructor's
 `Week7_Planning_Reflection_and_Verification_GoogleADK.ipynb`: cell 3's imports and
 LiteLLM/Portkey configuration, cell 7's Runner/session/event loop, and cell 9's
@@ -371,6 +383,55 @@ and request/tool budgets remain unchanged; the original 5/9 run is preserved.
 See the [C21 final verification](runs/C21/low_revenue_decomposition_01/verification_zh.md),
 [report check](runs/C21/low_revenue_decomposition_01/report_check.md), and
 [published report](runs/C21/low_revenue_decomposition_01/report.md).
+
+## C01 coverage observation
+
+One full C01 run on unchanged commit `53283b2` returned original `completed`,
+`checks=[]`, but did not answer the original task: the Agent switched from a
+site-wide return-rate investigation to United States revenue and `no_anomaly`.
+It used 5 tools, 8 model requests, 100,291 reported tokens (95,634 input, 4,657
+output) and 46.37 seconds, including two existing same-Agent revisions. There
+were no SQL execution errors, HTTP errors or timeouts. Low, 600 seconds and
+logging were preserved; no additional model run was made.
+
+The official scorer stopped on `KeyError: relative` because C01 gold supplies
+absolute tolerance only. A separate run-local comparator used the specified
+`absolute=0.005` and the same nine fields, yielding **1/9** (only no-hypothesis
+handling matched). This is a supplemental offline score, not a successful
+official evaluation. Neither the solving code nor the production scorer was
+changed. Gold expects `return_rate`, `category_return_spike`, `category=Jeans`.
+
+Internal report consistency passed for the wrong revenue report; it did not
+check that the original target metric and all-country scope were preserved.
+Missing ratio-headline aliases and generic revenue feedback preceded the task
+switch. Original files remain intact. See the
+[C01 verification](runs/C01/coverage_e43ace4b/verification_zh.md) and
+[supplemental comparison](runs/C01/coverage_e43ace4b/manual_evaluation.md).
+
+After the return-rate target/query and tolerance fixes, a fresh full C01 run
+returned original `completed`, `checks=[]`, production gold **9/9** and passed
+independent report consistency. It retained site-wide `return_rate` and the raw
+model chose `category_return_spike` / `category=Jeans`. Overall current/comparison/
+eight-week rates are 10.8841%, 7.8371% and 8.2226%; Jeans rates are 45.0893%,
+6.3348% and 7.2530%. Global/category/country counts reconcile. The report contains
+117 rate/count facts with percentage units and no revenue facts.
+
+The final run used 4 tools, 6 model requests, 74,135 reported tokens (73,222 input,
+913 output) and 16.85 seconds. One existing same-Agent revision removed ranking
+prose without another query. All 56 offline tests pass, including rejection of
+the previous wrong-metric/wrong-scope report and absolute/relative/combined
+tolerances. The production scorer now respects whichever tolerance gold supplies;
+gold itself is unchanged. Low, 600 seconds, logging and other budgets are preserved.
+No HTTP error, timeout or SQL execution error occurred in the final run.
+
+A preceding invocation stopped before return-rate SQL because the newly captured
+target was overwritten by a token-statistics loop variable; renaming that variable
+fixed it. Its original stopped result and 14,465 tokens remain intact. This task's
+two invocations consumed 88,600 reported tokens, excluding the previous coverage
+run's 100,291 tokens. The final run's success is not a stability estimate. See the
+[C01 final verification](runs/C01/low_return_rate_scope_fix_02/verification_zh.md),
+[production evaluation](runs/C01/low_return_rate_scope_fix_02/evaluation.md), and
+[report acceptance](runs/C01/low_return_rate_scope_fix_02/report_check.md).
 
 ## C06 verification
 

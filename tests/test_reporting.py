@@ -8,7 +8,7 @@ import unittest
 
 import yaml
 
-from reporting import bind_headline_values, calendar_context, check_report, explanation_errors, render_report, report_facts
+from reporting import bind_headline_values, calendar_context, check_report, explanation_errors, question_target, render_report, report_facts
 from scripts.check_report import evaluate_report
 
 
@@ -100,7 +100,7 @@ class ReportingTests(unittest.TestCase):
         rate = next(f for f in facts if f["scope"] == "Browser Browser A" and f["metric"] == "conversion_rate")
         self.assertAlmostEqual(rate["baseline"], .2)
         self.assertEqual((rate["current"], rate["unit"], rate["evidence_id"]), (.1, "%", "Q4"))
-        text = render_report("Why did revenue change?", "completed", bound, facts, [])
+        text = render_report("Why did US revenue change?", "completed", bound, facts, [])
         self.assertIn("| Browser Browser A | conversion_rate | % | 10.00 | 20.00 | 20.00 | Q4 |", text)
         self.assertIn("| Channel Search (Adwords) | sessions | sessions |", text)
 
@@ -113,7 +113,7 @@ class ReportingTests(unittest.TestCase):
              "baseline_8p_mean": 97, "current_revenue": 99, "baseline_revenue": 97}]}]
         bound = bind_headline_values(self.prediction, self.trace)
         self.assertEqual(bound["baseline_8p_mean"], 1000)
-        checked = check_report("Why did revenue change?", "completed", bound, self.trace, self.calendar, self.dictionary)
+        checked = check_report("Why did US revenue change?", "completed", bound, self.trace, self.calendar, self.dictionary)
         self.assertTrue(checked["passed"], checked["errors"])
         self.assertEqual(checked["calendar"]["country"], "United States")
         self.assertEqual(checked["contribution"]["evidence_id"], "Q4")
@@ -185,7 +185,7 @@ class ReportingTests(unittest.TestCase):
         expired["events"][0].update(start="2025-10-26", end="2025-11-01")
         self.assertEqual(calendar_context(self.trace, expired)["matched_events"], [])
         self.prediction["root_cause_type"] = "no_anomaly_calendar_effect"
-        checked = check_report("Why did revenue change?", "draft", self.prediction, self.trace, expired, self.dictionary)
+        checked = check_report("Why did US revenue change?", "draft", self.prediction, self.trace, expired, self.dictionary)
         self.assertFalse(checked["passed"])
         self.assertTrue(any("no event matching" in error for error in checked["errors"]))
 
@@ -195,36 +195,36 @@ class ReportingTests(unittest.TestCase):
             row["current_value"] = 990
         self.trace[0]["rows"][0]["current_revenue"] = 90
         self.trace[0]["rows"][1]["current_revenue"] = 900
-        checked = check_report("Why did revenue change?", "completed", self.prediction, self.trace, self.calendar, self.dictionary)
+        checked = check_report("Why did US revenue change?", "completed", self.prediction, self.trace, self.calendar, self.dictionary)
         self.assertTrue(checked["passed"], checked["errors"])
         self.assertEqual(checked["contribution"]["member"], "Email")
         self.assertEqual(checked["contribution"]["share"], 1)
         self.assertIn("100.00%", " ".join(checked["statements"]))
         self.assertIn("no anomaly driver is assigned", " ".join(checked["statements"]))
         self.trace[0]["rows"][0]["comparison_revenue"] = 99
-        self.assertFalse(check_report("Why did revenue change?", "completed", self.prediction,
+        self.assertFalse(check_report("Why did US revenue change?", "completed", self.prediction,
                                       self.trace, self.calendar, self.dictionary)["passed"])
         self.trace[0]["rows"][0]["comparison_revenue"] = 100
         self.trace[0]["rows"].pop()
-        checked = check_report("Why did revenue change?", "completed", self.prediction, self.trace, self.calendar, self.dictionary)
+        checked = check_report("Why did US revenue change?", "completed", self.prediction, self.trace, self.calendar, self.dictionary)
         self.assertFalse(checked["passed"])
         self.assertTrue(any("reconcile" in error for error in checked["errors"]))
 
     def test_model_calendar_and_channel_dominance_claims_are_not_published_or_accepted(self):
         self.prediction["conclusion"] = "Calendar-related effects explain the change and no single channel dominates the delta."
-        checked = check_report("Why did revenue change?", "completed", self.prediction, self.trace, self.calendar, self.dictionary)
+        checked = check_report("Why did US revenue change?", "completed", self.prediction, self.trace, self.calendar, self.dictionary)
         self.assertFalse(checked["passed"])
         self.assertTrue(any("calendar statements" in error for error in checked["errors"]))
         self.assertTrue(any("contribution and ranking" in error for error in checked["errors"]))
         facts = report_facts(self.prediction, self.trace, self.calendar, self.dictionary)
-        report = render_report("Why did revenue change?", "failed_checks", self.prediction, facts, checked["errors"], checked["statements"])
+        report = render_report("Why did US revenue change?", "failed_checks", self.prediction, facts, checked["errors"], checked["statements"])
         self.assertNotIn(self.prediction["conclusion"], report)
 
     def test_missing_channel_columns_request_the_existing_full_template(self):
         trace = copy.deepcopy(self.trace)
         trace[0]["rows"] = [{"current_value": 1110, "comparison_value": 1000, "baseline_8p_mean": 1000}]
         self.prediction["conclusion"] = "Facebook is not the primary driver."
-        checked = check_report("Why did revenue change?", "draft", self.prediction, trace, self.calendar, self.dictionary)
+        checked = check_report("Why did US revenue change?", "draft", self.prediction, trace, self.calendar, self.dictionary)
         self.assertFalse(checked["passed"])
         messages = " ".join(checked["errors"])
         self.assertIn("Rewrite these fields: conclusion", messages)
@@ -247,16 +247,16 @@ class ReportingTests(unittest.TestCase):
         self.trace.append({"tool": "get_revenue_decomposition", "ok": True, "evidence_id": "Q4", "rows": rows,
                            "period_summary": {"revenue": {"current": 1110, "comparison": 1000, "baseline": 1000}}})
         bound = bind_headline_values(self.prediction, self.trace)
-        checked = check_report("Why did revenue change?", "completed", bound, self.trace, self.calendar, self.dictionary)
+        checked = check_report("Why did US revenue change?", "completed", bound, self.trace, self.calendar, self.dictionary)
         self.assertTrue(checked["passed"], checked["errors"])
         facts = report_facts(bound, self.trace, self.calendar, self.dictionary)
         price = next(row for row in facts if row["scope"] == "Revenue decomposition" and row["metric"] == "avg_unit_price")
         self.assertEqual((price["current"], price["baseline"], price["unit"]), (111, 50, "money"))
-        text = render_report("Why did revenue change?", "completed", bound, facts, [], checked["statements"])
+        text = render_report("Why did US revenue change?", "completed", bound, facts, [], checked["statements"])
         self.assertIn("| Revenue decomposition | units_per_order | decimal | 1 | 2 | 2 | Q4 |", text)
         self.assertIn("verified per week", text)
         rows[-1]["units_per_order"] = 3
-        self.assertFalse(check_report("Why did revenue change?", "completed", bound, self.trace, self.calendar, self.dictionary)["passed"])
+        self.assertFalse(check_report("Why did US revenue change?", "completed", bound, self.trace, self.calendar, self.dictionary)["passed"])
 
     def test_separate_report_acceptance_catches_tampering_without_changing_completed_result(self):
         bound = bind_headline_values(self.prediction, self.trace)
@@ -274,3 +274,39 @@ class ReportingTests(unittest.TestCase):
             (folder / "report.md").write_text(report.replace("90.91%", "10.00%"), encoding="utf-8")
             self.assertFalse(evaluate_report(folder)["passed"])
             self.assertEqual(json.loads((folder / "result.json").read_text(encoding="utf-8")), result)
+
+    def test_original_question_metric_and_global_scope_reject_a_consistent_us_revenue_report(self):
+        prediction = bind_headline_values(self.prediction, self.trace)
+        checked = check_report("Why did the return rate rise?", "completed", prediction, self.trace, self.calendar, self.dictionary)
+        self.assertFalse(checked["passed"])
+        messages = " ".join(checked["errors"])
+        self.assertIn("Original question metric", messages)
+        self.assertIn("overall scope is all countries", messages)
+        self.assertEqual(question_target("Tell us why the return rate rose", self.dictionary), {"metric":"return_rate", "country":None})
+
+    def test_global_return_rate_headline_and_report_scope_stay_separate_from_revenue(self):
+        row = {"scope":"Overall", "current_value":.1, "comparison_value":.08, "baseline_8p_mean":.08,
+               "current_numerator":10, "current_denominator":100, "comparison_numerator":8,
+               "comparison_denominator":100, "baseline_numerator":8, "baseline_denominator":100}
+        overall = {"tool":"get_return_rates", "ok":True, "evidence_id":"Q6", "dimension":"overall",
+                   "scope_country":None, "rows":[row]}
+        prediction = {**self.prediction, "metric":"return_rate"}
+        trace = [overall, {**self.trace[0], "tool":"get_revenue", "evidence_id":"Q7"}]
+        bound = bind_headline_values(prediction, trace)
+        self.assertEqual(bound["current_period_value"], .1)
+        checked = check_report("Why did the return rate rise?", "completed", bound, trace, self.calendar, self.dictionary)
+        self.assertTrue(checked["passed"], checked["errors"])
+        facts = report_facts(bound, trace, self.calendar, self.dictionary)
+        text = render_report("Why did the return rate rise?", "completed", bound, facts, [], checked["statements"])
+        self.assertIn("| Overall question population | return_rate | % | 10.00 | 8.00 | 8.00 | Q6 |", text)
+        self.assertNotIn("| Channel", text)
+        self.assertNotIn("Revenue uses", text)
+        trace.append({**overall, "dimension":"category", "scope_country":"United States", "rows":[]})
+        self.assertTrue(any("breakdown scope" in error for error in check_report(
+            "Why did the return rate rise?", "completed", bound, trace, self.calendar, self.dictionary)["errors"]))
+        trace.pop()
+        overall["scope_country"] = "United States"
+        checked = check_report("Why did the return rate rise?", "completed", bound, trace, self.calendar, self.dictionary)
+        self.assertFalse(checked["passed"])
+        with self.assertRaisesRegex(ValueError, "get_return_rates"):
+            bind_headline_values(prediction, trace[1:])

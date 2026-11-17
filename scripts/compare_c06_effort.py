@@ -37,8 +37,9 @@ def assess(folder, gold):
         if not prediction_present:
             passed = None  # An API failure without an answer has no accuracy score.
         elif field in numeric:
+            tolerance = gold["expected_values"]["tolerance"]
             passed = type(got) in (int, float) and math.isclose(
-                got, expected, rel_tol=gold["expected_values"]["tolerance"]["relative"])
+                got, expected, rel_tol=tolerance.get("relative", 0), abs_tol=tolerance.get("absolute", 0))
         elif field == "hypothesis_check.verdict" and "hypothesis_check" in gold and gold["hypothesis_check"] is None:
             hypothesis = prediction.get("hypothesis_check")
             passed = (isinstance(hypothesis, dict) and got == "not_applicable"

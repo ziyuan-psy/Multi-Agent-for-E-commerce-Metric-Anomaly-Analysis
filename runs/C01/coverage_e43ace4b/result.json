@@ -1,0 +1,55 @@
+{
+  "case_id": "C01",
+  "snapshot_id": "snapshot_01",
+  "question": "Why did the return rate rise noticeably this week compared with last week?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "model_calls": 8,
+    "input_tokens": 95634,
+    "output_tokens": 4657,
+    "total_tokens": 100291,
+    "usage_available": true,
+    "tool_calls": 5,
+    "max_tool_calls": 15,
+    "seconds": 46.37
+  },
+  "prediction": {
+    "conclusion": "Revenue shifted only modestly this week, remaining within the eight-week baseline. The move is best described as ordinary fluctuation rather than a driven change by a specific factor.",
+    "metric": "revenue",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 41544.52000000005,
+    "comparison_period_value": 42195.440000000046,
+    "baseline_8p_mean": 41619.68625000006
+  },
+  "model_prediction": {
+    "conclusion": "Revenue shifted only modestly this week, remaining within the eight-week baseline. The move is best described as ordinary fluctuation rather than a driven change by a specific factor.",
+    "metric": "revenue",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    }
+  },
+  "final_text": "{\"conclusion\":\"Revenue shifted only modestly this week, remaining within the eight-week baseline. The move is best described as ordinary fluctuation rather than a driven change by a specific factor.\", \"metric\":\"revenue\", \"root_cause_type\":\"no_anomaly\", \"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\", \"anomaly_exists\":false, \"main_driver\":null, \"hypothesis_check\":{\"hypothesis\":\"\",\"evidence\":\"\",\"verdict\":\"not_applicable\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": true
+}

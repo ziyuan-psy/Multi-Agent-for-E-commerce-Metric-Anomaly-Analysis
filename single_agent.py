@@ -20,7 +20,7 @@ from dotenv import dotenv_values
 import yaml
 
 from agent_tools import BudgetExceeded, MAX_TOOL_CALLS, QueryTools
-from reporting import bind_headline_values, check_report, explanation_errors, render_report, report_facts
+from reporting import bind_headline_values, check_report, explanation_errors, question_target, render_report, report_facts
 
 ROOT = Path(__file__).resolve().parent
 MODEL = "@30875-fall26-openai/gpt-5-nano"
@@ -28,6 +28,12 @@ INSTRUCTION = """You are the sole e-commerce metric anomaly investigator.
 Use get_schema first, including its glossary and SQL grain templates. Then use a
 ReAct loop: query once, inspect the actual result/error, decide the next step.
 Use aggregate SQL, fix errors, and stay within 15 total tool calls. Never invent data.
+For return_rate, use get_return_rates(dimension='overall'), then category and
+country views. This tool is already bound to the ORIGINAL QUESTION population;
+no country argument is needed. Do not switch to revenue or add a country filter.
+Use category rate/mix effects to locate a rate increase; a concentrated category
+rate increase uses category_return_spike and main_driver.dimension=category.
+Explain the category's observed return behavior without claiming a product defect.
 First check the headline against the anomaly threshold. When anomaly_exists=true,
 investigate a relevant dimension, identify its main contributor and verify the
 mechanism. When anomaly_exists=false, return root_cause_type="no_anomaly" and
@@ -300,6 +306,22 @@ def check_prediction(prediction, trace):
                     errors.append(f"The user's traffic-loss hypothesis concerns session VOLUME: total sessions changed {change:+.2%} "
                                   "versus the eight-week mean, with no drop beyond the threshold. Set hypothesis_check.verdict='rejected'; "
                                   "a browser conversion drop explains revenue but does NOT support losing traffic. Keep the revenue anomaly and browser cause separate.")
+    if prediction["metric"] == "return_rate" and prediction["anomaly_exists"] is True:
+        if prediction["root_cause_type"] == "category_return_spike" and (
+                not isinstance(driver, dict) or driver.get("dimension") != "category"):
+            errors.append("category_return_spike requires main_driver.dimension='category' and the observed category name.")
+        category = next((q for q in reversed(queries) if q.get("tool") == "get_return_rates"
+                         and q.get("dimension") == "category" and q.get("dominant_member")), None)
+        if category is None:
+            errors.append("Missing category return-rate evidence. Call get_return_rates(dimension='category') now; keep the original overall population.")
+        elif isinstance(driver, dict) and driver.get("dimension") == "category":
+            if driver.get("value") != category["dominant_member"]:
+                errors.append(f"Saved category rate/mix effects select {category['dominant_member']!r}; revise main_driver.value using the return-rate evidence.")
+            else:
+                member = next(row for row in category["rows"] if row["category"] == driver["value"])
+                if (member["rate_effect"] > abs(member["mix_effect"])
+                        and prediction["root_cause_type"] != "category_return_spike"):
+                    errors.append("The observed category increase is a rate effect, not a mix shift. Use category_return_spike and the observed category member.")
     return errors
 
 
@@ -321,7 +343,11 @@ def output_format(metric_names, question=""):
     fields["uncertainty"]["enum"] = [
         "The observed data support this pattern; the underlying operational trigger is not established.",
         "No further mechanism is supported by the available query results."]
-    dimensions = yaml.safe_load((ROOT / "config/metric_dictionary.yaml").read_text(encoding="utf-8"))["dimension_labels"]
+    dictionary = yaml.safe_load((ROOT / "config/metric_dictionary.yaml").read_text(encoding="utf-8"))
+    dimensions = dictionary["dimension_labels"]
+    target = question_target(question, dictionary)
+    if target["metric"]:
+        fields["metric"]["enum"] = [target["metric"]]
     fields["main_driver"] = {"type": ["object", "null"], "properties": {
         "dimension": {"type": "string", "enum": list(dimensions)},
         "value": {"type": "string", "description": "Observed member from query results. For revenue_decomposition use orders, units_per_order or avg_unit_price; for browser use its actual name. Never a direction such as decreased."}},
@@ -376,6 +402,8 @@ async def investigate(case_id, database, output):
     if case is None:
         raise ValueError("This baseline currently accepts train cases only.")
     original_question = case["question"]
+    dictionary = yaml.safe_load((ROOT / "config/metric_dictionary.yaml").read_text(encoding="utf-8"))
+    target = question_target(original_question, dictionary)
     task = (f"ORIGINAL QUESTION: {original_question}\n"
             "Keep the original target metric and overall population fixed in every revision. "
             "For a revenue question, metric remains revenue. For a country question, headline values include all its channels. "
@@ -396,13 +424,29 @@ async def investigate(case_id, database, output):
         task += (" This is a general why question with an observed premise, not an explicit candidate cause. "
                  "Return hypothesis_check with empty hypothesis/evidence and verdict=not_applicable.")
     task += " For anomalous revenue, call get_revenue_decomposition(country) and inspect the three identity factors before choosing the root cause."
+    task += f" ORIGINAL TARGET: metric={target['metric']}; overall scope={target['country'] or 'all countries'}. Never change this target in a revision."
+    if target["metric"] == "return_rate":
+        task += (" This is a RETURN-RATE task. Call get_return_rates for overall, category and country views. "
+                 "The tool fixes the original scope. Do not use revenue/session tools or invent a country. "
+                 "Code fills return-rate headline values and report percentages from this evidence.")
     if not database.is_file():
         raise FileNotFoundError(f"Snapshot database not found: {database}")
     context = "\n\n".join((ROOT / "config" / name).read_text(encoding="utf-8")
                              for name in ("metric_dictionary.yaml", "business_calendar.yaml"))
     calendar = yaml.safe_load((ROOT / "config/business_calendar.yaml").read_text(encoding="utf-8"))
-    dictionary = yaml.safe_load((ROOT / "config/metric_dictionary.yaml").read_text(encoding="utf-8"))
     tools = QueryTools(database)
+    def get_return_rates(dimension: str = "overall") -> dict:
+        """Query return rates in the original question's fixed population.
+
+        Args:
+            dimension: overall, category, or country. Always query overall first.
+
+        Code applies the original country, or all countries when none was asked.
+        """
+        return tools.get_return_rates(dimension, target["country"] or "")
+
+    analysis_tools = ([tools.get_schema, get_return_rates, tools.run_sql] if target["metric"] == "return_rate"
+                      else [tools.get_schema, tools.run_sql, tools.get_revenue, tools.get_revenue_decomposition, tools.get_sessions])
     stats = {"model_calls": 0, "input_tokens": 0, "output_tokens": 0, "total_tokens": 0,
              "usage_available": True}
     events_log = []
@@ -430,7 +474,7 @@ async def investigate(case_id, database, output):
     # A provider preserves literal YAML/SQL braces (e.g. {time_column}); a plain
     # instruction string would make ADK interpret these as session placeholders.
     agent = Agent(name="investigator", model=model, instruction=lambda ctx: INSTRUCTION + "\n\n" + context + "\n\n" + task,
-                  tools=[tools.get_schema, tools.run_sql, tools.get_revenue, tools.get_revenue_decomposition, tools.get_sessions], before_model_callback=before_model)
+                  tools=analysis_tools, before_model_callback=before_model)
     service = InMemorySessionService()
     runner = Runner(agent=agent, app_name="ecommerce_single_agent", session_service=service)
     session = await service.create_session(app_name="ecommerce_single_agent", user_id="analyst")
@@ -447,10 +491,10 @@ async def investigate(case_id, database, output):
                     async for event in stream:
                         usage = event.usage_metadata
                         if usage:
-                            for target, source in [("input_tokens", "prompt_token_count"),
+                            for usage_field, source in [("input_tokens", "prompt_token_count"),
                                                    ("output_tokens", "candidates_token_count"),
                                                    ("total_tokens", "total_token_count")]:
-                                stats[target] += getattr(usage, source, 0) or 0
+                                stats[usage_field] += getattr(usage, source, 0) or 0
                         elif event.content and event.content.role == "model":
                             stats["usage_available"] = False
                         parts = event.content.parts if event.content else []
@@ -487,9 +531,14 @@ async def investigate(case_id, database, output):
                 headline_check = next((q["headline_check"] for q in reversed(tools.trace)
                                        if q.get("ok") and q.get("headline_check")), None)
                 if headline_check:
-                    message += (f"\nVerified target REVENUE change versus eight-week mean: {headline_check['change_vs_eight_week_mean']:+.2%}; "
+                    message += (f"\nVerified target {headline_check['metric']} change versus eight-week mean: {headline_check['change_vs_eight_week_mean']:+.2%}; "
                                 f"anomaly_exists must be {str(headline_check['anomaly_exists']).lower()}. "
                                 "This is independent of whether the traffic hypothesis is rejected. Keep the target metric fixed.")
+                return_category = next((q for q in reversed(tools.trace) if q.get("tool") == "get_return_rates"
+                                        and q.get("dimension") == "category" and q.get("dominant_member")), None)
+                if target["metric"] == "return_rate" and return_category:
+                    message += (f"\nSaved category rate/mix effect member: {return_category['dominant_member']}. "
+                                "Keep metric=return_rate and the original overall scope; describe observed return behavior only.")
                 decomposition = next((q for q in reversed(tools.trace) if q.get("tool") == "get_revenue_decomposition"
                                       and q.get("factor_changes")), None)
                 if decomposition:
@@ -514,7 +563,10 @@ async def investigate(case_id, database, output):
                 force_tool = not (browser_summary or decomposition) and tools.calls < MAX_TOOL_CALLS and any(
                     "evidence" in error or "investigat" in error for error in errors)
                 if force_tool:
-                    message += " Execute the exact missing tool request above before drafting: get_revenue(country) for validated revenue, get_sessions(country, dimension='browser') for browser conversion, or the default session_source for channel traffic. Use existing correct results."
+                    if target["metric"] == "return_rate":
+                        message += " Execute the missing get_return_rates dimension above before drafting. Never query revenue for return-rate evidence."
+                    else:
+                        message += " Execute the exact missing tool request above before drafting: get_revenue(country) for validated revenue, get_revenue_decomposition(country) for revenue identity, or get_sessions for session/conversion. Use existing correct results."
                 events_log.append({"code_feedback": message})
                 if attempt < 2:
                     print("[check] Revision requested from the same investigator.", flush=True)
@@ -528,7 +580,7 @@ async def investigate(case_id, database, output):
         stats.update(tool_calls=tools.calls, max_tool_calls=MAX_TOOL_CALLS,
                      seconds=round(time.perf_counter() - started, 2))
         result = {"case_id": case_id, "snapshot_id": case["snapshot_id"], "question": case["question"],
-                  "model": model_name, "status": status, "checks": errors, "stats": stats,
+                  "model": model_name, "status": status, "checks": errors, "stats": stats, "question_target": target,
                   "prediction": prediction, "model_prediction": model_prediction, "final_text": final_text,
                   "packages": {p: version(p) for p in ("google-adk", "litellm", "duckdb", "sqlglot")}}
         facts = report_facts(prediction, tools.trace, calendar, dictionary) if prediction else []

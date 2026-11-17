@@ -1,0 +1,31 @@
+{
+  "case_id": "C01",
+  "snapshot_id": "snapshot_01",
+  "question": "Why did the return rate rise noticeably this week compared with last week?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "stopped",
+  "checks": [
+    "TypeError: string indices must be integers, not 'str'"
+  ],
+  "stats": {
+    "model_calls": 2,
+    "input_tokens": 14298,
+    "output_tokens": 167,
+    "total_tokens": 14465,
+    "usage_available": true,
+    "tool_calls": 1,
+    "max_tool_calls": 15,
+    "seconds": 7.29
+  },
+  "question_target": "total_tokens",
+  "prediction": null,
+  "model_prediction": null,
+  "final_text": "",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": false
+}

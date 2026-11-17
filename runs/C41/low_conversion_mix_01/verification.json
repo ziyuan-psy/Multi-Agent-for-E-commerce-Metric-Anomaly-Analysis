@@ -1,0 +1,157 @@
+{
+  "case_id": "C41",
+  "snapshot_id": "snapshot_41",
+  "created_at_utc": "2026-11-17T04:41:15.607443+00:00",
+  "commit": "43417f024ea6deedecd2808886e6ef9a4cba4445",
+  "branch": "feature/single-agent-evaluation",
+  "code_changes": true,
+  "one_full_model_run_only": true,
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "settings": {
+    "reasoning_effort": "low",
+    "timeout": 120,
+    "num_retries": 0,
+    "max_completion_tokens": 16384,
+    "parallel_tool_calls": false
+  },
+  "limits": {
+    "tool_calls": 15,
+    "model_calls": 18,
+    "observed_tokens": 120000,
+    "total_seconds": 600
+  },
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "acceptance_passed": true,
+  "report_consistency_passed": true,
+  "question_target": {
+    "metric": "conversion_rate",
+    "country": null
+  },
+  "prediction": {
+    "conclusion": "The site-wide conversion rate dropped due to a shift in traffic composition toward the YouTube channel, while YouTube’s own conversion rate stayed near its own baseline. The overall decline is explained by mix effects rather than a deterioration of a single channel’s performance.",
+    "metric": "conversion_rate",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "session_source",
+      "value": "YouTube"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did one channel's conversion get worse?",
+      "evidence": "Examining the named channel against its own eight-week baseline shows no clear own-rate decline for YouTube; its conversion rate is near its baseline. The overall site-wide drop aligns with a higher share of traffic from YouTube, which reduces the aggregate conversion rate through mix effects. There is no evidence of a single channel underperforming on its own terms.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 0.23848987108655617,
+    "comparison_period_value": 0.28371473005998665,
+    "baseline_8p_mean": 0.28340170012926147
+  },
+  "stats": {
+    "model_calls": 5,
+    "input_tokens": 48164,
+    "output_tokens": 1575,
+    "total_tokens": 49739,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 48.73
+  },
+  "request_starts": 5,
+  "request_ends": 5,
+  "all_request_usage_matches_result": true,
+  "all_returned_request_ids_retained": true,
+  "request_seconds": [
+    6.194,
+    3.58,
+    2.566,
+    17.419,
+    17.143
+  ],
+  "all_requests_low_unchanged_settings": true,
+  "http_errors": 0,
+  "cancelled_requests": 0,
+  "sql_execution_errors": 0,
+  "empty_query_results": 0,
+  "timeouts": 0,
+  "same_agent_revisions_executed": 1,
+  "revision_reason": "Existing controlled-prose check rejected dominant channel in hypothesis explanation; categorical result already matched evidence. Same Agent revised using saved evidence, with no additional query.",
+  "tool_sequence": [
+    {
+      "tool": "get_schema"
+    },
+    {
+      "tool": "get_conversion_rates",
+      "evidence_id": "Q2",
+      "dimension": "overall",
+      "scope_country": null
+    },
+    {
+      "tool": "get_conversion_rates",
+      "evidence_id": "Q3",
+      "dimension": "session_source",
+      "scope_country": null
+    }
+  ],
+  "report_facts_checked": 33,
+  "report_units_checked": {
+    "conversion_rate": "%",
+    "traffic_weight": "%",
+    "sessions": "sessions",
+    "purchase_sessions": "sessions",
+    "rate_effect": "pp",
+    "mix_effect": "pp"
+  },
+  "rate_mix_evidence": {
+    "member": {
+      "session_source": "YouTube",
+      "current_numerator": 524,
+      "current_denominator": 4364,
+      "comparison_numerator": 134,
+      "comparison_denominator": 1116,
+      "baseline_numerator": 130.0,
+      "baseline_denominator": 1083.25,
+      "current_value": 0.12007332722273144,
+      "comparison_value": 0.12007168458781362,
+      "baseline_8p_mean": 0.12000872165627752,
+      "current_weight": 0.3653105642055918,
+      "comparison_weight": 0.12397245056654077,
+      "baseline_weight": 0.12451686135896663,
+      "rate_effect": 2.360109593210366e-05,
+      "mix_effect": -0.03934417839919885
+    },
+    "total_rate_effect": 5.618307177534786e-05,
+    "total_mix_effect": -0.04496875172497718,
+    "own_rate_declines": []
+  },
+  "offline_tests": {
+    "command": ".venv/Scripts/python.exe -X utf8 -m unittest discover -s tests -v",
+    "passed": 59,
+    "seconds": 25.92,
+    "model_calls": 0
+  },
+  "source_hashes_match_execution": true,
+  "prior_run_artifacts_unchanged": true,
+  "request_logging_unchanged": true,
+  "secret_scan_passed": true,
+  "solver_reads_gold": false,
+  "evaluation_uses_gold_after_run": true,
+  "original_artifact_sha256": {
+    "console.log": "70a18e90ebca2328aa7a2dca0122b4412f9604e6d35933a59c65c6d000578c50",
+    "evaluation.md": "5aae20f5668b31751ba34c4de2984b4e821b83dca146d5b8a409cf2063b66dfb",
+    "events.json": "1260bccd182680e01b8c64a33d4f8198cf7a4eeb96fd63f3773ce439077c5cb2",
+    "gold_check.json": "2837fe01efce1f16d8543de21e3edd01f3c9dcb403cde75806de9a9ce0629754",
+    "provenance.json": "4ec502528796ba0fcc55e8301a4267e62b8a9cb4e44877be495f220ad3a160e4",
+    "queries.json": "f4836011961f746f819bc9eb8f1a5c8b5a6602e89f125e77c2c80b74e26c8806",
+    "report.md": "e987858b8b59f0eb10e137c91312bf2a1e964d3da97783cf5c6118d7b96ea25f",
+    "report_check.json": "cb83ea56536d7fa07e63d0c767162ec36ad24c25dde97507264cab859a3fb3a7",
+    "report_check.md": "31aa1b13775ba7ab3d73faa41d27fa486850e859c09a9d702dc9524a07902f41",
+    "report_facts.json": "a406bc0ad88f1b22fa95f491411f5cedc0b2a5086e77cc6f071a0991f8959841",
+    "requests.jsonl": "a4e7d5a2b6d90d89e98828d08ea77cd77dfedff8d0e0c48a949323432d1b928b",
+    "result.json": "9a1fd07e25532ce911a41bddea2ef5cc2a7248f1726ebfbc3b9a6c21e95ff211",
+    "verification_zh.md": "04dbe43f23d50fd496b8b4962235599a0629a12982d20124f2cce82bf4701333"
+  },
+  "scope": "One real completed training-case execution and targeted report consistency acceptance; not multi-run stability or unrestricted semantic grading."
+}

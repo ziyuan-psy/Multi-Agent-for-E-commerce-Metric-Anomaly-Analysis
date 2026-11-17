@@ -20,7 +20,7 @@ from dotenv import dotenv_values
 import yaml
 
 from agent_tools import BudgetExceeded, MAX_TOOL_CALLS, QueryTools
-from reporting import bind_headline_values, check_report, explanation_errors, question_target, render_report, report_facts
+from reporting import bind_headline_values, check_report, conversion_evidence_errors, explanation_errors, question_target, render_report, report_facts
 
 ROOT = Path(__file__).resolve().parent
 MODEL = "@30875-fall26-openai/gpt-5-nano"
@@ -28,6 +28,18 @@ INSTRUCTION = """You are the sole e-commerce metric anomaly investigator.
 Use get_schema first, including its glossary and SQL grain templates. Then use a
 ReAct loop: query once, inspect the actual result/error, decide the next step.
 Use aggregate SQL, fix errors, and stay within 15 total tool calls. Never invent data.
+For conversion_rate, call get_conversion_rates(dimension='overall'), then
+get_conversion_rates(dimension='session_source'). The tool fixes the original
+question's country or all countries; never invent a country or switch to revenue.
+Read headline_check for the overall anomaly. Read channel sessions, purchase
+sessions, own conversion rates, traffic weights, rate_effect and mix_effect.
+The code-computed mechanism distinguishes changed channel rates from changed
+traffic composition. For mix_shift use main_driver.dimension=session_source and
+the observed dominant_member. Stable channel conversion does NOT mean the overall
+conversion is normal: traffic can shift toward a lower-converting source.
+Test a channel-own-conversion hypothesis against each channel's own baseline,
+separately from the overall anomaly; use own_rate_declines as evidence. Do not
+write event SQL, query unrelated revenue or substitute browser evidence here.
 For return_rate, use get_return_rates(dimension='overall'), then category and
 country views. This tool is already bound to the ORIGINAL QUESTION population;
 no country argument is needed. Do not switch to revenue or add a country filter.
@@ -147,6 +159,7 @@ def check_prediction(prediction, trace):
     if required - prediction.keys():
         return [f"Missing fields: {sorted(required - prediction.keys())}"]
     errors = explanation_errors(prediction)
+    errors += conversion_evidence_errors(prediction, trace)
     dictionary = yaml.safe_load((ROOT / "config/metric_dictionary.yaml").read_text(encoding="utf-8"))
     if not isinstance(prediction["metric"], str) or prediction["metric"] not in dictionary["metrics"]:
         errors.append("metric must be an exact metric dictionary key, not a display label.")
@@ -258,7 +271,8 @@ def check_prediction(prediction, trace):
                               "A browser conversion loss uses root_cause_type='funnel_conversion_drop', "
                               "main_driver.dimension='browser' and the affected browser name from the observed data; "
                               "a revenue channel's contribution is not the browser mechanism.")
-    if prediction["anomaly_exists"] is True and prediction["root_cause_type"] == "funnel_conversion_drop":
+    if (prediction["anomaly_exists"] is True and prediction["root_cause_type"] == "funnel_conversion_drop"
+            and prediction["metric"] != "conversion_rate"):
         calendar = yaml.safe_load((ROOT / "config/business_calendar.yaml").read_text(encoding="utf-8"))
         browser = driver.get("value") if isinstance(driver, dict) and driver.get("dimension") == "browser" else None
         evidence = next((q for q in reversed(queries) if q.get("tool") == "get_sessions"
@@ -429,6 +443,11 @@ async def investigate(case_id, database, output):
         task += (" This is a RETURN-RATE task. Call get_return_rates for overall, category and country views. "
                  "The tool fixes the original scope. Do not use revenue/session tools or invent a country. "
                  "Code fills return-rate headline values and report percentages from this evidence.")
+    if target["metric"] == "conversion_rate":
+        task += (" This is a CONVERSION-RATE task. Use get_conversion_rates for overall and session_source views. "
+                 "The tool fixes the original population, including all countries for a site-wide question. "
+                 "Use its own-rate and traffic-mix effects to choose the mechanism; test the user's channel "
+                 "conversion concern against member rates, not the overall rate. Do not use revenue tools.")
     if not database.is_file():
         raise FileNotFoundError(f"Snapshot database not found: {database}")
     context = "\n\n".join((ROOT / "config" / name).read_text(encoding="utf-8")
@@ -445,8 +464,23 @@ async def investigate(case_id, database, output):
         """
         return tools.get_return_rates(dimension, target["country"] or "")
 
-    analysis_tools = ([tools.get_schema, get_return_rates, tools.run_sql] if target["metric"] == "return_rate"
-                      else [tools.get_schema, tools.run_sql, tools.get_revenue, tools.get_revenue_decomposition, tools.get_sessions])
+    def get_conversion_rates(dimension: str = "overall") -> dict:
+        """Query conversion and traffic in the original question's fixed population.
+
+        Args:
+            dimension: overall or session_source. Query both, starting with overall.
+
+        Code supplies sessions, purchase sessions, conversion, traffic weights,
+        eight-week baselines and rate/mix effects. No country argument is needed.
+        """
+        return tools.get_conversion_rates(dimension, target["country"] or "")
+
+    if target["metric"] == "return_rate":
+        analysis_tools = [tools.get_schema, get_return_rates, tools.run_sql]
+    elif target["metric"] == "conversion_rate":
+        analysis_tools = [tools.get_schema, get_conversion_rates, tools.run_sql]
+    else:
+        analysis_tools = [tools.get_schema, tools.run_sql, tools.get_revenue, tools.get_revenue_decomposition, tools.get_sessions]
     stats = {"model_calls": 0, "input_tokens": 0, "output_tokens": 0, "total_tokens": 0,
              "usage_available": True}
     events_log = []
@@ -539,6 +573,12 @@ async def investigate(case_id, database, output):
                 if target["metric"] == "return_rate" and return_category:
                     message += (f"\nSaved category rate/mix effect member: {return_category['dominant_member']}. "
                                 "Keep metric=return_rate and the original overall scope; describe observed return behavior only.")
+                conversion = next((q for q in reversed(tools.trace) if q.get("tool") == "get_conversion_rates"
+                                   and q.get("dimension") == "session_source" and q.get("dominant_member")), None)
+                if target["metric"] == "conversion_rate" and conversion:
+                    message += (f"\nSaved conversion evidence: mechanism={conversion['mechanism']}, "
+                                f"session_source={conversion['dominant_member']}, own_rate_declines={conversion['own_rate_declines']}. "
+                                "Keep the original metric and overall population. Use these existing results; code fills all numeric report facts.")
                 decomposition = next((q for q in reversed(tools.trace) if q.get("tool") == "get_revenue_decomposition"
                                       and q.get("factor_changes")), None)
                 if decomposition:
@@ -565,6 +605,8 @@ async def investigate(case_id, database, output):
                 if force_tool:
                     if target["metric"] == "return_rate":
                         message += " Execute the missing get_return_rates dimension above before drafting. Never query revenue for return-rate evidence."
+                    elif target["metric"] == "conversion_rate":
+                        message += " Execute the missing get_conversion_rates view above before drafting. Query overall and session_source; never substitute revenue or a country slice."
                     else:
                         message += " Execute the exact missing tool request above before drafting: get_revenue(country) for validated revenue, get_revenue_decomposition(country) for revenue identity, or get_sessions for session/conversion. Use existing correct results."
                 events_log.append({"code_feedback": message})

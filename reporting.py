@@ -32,10 +32,12 @@ def question_target(question, dictionary):
 
 
 def headline_query(trace, metric=None):
-    trace = [q for q in trace if metric in (None, "revenue") or q.get("tool") != "get_revenue"]
+    trace = [q for q in trace if (metric in (None, "revenue") or q.get("tool") != "get_revenue")
+             and (metric is None or q.get("metric", metric) == metric)]
     validated = [q for q in trace if q.get("ok") and q.get("rows") and (
         (q.get("tool") == "get_revenue" and metric in (None, "revenue")) or
-        (q.get("tool") == "get_return_rates" and q.get("dimension") == "overall" and metric in (None, "return_rate")))]
+        (q.get("tool") == "get_return_rates" and q.get("dimension") == "overall" and metric in (None, "return_rate")) or
+        (q.get("tool") == "get_conversion_rates" and q.get("dimension") == "overall" and metric in (None, "conversion_rate")))]
     if validated:
         return validated[-1], HEADLINE
     # Prefer canonical overall columns before falling back to revenue aliases.
@@ -67,6 +69,10 @@ def headline_query(trace, metric=None):
 
 
 def bind_headline_values(prediction, trace):
+    if prediction.get("metric") == "conversion_rate" and not any(q.get("tool") == "get_conversion_rates"
+            and q.get("ok") and q.get("rows") and q.get("dimension") == "overall" for q in trace):
+        raise ValueError("Missing overall conversion-rate evidence. Call get_conversion_rates(dimension='overall') "
+                         "for the original population; do not use revenue or a country/channel slice.")
     if prediction.get("metric") == "return_rate" and not any(q.get("tool") == "get_return_rates"
             and q.get("ok") and q.get("rows") and q.get("dimension") == "overall" for q in trace):
         raise ValueError("Missing overall return-rate evidence. Call get_return_rates(dimension='overall') "
@@ -122,7 +128,7 @@ def calendar_context(trace, calendar, metric=None):
         sources = set(headline.get("headline_sources", {"all": headline["evidence_id"]}).values())
         for source in sources:
             query = next((q for q in trace if q.get("evidence_id") == source), {})
-            if query.get("tool") == "get_return_rates":
+            if query.get("tool") in ("get_return_rates", "get_conversion_rates"):
                 scopes.append(query["scope_country"])
                 continue
             if query.get("tool") == "get_revenue" and len(query.get("parameters", [])) == 1:
@@ -158,12 +164,46 @@ def calendar_context(trace, calendar, metric=None):
     return {"scope_validated": resolved, "country": country, "matched_events": matched}
 
 
+def conversion_evidence_errors(prediction, trace):
+    """Keep overall conversion, member rates and denominator mix distinct."""
+    if prediction.get("metric") != "conversion_rate":
+        return []
+    errors = []
+    views = {q.get("dimension"): q for q in trace if q.get("tool") == "get_conversion_rates"
+             and q.get("ok") and q.get("rows")}
+    if not {"overall", "session_source"} <= views.keys():
+        return ["Missing conversion evidence. Call get_conversion_rates for overall and session_source views before explaining the mechanism or testing the channel hypothesis."]
+    overall, channels = views["overall"]["rows"][0], views["session_source"]
+    for period in ("current", "comparison", "baseline"):
+        for field in ("numerator", "denominator"):
+            key = f"{period}_{field}"
+            if not math.isclose(sum(row[key] for row in channels["rows"]), overall[key], rel_tol=1e-6, abs_tol=1e-6):
+                errors.append("Conversion channel session/purchase-session counts must reconcile with the overall population.")
+        if not math.isclose(sum(row[f"{period}_weight"] for row in channels["rows"]), 1, abs_tol=1e-6):
+            errors.append("Conversion traffic weights must sum to one for each period.")
+    if prediction.get("anomaly_exists") is True:
+        driver = prediction.get("main_driver") or {}
+        if driver.get("dimension") != "session_source" or driver.get("value") != channels.get("dominant_member"):
+            errors.append(f"Conversion rate/mix evidence selects session_source={channels.get('dominant_member')!r}; use the observed session source, not a revenue channel or country.")
+        if prediction.get("root_cause_type") != channels.get("mechanism"):
+            errors.append(f"Observed channel rate versus traffic-weight effects support root_cause_type={channels.get('mechanism')!r}. Stable member rates can coexist with an anomalous overall rate when traffic weights change.")
+    hypothesis = prediction.get("hypothesis_check", {})
+    if (re.search(r"\bchannel\b", hypothesis.get("hypothesis", ""), re.I)
+            and re.search(r"\bconversion\b", hypothesis.get("hypothesis", ""), re.I)
+            and re.search(r"\b(worse|deteriorat\w*|drop\w*|declin\w*|decreas\w*)\b", hypothesis.get("hypothesis", ""), re.I)):
+        expected = "supported" if channels.get("own_rate_declines") else "rejected"
+        if hypothesis.get("verdict") != expected:
+            errors.append(f"The channel-own-conversion hypothesis must be {expected!r} based on each channel's own eight-week rate, independently of the overall anomaly and traffic weights.")
+    return list(dict.fromkeys(errors))
+
+
 def check_report(question, status, prediction, trace, calendar, dictionary, report_text=None, runtime_errors=()):
     """Targeted report acceptance, independent of gold and model calls."""
     if not isinstance(prediction, dict):
         return {"passed": False, "errors": ["No valid prediction for report acceptance."], "statements": [],
                 "calendar": None, "contribution": None, "scope": "Targeted report consistency checks."}
     errors = explanation_errors(prediction)
+    errors += conversion_evidence_errors(prediction, trace)
     context = calendar_context(trace, calendar, prediction.get("metric"))
     target = question_target(question, dictionary)
     if target["metric"] and target["metric"] != prediction.get("metric"):
@@ -174,6 +214,9 @@ def check_report(question, status, prediction, trace, calendar, dictionary, repo
     if target["metric"] == "return_rate" and any(q.get("tool") == "get_return_rates" and q.get("ok")
             and q.get("scope_country") != target["country"] for q in trace):
         errors.append("Return-rate breakdown scope differs from the original question population.")
+    if target["metric"] == "conversion_rate" and any(q.get("tool") == "get_conversion_rates" and q.get("ok")
+            and q.get("scope_country") != target["country"] for q in trace):
+        errors.append("Conversion-rate breakdown scope differs from the original question population.")
     statements = []
     if not context["scope_validated"]:
         errors.append("Calendar scope requires consistent country filters in the overall SQL results.")
@@ -188,6 +231,21 @@ def check_report(question, status, prediction, trace, calendar, dictionary, repo
     if prediction.get("root_cause_type") == "no_anomaly_calendar_effect" and not context["matched_events"]:
         errors.append("The calendar root-cause label has no event matching this country and time range.")
     facts = report_facts(prediction, trace, calendar, dictionary)
+    conversion = next((q for q in reversed(trace) if q.get("tool") == "get_conversion_rates" and q.get("ok")
+                       and q.get("dimension") == "session_source" and q.get("dominant_member")), None)
+    if prediction.get("metric") == "conversion_rate" and conversion:
+        member = next(row for row in conversion["rows"] if row["session_source"] == conversion["dominant_member"])
+        delta = facts[0]["current"] - facts[0]["baseline"]
+        residual = delta - conversion["rate_effect"] - conversion["mix_effect"]
+        statements.append(f"Channel decomposition versus the eight-week reference: own-rate effect {conversion['rate_effect'] * 100:+.4f} pp; "
+                          f"traffic-mix effect {conversion['mix_effect'] * 100:+.4f} pp ({conversion['evidence_id']}). "
+                          f"{member['session_source']} has the largest same-direction combined effect: "
+                          f"{(member['rate_effect'] + member['mix_effect']) * 100:+.4f} pp; "
+                          f"its traffic weight is {member['current_weight']:.2%} versus {member['baseline_weight']:.2%} at baseline, "
+                          f"and its own conversion is {member['current_value']:.2%} versus {member['baseline_8p_mean']:.2%}. "
+                          f"The difference from the headline change is {residual * 100:+.4f} pp because the headline averages weekly overall rates "
+                          "while decomposition uses average denominator weights and member weekly rates. "
+                          "These effects describe the observed data and do not establish an operational trigger.")
     channels = [fact for fact in facts if fact["metric"] == "revenue" and fact["scope"].startswith("Channel ")]
     contribution = None
     if not channels and prediction.get("metric") == "revenue":
@@ -274,6 +332,24 @@ def report_facts(prediction, trace, calendar, dictionary):
                 for measure, field in (("returned_items", "numerator"), ("non_cancelled_items", "denominator")):
                     facts.append({"scope": scope, "metric": measure, "unit": "count", "current": row[f"current_{field}"],
                                   "comparison": row[f"comparison_{field}"], "baseline": row[f"baseline_{field}"], "evidence_id": query["evidence_id"]})
+    if metric == "conversion_rate":
+        for dimension in ("overall", "session_source"):
+            query = next((q for q in reversed(queries) if q.get("tool") == "get_conversion_rates"
+                          and q.get("dimension") == dimension), None)
+            for row in query["rows"] if query else []:
+                scope = "Overall question population" if dimension == "overall" else f"Session source {row['session_source']}"
+                measures = [("sessions", "denominator", "sessions"), ("purchase_sessions", "numerator", "sessions")]
+                for measure, field, unit in measures:
+                    facts.append({"scope": scope, "metric": measure, "unit": unit,
+                                  **{key: row[f"{key}_{field}"] for key in ("current", "comparison", "baseline")}, "evidence_id": query["evidence_id"]})
+                if dimension != "overall":
+                    facts.append({"scope": scope, "metric": "conversion_rate", "unit": "%", "current": row["current_value"],
+                                  "comparison": row["comparison_value"], "baseline": row["baseline_8p_mean"], "evidence_id": query["evidence_id"]})
+                    facts.append({"scope": scope, "metric": "traffic_weight", "unit": "%",
+                                  **{key: row[f"{key}_weight"] for key in ("current", "comparison", "baseline")}, "evidence_id": query["evidence_id"]})
+                    for effect in ("rate_effect", "mix_effect"):
+                        facts.append({"scope": scope, "metric": effect, "unit": "pp", "current": row[effect],
+                                      "comparison": None, "baseline": None, "evidence_id": query["evidence_id"]})
     decomposition = next((q for q in reversed(queries) if q.get("tool") == "get_revenue_decomposition"
                           and q.get("period_summary")), None)
     if decomposition:
@@ -316,7 +392,7 @@ def render_report(question, status, prediction, facts, errors, statements=()):
     def number(value, unit):
         if value is None:
             return "N/A"
-        if unit == "%":
+        if unit in ("%", "pp"):
             return f"{value * 100:,.2f}"
         return f"{value:,.2f}" if unit == "money" else f"{value:,.2f}".rstrip("0").rstrip(".")
     prose = prediction if not explanation_errors(prediction) else {}

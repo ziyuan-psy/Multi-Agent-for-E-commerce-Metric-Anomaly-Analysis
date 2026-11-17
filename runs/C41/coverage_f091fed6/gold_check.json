@@ -1,0 +1,86 @@
+{
+  "folder": "runs\\C41\\coverage_f091fed6",
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Invalid final JSON: Missing overall headline evidence: query current_value/current_revenue, comparison_value/comparison_revenue and baseline_8p_mean before explaining the result."
+  ],
+  "prediction_present": false,
+  "rechecked_with_current_validator": null,
+  "gold_fields_passed": null,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": null,
+      "gold": "conversion_rate",
+      "passed": null
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": null,
+      "gold": true,
+      "passed": null
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": null,
+      "gold": 0.283402,
+      "passed": null
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": null,
+      "gold": 0.283715,
+      "passed": null
+    },
+    {
+      "field": "current_period_value",
+      "actual": null,
+      "gold": 0.23849,
+      "passed": null
+    },
+    {
+      "field": "root_cause_type",
+      "actual": null,
+      "gold": "mix_shift",
+      "passed": null
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": null,
+      "gold": "session_source",
+      "passed": null
+    },
+    {
+      "field": "main_driver.value",
+      "actual": null,
+      "gold": "YouTube",
+      "passed": null
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": null,
+      "gold": "rejected",
+      "passed": null
+    }
+  ],
+  "stats": {
+    "model_calls": 7,
+    "input_tokens": 72092,
+    "output_tokens": 3492,
+    "total_tokens": 75584,
+    "usage_available": true,
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "seconds": 151.03
+  },
+  "prediction": null,
+  "sql_successes": 3,
+  "sql_errors": 0,
+  "case_id": "C41",
+  "snapshot_id": "snapshot_41",
+  "split": "train",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

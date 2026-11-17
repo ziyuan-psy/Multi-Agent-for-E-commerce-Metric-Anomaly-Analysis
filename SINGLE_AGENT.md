@@ -16,6 +16,16 @@ checks the original metric and both headline and breakdown scopes, as well as
 the typed rate/count facts. This is dictionary-phrase matching, not a general
 natural-language parser.
 
+Conversion-rate questions likewise use schema, `get_conversion_rates(dimension)`
+and read-only SQL, with the original population bound in code. Overall and
+`session_source` views count deduplicated sessions and purchase sessions, then
+return conversion rates, traffic weights and own-rate/mix effects. They reuse
+the return-rate aggregation logic and eight-week calendar. Checks distinguish
+member-rate deterioration from denominator-weight changes, reconcile channel
+counts with overall counts, and test a channel-conversion hypothesis separately
+from the overall anomaly. Code fills percentages, session counts and percentage
+point effects in the report, including any weekly-mean decomposition residual.
+
 The code adapts the instructor's
 `Week7_Planning_Reflection_and_Verification_GoogleADK.ipynb`: cell 3's imports and
 LiteLLM/Portkey configuration, cell 7's Runner/session/event loop, and cell 9's
@@ -432,6 +442,50 @@ run's 100,291 tokens. The final run's success is not a stability estimate. See t
 [C01 final verification](runs/C01/low_return_rate_scope_fix_02/verification_zh.md),
 [production evaluation](runs/C01/low_return_rate_scope_fix_02/evaluation.md), and
 [report acceptance](runs/C01/low_return_rate_scope_fix_02/report_check.md).
+
+## C41 conversion-rate verification
+
+One full run after the minimal conversion-query fix genuinely returned original
+`completed`, `checks=[]`, gold **9/9**, and independent report consistency passed.
+It used **3/15 tools**, **5 model requests**, **49,739 tokens** (48,164 input,
+1,575 output) and **48.73 seconds**. No SQL error, HTTP error or timeout occurred.
+The existing same-Agent feedback revised one draft's ranking wording; it added
+no query or Agent. All **59 offline tests** passed before execution.
+
+The target stayed site-wide `conversion_rate`: current 23.84899%, comparison
+28.37147%, eight-week mean 28.34017%. The selected mechanism is `mix_shift`,
+`session_source=YouTube`; its conversion stayed near its own baseline while its
+traffic weight rose from 12.45169% to 36.53106%. The channel-own-conversion
+hypothesis is rejected. All 33 typed report facts retain session, percent or
+percentage-point units. The report exposes the small difference between the
+headline's mean weekly rate and the decomposition's weighted member reference.
+
+Low, the 600-second total deadline, request logging and all other model/budget
+settings remain unchanged. Gold is used only by the post-run evaluator, and no
+case-specific member/value is encoded in the solver. This is one successful
+training-case run and targeted report acceptance, not a stability estimate or
+unrestricted semantic grading. Original failed coverage artifacts are unchanged.
+See [verification](runs/C41/low_conversion_mix_01/verification_zh.md) and
+[report](runs/C41/low_conversion_mix_01/report.md).
+
+## C41 coverage observation
+
+One full C41 run on unchanged commit `43417f0` returned original `failed_checks`,
+`prediction=null`, and failed report acceptance. The production evaluator completed
+normally, but gold is **N/A**, not 0/9, because there is no bound prediction.
+The run used 4 tools, 7 model requests, 75,584 reported tokens (72,092 input,
+3,492 output) and 151.03 seconds, including two existing same-Agent revisions.
+No SQL execution error, HTTP error or timeout occurred. Low, 600 seconds,
+logging and all other settings were preserved; no extra full run was made.
+
+The metric stayed `conversion_rate`, but no site-wide headline evidence was
+queried. Two `get_revenue("All")` calls treated All as a literal country and
+returned no rows; `get_sessions("United States")` supplied only US channel data.
+Generic headline feedback recommended revenue tools for this non-revenue task.
+Gold expects `mix_shift`, `session_source=YouTube`, and rejection of the hypothesis
+that a channel's own conversion deteriorated. Those are post-run references,
+not findings established by this execution. No solving/scoring code was changed.
+See the [C41 verification](runs/C41/coverage_f091fed6/verification_zh.md).
 
 ## C06 verification
 

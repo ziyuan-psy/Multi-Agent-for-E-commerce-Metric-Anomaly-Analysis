@@ -179,10 +179,26 @@ FROM weekly ORDER BY week_start"""
         Baselines average the eight prior weekly rates, excluding the current week.
         Each call executes one read-only query and shares the fifteen-call budget.
         """
-        if dimension not in ("overall", "category", "country"):
+        return self._get_rates("return_rate", dimension, country)
+
+    def get_conversion_rates(self, dimension: str = "overall", country: str = "") -> dict:
+        """Query overall or session_source conversion, sessions and traffic weights.
+
+        Deduplicates events into sessions before counting purchase sessions.
+        Empty country means all countries. Baselines average eight prior weeks.
+        Channel rate_effect measures own-rate change; mix_effect measures changed
+        traffic weights. Each call consumes one slot in the fifteen-call budget.
+        """
+        return self._get_rates("conversion_rate", dimension, country)
+
+    def _get_rates(self, metric, dimension, country):
+        conversion = metric == "conversion_rate"
+        tool = "get_conversion_rates" if conversion else "get_return_rates"
+        dimensions = ("overall", "session_source") if conversion else ("overall", "category", "country")
+        if dimension not in dimensions:
             self._reserve()
-            record = {"tool": "get_return_rates", "evidence_id": f"Q{self.calls}", "ok": False,
-                      "error": "dimension must be overall, category or country."}
+            record = {"tool": tool, "evidence_id": f"Q{self.calls}", "ok": False,
+                      "error": "dimension must be " + ", ".join(dimensions) + "."}
             self.trace.append(record)
             return {**record, "remaining_calls": MAX_TOOL_CALLS - self.calls}
         info = self._schema_info()
@@ -190,19 +206,25 @@ FROM weekly ORDER BY week_start"""
         periods = info["periods"]
         start = date.fromisoformat(periods["baseline"]["start"])
         weeks = ", ".join(f"(DATE '{start + timedelta(weeks=i)}')" for i in range(9))
-        member = {"overall": "'Overall'", "category": "p.category", "country": "u.country"}[dimension]
+        member = {"overall": "'Overall'", "category": "p.category", "country": "u.country", "session_source": "s.session_source"}[dimension]
         joins = " JOIN products p ON p.id = oi.product_id" if dimension == "category" else ""
         if country or dimension == "country":
             joins += " JOIN users u ON u.id = oi.user_id"
         country_filter = " AND u.country = ?" if country else ""
-        column = {"overall": "scope", "category": "category", "country": "country"}[dimension]
+        column = "scope" if dimension == "overall" else dimension
+        source = "order_items oi" + joins
+        time_column = "oi.created_at"
+        numerator = "SUM(CASE WHEN oi.status = 'Returned' THEN 1 ELSE 0 END)"
+        denominator = "COUNT(CASE WHEN oi.status <> 'Cancelled' THEN 1 END)"
+        if conversion:
+            source = info["grains"]["session"]["from"]
+            time_column, numerator, denominator = "s.session_start", "SUM(s.has_purchase)", "COUNT(*)"
         query = f"""WITH weekly AS (
-  SELECT DATE_TRUNC('week', oi.created_at) AS week_start, {member} AS member,
-         SUM(CASE WHEN oi.status = 'Returned' THEN 1 ELSE 0 END) AS numerator,
-         COUNT(CASE WHEN oi.status <> 'Cancelled' THEN 1 END) AS denominator
-  FROM order_items oi{joins}
-  WHERE oi.created_at >= TIMESTAMP '{periods['baseline']['start']}'
-    AND oi.created_at < TIMESTAMP '{periods['current_period']['end_exclusive']}'{country_filter}
+  SELECT DATE_TRUNC('week', {time_column}) AS week_start, {member} AS member,
+         {numerator} AS numerator, {denominator} AS denominator
+  FROM {source}
+  WHERE {time_column} >= TIMESTAMP '{periods['baseline']['start']}'
+    AND {time_column} < TIMESTAMP '{periods['current_period']['end_exclusive']}'{country_filter}
   GROUP BY 1, 2
 ), weeks(week_start) AS (VALUES {weeks}), members AS (
   SELECT DISTINCT member FROM weekly
@@ -226,17 +248,18 @@ FROM weekly ORDER BY week_start"""
   SELECT *, current_numerator * 1.0 / NULLIF(current_denominator, 0) AS current_value,
     comparison_numerator * 1.0 / NULLIF(comparison_denominator, 0) AS comparison_value,
     current_denominator * 1.0 / NULLIF(SUM(current_denominator) OVER (), 0) AS current_weight,
+    comparison_denominator * 1.0 / NULLIF(SUM(comparison_denominator) OVER (), 0) AS comparison_weight,
     baseline_denominator / NULLIF(SUM(baseline_denominator) OVER (), 0) AS baseline_weight
   FROM periods
 )
 SELECT member AS {column}, current_numerator, current_denominator,
   comparison_numerator, comparison_denominator, baseline_numerator, baseline_denominator,
-  current_value, comparison_value, baseline_8p_mean, current_weight, baseline_weight,
+  current_value, comparison_value, baseline_8p_mean, current_weight, comparison_weight, baseline_weight,
   current_weight * (current_value - baseline_8p_mean) AS rate_effect,
   (current_weight - baseline_weight) * (baseline_8p_mean - SUM(baseline_weight * baseline_8p_mean) OVER ()) AS mix_effect
 FROM rates ORDER BY member"""
-        result = self._execute_sql(query, "get_return_rates", [country] if country else [])
-        metadata = {"metric": "return_rate", "scope_country": country or None, "dimension": dimension}
+        result = self._execute_sql(query, tool, [country] if country else [])
+        metadata = {"metric": metric, "scope_country": country or None, "dimension": dimension}
         result.update(metadata)
         self.trace[-1].update(metadata)
         if result["ok"] and result["rows"]:
@@ -244,7 +267,7 @@ FROM rates ORDER BY member"""
                 row = result["rows"][0]
                 if row["baseline_8p_mean"]:
                     change = row["current_value"] / row["baseline_8p_mean"] - 1
-                    metadata = {"headline_check": {"metric": "return_rate", "change_vs_eight_week_mean": change,
+                    metadata = {"headline_check": {"metric": metric, "change_vs_eight_week_mean": change,
                                                    "threshold": .05, "anomaly_exists": abs(change) > .05}}
             else:
                 rows = [row for row in result["rows"] if row["rate_effect"] is not None and row["mix_effect"] is not None]
@@ -253,6 +276,12 @@ FROM rates ORDER BY member"""
                     leader = (max if net >= 0 else min)(rows, key=lambda row: row["rate_effect"] + row["mix_effect"])
                     metadata = {"dominant_member": leader[column],
                                 "effect_basis": "Rate and mix effects use current weights and an eight-week weighted-rate reference."}
+                    if conversion:
+                        rate, mix = (sum(row[key] for row in rows) for key in ("rate_effect", "mix_effect"))
+                        metadata.update(rate_effect=rate, mix_effect=mix,
+                                        mechanism="mix_shift" if abs(mix) > abs(rate) else "funnel_conversion_drop",
+                                        own_rate_declines=[row[column] for row in rows if row["baseline_8p_mean"] > 0
+                                                           and row["current_value"] / row["baseline_8p_mean"] - 1 < -.05])
             result.update(metadata)
             self.trace[-1].update(metadata)
         return result

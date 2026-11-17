@@ -1,0 +1,7 @@
+[
+  {
+    "author": "investigator",
+    "text": "{\n  \"conclusion\": \"The site-wide conversion rate decline is best explained by a shift in traffic mix rather than a worsening conversion rate within a channel. The YouTube channel has grown as a share of sessions, while its own conversion rate remains roughly flat, indicating a mix shift rather than a channel-specific deterioration.\",\n  \"metric\": \"conversion_rate\",\n  \"root_cause_type\": \"mix_shift\",\n  \"uncertainty\": \"The observed data support this pattern; the underlying operational trigger is not established.\",\n  \"anomaly_exists\": true,\n  \"main_driver\": {\n    \"dimension\": \"session_source\",\n    \"value\": \"YouTube\"\n  },\n  \"hypothesis_check\": {\n    \"hypothesis\": \"Did one channel's conversion get worse?\",\n    \"evidence\": \"The session_source view shows YouTube as the driver candidate with a noticeable increase in its weight of sessions relative to baseline, while its own conversion rate is essentially unchanged from baseline. This pattern aligns with a mix_shift mechanism where the denominator composition changes without a corresponding decline in the channel's rate.\",\n    \"verdict\": \"rejected\"\n  }\n}",
+    "final": true
+  }
+]

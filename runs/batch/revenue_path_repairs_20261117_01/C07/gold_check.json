@@ -1,0 +1,106 @@
+{
+  "folder": "runs\\batch\\revenue_path_repairs_20261117_01\\C07",
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion, hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion, hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 41619.68625000006,
+      "gold": 41619.68625,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 42195.440000000046,
+      "gold": 42195.44,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 46074.17000000004,
+      "gold": 46074.17,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "channel_traffic_spike",
+      "gold": "channel_traffic_spike",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "traffic_source",
+      "gold": "traffic_source",
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "Email",
+      "gold": "Email",
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "rejected",
+      "gold": "rejected",
+      "passed": true
+    }
+  ],
+  "stats": {
+    "model_calls": 6,
+    "input_tokens": 67257,
+    "output_tokens": 2615,
+    "total_tokens": 69872,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 37.24
+  },
+  "prediction": {
+    "conclusion": "US revenue rose this week, with activity concentrated in Email as the main driver; Google search traffic did not grow against its own baseline.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_spike",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Email"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did Google search traffic grow?",
+      "evidence": "For the named channel Google search, the current period did not exceed its own baseline and its contribution to the week's revenue is not increasing; this contrasts with Email activity which has elevated impact.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 46074.17000000004,
+    "comparison_period_value": 42195.440000000046,
+    "baseline_8p_mean": 41619.68625000006
+  },
+  "sql_successes": 2,
+  "sql_errors": 0,
+  "case_id": "C07",
+  "snapshot_id": "snapshot_07",
+  "split": "train",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

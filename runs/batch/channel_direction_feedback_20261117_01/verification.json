@@ -1,0 +1,142 @@
+{
+  "created_at_utc": "2026-11-17T20:22:13.887223+00:00",
+  "baseline_commit": "2134bf569cf609f8ed4d8585d0929deda2124a25",
+  "branch": "feature/single-agent-evaluation",
+  "command": ".venv/Scripts/python.exe -B -X utf8 scripts/run_batch.py --cases C07 --output runs/batch/channel_direction_feedback_20261117_01",
+  "batch_exit_code": 0,
+  "case_invocations": 1,
+  "full_run_reruns": 0,
+  "post_run_code_repairs": 0,
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "report_consistency_passed": true,
+  "acceptance_passed": true,
+  "changed_execution_sources_since_previous_run": [
+    "single_agent.py"
+  ],
+  "source_hashes_match_execution": true,
+  "previous_original_records_unchanged": true,
+  "settings": {
+    "reasoning_effort": "low",
+    "total_seconds": 600,
+    "request_timeout": 120,
+    "num_retries": 0,
+    "max_completion_tokens": 16384,
+    "tool_limit": 15,
+    "model_limit": 18,
+    "observed_token_limit": 120000,
+    "existing_feedback_revision_cap": 2
+  },
+  "offline_tests": {
+    "passed": 80,
+    "seconds": 77.761,
+    "model_calls": 0,
+    "test_source_sha256": {
+      "tests/test_batch.py": "7be08499f8c1b6c83278de50672085176adfadfa28fe93f3286fdfda4cc6e4d5",
+      "tests/test_conversion.py": "833844bd900fa54db1c83c9630ac52f5e699da793403909d24fa2382548ec286",
+      "tests/test_evaluate_case.py": "22b5d7b73be0baebfd93a9024f4c00a0eda1d4ae9aa1343b9e5ace2ad53678ac",
+      "tests/test_regression_paths.py": "82eda93d1ccd466cb9a1c32ed15b916abe4e6e6cf88f903f9845a340d601ee9d",
+      "tests/test_reporting.py": "f1988703a99bc9a240452a4bc17f171277b3188affd6973fd20494651c723913",
+      "tests/test_request_logging.py": "94b502246d6a242eabe4519d379b75f619615dc6423e1bf9ee60b1fc90b9a92a",
+      "tests/test_single_agent.py": "0d1db0342ecdbae1aef2ce356aa6bd0ebed21ec4dffa2801c352cc734d38a70d"
+    }
+  },
+  "saved_previous_failure_diagnostic": {
+    "current": 276,
+    "baseline_sessions": 125.25,
+    "change_percent": 120.35928143712574,
+    "expected_cause_in_feedback": "channel_traffic_spike",
+    "saved_prediction_unchanged": true,
+    "model_calls": 0
+  },
+  "cause_timeline": [
+    "mix_shift",
+    "channel_traffic_spike"
+  ],
+  "direction_feedback": "Main revenue channel 'Email' (session_source='Email') has current sessions 276 versus its eight-week baseline 125.25 (+120.36%). For this channel traffic mechanism choose root_cause_type='channel_traffic_spike', not 'channel_traffic_drop'. Correct the cause label in your JSON using this observed direction; keep the supported revenue driver and test the user's hypothesis separately. Code does not replace your judgment.",
+  "direction_feedback_exercised_live": true,
+  "executed_existing_feedback_revisions": 1,
+  "revision_tool_mode": "NONE",
+  "new_query_in_revision": false,
+  "final_model_json_contains_corrected_cause": true,
+  "original_model_fields_retained": true,
+  "code_cause_override": false,
+  "report_structured_fields_unchanged": true,
+  "model_prose_checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ],
+  "report_prose": {
+    "conclusion": "Email's revenue was above its eight-week baseline. Email's session volume was above its eight-week baseline. Email's own conversion rate remained near its eight-week baseline.",
+    "hypothesis_evidence": "Search's revenue remained near its eight-week baseline. Search's session volume remained near its eight-week baseline. Search's own conversion rate remained near its eight-week baseline.",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "stats": {
+    "model_calls": 5,
+    "input_tokens": 52646,
+    "output_tokens": 2442,
+    "total_tokens": 55088,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 28.81
+  },
+  "batch_seconds": 63.43,
+  "requests": [
+    {
+      "number": 1,
+      "seconds": 6.922,
+      "outcome": "response"
+    },
+    {
+      "number": 2,
+      "seconds": 2.479,
+      "outcome": "response"
+    },
+    {
+      "number": 3,
+      "seconds": 4.801,
+      "outcome": "response"
+    },
+    {
+      "number": 4,
+      "seconds": 7.24,
+      "outcome": "response"
+    },
+    {
+      "number": 5,
+      "seconds": 3.046,
+      "outcome": "response"
+    }
+  ],
+  "request_ids_retained": true,
+  "usage_matches_request_logs": true,
+  "http_errors": 0,
+  "timeouts": 0,
+  "query_or_SQL_errors": 0,
+  "cancelled_requests": 0,
+  "secret_scan_passed": true,
+  "solver_reads_gold": false,
+  "gold_scoring_after_process": true,
+  "original_artifact_sha256": {
+    "manifest.json": "c901e264d6beccd8fd007fcd72dacd4903dd2bc55815ed19c9a7362b106c470d",
+    "summary.json": "f694669119dae58f93af72f788d46d3596dc9b13a093cd515190b2bf433ddbba",
+    "summary.md": "92b0e7a2491efb686dd238e500c85604e0622fbddf41291360e513d53abed9a0",
+    "C07/batch_case.json": "d4da3b478690969211a9fd3d0038dfe7049ddd8036b4419648a764739cb3f83a",
+    "C07/console.log": "d0b5f9d19d1162fc6d459a16015ac5e483c9c2ec544af69f4e923833725d8b2f",
+    "C07/evaluation.md": "5b6e74b6f67c116064cdf67dd03a766aaf9f3ca267a55e192ac6b1e3cb3c5898",
+    "C07/events.json": "797b5923467dfa82028a4cce0b501afbef6b91d73ec5eb1a379695c70b696387",
+    "C07/gold_check.json": "46650c7b70ec7ce280fbc13a1fa79cc1c80be9d03d5c2b99a0d3c8ba723ff5f3",
+    "C07/queries.json": "2cbed074413ca805442569836e4987c52f32a582f82c1f13fe402f590b298747",
+    "C07/report.md": "f32f003cd18c63493ecd823cfd1b6138ac6a1db9ee44781fb9b91b1f2a2959bb",
+    "C07/report_check.json": "259bf8740cbd685f4292b5510b5c263fa4f564ce3e627698cef635ddd86cf522",
+    "C07/report_check.md": "f4685655c37bc7a351b796937d6b76b10abf74af926fa615d44437e92b0753a8",
+    "C07/report_facts.json": "4d8e8f64c5b0866161692f3788f684903c0a64c8cf530e74bef0205e0d9405e8",
+    "C07/requests.jsonl": "595d1f4174c9f1c412b41dcba674776422e432c49c05d58bc53ca863e522f62a",
+    "C07/result.json": "3057e774f2305f19b538501939024705a21f71618b305e4c066a4f398b0e9f5a"
+  },
+  "parent_console_sha256": "e5c4359981d92664fc989a85a16445da966cf69eebb047f0f57ec2cc47a72995",
+  "test_log_sha256": "08c4874a5415092179081274b3aeb602eee7ae989d6eaf6bb8160806dae10940",
+  "scope": "One successful C07 execution. The model corrected mix_shift to channel_traffic_spike after directional feedback; no code override, extra query, full-run retry or post-run code repair. Not a multi-run stability estimate."
+}

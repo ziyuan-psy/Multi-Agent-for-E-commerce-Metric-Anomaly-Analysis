@@ -1,0 +1,106 @@
+{
+  "folder": "runs\\batch\\committed_regression_20261117_01\\C18",
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 41619.68625000006,
+      "gold": 41619.68625,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 42195.440000000046,
+      "gold": 42195.44,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 37457.83000000002,
+      "gold": 37457.83,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "funnel_conversion_drop",
+      "gold": "funnel_conversion_drop",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "browser",
+      "gold": "browser",
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "Chrome",
+      "gold": "Chrome",
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "rejected",
+      "gold": "rejected",
+      "passed": true
+    }
+  ],
+  "stats": {
+    "model_calls": 7,
+    "input_tokens": 83189,
+    "output_tokens": 3036,
+    "total_tokens": 86225,
+    "usage_available": true,
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "seconds": 44.01
+  },
+  "prediction": {
+    "conclusion": "US revenue declined this week largely due to weaker conversion on the dominant Chrome browser, while overall session volume held up. In other words, there isn’t evidence of a broad traffic loss; the revenue shortfall is driven by a softer conversion funnel in a specific channel/browser mix rather than a wholesale drop in traffic.",
+    "metric": "revenue",
+    "root_cause_type": "funnel_conversion_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "browser",
+      "value": "Chrome"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did we lose traffic?",
+      "evidence": "Browser-specific period_summary shows that overall sessions by browser remained near baseline, but Chrome experienced a notable decline in conversion rate relative to its baseline. This pattern indicates conversion deterioration rather than a broad traffic loss.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 37457.83000000002,
+    "comparison_period_value": 42195.440000000046,
+    "baseline_8p_mean": 41619.68625000006
+  },
+  "sql_successes": 3,
+  "sql_errors": 0,
+  "case_id": "C18",
+  "snapshot_id": "snapshot_18",
+  "split": "train",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

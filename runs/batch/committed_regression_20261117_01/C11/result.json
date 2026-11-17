@@ -1,0 +1,73 @@
+{
+  "case_id": "C11",
+  "snapshot_id": "snapshot_11",
+  "question": "Why did US revenue drop sharply compared with last week?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "failed_checks",
+  "checks": [
+    "A channel traffic cause needs current/comparison session and conversion evidence from events for session_source='Search', with week_start; country totals are insufficient."
+  ],
+  "stats": {
+    "model_calls": 6,
+    "input_tokens": 66096,
+    "output_tokens": 2401,
+    "total_tokens": 68497,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 37.81
+  },
+  "question_target": {
+    "metric": "revenue",
+    "country": "United States"
+  },
+  "prediction": {
+    "conclusion": "The US revenue decline is attributed to weaker performance in the named channel relative to its own long-term baseline, while other channels did not exhibit the same degree of weakness. This points to a channel-specific weakness rather than a broad market failure.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "session_source",
+      "value": "Search"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 31027.979999999985,
+    "comparison_period_value": 42195.440000000046,
+    "baseline_8p_mean": 41619.68625000006
+  },
+  "model_prediction": {
+    "conclusion": "The US revenue decline is attributed to weaker performance in the named channel relative to its own long-term baseline, while other channels did not exhibit the same degree of weakness. This points to a channel-specific weakness rather than a broad market failure.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "session_source",
+      "value": "Search"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    }
+  },
+  "final_text": "{\"conclusion\":\"The US revenue decline is attributed to weaker performance in the named channel relative to its own long-term baseline, while other channels did not exhibit the same degree of weakness. This points to a channel-specific weakness rather than a broad market failure.\",\"metric\":\"revenue\",\"root_cause_type\":\"channel_traffic_drop\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"session_source\",\"value\":\"Search\"},\"hypothesis_check\":{\"hypothesis\":\"\",\"evidence\":\"\",\"verdict\":\"not_applicable\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": true,
+  "report_prose": {
+    "conclusion": "The US revenue decline is attributed to weaker performance in the named channel relative to its own long-term baseline, while other channels did not exhibit the same degree of weakness. This points to a channel-specific weakness rather than a broad market failure.",
+    "hypothesis_evidence": "",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prose_checks": []
+}

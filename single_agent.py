@@ -20,7 +20,7 @@ from dotenv import dotenv_values
 import yaml
 
 from agent_tools import BudgetExceeded, MAX_TOOL_CALLS, QueryTools
-from reporting import bind_headline_values, check_report, conversion_evidence_errors, explanation_errors, question_target, render_report, report_facts, report_view, return_evidence_errors
+from reporting import bind_headline_values, check_report, conversion_evidence_errors, explanation_errors, explicit_hypothesis, named_channel_hypothesis, question_target, render_report, report_facts, report_view, return_evidence_errors, revenue_evidence_errors, traffic_loss_question
 
 ROOT = Path(__file__).resolve().parent
 MODEL = "@30875-fall26-openai/gpt-5-nano"
@@ -172,7 +172,30 @@ def conversion_model_result(result):
     return visible
 
 
-def check_prediction(prediction, trace):
+def channel_traffic_feedback(prediction, trace, dictionary):
+    """Explain an observed main-channel direction; never modify the model JSON."""
+    driver = prediction.get("main_driver") or {}
+    if prediction.get("metric") != "revenue" or prediction.get("anomaly_exists") is not True or driver.get("dimension") != "traffic_source":
+        return ""
+    source = dictionary["glossary"]["channels"]["mapping"].get(driver.get("value"))
+    member = next((row for q in reversed(trace) if q.get("tool") == "get_sessions" and q.get("ok")
+                   for row in q.get("period_summary", []) if source is not None and row.get("session_source") == source), None)
+    if not member or not all(type(member.get(key)) in (int, float) and math.isfinite(member[key])
+                             for key in ("current_sessions", "baseline_sessions")) or member["baseline_sessions"] <= 0:
+        return ""
+    change = member["current_sessions"] / member["baseline_sessions"] - 1
+    if abs(change) <= dictionary["anomaly_definition"]["threshold"]:
+        return ""
+    expected = "channel_traffic_spike" if change > 0 else "channel_traffic_drop"
+    opposite = "channel_traffic_drop" if change > 0 else "channel_traffic_spike"
+    return (f"Main revenue channel {driver['value']!r} (session_source={source!r}) has current sessions "
+            f"{member['current_sessions']:g} versus its eight-week baseline {member['baseline_sessions']:g} ({change:+.2%}). "
+            f"For this channel traffic mechanism choose root_cause_type={expected!r}, not {opposite!r}. "
+            "Correct the cause label in your JSON using this observed direction; keep the supported revenue driver "
+            "and test the user's hypothesis separately. Code does not replace your judgment.")
+
+
+def check_prediction(prediction, trace, question=""):
     """Check key fields against executed results; no gold access or fixed query order."""
     if not isinstance(prediction, dict):
         return ["Final response must be a JSON object."]
@@ -186,6 +209,7 @@ def check_prediction(prediction, trace):
     errors += conversion_evidence_errors(view, trace)
     errors += return_evidence_errors(prediction, trace)
     dictionary = yaml.safe_load((ROOT / "config/metric_dictionary.yaml").read_text(encoding="utf-8"))
+    errors += revenue_evidence_errors(question, prediction, trace, dictionary)
     if not isinstance(prediction["metric"], str) or prediction["metric"] not in dictionary["metrics"]:
         errors.append("metric must be an exact metric dictionary key, not a display label.")
     driver = prediction["main_driver"]
@@ -290,7 +314,8 @@ def check_prediction(prediction, trace):
             change = by_week[current_week]["sessions"] / baseline_sessions - 1 if baseline_sessions else 0
             if ((prediction["root_cause_type"] == "channel_traffic_drop" and change >= -0.05)
                     or (prediction["root_cause_type"] == "channel_traffic_spike" and change <= 0.05)):
-                errors.append("Session evidence does not support the claimed traffic change versus its eight-week mean. "
+                direction = channel_traffic_feedback(prediction, trace, dictionary)
+                errors.append(direction or "Session evidence does not support the claimed traffic change versus its eight-week mean. "
                               "Call get_sessions(country, dimension='browser') if not already available. "
                               "Revise root_cause_type, main_driver.dimension and main_driver.value, not just the prose. "
                               "A browser conversion loss uses root_cause_type='funnel_conversion_drop', "
@@ -328,8 +353,7 @@ def check_prediction(prediction, trace):
             if expected_cause and current < baseline and prediction["root_cause_type"] != expected_cause:
                 errors.append(f"This observed revenue-component decrease uses root_cause_type={expected_cause!r}; update the categorical fields consistently.")
     if (isinstance(hypothesis, dict) and hypothesis.get("verdict") == "supported"
-            and re.search(r"\b(?:lose|lost|drop\w*|declin\w*|decreas\w*)\s+(?:in\s+)?traffic\b|\btraffic\s+(?:loss|drop\w*|declin\w*|decreas\w*)\b",
-                          hypothesis.get("hypothesis", ""), re.I)):
+            and traffic_loss_question(question or hypothesis.get("hypothesis", ""))):
         session_query = next((q for q in reversed(queries) if q.get("tool") == "get_sessions"), None)
         if session_query:
             calendar = yaml.safe_load((ROOT / "config/business_calendar.yaml").read_text(encoding="utf-8"))
@@ -348,7 +372,7 @@ def check_prediction(prediction, trace):
     return errors
 
 
-def missing_query_actions(prediction, trace):
+def missing_query_actions(prediction, trace, question=""):
     """Request absent query results explicitly, independently of error wording."""
     queries = [q for q in trace if q.get("ok") and q.get("rows")]
 
@@ -373,14 +397,25 @@ def missing_query_actions(prediction, trace):
     elif metric == "revenue":
         if not has("get_revenue"):
             requests.append("get_revenue(country)")
+        dictionary = yaml.safe_load((ROOT / "config/metric_dictionary.yaml").read_text(encoding="utf-8"))
+        hypothesis = named_channel_hypothesis(question, trace, dictionary)
+        if hypothesis and hypothesis.get("required_query"):
+            requests.append(hypothesis["required_query"])
         if prediction.get("anomaly_exists") is True:
             cause = prediction.get("root_cause_type")
-            dimension = "browser" if cause == "funnel_conversion_drop" else "session_source"
-            if cause in ("funnel_conversion_drop", "channel_traffic_spike", "channel_traffic_drop") and not has("get_sessions", dimension):
-                requests.append(f"get_sessions(country, dimension='{dimension}')")
+            dimensions = set()
+            if cause in ("channel_traffic_spike", "channel_traffic_drop"):
+                dimensions.add("session_source")
+            if cause == "funnel_conversion_drop":
+                dimensions.add("browser")
+            if traffic_loss_question(question or prediction.get("hypothesis_check", {}).get("hypothesis", "")):
+                dimensions.update(("session_source", "browser"))
+            for dimension in ("session_source", "browser"):
+                if dimension in dimensions and not has("get_sessions", dimension):
+                    requests.append(f"get_sessions(country, dimension='{dimension}')")
             if (prediction.get("main_driver") or {}).get("dimension") == "revenue_decomposition" and not has("get_revenue_decomposition"):
                 requests.append("get_revenue_decomposition(country)")
-    return requests
+    return list(dict.fromkeys(requests))
 
 
 def revision_tool_mode(required_queries, calls):
@@ -413,11 +448,15 @@ def output_format(metric_names, question=""):
         fields["metric"]["enum"] = [target["metric"]]
     if target["metric"] == "conversion_rate":
         fields["conclusion"]["description"] = "Use the literal session_source name directly, with no role label or rank adjective. Explain its own conversion rate and any query-consistent change in its share of sessions. No numerals or contribution/ranking language; code supplies rankings."
+    if target["metric"] == "revenue":
+        dimensions = [name for name in dimensions if name != "session_source"]
     fields["main_driver"] = {"type": ["object", "null"], "properties": {
         "dimension": {"type": "string", "enum": list(dimensions)},
         "value": {"type": "string", "description": "Observed member from query results. For revenue_decomposition use orders, units_per_order or avg_unit_price; for browser use its actual name. Never a direction such as decreased."}},
         "required": ["dimension", "value"], "additionalProperties": False}
     fields["main_driver"]["description"] = "Must be null when anomaly_exists=false, even if ordinary channel changes or an explicit user hypothesis are examined."
+    if target["metric"] == "revenue":
+        fields["main_driver"]["description"] += " Revenue channels use traffic_source and the revenue label, such as Search, not the supporting session label Adwords. Choose the overall revenue driver independently of the user's hypothesis channel. Browser and revenue_decomposition remain available for their own mechanisms."
     fields["hypothesis_check"] = {"type": "object", "properties": {
         "hypothesis": {"type": "string"}, "evidence": {"type": "string"},
         "verdict": {"type": "string", "enum": ["supported", "rejected", "not_applicable"]}},
@@ -427,6 +466,9 @@ def output_format(metric_names, question=""):
     fields["hypothesis_check"]["properties"]["verdict"]["description"] = "An explicit user hypothesis must be supported or rejected, even when anomaly_exists=false. Use not_applicable with empty hypothesis/evidence ONLY when the original question supplies no explicit hypothesis."
     if target["metric"] == "conversion_rate":
         fields["hypothesis_check"]["properties"]["evidence"]["description"] = "Use only literal session_source names, with no role label or rank adjective. Test own conversion rates; query-consistent share of sessions descriptions are allowed. No numeric or contribution/ranking claims."
+    if target["metric"] == "revenue" and explicit_hypothesis(question):
+        fields["hypothesis_check"]["properties"]["hypothesis"]["enum"] = [explicit_hypothesis(question)]
+        fields["hypothesis_check"]["properties"]["verdict"]["enum"] = ["supported", "rejected"]
     if general_why_question(question):
         for key, value in (("hypothesis", ""), ("evidence", ""), ("verdict", "not_applicable")):
             fields["hypothesis_check"]["properties"][key]["enum"] = [value]
@@ -490,6 +532,11 @@ async def investigate(case_id, database, output):
     if general_why_question(original_question):
         task += (" This is a general why question with an observed premise, not an explicit candidate cause. "
                  "Return hypothesis_check with empty hypothesis/evidence and verdict=not_applicable.")
+    if target["metric"] == "revenue":
+        task += (" Revenue channel main drivers use traffic_source and the revenue label; Search maps to Adwords only for supporting session queries. "
+                 "Select the overall revenue driver by its current-minus-eight-week-mean contribution. Test the user's original hypothesis separately "
+                 "against the named channel's own baseline; rejecting Google growth does not make Google the revenue driver. "
+                 "A small channel decline within the dictionary threshold does not establish a channel problem. Do not rewrite the hypothesis as a causal claim.")
     task += (" Revenue decomposition is optional supporting evidence for basket-size or price changes. "
              "An orders change must not replace a channel/browser cause supported by session evidence.")
     task += f" ORIGINAL TARGET: metric={target['metric']}; overall scope={target['country'] or 'all countries'}. Never change this target in a revision."
@@ -607,7 +654,7 @@ async def investigate(case_id, database, output):
                         raise ValueError("Missing validated revenue evidence. Call get_revenue(country) now for the original "
                                          "country; code supplies both overall and channel eight-week means. Do not rewrite revenue SQL.")
                     prediction = bind_headline_values(model_prediction, tools.trace)
-                    errors = check_prediction(prediction, tools.trace)
+                    errors = check_prediction(prediction, tools.trace, original_question)
                     report_check = check_report(original_question, "draft", prediction, tools.trace, calendar, dictionary)
                     errors += [error for error in report_check["errors"] if error not in errors]
                 except (ValueError, TypeError) as error:
@@ -622,6 +669,17 @@ async def investigate(case_id, database, output):
                     message += (f"\nVerified target {headline_check['metric']} change versus eight-week mean: {headline_check['change_vs_eight_week_mean']:+.2%}; "
                                 f"anomaly_exists must be {str(headline_check['anomaly_exists']).lower()}. "
                                 "This is independent of whether the traffic hypothesis is rejected. Keep the target metric fixed.")
+                revenue = next((q for q in reversed(tools.trace) if q.get("tool") == "get_revenue" and q.get("ok") and q.get("rows")), None)
+                if target["metric"] == "revenue" and revenue and (model_prediction or {}).get("anomaly_exists") is True:
+                    rows = revenue["rows"]
+                    choose = max if sum(row["revenue_delta"] for row in rows) > 0 else min
+                    leader = choose(rows, key=lambda row: row["revenue_delta"])
+                    message += (f"\nFor channel attribution, existing revenue_delta selects traffic_source={leader['traffic_source']!r}. "
+                                "This channel projection does not replace a supported browser or basket mechanism. "
+                                "Test the user's hypothesis channel separately; do not substitute it for the overall revenue driver.")
+                direction = channel_traffic_feedback(model_prediction or {}, tools.trace, dictionary)
+                if direction and direction not in errors:
+                    message += "\n" + direction
                 return_category = next((q for q in reversed(tools.trace) if q.get("tool") == "get_return_rates"
                                         and q.get("dimension") == "category" and q.get("dominant_member")), None)
                 if target["metric"] == "return_rate" and return_category:
@@ -654,7 +712,7 @@ async def investigate(case_id, database, output):
                     message += "\nAlready queried browser comparisons: " + "; ".join(comparisons) + ". Read these observed values before choosing the mechanism and hypothesis verdict. "
                     message += "Return corrected JSON directly using existing data. Keep prose short: only observed sessions/conversion movements, without channel ranking, contribution or calendar claims."
                     message += " Update root_cause_type AND both main_driver fields to match the corrected explanation: browser conversion loss is funnel_conversion_drop with dimension=browser and the observed browser name. Do not keep an old traffic/channel label after changing the explanation."
-                required_queries = missing_query_actions(model_prediction or {"metric": target["metric"]}, tools.trace)
+                required_queries = missing_query_actions(model_prediction or {"metric": target["metric"]}, tools.trace, original_question)
                 next_tool_mode = revision_tool_mode(required_queries, tools.calls)
                 if next_tool_mode == "ANY":
                     message += " Required missing query results: " + "; ".join(required_queries) + ". Use the original question population."

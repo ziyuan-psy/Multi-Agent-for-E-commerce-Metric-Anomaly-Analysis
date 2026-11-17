@@ -191,7 +191,43 @@ text stays in `model_prediction`, `prediction`, `final_text` and `events.json`;
 `report_prose` records what is displayed and `model_prose_checks` keeps raw wording
 warnings for audit. Report acceptance checks the generated Markdown and facts,
 instead of rejecting a valid report for model prose that is not published.
-Other metric report paths are unchanged.
+The selected return-rate member and revenue browser conclusions now use the same
+presentation-only mechanism. Their queried own-baseline facts replace raw calendar
+or ranking prose; the original model text, decisions and wording warnings remain
+available for audit. Missing query results never generate a replacement fact.
+
+Revenue channel report conclusions now use the selected `traffic_source` member's
+queried revenue and session facts. For the supported named-channel hypothesis
+patterns, displayed evidence uses the hypothesis channel's own queried revenue,
+sessions and conversion, independently of the overall driver. Only the report
+copy's conclusion/evidence change; the original model text, hypothesis, verdict
+and other structured decisions remain intact. Wrong decisions and missing queries
+still fail the existing checks; this adds no model call or query.
+
+Revenue channel drivers use `traffic_source` with the revenue label (`Search`),
+while `session_source=Adwords` is supporting session evidence. The revenue output
+schema excludes `session_source`, retains browser/component dimensions, and fixes
+an explicit hypothesis to the original final question. Feedback identifies the
+channel revenue-delta candidate separately from the user's hypothesis; it does
+not override a supported browser or basket mechanism.
+
+Feedback now states the selected revenue channel's current sessions, its
+eight-week baseline and relative direction, with the corresponding
+`channel_traffic_spike` or `channel_traffic_drop` label when the change exceeds
+the dictionary threshold. This replaces the generic browser suggestion when the
+claimed channel direction is opposite, and is also supplied during revisions of
+other invalid cause labels. Near-baseline or missing session evidence does not
+force a traffic label. The model must return its corrected JSON; code never
+assigns the cause label or changes the selected driver.
+
+Named-channel traffic-growth/problem questions are checked against that channel's
+own queried sessions, conversion and revenue relative to the eight-week baseline.
+A small decline within the dictionary threshold does not establish a channel
+problem. These are targeted English question patterns, not general semantic
+judging or proof of an operational cause. A traffic-loss question requests both
+channel and browser session views even if the current draft has not yet chosen
+a browser cause. Only genuinely absent query views permit another tool action;
+the existing two-revision cap and all model/runtime settings remain unchanged.
 
 ## Serial batch and scoring
 
@@ -311,6 +347,53 @@ saved prediction except the existing three code-bound headline additions.
 All 70 offline tests passed. Raw prose also happened to pass its audit checks
 in this execution; the bad-raw-prose presentation safeguard is covered offline.
 See [verification](runs/batch/code_channel_facts_20261117_01/verification_zh.md).
+
+The five-case revenue-path repair batch executed C01, C07, C11, C18 and C46 once
+each. C01/C11/C18/C46 returned original `completed`, gold 9/9 and passing report
+checks. C07 now selects `channel_traffic_spike / traffic_source / Email` and rejects
+the Google-growth hypothesis (gold 9/9), but its original `failed_checks` and
+failed report acceptance are retained: model conclusion/evidence still contain
+ranking and contribution wording. It was not repaired or rerun after execution.
+
+C18 requested the missing browser view in the first feedback revision; C46
+requested its named-channel session view even without an overall anomaly. The
+batch used 16 tools, 26 model requests and 287,460 reported tokens (277,919 input;
+9,541 output), with 143.47 seconds total Agent time and 284.92 seconds batch wall
+time. All 76 offline tests passed. There were no HTTP errors, timeouts or query
+errors. These are five individual executions, not a stability estimate or general
+semantic report grading. See
+[verification](runs/batch/revenue_path_repairs_20261117_01/verification_zh.md).
+
+With code-generated revenue channel conclusions and separate hypothesis evidence,
+one further C07 execution returned original `failed_checks`, gold 8/9 and passing
+report consistency. Its retained `channel_traffic_drop` label contradicts Email's
+queried session growth; gold expects `channel_traffic_spike`. The code preserves
+that model judgment instead of correcting it. Raw ranking/contribution prose is
+retained for audit, while the report displays Email facts for the conclusion and
+Search facts for the hypothesis evidence. The existing two feedback revisions
+did not correct the cause label, and no rerun or post-run repair occurred.
+
+This execution used 2 tools, 5 model requests and 53,034 reported tokens (49,362
+input; 3,672 output), with 43.02 seconds Agent time and 72.59 seconds batch wall
+time. All 78 offline tests passed. There were no HTTP errors, timeouts or query
+errors. Only `reporting.py` changed among execution sources since the previous
+five-case batch; settings and structured decisions were preserved. See
+[verification](runs/batch/revenue_channel_facts_20261117_01/verification_zh.md).
+
+With explicit main-channel session-direction feedback, one further C07 execution
+returned original `completed`, `checks=[]`, gold 9/9 and passing report checks.
+The model first chose `mix_shift`; one existing feedback revision stated Email's
+276 sessions versus its eight-week mean of 125.25 (+120.36%) and the supported
+`channel_traffic_spike` label. The next model JSON selected that label itself;
+code did not replace the structured judgment. No query was added in the revision.
+
+It used 3 tools, 5 model requests and 55,088 reported tokens (52,646 input;
+2,442 output), with 28.81 seconds Agent time and 63.43 seconds batch wall time.
+All 80 offline tests passed. There were no HTTP errors, timeouts or query errors,
+and no full-run retry or post-run code repair. Only `single_agent.py` changed
+among execution sources since the previous C07 run; low, 600 seconds and logging
+remain unchanged. See
+[verification](runs/batch/channel_direction_feedback_20261117_01/verification_zh.md).
 
 ## Limits and checks
 

@@ -1,0 +1,20 @@
+{
+  "case_id": "C46",
+  "run": "runs\\batch\\revenue_path_repairs_20261117_01\\C46",
+  "process_returncode": 0,
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "report_passed": true,
+  "passed": true,
+  "errors": [],
+  "usage_may_be_incomplete": false,
+  "tool_calls": 3,
+  "model_calls": 5,
+  "input_tokens": 50376,
+  "output_tokens": 1898,
+  "total_tokens": 52274,
+  "seconds": 27.05,
+  "process_seconds": 52.61
+}

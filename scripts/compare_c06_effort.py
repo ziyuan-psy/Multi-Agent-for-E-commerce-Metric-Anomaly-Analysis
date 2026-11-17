@@ -53,7 +53,7 @@ def assess(folder, gold):
     sql = [q for q in trace if "query" in q]
     assessment = {"folder": str(folder.relative_to(ROOT)), "runtime_status": result["status"],
         "runtime_checks": result["checks"], "prediction_present": prediction_present,
-        "rechecked_with_current_validator": check_prediction(prediction, trace) if prediction_present else None,
+        "rechecked_with_current_validator": check_prediction(prediction, trace, result.get("question", "")) if prediction_present else None,
         "gold_fields_passed": sum(c["passed"] for c in checks) if prediction_present else None, "gold_fields_total": len(checks),
         "gold_checks": checks, "stats": result["stats"], "prediction": prediction,
         "sql_successes": sum(bool(q.get("ok")) for q in sql),

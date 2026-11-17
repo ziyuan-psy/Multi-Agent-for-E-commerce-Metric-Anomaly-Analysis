@@ -1,0 +1,22 @@
+{
+  "case_id": "C07",
+  "run": "runs\\batch\\committed_regression_20261117_01\\C07",
+  "process_returncode": 1,
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Session evidence does not support the claimed traffic change versus its eight-week mean. Call get_sessions(country, dimension='browser') if not already available. Revise root_cause_type, main_driver.dimension and main_driver.value, not just the prose. A browser conversion loss uses root_cause_type='funnel_conversion_drop', main_driver.dimension='browser' and the affected browser name from the observed data; a revenue channel's contribution is not the browser mechanism."
+  ],
+  "gold_fields_passed": 6,
+  "gold_fields_total": 9,
+  "report_passed": true,
+  "passed": false,
+  "errors": [],
+  "usage_may_be_incomplete": false,
+  "tool_calls": 3,
+  "model_calls": 6,
+  "input_tokens": 66252,
+  "output_tokens": 3458,
+  "total_tokens": 69710,
+  "seconds": 42.46,
+  "process_seconds": 69.09
+}

@@ -1,0 +1,20 @@
+{
+  "passed": false,
+  "errors": [
+    "Leave calendar statements to the code-generated country/time check; remove them from model prose."
+  ],
+  "calendar": {
+    "scope_validated": true,
+    "country": null,
+    "matched_events": []
+  },
+  "contribution": null,
+  "statements": [
+    "No documented calendar event matches the overall all countries scope and analysis periods; no calendar attribution is made."
+  ],
+  "question_target": {
+    "metric": "return_rate",
+    "country": null
+  },
+  "scope": "Country/time-matched calendar statements, code-generated channel contributions, controlled prose and report rendering; not unrestricted semantic judging."
+}

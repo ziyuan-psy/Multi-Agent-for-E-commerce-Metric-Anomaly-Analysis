@@ -2,13 +2,75 @@
 import math
 import re
 from datetime import date
+from pathlib import Path
 
 import sqlglot
 from sqlglot import exp
+import yaml
 
 
 HEADLINE = {"current_period_value": "current_value",
             "comparison_period_value": "comparison_value", "baseline_8p_mean": "baseline_8p_mean"}
+
+
+def explicit_hypothesis(question):
+    """Keep the user's final explicit question, rather than a discovered cause."""
+    parts = re.split(r"(?<=[.!?])\s+", question.strip())
+    return parts[-1] if parts[-1].endswith("?") and not parts[-1].lower().startswith("why ") else ""
+
+
+def traffic_loss_question(question):
+    return bool(re.search(r"\b(?:lose|lost|drop\w*|declin\w*|decreas\w*)\s+(?:in\s+)?traffic\b|\btraffic\s+(?:loss|drop\w*|declin\w*|decreas\w*)\b", question, re.I))
+
+
+def named_channel_hypothesis(question, trace, dictionary):
+    """Test a named revenue-channel concern against its own observed baseline."""
+    hypothesis = explicit_hypothesis(question)
+    mapping = dictionary["glossary"]["channels"]["mapping"]
+    names = [name for name, source in mapping.items() if any(
+        re.search(r"(?<!\w)" + re.escape(label) + r"(?!\w)", hypothesis, re.I) for label in (name, source))]
+    growth = bool(re.search(r"\btraffic\b.*\b(grow\w*|increas\w*|rose|rise\w*)\b", hypothesis, re.I))
+    problem = bool(re.search(r"\b(wrong|problems?|issues?|broken|fail\w*|outage)\b", hypothesis, re.I))
+    if len(names) != 1 or not (growth or problem):
+        return None
+    name, source = names[0], mapping[names[0]]
+    sessions = next((row for q in reversed(trace) if q.get("tool") == "get_sessions" and q.get("ok")
+                     for row in q.get("period_summary", []) if row.get("session_source") == source), None)
+    revenue = next((row for q in reversed(trace) if q.get("tool") == "get_revenue" and q.get("ok")
+                    for row in q.get("rows", []) if row.get("traffic_source") == name), None)
+    if sessions is None:
+        return {"required_query": "get_sessions(country, dimension='session_source')", "channel": name}
+    if revenue is None:
+        return {"required_query": "get_revenue(country)", "channel": name}
+    changes = {"sessions": sessions["sessions_change_vs_baseline"],
+               "conversion": sessions["conversion_rate_change_vs_baseline"],
+               "revenue": revenue["current_revenue"] / revenue["baseline_revenue"] - 1}
+    threshold = dictionary["anomaly_definition"]["threshold"]
+    supported = changes["sessions"] > threshold if growth else any(value < -threshold for value in changes.values())
+    return {"channel": name, "changes": changes, "verdict": "supported" if supported else "rejected"}
+
+
+def revenue_evidence_errors(question, prediction, trace, dictionary):
+    if prediction.get("metric") != "revenue":
+        return []
+    errors = []
+    driver = prediction.get("main_driver") or {}
+    if driver.get("dimension") == "session_source":
+        errors.append("Revenue channel attribution uses main_driver.dimension='traffic_source' and the observed revenue label "
+                      "(for example Search); session_source labels such as Adwords are supporting session evidence, not revenue drivers.")
+    hypothesis = prediction.get("hypothesis_check", {})
+    original = explicit_hypothesis(question)
+    if original and hypothesis.get("hypothesis") != original:
+        errors.append(f"Keep the original hypothesis exactly: {original!r}. Test it separately from the overall revenue main driver.")
+    expected = named_channel_hypothesis(question, trace, dictionary)
+    if expected:
+        if expected.get("required_query"):
+            errors.append(f"Missing named-channel hypothesis evidence for {expected['channel']!r}: call {expected['required_query']}.")
+        elif hypothesis.get("verdict") != expected["verdict"]:
+            facts = "; ".join(f"{key} {value:+.2%}" for key, value in expected["changes"].items())
+            errors.append(f"The original hypothesis about {expected['channel']!r} must be {expected['verdict']!r}: own-baseline changes are {facts}. "
+                          "Use the dictionary threshold; a small decline alone is not a channel problem. Do not replace the overall revenue driver with the hypothesis channel.")
+    return errors
 
 
 def question_target(question, dictionary):
@@ -284,9 +346,55 @@ def conversion_evidence_errors(prediction, trace):
 
 def report_view(prediction, trace):
     """Presentation-only copy: queried source facts, with model decisions untouched."""
+    driver = prediction.get("main_driver") or {}
+    if prediction.get("metric") == "revenue" and driver.get("dimension") == "traffic_source":
+        member = next((row for q in reversed(trace) if q.get("tool") == "get_revenue" and q.get("ok")
+                       for row in q.get("rows", []) if row.get("traffic_source") == driver.get("value")), None)
+        if member and member["baseline_revenue"] > 0:
+            dictionary = yaml.safe_load((Path(__file__).resolve().parent / "config/metric_dictionary.yaml").read_text(encoding="utf-8"))
+            source = dictionary["glossary"]["channels"]["mapping"].get(driver["value"])
+            sessions = next((row for q in reversed(trace) if q.get("tool") == "get_sessions" and q.get("ok")
+                             for row in q.get("period_summary", []) if row.get("session_source") == source), None)
+
+            def facts(name, changes):
+                threshold = dictionary["anomaly_definition"]["threshold"]
+                return " ".join(f"{name}'s {label} " +
+                                ("remained near" if abs(change) <= threshold else "was above" if change > 0 else "was below") +
+                                " its eight-week baseline." for label, change in changes.items())
+
+            changes = {"revenue": member["current_revenue"] / member["baseline_revenue"] - 1}
+            if sessions:
+                changes.update({"session volume": sessions["sessions_change_vs_baseline"],
+                                "own conversion rate": sessions["conversion_rate_change_vs_baseline"]})
+            hypothesis = prediction.get("hypothesis_check", {})
+            evidence = hypothesis.get("evidence", "")
+            expected = named_channel_hypothesis(hypothesis.get("hypothesis", ""), trace, dictionary)
+            if expected and expected.get("changes"):
+                evidence = facts(expected["channel"], {"revenue": expected["changes"]["revenue"],
+                                 "session volume": expected["changes"]["sessions"],
+                                 "own conversion rate": expected["changes"]["conversion"]})
+            elif hypothesis.get("verdict") == "not_applicable":
+                evidence = ""
+            return {**prediction, "conclusion": facts(driver["value"], changes),
+                    "hypothesis_check": {**hypothesis, "evidence": evidence}}
+    if prediction.get("metric") == "return_rate":
+        query = next((q for q in reversed(trace) if q.get("tool") == "get_return_rates"
+                      and q.get("dimension") == driver.get("dimension") and q.get("ok")), None)
+        member = next((row for row in query.get("rows", []) if row.get(driver.get("dimension")) == driver.get("value")), None) if query else None
+        if member:
+            movement = "above" if member["current_value"] > member["baseline_8p_mean"] else "below" if member["current_value"] < member["baseline_8p_mean"] else "at"
+            return {**prediction, "conclusion": f"{driver['value']}'s own return rate was {movement} its eight-week baseline."}
+    if prediction.get("metric") == "revenue" and driver.get("dimension") == "browser":
+        member = next((row for q in reversed(trace) if q.get("tool") == "get_sessions" and q.get("ok")
+                       for row in q.get("period_summary", []) if row.get("browser") == driver.get("value")), None)
+        if member:
+            source = driver["value"]
+            movements = {key: "remained near" if abs(member[key]) <= .05 else "was above" if member[key] > 0 else "was below"
+                         for key in ("sessions_change_vs_baseline", "conversion_rate_change_vs_baseline")}
+            return {**prediction, "conclusion": f"{source}'s session volume {movements['sessions_change_vs_baseline']} its eight-week baseline. "
+                    f"{source}'s own conversion rate {movements['conversion_rate_change_vs_baseline']} its eight-week baseline."}
     if prediction.get("metric") != "conversion_rate":
         return prediction
-    driver = prediction.get("main_driver") or {}
     query = next((q for q in reversed(trace) if q.get("tool") == "get_conversion_rates"
                   and q.get("dimension") == "session_source" and q.get("ok") and q.get("rows")), None)
     member = next((row for row in query["rows"] if row["session_source"] == driver.get("value")), None) if query else None
@@ -317,6 +425,7 @@ def check_report(question, status, prediction, trace, calendar, dictionary, repo
     errors = explanation_errors(view)
     errors += return_evidence_errors(prediction, trace)
     errors += conversion_evidence_errors(view, trace)
+    errors += revenue_evidence_errors(question, prediction, trace, dictionary)
     context = calendar_context(trace, calendar, prediction.get("metric"))
     target = question_target(question, dictionary)
     if target["metric"] and target["metric"] != prediction.get("metric"):

@@ -1,0 +1,604 @@
+{
+  "created_at_utc": "2026-11-17T19:49:01.318738+00:00",
+  "baseline_commit": "2134bf569cf609f8ed4d8585d0929deda2124a25",
+  "branch": "feature/single-agent-evaluation",
+  "command": ".venv/Scripts/python.exe -B -X utf8 scripts/run_batch.py --cases C01 C07 C11 C18 C46 --output runs/batch/revenue_path_repairs_20261117_01",
+  "batch_exit_code": 1,
+  "case_invocations": {
+    "C01": 1,
+    "C07": 1,
+    "C11": 1,
+    "C18": 1,
+    "C46": 1
+  },
+  "batch_reruns": 0,
+  "post_run_code_repairs": 0,
+  "changed_execution_sources": [
+    "single_agent.py",
+    "reporting.py",
+    "scripts/compare_c06_effort.py"
+  ],
+  "source_hashes_match_execution": true,
+  "prior_batch_original_records_unchanged": true,
+  "settings": {
+    "model": "@30875-fall26-openai/gpt-5-nano",
+    "reasoning_effort": "low",
+    "total_seconds": 600,
+    "request_timeout": 120,
+    "num_retries": 0,
+    "max_completion_tokens": 16384,
+    "tool_limit": 15,
+    "model_limit": 18,
+    "observed_token_limit": 120000,
+    "existing_same_agent_revision_cap": 2
+  },
+  "offline_tests": {
+    "passed": 76,
+    "seconds": 74.948,
+    "model_calls": 0,
+    "log": "runs\\batch\\revenue_path_repairs_20261117_01_tests.log",
+    "test_source_sha256": {
+      "tests/test_batch.py": "7be08499f8c1b6c83278de50672085176adfadfa28fe93f3286fdfda4cc6e4d5",
+      "tests/test_conversion.py": "833844bd900fa54db1c83c9630ac52f5e699da793403909d24fa2382548ec286",
+      "tests/test_evaluate_case.py": "22b5d7b73be0baebfd93a9024f4c00a0eda1d4ae9aa1343b9e5ace2ad53678ac",
+      "tests/test_regression_paths.py": "611990bd0920fd169f21bf8421a0a545c5ad2a46f176b74aa9b19aac69935596",
+      "tests/test_reporting.py": "f1988703a99bc9a240452a4bc17f171277b3188affd6973fd20494651c723913",
+      "tests/test_request_logging.py": "94b502246d6a242eabe4519d379b75f619615dc6423e1bf9ee60b1fc90b9a92a",
+      "tests/test_single_agent.py": "0d1db0342ecdbae1aef2ce356aa6bd0ebed21ec4dffa2801c352cc734d38a70d"
+    }
+  },
+  "preflight": {
+    "read_only_databases": 5,
+    "tables_per_database": 7,
+    "model_calls": 0
+  },
+  "saved_failure_diagnostics": {
+    "C01_C18_published_facts_passed": true,
+    "C07_C11_C46_bad_judgments_rejected": true,
+    "C18_first_revision_requests_browser": true,
+    "model_calls": 0
+  },
+  "summary": {
+    "cases": [
+      "C01",
+      "C07",
+      "C11",
+      "C18",
+      "C46"
+    ],
+    "finished": 5,
+    "completed": 4,
+    "fully_passed": 4,
+    "totals": {
+      "tool_calls": 16,
+      "model_calls": 26,
+      "input_tokens": 277919,
+      "output_tokens": 9541,
+      "total_tokens": 287460,
+      "seconds": 143.47
+    },
+    "batch_seconds": 284.92,
+    "usage_may_be_incomplete_cases": [],
+    "rows": [
+      {
+        "case_id": "C01",
+        "run": "runs\\batch\\revenue_path_repairs_20261117_01\\C01",
+        "process_returncode": 0,
+        "runtime_status": "completed",
+        "runtime_checks": [],
+        "gold_fields_passed": 9,
+        "gold_fields_total": 9,
+        "report_passed": true,
+        "passed": true,
+        "errors": [],
+        "usage_may_be_incomplete": false,
+        "tool_calls": 3,
+        "model_calls": 4,
+        "input_tokens": 40030,
+        "output_tokens": 1263,
+        "total_tokens": 41293,
+        "seconds": 22.66,
+        "process_seconds": 57.67
+      },
+      {
+        "case_id": "C07",
+        "run": "runs\\batch\\revenue_path_repairs_20261117_01\\C07",
+        "process_returncode": 1,
+        "runtime_status": "failed_checks",
+        "runtime_checks": [
+          "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion, hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+        ],
+        "gold_fields_passed": 9,
+        "gold_fields_total": 9,
+        "report_passed": false,
+        "passed": false,
+        "errors": [],
+        "usage_may_be_incomplete": false,
+        "tool_calls": 3,
+        "model_calls": 6,
+        "input_tokens": 67257,
+        "output_tokens": 2615,
+        "total_tokens": 69872,
+        "seconds": 37.24,
+        "process_seconds": 63.73
+      },
+      {
+        "case_id": "C11",
+        "run": "runs\\batch\\revenue_path_repairs_20261117_01\\C11",
+        "process_returncode": 0,
+        "runtime_status": "completed",
+        "runtime_checks": [],
+        "gold_fields_passed": 9,
+        "gold_fields_total": 9,
+        "report_passed": true,
+        "passed": true,
+        "errors": [],
+        "usage_may_be_incomplete": false,
+        "tool_calls": 3,
+        "model_calls": 5,
+        "input_tokens": 50278,
+        "output_tokens": 1574,
+        "total_tokens": 51852,
+        "seconds": 25.07,
+        "process_seconds": 51.61
+      },
+      {
+        "case_id": "C18",
+        "run": "runs\\batch\\revenue_path_repairs_20261117_01\\C18",
+        "process_returncode": 0,
+        "runtime_status": "completed",
+        "runtime_checks": [],
+        "gold_fields_passed": 9,
+        "gold_fields_total": 9,
+        "report_passed": true,
+        "passed": true,
+        "errors": [],
+        "usage_may_be_incomplete": false,
+        "tool_calls": 4,
+        "model_calls": 6,
+        "input_tokens": 69978,
+        "output_tokens": 2191,
+        "total_tokens": 72169,
+        "seconds": 31.45,
+        "process_seconds": 57.61
+      },
+      {
+        "case_id": "C46",
+        "run": "runs\\batch\\revenue_path_repairs_20261117_01\\C46",
+        "process_returncode": 0,
+        "runtime_status": "completed",
+        "runtime_checks": [],
+        "gold_fields_passed": 9,
+        "gold_fields_total": 9,
+        "report_passed": true,
+        "passed": true,
+        "errors": [],
+        "usage_may_be_incomplete": false,
+        "tool_calls": 3,
+        "model_calls": 5,
+        "input_tokens": 50376,
+        "output_tokens": 1898,
+        "total_tokens": 52274,
+        "seconds": 27.05,
+        "process_seconds": 52.61
+      }
+    ]
+  },
+  "cases": [
+    {
+      "case_id": "C01",
+      "run": "runs\\batch\\revenue_path_repairs_20261117_01\\C01",
+      "process_returncode": 0,
+      "runtime_status": "completed",
+      "runtime_checks": [],
+      "gold_fields_passed": 9,
+      "gold_fields_total": 9,
+      "report_passed": true,
+      "passed": true,
+      "errors": [],
+      "usage_may_be_incomplete": false,
+      "tool_calls": 3,
+      "model_calls": 4,
+      "input_tokens": 40030,
+      "output_tokens": 1263,
+      "total_tokens": 41293,
+      "seconds": 22.66,
+      "process_seconds": 57.67,
+      "report_errors": [],
+      "model_prose_checks": [],
+      "report_prose": {
+        "conclusion": "Jeans's own return rate was above its eight-week baseline.",
+        "hypothesis_evidence": "",
+        "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+      },
+      "structured_judgments_preserved": true,
+      "original_model_text_retained": true,
+      "feedback": [],
+      "executed_revisions": 0,
+      "request_timing": [
+        {
+          "number": 1,
+          "seconds": 6.877,
+          "outcome": "response"
+        },
+        {
+          "number": 2,
+          "seconds": 3.088,
+          "outcome": "response"
+        },
+        {
+          "number": 3,
+          "seconds": 3.079,
+          "outcome": "response"
+        },
+        {
+          "number": 4,
+          "seconds": 5.781,
+          "outcome": "response"
+        }
+      ]
+    },
+    {
+      "case_id": "C07",
+      "run": "runs\\batch\\revenue_path_repairs_20261117_01\\C07",
+      "process_returncode": 1,
+      "runtime_status": "failed_checks",
+      "runtime_checks": [
+        "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion, hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+      ],
+      "gold_fields_passed": 9,
+      "gold_fields_total": 9,
+      "report_passed": false,
+      "passed": false,
+      "errors": [],
+      "usage_may_be_incomplete": false,
+      "tool_calls": 3,
+      "model_calls": 6,
+      "input_tokens": 67257,
+      "output_tokens": 2615,
+      "total_tokens": 69872,
+      "seconds": 37.24,
+      "process_seconds": 63.73,
+      "report_errors": [
+        "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion, hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+      ],
+      "model_prose_checks": [
+        "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion, hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+      ],
+      "report_prose": {
+        "conclusion": "US revenue rose this week, with activity concentrated in Email as the main driver; Google search traffic did not grow against its own baseline.",
+        "hypothesis_evidence": "For the named channel Google search, the current period did not exceed its own baseline and its contribution to the week's revenue is not increasing; this contrasts with Email activity which has elevated impact.",
+        "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+      },
+      "structured_judgments_preserved": true,
+      "original_model_text_retained": true,
+      "feedback": [
+        {
+          "required_queries": [],
+          "tool_mode": "NONE"
+        },
+        {
+          "required_queries": [],
+          "tool_mode": "NONE"
+        },
+        {
+          "required_queries": [],
+          "tool_mode": "NONE"
+        }
+      ],
+      "executed_revisions": 2,
+      "request_timing": [
+        {
+          "number": 1,
+          "seconds": 5.9,
+          "outcome": "response"
+        },
+        {
+          "number": 2,
+          "seconds": 2.82,
+          "outcome": "response"
+        },
+        {
+          "number": 3,
+          "seconds": 4.459,
+          "outcome": "response"
+        },
+        {
+          "number": 4,
+          "seconds": 9.178,
+          "outcome": "response"
+        },
+        {
+          "number": 5,
+          "seconds": 5.576,
+          "outcome": "response"
+        },
+        {
+          "number": 6,
+          "seconds": 6.007,
+          "outcome": "response"
+        }
+      ]
+    },
+    {
+      "case_id": "C11",
+      "run": "runs\\batch\\revenue_path_repairs_20261117_01\\C11",
+      "process_returncode": 0,
+      "runtime_status": "completed",
+      "runtime_checks": [],
+      "gold_fields_passed": 9,
+      "gold_fields_total": 9,
+      "report_passed": true,
+      "passed": true,
+      "errors": [],
+      "usage_may_be_incomplete": false,
+      "tool_calls": 3,
+      "model_calls": 5,
+      "input_tokens": 50278,
+      "output_tokens": 1574,
+      "total_tokens": 51852,
+      "seconds": 25.07,
+      "process_seconds": 51.61,
+      "report_errors": [],
+      "model_prose_checks": [],
+      "report_prose": {
+        "conclusion": "The US revenue decline is driven by a drop in the Search channel revenue relative to its own eight‑week baseline, while other channels show no such downside, so the overall shortfall can be explained by that channel’s weaker performance.",
+        "hypothesis_evidence": "",
+        "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+      },
+      "structured_judgments_preserved": true,
+      "original_model_text_retained": true,
+      "feedback": [
+        {
+          "required_queries": [
+            "get_sessions(country, dimension='session_source')"
+          ],
+          "tool_mode": "ANY"
+        }
+      ],
+      "executed_revisions": 1,
+      "request_timing": [
+        {
+          "number": 1,
+          "seconds": 4.654,
+          "outcome": "response"
+        },
+        {
+          "number": 2,
+          "seconds": 2.374,
+          "outcome": "response"
+        },
+        {
+          "number": 3,
+          "seconds": 6.95,
+          "outcome": "response"
+        },
+        {
+          "number": 4,
+          "seconds": 2.699,
+          "outcome": "response"
+        },
+        {
+          "number": 5,
+          "seconds": 5.245,
+          "outcome": "response"
+        }
+      ]
+    },
+    {
+      "case_id": "C18",
+      "run": "runs\\batch\\revenue_path_repairs_20261117_01\\C18",
+      "process_returncode": 0,
+      "runtime_status": "completed",
+      "runtime_checks": [],
+      "gold_fields_passed": 9,
+      "gold_fields_total": 9,
+      "report_passed": true,
+      "passed": true,
+      "errors": [],
+      "usage_may_be_incomplete": false,
+      "tool_calls": 4,
+      "model_calls": 6,
+      "input_tokens": 69978,
+      "output_tokens": 2191,
+      "total_tokens": 72169,
+      "seconds": 31.45,
+      "process_seconds": 57.61,
+      "report_errors": [],
+      "model_prose_checks": [],
+      "report_prose": {
+        "conclusion": "Chrome's session volume remained near its eight-week baseline. Chrome's own conversion rate was below its eight-week baseline.",
+        "hypothesis_evidence": "Browser-level evidence shows a clear drop in conversion rate for Chrome against its eight-week baseline, while overall browser volumes remain relatively steady. This indicates a funnel/conversion issue in at least one browser rather than a broad traffic loss.",
+        "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+      },
+      "structured_judgments_preserved": true,
+      "original_model_text_retained": true,
+      "feedback": [
+        {
+          "required_queries": [
+            "get_sessions(country, dimension='browser')"
+          ],
+          "tool_mode": "ANY"
+        }
+      ],
+      "executed_revisions": 1,
+      "request_timing": [
+        {
+          "number": 1,
+          "seconds": 3.06,
+          "outcome": "response"
+        },
+        {
+          "number": 2,
+          "seconds": 2.651,
+          "outcome": "response"
+        },
+        {
+          "number": 3,
+          "seconds": 2.094,
+          "outcome": "response"
+        },
+        {
+          "number": 4,
+          "seconds": 9.179,
+          "outcome": "response"
+        },
+        {
+          "number": 5,
+          "seconds": 2.555,
+          "outcome": "response"
+        },
+        {
+          "number": 6,
+          "seconds": 8.653,
+          "outcome": "response"
+        }
+      ]
+    },
+    {
+      "case_id": "C46",
+      "run": "runs\\batch\\revenue_path_repairs_20261117_01\\C46",
+      "process_returncode": 0,
+      "runtime_status": "completed",
+      "runtime_checks": [],
+      "gold_fields_passed": 9,
+      "gold_fields_total": 9,
+      "report_passed": true,
+      "passed": true,
+      "errors": [],
+      "usage_may_be_incomplete": false,
+      "tool_calls": 3,
+      "model_calls": 5,
+      "input_tokens": 50376,
+      "output_tokens": 1898,
+      "total_tokens": 52274,
+      "seconds": 27.05,
+      "process_seconds": 52.61,
+      "report_errors": [],
+      "model_prose_checks": [],
+      "report_prose": {
+        "conclusion": "Facebook shows a modest underperformance versus its own baseline, with a small drop in sessions and a slight dip in conversion rate. However, the overall US revenue decline is not attributable to Facebook alone, and the own-channel evidence does not indicate a clear Facebook failure driving the weekly revenue drop.",
+        "hypothesis_evidence": "Facebook’s own weekly results show fewer sessions than its baseline and a small reduction in conversion rate, but other channels also exhibit declines and the aggregate revenue change aligns with a broader channel mix rather than a Facebook-specific failure.",
+        "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+      },
+      "structured_judgments_preserved": true,
+      "original_model_text_retained": true,
+      "feedback": [
+        {
+          "required_queries": [
+            "get_sessions(country, dimension='session_source')"
+          ],
+          "tool_mode": "ANY"
+        }
+      ],
+      "executed_revisions": 1,
+      "request_timing": [
+        {
+          "number": 1,
+          "seconds": 6.062,
+          "outcome": "response"
+        },
+        {
+          "number": 2,
+          "seconds": 2.159,
+          "outcome": "response"
+        },
+        {
+          "number": 3,
+          "seconds": 7.787,
+          "outcome": "response"
+        },
+        {
+          "number": 4,
+          "seconds": 1.529,
+          "outcome": "response"
+        },
+        {
+          "number": 5,
+          "seconds": 6.464,
+          "outcome": "response"
+        }
+      ]
+    }
+  ],
+  "request_starts": 26,
+  "request_ends": 26,
+  "http_errors": 0,
+  "timeouts": 0,
+  "cancelled_requests": 0,
+  "query_or_SQL_errors": 0,
+  "usage_matches_request_logs": true,
+  "request_ids_retained": true,
+  "serial_request_windows": true,
+  "secret_scan_passed": true,
+  "solver_reads_gold": false,
+  "gold_scoring_after_process": true,
+  "original_artifact_sha256": {
+    "manifest.json": "8899ac250b1b590adb04dd6b2960169c02fa637e550d2593f608846359d69947",
+    "summary.json": "4453ce3827dc880a063f4b7ae8c0d2700bc916ed14bbb0de1cbf68489f91c6a3",
+    "summary.md": "90177322bb5a5a02352a97f345ad3023469525ba18f242e3a5887cd1e8f9e6f4",
+    "C01/batch_case.json": "02f201f284b77d1e5d6bb4cead634bec8178cdff9b4b36885344890994e0edbd",
+    "C01/console.log": "b75388b9ce0480665a8b4dc430d3dd99f7c6664377118d9f7ecb822b3a1f3b08",
+    "C01/evaluation.md": "0e615db7adac5f646752a40da9c94233db838303185fca7f664a48cbf5ee7eb2",
+    "C01/events.json": "0194b8899ec5294bf67b4062324bcbf09d1310242c6e22c6642d9a14f66083d4",
+    "C01/gold_check.json": "d8be9babf37e13b6e6c4f8b249c7cb7bc4826c44209e208af1f66a8f1c2380c4",
+    "C01/queries.json": "05aabd541ab218dc3895354a15c908ddd6e0c527e993cffffc55ae494e067356",
+    "C01/report.md": "3a74fa0cce51281b6139b9fba4f77162b9261713b7171a541db10aeadf285c2c",
+    "C01/report_check.json": "10fb8fc6c88d91a4efa5571d8ddf2b4b44abecf0a0b7c7e5515d21f2ffe5a97d",
+    "C01/report_check.md": "42626df7a82d66aa1c8825d3a8e7f1751f715405b14a3d2b2889a564141bd063",
+    "C01/report_facts.json": "5e66ed770e437833c200531a28fc95c4ce30f55cd38f886de40192c44edcc370",
+    "C01/requests.jsonl": "c989515ecf4cc6d970311296182c425daf23bd64a0acc3decb1cf5fab4418fd5",
+    "C01/result.json": "bc066841051943ea08af11ec44ccb83812c4a1810819bd4d16ad46bb8b8fa5f3",
+    "C07/batch_case.json": "9f62017db6c912db0b1a9f64fbfbad843ffbfc3f48cae1d347444542a6e4ef01",
+    "C07/console.log": "cccccb66eaa978ec9122668cd8e0b795b3e9642b6f96cd6e6142d78d690a6608",
+    "C07/evaluation.md": "ce6f1f532038eecfb7433b7f32c9647a433136e14ba16fc94ead2b50a85fb96b",
+    "C07/events.json": "02e6da39a7264d61636abfe48b4c1ef9359fd839758f99aabff9a927e2e3839f",
+    "C07/gold_check.json": "9904c7958b5602ed3be14c8811616a6a30dc6d37aff9c9548625835359c396ea",
+    "C07/queries.json": "2cbed074413ca805442569836e4987c52f32a582f82c1f13fe402f590b298747",
+    "C07/report.md": "ab851325716b276422b8176d4da1249b97252d46a330dc203ffcce573c132f26",
+    "C07/report_check.json": "3d241a6753791d91aebbf314fb6167312b206647b230f7daff32c8645432f0b1",
+    "C07/report_check.md": "55fed58f069304ec5f32fa5b6b19255a13924e504ac25daf8a5320dcff5bcba9",
+    "C07/report_facts.json": "4d8e8f64c5b0866161692f3788f684903c0a64c8cf530e74bef0205e0d9405e8",
+    "C07/requests.jsonl": "401d0c68cb856d4d9d887e6d58d68d49e532b50563227b98bb32f832f969bbc4",
+    "C07/result.json": "866400d27ad507fff82550481db9de918c25046ff76fc9ff4da70b5345bcfe51",
+    "C11/batch_case.json": "e2dff4d58fa0c7d50a2df74b1c31f3e1671e0fc6656c30d661f0e7dc48bee46f",
+    "C11/console.log": "a064505974917b4e137a7142fe06189ed044d6aa226f69b6bed608b30cca7511",
+    "C11/evaluation.md": "fb0a74c3c30c4c1d9fc26d3789d1b8b4f086e118a08208669fa4484059d23195",
+    "C11/events.json": "1c03cef226b95dcdda9e57573402063394e901e27a7a3dfc78608a16d2f2f4ab",
+    "C11/gold_check.json": "70aed0a27ad2927ed88815876b3319b8bd145de353ee8b940a228a33aad760b7",
+    "C11/queries.json": "b78ba79307f96f90f2514442337d2846633888a87e57a62ed3d998b6175d62d4",
+    "C11/report.md": "89cd09795772a382122ff5dfb98db78c33b934deb96b1267434be834b909b754",
+    "C11/report_check.json": "979e8383d0462752de669f1616e33eb7e1eceb6e80f0a03b85f3c587dde05a1f",
+    "C11/report_check.md": "f1aca1a0a0fa1e7633aed7be4232bdd283eae29ef98463cf8d61a605a0a2f844",
+    "C11/report_facts.json": "d17d8691994f5454d795c79dee665f297cdb5c3245deebaaccae64bb0d387e8f",
+    "C11/requests.jsonl": "a485062230bfab2599360c5bef8437fe2b8ee010f839f1cae2319b6a47a75501",
+    "C11/result.json": "1f15f91230b4edc27edf9b9205297c6da4dd3056704c160f2c4dbf792ca37618",
+    "C18/batch_case.json": "9f0cbe39cf6c4127a2ab89d39101d2dca96db3ef9f024f1258bca31d3324be6b",
+    "C18/console.log": "9634edd475da9e2d924010bd729d0c603e91855090d0260efc5c32ee498d9c28",
+    "C18/evaluation.md": "93e78522b7cf27c61a296b26380d1f412e597fd455e1bf5c270daeccf68be161",
+    "C18/events.json": "2d679065d238127384869cf90bedb0cd3af75bd9ddf8ffccd7035a9cc4c341d8",
+    "C18/gold_check.json": "863beb8f6dba61106e3b5486cebca45880c7a83968d9e139c9649a2a2452f15e",
+    "C18/queries.json": "4da7c2a589ab37e5a9a4207730bf1dfa6c940f20b35c0cdb83e7f101d909debc",
+    "C18/report.md": "905cd306ebc19f1d1a75688a50e790f263653fc24c3e4aba3d975bef094c6cd9",
+    "C18/report_check.json": "cb657b520b7a9dda83bf333e40fc3e0efbaa6191dcd609f9c6339d210d4871fb",
+    "C18/report_check.md": "9923ac2a4d8fd0bc68dcddc4a09a4367f991d577ffc5f2bcd0d9ecaea421e730",
+    "C18/report_facts.json": "0d3a4f89c5a1cac467a4c0a492980f075dd0a7db908de540aac77014b6f7a793",
+    "C18/requests.jsonl": "77b93fb2219dfc7aa0fa55153b350724396ff5154415e2c47dc3f5d27a7be7dd",
+    "C18/result.json": "1a9a636acfe9840060971c9421235fd3b1eef1dda5bbca2bff756a1ea5966d2e",
+    "C46/batch_case.json": "22c8e51a35f680d80ce950031b697d57686ad1d57cfcb7e8f8fccd654d9c5166",
+    "C46/console.log": "fb1f0c2bc82fcdc0c5f14950ea4ec45635e38c1e26d3f0e343ac604d88d862d0",
+    "C46/evaluation.md": "b9bad5578302de059477c62657566dfdf4c1e561a549b08d7a6016abdbdbef0e",
+    "C46/events.json": "0401c4d940d19a2356381cd4b34dd51559437651461439b0bb11c21684c047aa",
+    "C46/gold_check.json": "cb5a232660af4b8a511695ffe49455ad3b1383cf07cf3713a1170c9a1b5ec437",
+    "C46/queries.json": "957b4964efc461fa651fde986a7fc6ec9b326efff0d0daebac7eab2b8be84185",
+    "C46/report.md": "aed86f5c77fb9ed4244535ac10be726f8396853ab30f712070f7ed4aa757287e",
+    "C46/report_check.json": "099bf72eff4876a55e9d8d6010c11a814b55da7f4e55c894b6904bc0c7241e19",
+    "C46/report_check.md": "146a7626df3329a0602d41a380e5ed468b52de1d56fce1b69a7f36b8b45da330",
+    "C46/report_facts.json": "5100c1cfea27950e7a6778a5f58ecc551497024dd8305125dbfec3f221677bb8",
+    "C46/requests.jsonl": "674dfc9d0c2f28bdcffea601c8c84961bac44aceeea5317067d01ce357692abb",
+    "C46/result.json": "8fa67e3447f09f34cd31a3107deba79d369eba7f9046ceba0cbc72253ee7d9e7"
+  },
+  "parent_console_sha256": "7da14a03106714a369acebc24b906a30e705dd3c35b1899d0c24cb8f8b268862",
+  "test_log_sha256": "da97b411a6b535b204c608e764651a487aca08e003c1c9511035b5913ff17569",
+  "scope": "One execution per selected training case; C07 remains failed_checks despite gold 9/9. No automatic rerun or post-run code repair. Targeted checks are not unrestricted semantic grading or a stability estimate."
+}

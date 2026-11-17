@@ -1,0 +1,167 @@
+{
+  "created_at_utc": "2026-11-17T20:00:54.986209+00:00",
+  "baseline_commit": "2134bf569cf609f8ed4d8585d0929deda2124a25",
+  "branch": "feature/single-agent-evaluation",
+  "command": ".venv/Scripts/python.exe -B -X utf8 scripts/run_batch.py --cases C07 --output runs/batch/revenue_channel_facts_20261117_01",
+  "batch_exit_code": 1,
+  "case_invocations": 1,
+  "batch_reruns": 0,
+  "post_run_code_repairs": 0,
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Session evidence does not support the claimed traffic change versus its eight-week mean. Call get_sessions(country, dimension='browser') if not already available. Revise root_cause_type, main_driver.dimension and main_driver.value, not just the prose. A browser conversion loss uses root_cause_type='funnel_conversion_drop', main_driver.dimension='browser' and the affected browser name from the observed data; a revenue channel's contribution is not the browser mechanism."
+  ],
+  "gold_fields_passed": 8,
+  "gold_fields_total": 9,
+  "failed_gold": [
+    {
+      "field": "root_cause_type",
+      "actual": "channel_traffic_drop",
+      "gold": "channel_traffic_spike",
+      "passed": false
+    }
+  ],
+  "report_consistency_passed": true,
+  "report_errors": [],
+  "acceptance_passed": false,
+  "source_hashes_match_execution": true,
+  "changed_execution_sources_since_previous_batch": [
+    "reporting.py"
+  ],
+  "prior_batch_original_records_unchanged": true,
+  "settings": {
+    "reasoning_effort": "low",
+    "total_seconds": 600,
+    "request_timeout": 120,
+    "num_retries": 0,
+    "max_completion_tokens": 16384,
+    "tool_limit": 15,
+    "model_limit": 18,
+    "observed_token_limit": 120000
+  },
+  "offline_tests": {
+    "passed": 78,
+    "seconds": 77.342,
+    "model_calls": 0,
+    "test_source_sha256": {
+      "tests/test_batch.py": "7be08499f8c1b6c83278de50672085176adfadfa28fe93f3286fdfda4cc6e4d5",
+      "tests/test_conversion.py": "833844bd900fa54db1c83c9630ac52f5e699da793403909d24fa2382548ec286",
+      "tests/test_evaluate_case.py": "22b5d7b73be0baebfd93a9024f4c00a0eda1d4ae9aa1343b9e5ace2ad53678ac",
+      "tests/test_regression_paths.py": "8c1f690c1fe09f003ab17acf51afddf2b8f80e52f0f4c8a27372b7af9dea628c",
+      "tests/test_reporting.py": "f1988703a99bc9a240452a4bc17f171277b3188affd6973fd20494651c723913",
+      "tests/test_request_logging.py": "94b502246d6a242eabe4519d379b75f619615dc6423e1bf9ee60b1fc90b9a92a",
+      "tests/test_single_agent.py": "0d1db0342ecdbae1aef2ce356aa6bd0ebed21ec4dffa2801c352cc734d38a70d"
+    }
+  },
+  "preflight": {
+    "read_only_database_opened": true,
+    "tables": 7,
+    "model_calls": 0
+  },
+  "saved_previous_C07_diagnostic": {
+    "runtime_checks": [],
+    "report_passed": true,
+    "model_fields_unchanged": true,
+    "model_calls": 0
+  },
+  "original_model_fields_preserved": true,
+  "only_existing_three_headline_fields_added": true,
+  "report_view_structured_decisions_unchanged": true,
+  "raw_final_text_parses_to_model_prediction": true,
+  "model_prose_checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion, hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ],
+  "report_prose": {
+    "conclusion": "Email's revenue was above its eight-week baseline. Email's session volume was above its eight-week baseline. Email's own conversion rate remained near its eight-week baseline.",
+    "hypothesis_evidence": "Search's revenue remained near its eight-week baseline. Search's session volume remained near its eight-week baseline. Search's own conversion rate remained near its eight-week baseline.",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "bad_raw_prose_safeguard_exercised_live": true,
+  "cause_timeline": [
+    "no_anomaly",
+    "mix_shift",
+    "channel_traffic_drop"
+  ],
+  "stats": {
+    "model_calls": 5,
+    "input_tokens": 49362,
+    "output_tokens": 3672,
+    "total_tokens": 53034,
+    "usage_available": true,
+    "tool_calls": 2,
+    "max_tool_calls": 15,
+    "seconds": 43.02
+  },
+  "batch_seconds": 72.59,
+  "requests": [
+    {
+      "number": 1,
+      "seconds": 5.208,
+      "outcome": "response"
+    },
+    {
+      "number": 2,
+      "seconds": 9.506,
+      "outcome": "response"
+    },
+    {
+      "number": 3,
+      "seconds": 8.074,
+      "outcome": "response"
+    },
+    {
+      "number": 4,
+      "seconds": 9.177,
+      "outcome": "response"
+    },
+    {
+      "number": 5,
+      "seconds": 7.405,
+      "outcome": "response"
+    }
+  ],
+  "executed_existing_feedback_revisions": 2,
+  "feedback": [
+    {
+      "required_queries": [],
+      "tool_mode": "NONE"
+    },
+    {
+      "required_queries": [],
+      "tool_mode": "NONE"
+    },
+    {
+      "required_queries": [],
+      "tool_mode": "NONE"
+    }
+  ],
+  "request_ids_retained": true,
+  "usage_matches_request_logs": true,
+  "http_errors": 0,
+  "timeouts": 0,
+  "cancelled_requests": 0,
+  "query_or_SQL_errors": 0,
+  "secret_scan_passed": true,
+  "solver_reads_gold": false,
+  "gold_scoring_after_process": true,
+  "original_artifact_sha256": {
+    "manifest.json": "bb927f7fb5124e2b47c51caab1d54904f8c3451ed74ee3c38b89e5c24abdf365",
+    "summary.json": "6b44d96c82087ea51a96e06a3cdae265281fe4e007440370d91a98896f83699f",
+    "summary.md": "ce0cab9d53bbafcf4629c27be74fb7d1992d7426f1aa81d58fc9683742dd43ff",
+    "C07/batch_case.json": "f31cb7171adcbef1592be8fe9f02f1657e64e14533f82c7cecbcedf3fdcce16f",
+    "C07/console.log": "6cd54b8949346f74657602f157f11e66f320a299d5a990cbcf5bcaf543740982",
+    "C07/evaluation.md": "6eeaf2dce981658febb951cbbc2f8848eff36ed94c5d395e20da240282c31166",
+    "C07/events.json": "eaf470b525b30d926d291ff6c7e8fd640e2eb373db2e7725823e15753fe2e89c",
+    "C07/gold_check.json": "77a445e63e7fa8e61c01af928f0141a09f4a667270295a86de7465016b6b922b",
+    "C07/queries.json": "73fb02e04285955f1dd13db688ede67477046a7b8cfc96db8ff3dd2eb065654a",
+    "C07/report.md": "cf7d5ea334983ddb2adcd7fe07c2436564174e5fcc30c08f1909a4c0210d60ad",
+    "C07/report_check.json": "f789ec39f2b60663d4bd899169765b6323082b921decc60592c5da0ef7569236",
+    "C07/report_check.md": "ce729df22c24474bc55dbd859a94f4ae2f07dc75019b62faba8b25b9310e080d",
+    "C07/report_facts.json": "e4ba79e0b7f0f61943b553ed03884caed7c16f5910a8cdc7a7cff1d91144f0ad",
+    "C07/requests.jsonl": "95980826049ceeda4f6a578996019378b99908ad706399d4ae0825c7ffe16ed7",
+    "C07/result.json": "22b111192c20534b086c9881aeff7c1a0d694ccad89448e424b55017128db42e"
+  },
+  "parent_console_sha256": "edc937bc645c9f8ebd51ca2f3c1c0bee90d77df7ee387c158a2b62bca719f54a",
+  "test_log_sha256": "73fa2da1592c02143f14665f0426d41450349f0d572bc6644ff519ef26c88142",
+  "scope": "One execution. Report facts pass targeted checks; the model's wrong structural cause remains failed_checks and gold 8/9. No rerun, no structural override, no post-run code repair."
+}

@@ -9,8 +9,8 @@ import duckdb
 import yaml
 
 from agent_tools import QueryTools
-from reporting import bind_headline_values, check_report, render_report, report_facts
-from single_agent import check_prediction, output_format
+from reporting import bind_headline_values, check_report, conversion_evidence_errors, explanation_errors, render_report, report_facts, report_view
+from single_agent import check_prediction, conversion_model_result, missing_query_actions, output_format, revision_tool_mode
 
 
 class ConversionTests(unittest.TestCase):
@@ -58,7 +58,7 @@ class ConversionTests(unittest.TestCase):
         return overall, channels
 
     def prediction(self, channels):
-        return bind_headline_values({"metric": "conversion_rate", "conclusion": "The observed session composition explains the overall decline.",
+        return bind_headline_values({"metric": "conversion_rate", "conclusion": "Source conversion rates were checked against their own baselines.",
             "anomaly_exists": True, "root_cause_type": channels["mechanism"],
             "main_driver": {"dimension": "session_source", "value": channels["dominant_member"]},
             "hypothesis_check": {"hypothesis": "Did one channel's conversion get worse?",
@@ -109,9 +109,12 @@ class ConversionTests(unittest.TestCase):
         facts = report_facts(prediction, self.tools.trace, self.calendar, self.dictionary)
         assessment = check_report(self.question, "completed", prediction, self.tools.trace, self.calendar, self.dictionary)
         self.assertTrue(assessment["passed"], assessment["errors"])
-        report = render_report(self.question, "completed", prediction, facts, [], assessment["statements"])
+        report = render_report(self.question, "completed", prediction, facts, [], assessment["statements"], trace=self.tools.trace)
         self.assertIn("| Overall question population | conversion_rate | % | 18.00 | 42.00 | 42.00 |", report)
         self.assertIn("| Session source Other | traffic_weight | % | 80.00 | 20.00 | 20.00 |", report)
+        self.assertIn("| Session source Other | purchase_session_share | % | 44.44 | 4.76 | 4.76 |", report)
+        self.assertIn("source sessions / all sessions", report)
+        self.assertIn("source purchase sessions / all purchase sessions", report)
         self.assertIn("| Session source Other | mix_effect | pp | -19.20 |", report)
         self.assertNotIn("money", report)
         self.assertTrue(check_report(self.question, "completed", prediction, self.tools.trace, self.calendar, self.dictionary, report)["passed"])
@@ -125,6 +128,104 @@ class ConversionTests(unittest.TestCase):
         self.assertEqual(fields["metric"]["enum"], ["conversion_rate"])
         with self.assertRaises(ValueError):
             bind_headline_values(prediction, self.tools.trace[1:])
+
+    def test_conversion_prose_cannot_substitute_purchase_share_for_session_weight(self):
+        prediction = {"metric": "conversion_rate", "conclusion": "The source's share of total conversions caused the decline.",
+                      "hypothesis_check": {"evidence": "Its own conversion rate remained stable."}, "uncertainty": ""}
+        self.assertTrue(any("different denominators" in error for error in explanation_errors(prediction)))
+        prediction["conclusion"] = "The source's own conversion rate remained stable."
+        self.assertEqual(explanation_errors(prediction), [])
+        prediction["hypothesis_check"]["evidence"] = "Traffic proportions were mistaken for conversion proportions."
+        self.assertTrue(explanation_errors(prediction))
+
+    def test_wording_error_with_evidence_in_text_cannot_request_more_queries(self):
+        _, channels = self.fixture()
+        prediction = self.prediction(channels)
+        prediction["conclusion"] = "The channel's share of total conversions explains the decline."
+        errors = explanation_errors(prediction)  # Audit the unpublished model wording.
+        self.assertTrue(errors)
+        self.assertTrue(any("evidence" in error for error in errors))  # The old keyword trigger.
+        required = missing_query_actions(prediction, self.tools.trace)
+        self.assertEqual(required, [])
+        self.assertEqual(revision_tool_mode(required, self.tools.calls), "NONE")
+        # Mixed wording/missing-data errors still request the actually absent view.
+        incomplete = self.tools.trace[:1]
+        self.assertTrue(check_prediction(prediction, incomplete))
+        required = missing_query_actions(prediction, incomplete)
+        self.assertEqual(required, ["get_conversion_rates(dimension='session_source')"])
+        self.assertEqual(revision_tool_mode(required, 1), "ANY")
+
+    def test_session_share_wording_checks_queried_source_and_direction(self):
+        _, channels = self.fixture()
+        prediction = self.prediction(channels)
+        prediction["conclusion"] = "Other's share of sessions increased while its own conversion rate remained stable."
+        self.assertEqual(check_prediction(prediction, self.tools.trace), [])
+        checked = check_report(self.question, "completed", prediction, self.tools.trace, self.calendar, self.dictionary)
+        self.assertTrue(checked["passed"], checked["errors"])
+        prediction["conclusion"] = "Other's share of session traffic rose."
+        self.assertEqual(check_prediction(prediction, self.tools.trace), [])
+        for text in ["Other's share of sessions decreased.", "Search's share of sessions increased.",
+                     "Other's share of sessions did not increase.", "Search's session traffic weight remained stable."]:
+            with self.subTest(text=text):
+                prediction["conclusion"] = text
+                self.assertTrue(any("Session share direction" in e for e in conversion_evidence_errors(prediction, self.tools.trace)))
+                self.assertTrue(check_report(self.question, "completed", prediction, self.tools.trace, self.calendar, self.dictionary)["passed"])
+        for text in ["Other's traffic weight means its share of total conversions.", "Other's share grew."]:
+            prediction["conclusion"] = text
+            self.assertTrue(explanation_errors(prediction))
+
+    def test_model_candidate_and_feedback_use_literal_source_without_weakening_rank_guard(self):
+        _, channels = self.fixture()
+        visible = conversion_model_result(channels)
+        self.assertEqual(visible["driver_candidate"], "Other")
+        self.assertNotIn("dominant_member", visible)
+        self.assertEqual(channels["dominant_member"], "Other")
+        self.assertEqual(self.tools.trace[-1]["dominant_member"], "Other")
+        self.assertEqual(visible["rows"], channels["rows"])
+        prediction = self.prediction(channels)
+        prediction["conclusion"] = "The dominant channel increased its share of sessions."
+        errors = explanation_errors(prediction)
+        self.assertTrue(any("concrete name 'Other'" in e for e in errors))
+        self.assertTrue(check_report(self.question, "draft", prediction, self.tools.trace, self.calendar, self.dictionary)["passed"])
+        self.assertEqual(revision_tool_mode(missing_query_actions(prediction, self.tools.trace), 2), "NONE")
+        prediction["conclusion"] = "Other increased its share of sessions while its own conversion rate stayed stable."
+        self.assertEqual(check_prediction(prediction, self.tools.trace), [])
+        checked = check_report(self.question, "completed", prediction, self.tools.trace, self.calendar, self.dictionary)
+        self.assertTrue(checked["passed"], checked["errors"])
+        self.assertTrue(any("largest same-direction" in statement for statement in checked["statements"]))
+
+    def test_code_report_facts_preserve_raw_text_and_structured_decisions(self):
+        _, channels = self.fixture()
+        prediction = self.prediction(channels)
+        prediction["conclusion"] = "Other is the dominant channel and the main driver."
+        prediction["hypothesis_check"]["evidence"] = "The dominant channel has a bigger share of conversions."
+        original = copy.deepcopy(prediction)
+        view = report_view(prediction, self.tools.trace)
+        self.assertEqual(prediction, original)
+        for key in ("metric", "anomaly_exists", "root_cause_type", "main_driver", "current_period_value", "comparison_period_value", "baseline_8p_mean"):
+            self.assertEqual(view[key], prediction[key])
+        for key in ("hypothesis", "verdict"):
+            self.assertEqual(view["hypothesis_check"][key], prediction["hypothesis_check"][key])
+        self.assertIn("Other's own conversion rate remained near", view["conclusion"])
+        self.assertIn("Other increased its share of sessions", view["conclusion"])
+        self.assertTrue(explanation_errors(prediction))
+        self.assertEqual(explanation_errors(view), [])
+        self.assertEqual(check_prediction(prediction, self.tools.trace), [])
+        checked = check_report(self.question, "completed", prediction, self.tools.trace, self.calendar, self.dictionary)
+        self.assertTrue(checked["passed"], checked["errors"])
+        facts = report_facts(prediction, self.tools.trace, self.calendar, self.dictionary)
+        report = render_report(self.question, "completed", prediction, facts, [], checked["statements"], trace=self.tools.trace)
+        self.assertNotIn(prediction["conclusion"], report)
+        self.assertIn(view["conclusion"], report)
+        self.assertFalse(check_report(self.question, "completed", prediction, self.tools.trace, self.calendar, self.dictionary,
+                                     report.replace(view["conclusion"], prediction["conclusion"]))["passed"])
+        for key, value in [("root_cause_type", "price_drop"), ("main_driver", {"dimension": "session_source", "value": "Search"})]:
+            bad = copy.deepcopy(prediction)
+            bad[key] = value
+            self.assertTrue(check_prediction(bad, self.tools.trace))
+        bad = copy.deepcopy(prediction)
+        bad["hypothesis_check"]["verdict"] = "supported"
+        self.assertTrue(check_prediction(bad, self.tools.trace))
 
 
 if __name__ == "__main__":

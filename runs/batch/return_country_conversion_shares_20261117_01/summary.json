@@ -1,0 +1,63 @@
+{
+  "cases": [
+    "C01",
+    "C41"
+  ],
+  "finished": 2,
+  "completed": 1,
+  "fully_passed": 1,
+  "totals": {
+    "tool_calls": 11,
+    "model_calls": 14,
+    "input_tokens": 163217,
+    "output_tokens": 2743,
+    "total_tokens": 165960,
+    "seconds": 38.19
+  },
+  "batch_seconds": 67.64,
+  "usage_may_be_incomplete_cases": [],
+  "rows": [
+    {
+      "case_id": "C01",
+      "run": "runs\\batch\\return_country_conversion_shares_20261117_01\\C01",
+      "process_returncode": 0,
+      "runtime_status": "completed",
+      "runtime_checks": [],
+      "gold_fields_passed": 9,
+      "gold_fields_total": 9,
+      "report_passed": true,
+      "passed": true,
+      "errors": [],
+      "usage_may_be_incomplete": false,
+      "tool_calls": 3,
+      "model_calls": 4,
+      "input_tokens": 39730,
+      "output_tokens": 960,
+      "total_tokens": 40690,
+      "seconds": 13.21,
+      "process_seconds": 27.95
+    },
+    {
+      "case_id": "C41",
+      "run": "runs\\batch\\return_country_conversion_shares_20261117_01\\C41",
+      "process_returncode": 1,
+      "runtime_status": "stopped",
+      "runtime_checks": [
+        "BudgetExceeded: Model-call or observed-token budget reached."
+      ],
+      "gold_fields_passed": 9,
+      "gold_fields_total": 9,
+      "report_passed": false,
+      "passed": false,
+      "errors": [],
+      "usage_may_be_incomplete": false,
+      "tool_calls": 8,
+      "model_calls": 10,
+      "input_tokens": 123487,
+      "output_tokens": 1783,
+      "total_tokens": 125270,
+      "seconds": 24.98,
+      "process_seconds": 39.32
+    }
+  ]
+}

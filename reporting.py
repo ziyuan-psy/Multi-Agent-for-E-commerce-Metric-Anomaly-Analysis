@@ -99,6 +99,20 @@ def bind_headline_values(prediction, trace):
     return {**prediction, **values}
 
 
+SESSION_SHARE = re.compile(r"\b(?:shares?|weights?|proportions?)\s+(?:of|in)\s+(?:(?:the|all|total|overall)\s+)*(?:sessions|(?:session[ -])?traffic)\b|\b(?:session|traffic)[ -](?:traffic[ -])?(?:shares?|weights?|proportions?)\b", re.I)
+PURCHASE_SHARE = re.compile(r"\b(?:shares?|weights?|proportions?)\s+(?:of|in)\s+(?:(?:the|all|total|overall)\s+)*(?:conversions|purchases|orders|(?:purchase|converted)[ -]sessions)\b|\b(?:conversion|purchase|converted)(?:[ -]session)?[ -](?:shares?|weights?|proportions?)\b", re.I)
+
+
+def share_clauses(prediction):
+    """Targeted English share phrases, keeping own-rate clauses separate."""
+    if prediction.get("metric") != "conversion_rate":
+        return []
+    texts = [prediction.get("conclusion", ""), prediction.get("uncertainty", ""),
+             prediction.get("hypothesis_check", {}).get("evidence", "")]
+    return [clause for text in texts for clause in re.split(r"[,.;]|\b(?:while|whereas|but|and)\b", text, flags=re.I)
+            if re.search(r"\b(shares?|weights?|proportions?)\b", clause, re.I)]
+
+
 def explanation_errors(prediction):
     fields = {"conclusion": prediction.get("conclusion", ""), "uncertainty": prediction.get("uncertainty", ""),
               "hypothesis explanation": prediction.get("hypothesis_check", {}).get("evidence", "")}
@@ -108,15 +122,26 @@ def explanation_errors(prediction):
         errors.append("Use qualitative explanations only, without numerals, currency symbols or percentages; code fills the report facts and units.")
     if any(re.search(r"\b(calendar|holidays?|festivals?|pre[- ]?sale)\b", text, re.I) for text in texts):
         errors.append("Leave calendar statements to the code-generated country/time check; remove them from model prose.")
+    if any(not SESSION_SHARE.search(clause) or PURCHASE_SHARE.search(clause) for clause in share_clauses(prediction)):
+        errors.append("Session share wording must match query evidence: explicitly use source sessions / all sessions. "
+                      "Do not substitute source purchase sessions / all purchase sessions; these use different denominators. "
+                      "Leave converted-session share statements to the code-generated facts.")
     ranks = r"\b(contribut(?:ion|or)\w*|dominat\w*|dominan\w*|largest|biggest|smallest|majority|minority)\b|\b(main|primary|leading)\s+(driver|drag)\b"
     blocked = [name for name, text in fields.items() if re.search(ranks, text, re.I)
                or (re.search(r"\bcontribut(?:e|es|ed|ing)\b", text, re.I)
                    and re.search(r"\b(channels?|shares?|rank\w*)\b", text, re.I))]
     if blocked:
-        errors.append("Leave channel contribution and ranking statements to code; remove them from model prose. "
-                      "Rewrite these fields: " + ", ".join(blocked) + ". Delete all cross-channel comparisons, including negations "
-                      "such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY "
-                      "against its OWN baseline; do not compare its size or role with other channels.")
+        driver = prediction.get("main_driver") or {}
+        if prediction.get("metric") == "conversion_rate" and driver.get("dimension") == "session_source" and driver.get("value"):
+            errors.append("Leave channel contribution and ranking statements to code; remove them from model prose. "
+                          "Rewrite these fields: " + ", ".join(blocked) + f". Use the concrete name {driver['value']!r} "
+                          "as the subject. Delete role labels and rank adjectives before or after that name. "
+                          "Keep its queried session-share direction and own conversion behavior; do not change the categorical answer.")
+        else:
+            errors.append("Leave channel contribution and ranking statements to code; remove them from model prose. "
+                          "Rewrite these fields: " + ", ".join(blocked) + ". Delete all cross-channel comparisons, including negations "
+                          "such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY "
+                          "against its OWN baseline; do not compare its size or role with other channels.")
     return errors
 
 
@@ -164,6 +189,43 @@ def calendar_context(trace, calendar, metric=None):
     return {"scope_validated": resolved, "country": country, "matched_events": matched}
 
 
+def return_evidence_errors(prediction, trace):
+    """Validate a chosen country as well as a category; neither bypasses rate/mix checks."""
+    if prediction.get("metric") != "return_rate" or prediction.get("anomaly_exists") is not True:
+        return []
+    queries = {q.get("dimension"): q for q in trace if q.get("tool") == "get_return_rates"
+               and q.get("ok") and q.get("rows") and q.get("dominant_member")}
+    driver = prediction.get("main_driver") or {}
+    category = queries.get("category")
+    if category is None:
+        return ["Missing category return-rate evidence. Call get_return_rates(dimension='category') now; keep the original overall population."]
+    errors = []
+    dimension = driver.get("dimension")
+    if prediction.get("root_cause_type") == "category_return_spike" and dimension != "category":
+        errors.append("category_return_spike requires main_driver.dimension='category' and the observed category name.")
+    if dimension not in ("category", "country"):
+        return errors + ["Return-rate attribution requires a supported category or country member."]
+    query = queries.get(dimension)
+    if query is None:
+        return errors + [f"Missing {dimension} return-rate evidence. Call get_return_rates(dimension='{dimension}')."]
+    if driver.get("value") != query["dominant_member"]:
+        errors.append(f"Saved {dimension} rate/mix effects select {query['dominant_member']!r}; revise main_driver.value.")
+    member = next(row for row in query["rows"] if row[dimension] == query["dominant_member"])
+    if dimension == "category":
+        if member["rate_effect"] > abs(member["mix_effect"]) and prediction.get("root_cause_type") != "category_return_spike":
+            errors.append("The observed category increase is a rate effect, not a mix shift. Use category_return_spike and the observed category member.")
+    else:
+        rate, mix = (sum(row[key] for row in query["rows"]) for key in ("rate_effect", "mix_effect"))
+        if prediction.get("root_cause_type") == "mix_shift" and abs(rate) >= abs(mix):
+            errors.append("Country mix_shift contradicts the observed country rate/mix effects: own-rate changes exceed denominator-weight changes.")
+        category_member = next(row for row in category["rows"] if row["category"] == category["dominant_member"])
+        if (category_member["rate_effect"] > abs(category_member["mix_effect"])
+                and category_member["rate_effect"] + category_member["mix_effect"] > member["rate_effect"] + member["mix_effect"]):
+            errors.append(f"The category rate increase is more concentrated than the selected country effect. "
+                          f"Use category_return_spike with category={category['dominant_member']!r}, using the existing results; a country projection does not replace it.")
+    return errors
+
+
 def conversion_evidence_errors(prediction, trace):
     """Keep overall conversion, member rates and denominator mix distinct."""
     if prediction.get("metric") != "conversion_rate":
@@ -174,6 +236,29 @@ def conversion_evidence_errors(prediction, trace):
     if not {"overall", "session_source"} <= views.keys():
         return ["Missing conversion evidence. Call get_conversion_rates for overall and session_source views before explaining the mechanism or testing the channel hypothesis."]
     overall, channels = views["overall"]["rows"][0], views["session_source"]
+    for clause in share_clauses(prediction):
+        phrase = SESSION_SHARE.search(clause)
+        if not phrase or PURCHASE_SHARE.search(clause):
+            continue  # Denominator wording is checked by explanation_errors.
+        named = [row for row in channels["rows"] if re.search(r"(?<!\w)" + re.escape(row["session_source"]) + r"(?!\w)", clause, re.I)]
+        member = named[0] if len(named) == 1 else next((row for row in channels["rows"]
+                    if row["session_source"] == (prediction.get("main_driver") or {}).get("value")), None)
+        if member is None or len(named) > 1:
+            errors.append("Session share description needs one observed session source; clarify the source using existing results.")
+            continue
+        reference = "comparison_weight" if re.search(r"last week|previous week|prior week|week.over.week|comparison", clause, re.I) else "baseline_weight"
+        change = member["current_weight"] - member[reference]
+        # Only the share predicate (and a directly preceding adjective) describes its direction.
+        predicate = clause[max(0, phrase.start() - 12):]
+        up = bool(re.search(r"\b(increas\w*|grew|grow\w*|rose|risen|higher|larger)\b", predicate, re.I))
+        down = bool(re.search(r"\b(decreas\w*|declin\w*|fell|fallen|lower|smaller|shrank)\b", predicate, re.I))
+        negated = bool(re.search(r"\b(no|not|never)\b", predicate, re.I))
+        stable = bool(re.search(r"\b(stable|unchanged)\b", predicate, re.I))
+        wrong = ((up and not down and (change > 1e-6 if negated else change <= 1e-6))
+                 or (down and not up and (change < -1e-6 if negated else change >= -1e-6))
+                 or (stable and not math.isclose(member["current_weight"], member[reference], rel_tol=.05, abs_tol=1e-6)))
+        if wrong:
+            errors.append(f"Session share direction for {member['session_source']!r} contradicts its queried {reference}; revise the text using existing results.")
     for period in ("current", "comparison", "baseline"):
         for field in ("numerator", "denominator"):
             key = f"{period}_{field}"
@@ -197,13 +282,41 @@ def conversion_evidence_errors(prediction, trace):
     return list(dict.fromkeys(errors))
 
 
+def report_view(prediction, trace):
+    """Presentation-only copy: queried source facts, with model decisions untouched."""
+    if prediction.get("metric") != "conversion_rate":
+        return prediction
+    driver = prediction.get("main_driver") or {}
+    query = next((q for q in reversed(trace) if q.get("tool") == "get_conversion_rates"
+                  and q.get("dimension") == "session_source" and q.get("ok") and q.get("rows")), None)
+    member = next((row for row in query["rows"] if row["session_source"] == driver.get("value")), None) if query else None
+    if driver.get("dimension") != "session_source" or member is None:
+        return prediction  # Missing/wrong driver is still rejected by the existing checks.
+    source = member["session_source"]
+    rate = ("remained near" if math.isclose(member["current_value"], member["baseline_8p_mean"], rel_tol=.05, abs_tol=1e-6)
+            else "was above" if member["current_value"] > member["baseline_8p_mean"] else "was below")
+    weight = ("kept an unchanged share of sessions" if math.isclose(member["current_weight"], member["baseline_weight"], abs_tol=1e-6)
+              else "increased its share of sessions" if member["current_weight"] > member["baseline_weight"] else "decreased its share of sessions")
+    conclusion = f"{source}'s own conversion rate {rate} its eight-week baseline. {source} {weight} compared with its eight-week baseline."
+    hypothesis = prediction.get("hypothesis_check", {})
+    declines = query.get("own_rate_declines", [])
+    evidence = ("Own conversion-rate declines beyond the anomaly threshold were observed for " + ", ".join(declines) + "."
+                if declines else "No queried session source showed an own-conversion-rate decline beyond the anomaly threshold.")
+    if hypothesis.get("verdict") == "not_applicable":
+        evidence = ""
+    return {**prediction, "conclusion": conclusion,
+            "hypothesis_check": {**hypothesis, "evidence": evidence}}
+
+
 def check_report(question, status, prediction, trace, calendar, dictionary, report_text=None, runtime_errors=()):
     """Targeted report acceptance, independent of gold and model calls."""
     if not isinstance(prediction, dict):
         return {"passed": False, "errors": ["No valid prediction for report acceptance."], "statements": [],
                 "calendar": None, "contribution": None, "scope": "Targeted report consistency checks."}
-    errors = explanation_errors(prediction)
-    errors += conversion_evidence_errors(prediction, trace)
+    view = report_view(prediction, trace)
+    errors = explanation_errors(view)
+    errors += return_evidence_errors(prediction, trace)
+    errors += conversion_evidence_errors(view, trace)
     context = calendar_context(trace, calendar, prediction.get("metric"))
     target = question_target(question, dictionary)
     if target["metric"] and target["metric"] != prediction.get("metric"):
@@ -237,12 +350,16 @@ def check_report(question, status, prediction, trace, calendar, dictionary, repo
         member = next(row for row in conversion["rows"] if row["session_source"] == conversion["dominant_member"])
         delta = facts[0]["current"] - facts[0]["baseline"]
         residual = delta - conversion["rate_effect"] - conversion["mix_effect"]
+        purchase_total = sum(row["current_numerator"] for row in conversion["rows"])
+        purchase_share = f"{member['current_numerator'] / purchase_total:.2%}" if purchase_total else "N/A"
         statements.append(f"Channel decomposition versus the eight-week reference: own-rate effect {conversion['rate_effect'] * 100:+.4f} pp; "
                           f"traffic-mix effect {conversion['mix_effect'] * 100:+.4f} pp ({conversion['evidence_id']}). "
                           f"{member['session_source']} has the largest same-direction combined effect: "
                           f"{(member['rate_effect'] + member['mix_effect']) * 100:+.4f} pp; "
-                          f"its traffic weight is {member['current_weight']:.2%} versus {member['baseline_weight']:.2%} at baseline, "
-                          f"and its own conversion is {member['current_value']:.2%} versus {member['baseline_8p_mean']:.2%}. "
+                          f"its session traffic weight (source sessions / all sessions) is {member['current_weight']:.2%} versus {member['baseline_weight']:.2%} at baseline. "
+                          f"Its converted-session share (source purchase sessions / all purchase sessions) is {purchase_share}; "
+                          "this numerator share is distinct from the session denominator weight used for mix effects. "
+                          f"Its own conversion is {member['current_value']:.2%} versus {member['baseline_8p_mean']:.2%}. "
                           f"The difference from the headline change is {residual * 100:+.4f} pp because the headline averages weekly overall rates "
                           "while decomposition uses average denominator weights and member weekly rates. "
                           "These effects describe the observed data and do not establish an operational trigger.")
@@ -286,7 +403,7 @@ def check_report(question, status, prediction, trace, calendar, dictionary, repo
                           f"({decomposition['evidence_id']}). Baseline facts average weekly values; "
                           "factor-change references use ratios of eight-week totals to preserve the multiplicative identity.")
     if report_text is not None:
-        expected = render_report(question, status, prediction, facts, runtime_errors, statements)
+        expected = render_report(question, status, prediction, facts, runtime_errors, statements, trace=trace)
         if report_text != expected:
             errors.append("Published report differs from the checked prose, calendar statements, contribution statements or numeric facts.")
     return {"passed": not errors, "errors": errors, "calendar": context, "contribution": contribution,
@@ -347,6 +464,9 @@ def report_facts(prediction, trace, calendar, dictionary):
                                   "comparison": row["comparison_value"], "baseline": row["baseline_8p_mean"], "evidence_id": query["evidence_id"]})
                     facts.append({"scope": scope, "metric": "traffic_weight", "unit": "%",
                                   **{key: row[f"{key}_weight"] for key in ("current", "comparison", "baseline")}, "evidence_id": query["evidence_id"]})
+                    facts.append({"scope": scope, "metric": "purchase_session_share", "unit": "%",
+                                  **{key: row[f"{key}_numerator"] / total if (total := sum(r[f"{key}_numerator"] for r in query["rows"])) else None
+                                     for key in ("current", "comparison", "baseline")}, "evidence_id": query["evidence_id"]})
                     for effect in ("rate_effect", "mix_effect"):
                         facts.append({"scope": scope, "metric": effect, "unit": "pp", "current": row[effect],
                                       "comparison": None, "baseline": None, "evidence_id": query["evidence_id"]})
@@ -388,14 +508,15 @@ def report_facts(prediction, trace, calendar, dictionary):
     return facts
 
 
-def render_report(question, status, prediction, facts, errors, statements=()):
+def render_report(question, status, prediction, facts, errors, statements=(), trace=()):
     def number(value, unit):
         if value is None:
             return "N/A"
         if unit in ("%", "pp"):
             return f"{value * 100:,.2f}"
         return f"{value:,.2f}" if unit == "money" else f"{value:,.2f}".rstrip("0").rstrip(".")
-    prose = prediction if not explanation_errors(prediction) else {}
+    view = report_view(prediction, trace)
+    prose = view if not explanation_errors(view) else {}
     lines = ["# Single-agent investigation", "", f"Status: {status}", "", question, "",
              "## Explanation", "", prose.get("conclusion", "Explanation requires revision."), "",
              prose.get("hypothesis_check", {}).get("evidence", ""), "",

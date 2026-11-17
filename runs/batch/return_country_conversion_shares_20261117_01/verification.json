@@ -1,0 +1,327 @@
+{
+  "created_at_utc": "2026-11-17T06:06:03.146165+00:00",
+  "baseline_commit": "00bc1a6",
+  "branch": "feature/single-agent-evaluation",
+  "command": ".venv/Scripts/python.exe -X utf8 scripts/run_batch.py --cases C01 C41 --output runs/batch/return_country_conversion_shares_20261117_01",
+  "batch_exit_code": 1,
+  "case_invocations": 2,
+  "one_execution_per_case": true,
+  "reruns": 0,
+  "auto_repair_added": false,
+  "existing_same_agent_feedback_limit_unchanged": true,
+  "changed_execution_sources": [
+    "single_agent.py",
+    "reporting.py"
+  ],
+  "source_hashes_match_execution": true,
+  "serial_request_intervals_verified": true,
+  "settings": {
+    "reasoning_effort": "low",
+    "timeout": 120,
+    "num_retries": 0,
+    "max_completion_tokens": 16384,
+    "parallel_tool_calls": false
+  },
+  "limits": {
+    "tool_calls": 15,
+    "model_calls": 18,
+    "observed_tokens": 120000,
+    "total_seconds": 600
+  },
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "offline_tests": {
+    "passed": 66,
+    "seconds": 28.278,
+    "model_calls": 0,
+    "focused_final_report_format_test": {
+      "passed": 1,
+      "seconds": 5.319
+    },
+    "test_source_sha256": {
+      "tests\\test_batch.py": "7be08499f8c1b6c83278de50672085176adfadfa28fe93f3286fdfda4cc6e4d5",
+      "tests\\test_conversion.py": "e3c9929d228fad8dcfc3db25fee52d437c06dad1bec36776a23aad244fbba021",
+      "tests\\test_evaluate_case.py": "22b5d7b73be0baebfd93a9024f4c00a0eda1d4ae9aa1343b9e5ace2ad53678ac",
+      "tests\\test_reporting.py": "f1988703a99bc9a240452a4bc17f171277b3188affd6973fd20494651c723913",
+      "tests\\test_request_logging.py": "94b502246d6a242eabe4519d379b75f619615dc6423e1bf9ee60b1fc90b9a92a",
+      "tests\\test_single_agent.py": "f53c27f228a2d86e6a0ec632371df9fdb397579542c6cf6f09438a1be49af398"
+    }
+  },
+  "old_C01_country_bypass_rejected_by_in_memory_runtime_and_report_checks": true,
+  "country_branch_exercised_live": false,
+  "read_only_database_preflight": {
+    "databases": 2,
+    "tables_per_database": 7,
+    "model_calls": 0,
+    "analysis_tool_calls": 0
+  },
+  "finished": 2,
+  "original_completed": 1,
+  "full_acceptance_passed": 1,
+  "totals": {
+    "tool_calls": 11,
+    "model_calls": 14,
+    "input_tokens": 163217,
+    "output_tokens": 2743,
+    "total_tokens": 165960,
+    "seconds": 38.19
+  },
+  "batch_seconds": 67.64,
+  "http_errors": 0,
+  "timeouts": 0,
+  "cancelled_requests": 0,
+  "unknown_usage_cases": [],
+  "tool_or_sql_rejections": 1,
+  "all_request_usage_matches_results": true,
+  "secret_scan_passed": true,
+  "solver_reads_gold": false,
+  "gold_evaluation_after_each_process": true,
+  "C41_unresolved_interaction": {
+    "introduced_by_this_wording_change": true,
+    "wording_error_contains_evidence": true,
+    "existing_keyword_gate_forces_tool_for_wording_only_errors": true,
+    "complete_overall_and_source_views_present_before_feedback": true,
+    "repeated_queries_observed": true,
+    "stopped_on_observed_token_budget_not_timeout": true,
+    "last_draft_gold_score": "9/9",
+    "new_final_answer_after_last_tools": false,
+    "report_passed": false,
+    "code_share_facts_correct": {
+      "session_traffic_weight": 0.3653105642055918,
+      "purchase_session_share": 0.18392418392418391
+    },
+    "post_run_execution_code_changes": false,
+    "reruns": 0
+  },
+  "prior_batches_unchanged": true,
+  "cases": [
+    {
+      "case_id": "C01",
+      "runtime_status": "completed",
+      "runtime_checks": [],
+      "prediction": {
+        "conclusion": "The rise in return rate this week is largely explained by an uptick in the Jeans category's own return rate relative to its own eight‑week baseline, rather than a broad shift in traffic composition. The overall mix effect is negligible, so the mechanism points to category-specific behavior rather than a sitewide traffic problem.",
+        "metric": "return_rate",
+        "root_cause_type": "category_return_spike",
+        "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+        "anomaly_exists": true,
+        "main_driver": {
+          "dimension": "category",
+          "value": "Jeans"
+        },
+        "hypothesis_check": {
+          "hypothesis": "",
+          "evidence": "",
+          "verdict": "not_applicable"
+        },
+        "current_period_value": 0.10884136610277689,
+        "comparison_period_value": 0.07837087318728787,
+        "baseline_8p_mean": 0.08222568099903642
+      },
+      "gold_fields_passed": 9,
+      "gold_fields_total": 9,
+      "acceptance_passed": true,
+      "report_consistency_passed": true,
+      "report_errors": [],
+      "stats": {
+        "model_calls": 4,
+        "input_tokens": 39730,
+        "output_tokens": 960,
+        "total_tokens": 40690,
+        "usage_available": true,
+        "tool_calls": 3,
+        "max_tool_calls": 15,
+        "seconds": 13.21
+      },
+      "retained_draft_not_completed_answer": false,
+      "request_starts": 4,
+      "request_ends": 4,
+      "request_seconds": [
+        4.146,
+        1.464,
+        2.959,
+        3.128
+      ],
+      "first_request_utc": "2026-11-17T05:59:31.761717+00:00",
+      "last_request_utc": "2026-11-17T05:59:43.738064+00:00",
+      "request_ids_retained": true,
+      "same_agent_feedback_records": 0,
+      "tool_sequence": [
+        {
+          "tool": "get_schema",
+          "evidence_id": null,
+          "dimension": null,
+          "ok": true,
+          "error": null
+        },
+        {
+          "tool": "get_return_rates",
+          "evidence_id": "Q2",
+          "dimension": "overall",
+          "ok": true,
+          "error": null
+        },
+        {
+          "tool": "get_return_rates",
+          "evidence_id": "Q3",
+          "dimension": "category",
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "case_id": "C41",
+      "runtime_status": "stopped",
+      "runtime_checks": [
+        "BudgetExceeded: Model-call or observed-token budget reached."
+      ],
+      "prediction": {
+        "conclusion": "The site-wide conversion rate drop is explained by a mix shift in which the channel mix changed in a way that lowers the overall rate, while the named channel’s own conversion rate did not deteriorate compared with its own baseline. In particular, YouTube remains at around its own baseline rate, but its larger share in the mix contributes to the site-wide decline.",
+        "metric": "conversion_rate",
+        "root_cause_type": "mix_shift",
+        "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+        "anomaly_exists": true,
+        "main_driver": {
+          "dimension": "session_source",
+          "value": "YouTube"
+        },
+        "hypothesis_check": {
+          "hypothesis": "Did one channel's conversion get worse?",
+          "evidence": "Analysis by channel shows YouTube’s own conversion rate is essentially stable relative to its own baseline, while YouTube’s share of the total mix increased enough to drive the site-wide rate lower. The decline is thus attributable to mix effects rather than a decline in YouTube’s own conversion performance.",
+          "verdict": "rejected"
+        },
+        "current_period_value": 0.23848987108655617,
+        "comparison_period_value": 0.28371473005998665,
+        "baseline_8p_mean": 0.28340170012926147
+      },
+      "gold_fields_passed": 9,
+      "gold_fields_total": 9,
+      "acceptance_passed": false,
+      "report_consistency_passed": false,
+      "report_errors": [
+        "Leave all session traffic weights and converted-session shares to code. In conclusion and hypothesis evidence describe only the source's OWN conversion-rate behavior. Session weight = source sessions / all sessions; converted-session share = source purchase sessions / all purchase sessions. These have different denominators and must not be substituted for each other.",
+        "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+      ],
+      "stats": {
+        "model_calls": 10,
+        "input_tokens": 123487,
+        "output_tokens": 1783,
+        "total_tokens": 125270,
+        "usage_available": true,
+        "tool_calls": 8,
+        "max_tool_calls": 15,
+        "seconds": 24.98
+      },
+      "retained_draft_not_completed_answer": true,
+      "request_starts": 10,
+      "request_ends": 10,
+      "request_seconds": [
+        1.89,
+        1.52,
+        1.164,
+        1.758,
+        5.899,
+        2.791,
+        0.932,
+        4.011,
+        1.643,
+        0.988
+      ],
+      "first_request_utc": "2026-11-17T05:59:59.357791+00:00",
+      "last_request_utc": "2026-11-17T06:00:22.969245+00:00",
+      "request_ids_retained": true,
+      "same_agent_feedback_records": 2,
+      "tool_sequence": [
+        {
+          "tool": "get_schema",
+          "evidence_id": null,
+          "dimension": null,
+          "ok": true,
+          "error": null
+        },
+        {
+          "tool": "get_conversion_rates",
+          "evidence_id": "Q2",
+          "dimension": "overall",
+          "ok": true,
+          "error": null
+        },
+        {
+          "tool": "run_sql",
+          "evidence_id": "Q3",
+          "dimension": null,
+          "ok": false,
+          "error": "Only one SELECT/CTE statement is allowed."
+        },
+        {
+          "tool": "get_conversion_rates",
+          "evidence_id": "Q4",
+          "dimension": "session_source",
+          "ok": true,
+          "error": null
+        },
+        {
+          "tool": "get_conversion_rates",
+          "evidence_id": "Q5",
+          "dimension": "overall",
+          "ok": true,
+          "error": null
+        },
+        {
+          "tool": "get_conversion_rates",
+          "evidence_id": "Q6",
+          "dimension": "session_source",
+          "ok": true,
+          "error": null
+        },
+        {
+          "tool": "get_conversion_rates",
+          "evidence_id": "Q7",
+          "dimension": "overall",
+          "ok": true,
+          "error": null
+        },
+        {
+          "tool": "run_sql",
+          "evidence_id": "Q8",
+          "dimension": null,
+          "ok": true,
+          "error": null
+        }
+      ]
+    }
+  ],
+  "original_artifact_sha256": {
+    "manifest.json": "faf316a78b312d3f5ae494edf7cee26b5a5966663129a27ed1822527e9b4d648",
+    "summary.json": "5ea9d0d3031292753066692c80ac3c83b39e2794eb8f41d0b570a4c68f722be2",
+    "summary.md": "5fa38e9d2cc3fe273f0706742b49bc8a8feb23dff733b0731dbde6b50f870549",
+    "verification_zh.md": "8ea1bf5d2089c51d4dd4650321afc80557c27650e6024f9294c9bc2044e94f55",
+    "C01\\batch_case.json": "917799c7d95346f629d893e3600ed2cbbbe408798fa29611fc3d66a9f0ffda3c",
+    "C01\\console.log": "fc57004644bef38b17e4cfa8cdc7a2810143bee5516d930d5f10a59d1fdcfa59",
+    "C01\\evaluation.md": "c6aecacf48651ecde1e2f7afe9b7ddd8dc51a25aa992a88a22368f0325edf173",
+    "C01\\events.json": "38892b5295507079bc669ebdb309f89a64f06cbb7740d4b8627193d2ea64a92d",
+    "C01\\gold_check.json": "a01d91a7137243b4eec29b7c66dfd6227f7e3721b69d3588cccdb92a0dca9095",
+    "C01\\queries.json": "05aabd541ab218dc3895354a15c908ddd6e0c527e993cffffc55ae494e067356",
+    "C01\\report.md": "6bac6d7554193c00f7bad5856d4cfaaee4edbacf830d0b73a1752f01f93f3375",
+    "C01\\report_check.json": "10fb8fc6c88d91a4efa5571d8ddf2b4b44abecf0a0b7c7e5515d21f2ffe5a97d",
+    "C01\\report_check.md": "42626df7a82d66aa1c8825d3a8e7f1751f715405b14a3d2b2889a564141bd063",
+    "C01\\report_facts.json": "5e66ed770e437833c200531a28fc95c4ce30f55cd38f886de40192c44edcc370",
+    "C01\\requests.jsonl": "2f9f59f8803f5be4eb29ad44996b8c548d7ddb6df269afe2352e2d70120c670c",
+    "C01\\result.json": "33e1e4f37d7df42f24d19aa503acd42856f13ae7b153abaed4c6ef32a23bf9fb",
+    "C41\\batch_case.json": "b9905b3accbe772dfd4eb6d6e73f3f734fe7e4c34be5b058fc482316841b8823",
+    "C41\\console.log": "904ae9ae88e7bdaa11ecb783cf4eac7939a691ce88d58639f0481b0d3a717690",
+    "C41\\evaluation.md": "79f087c57304966d4c34f18313bb4bf39a33818eb8a4c441790b34552856093d",
+    "C41\\events.json": "a32dd0e30d260907c8ac0f127958e83d15faf40b2a36103938f866632ebacf78",
+    "C41\\gold_check.json": "5c8e753dbc24cfbdead253e4a3d3f62856fcb8a9abc31846bb93a2ab4338975a",
+    "C41\\queries.json": "751ab8e84c1a713fc7c85ca66dc8f134df1935416df7fb19e30dc822437a6a54",
+    "C41\\report.md": "926acb2634a5afab2129cba6d08eae30ee9beb2b47eaab3d9c3ae7a68b7f09ac",
+    "C41\\report_check.json": "50790060167e3c6f94e175d3f984dba45b425daffd02e67c1cef07bb865c6c90",
+    "C41\\report_check.md": "6fc6dc9950896bd49f21d833551e3d5cf6621dab754dd98f3b4a898e3a63440c",
+    "C41\\report_facts.json": "ae3b5ea973584b0272434fc9e33ff5e270ffe798e2a217a0e1eeba3fc46302e8",
+    "C41\\requests.jsonl": "aeabf5b2a6648394c7e3b0b8232ccd05aad41f5653ab3063f8bd2cd738a4dbba",
+    "C41\\result.json": "6f0fb07d0f5320f62de638e735ffbacaccadeea83d1d8c9b785ed1a0873ae87e"
+  },
+  "parent_console_log": "runs\\batch\\return_country_conversion_shares_20261117_01_console.log",
+  "parent_console_sha256": "1d5cc587b7f5837b11371d50e9170c951e63a9ad33ded249f0baf47415b30943",
+  "scope": "One execution per selected training case; C41 remains stopped with a retained matching draft, not completed acceptance or multi-run stability."
+}

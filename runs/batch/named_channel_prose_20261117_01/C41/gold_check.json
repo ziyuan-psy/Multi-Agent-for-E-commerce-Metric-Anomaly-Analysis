@@ -1,0 +1,106 @@
+{
+  "folder": "runs\\batch\\named_channel_prose_20261117_01\\C41",
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Use the concrete name 'YouTube' as the subject. Delete role labels and rank adjectives before or after that name. Keep its queried session-share direction and own conversion behavior; do not change the categorical answer."
+  ],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Use the concrete name 'YouTube' as the subject. Delete role labels and rank adjectives before or after that name. Keep its queried session-share direction and own conversion behavior; do not change the categorical answer."
+  ],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "conversion_rate",
+      "gold": "conversion_rate",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 0.28340170012926147,
+      "gold": 0.283402,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 0.28371473005998665,
+      "gold": 0.283715,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 0.23848987108655617,
+      "gold": 0.23849,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "mix_shift",
+      "gold": "mix_shift",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "session_source",
+      "gold": "session_source",
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "YouTube",
+      "gold": "YouTube",
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "rejected",
+      "gold": "rejected",
+      "passed": true
+    }
+  ],
+  "stats": {
+    "model_calls": 6,
+    "input_tokens": 63490,
+    "output_tokens": 1930,
+    "total_tokens": 65420,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 31.43
+  },
+  "prediction": {
+    "conclusion": "The site-wide conversion rate drop is explained by a mix shift with YouTube as the main driver, while YouTube’s own conversion rate did not worsen.",
+    "metric": "conversion_rate",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "session_source",
+      "value": "YouTube"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did the channel YouTube have a worse conversion rate this week?",
+      "evidence": "YouTube’s own conversion rate remained around its baseline and did not deteriorate; the overall decline is driven by changes in the mix of session sources rather than a channel-specific drop.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 0.23848987108655617,
+    "comparison_period_value": 0.28371473005998665,
+    "baseline_8p_mean": 0.28340170012926147
+  },
+  "sql_successes": 2,
+  "sql_errors": 0,
+  "case_id": "C41",
+  "snapshot_id": "snapshot_41",
+  "split": "train",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

@@ -1,0 +1,159 @@
+[
+  {
+    "tool": "get_schema",
+    "ok": true
+  },
+  {
+    "tool": "get_conversion_rates",
+    "evidence_id": "Q2",
+    "query": "WITH weekly AS (\n  SELECT DATE_TRUNC('week', s.session_start) AS week_start, 'Overall' AS member,\n         SUM(s.has_purchase) AS numerator, COUNT(*) AS denominator\n  FROM (SELECT session_id,\n        MIN(created_at) AS session_start,\n        ANY_VALUE(user_id) AS user_id,\n        ANY_VALUE(browser) AS browser,\n        ANY_VALUE(traffic_source) AS session_source,\n        MAX(CASE WHEN event_type = 'cart' THEN 1 ELSE 0 END) AS has_cart,\n        MAX(CASE WHEN event_type = 'purchase' THEN 1 ELSE 0 END) AS has_purchase\n   FROM events\n  GROUP BY session_id) s\n  LEFT JOIN users u ON u.id = s.user_id\n  WHERE s.session_start >= TIMESTAMP '2026-09-07'\n    AND s.session_start < TIMESTAMP '2026-11-09'\n  GROUP BY 1, 2\n), weeks(week_start) AS (VALUES (DATE '2026-09-07'), (DATE '2026-09-14'), (DATE '2026-09-21'), (DATE '2026-09-28'), (DATE '2026-10-05'), (DATE '2026-10-12'), (DATE '2026-10-19'), (DATE '2026-10-26'), (DATE '2026-11-02')), members AS (\n  SELECT DISTINCT member FROM weekly\n), grid AS (\n  SELECT w.week_start, m.member, COALESCE(x.numerator, 0) AS numerator,\n         COALESCE(x.denominator, 0) AS denominator\n  FROM weeks w CROSS JOIN members m LEFT JOIN weekly x\n    ON x.week_start = w.week_start AND x.member = m.member\n), periods AS (\n  SELECT member,\n    SUM(numerator) FILTER (WHERE week_start = DATE '2026-11-02') AS current_numerator,\n    SUM(denominator) FILTER (WHERE week_start = DATE '2026-11-02') AS current_denominator,\n    SUM(numerator) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_numerator,\n    SUM(denominator) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_denominator,\n    AVG(numerator) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_numerator,\n    AVG(denominator) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_denominator,\n    AVG(numerator * 1.0 / NULLIF(denominator, 0)) FILTER\n      (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean\n  FROM grid GROUP BY member\n), rates AS (\n  SELECT *, current_numerator * 1.0 / NULLIF(current_denominator, 0) AS current_value,\n    comparison_numerator * 1.0 / NULLIF(comparison_denominator, 0) AS comparison_value,\n    current_denominator * 1.0 / NULLIF(SUM(current_denominator) OVER (), 0) AS current_weight,\n    comparison_denominator * 1.0 / NULLIF(SUM(comparison_denominator) OVER (), 0) AS comparison_weight,\n    baseline_denominator / NULLIF(SUM(baseline_denominator) OVER (), 0) AS baseline_weight\n  FROM periods\n)\nSELECT member AS scope, current_numerator, current_denominator,\n  comparison_numerator, comparison_denominator, baseline_numerator, baseline_denominator,\n  current_value, comparison_value, baseline_8p_mean, current_weight, comparison_weight, baseline_weight,\n  current_weight * (current_value - baseline_8p_mean) AS rate_effect,\n  (current_weight - baseline_weight) * (baseline_8p_mean - SUM(baseline_weight * baseline_8p_mean) OVER ()) AS mix_effect\nFROM rates ORDER BY member",
+    "parameters": [],
+    "ok": true,
+    "rows": [
+      {
+        "scope": "Overall",
+        "current_numerator": 2849,
+        "current_denominator": 11946,
+        "comparison_numerator": 2554,
+        "comparison_denominator": 9002,
+        "baseline_numerator": 2465.5,
+        "baseline_denominator": 8699.625,
+        "current_value": 0.23848987108655617,
+        "comparison_value": 0.28371473005998665,
+        "baseline_8p_mean": 0.28340170012926147,
+        "current_weight": 1.0,
+        "comparison_weight": 1.0,
+        "baseline_weight": 1.0,
+        "rate_effect": -0.0449118290427053,
+        "mix_effect": 0.0
+      }
+    ],
+    "truncated": false,
+    "metric": "conversion_rate",
+    "scope_country": null,
+    "dimension": "overall",
+    "headline_check": {
+      "metric": "conversion_rate",
+      "change_vs_eight_week_mean": -0.15847409885763108,
+      "threshold": 0.05,
+      "anomaly_exists": true
+    }
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q3",
+    "query": "SELECT * FROM (SELECT 'Overall' AS scope, 0 AS placeholder) t LIMIT 1",
+    "ok": true,
+    "rows": [
+      {
+        "scope": "Overall",
+        "placeholder": 0
+      }
+    ],
+    "truncated": false
+  },
+  {
+    "tool": "get_conversion_rates",
+    "evidence_id": "Q4",
+    "query": "WITH weekly AS (\n  SELECT DATE_TRUNC('week', s.session_start) AS week_start, s.session_source AS member,\n         SUM(s.has_purchase) AS numerator, COUNT(*) AS denominator\n  FROM (SELECT session_id,\n        MIN(created_at) AS session_start,\n        ANY_VALUE(user_id) AS user_id,\n        ANY_VALUE(browser) AS browser,\n        ANY_VALUE(traffic_source) AS session_source,\n        MAX(CASE WHEN event_type = 'cart' THEN 1 ELSE 0 END) AS has_cart,\n        MAX(CASE WHEN event_type = 'purchase' THEN 1 ELSE 0 END) AS has_purchase\n   FROM events\n  GROUP BY session_id) s\n  LEFT JOIN users u ON u.id = s.user_id\n  WHERE s.session_start >= TIMESTAMP '2026-09-07'\n    AND s.session_start < TIMESTAMP '2026-11-09'\n  GROUP BY 1, 2\n), weeks(week_start) AS (VALUES (DATE '2026-09-07'), (DATE '2026-09-14'), (DATE '2026-09-21'), (DATE '2026-09-28'), (DATE '2026-10-05'), (DATE '2026-10-12'), (DATE '2026-10-19'), (DATE '2026-10-26'), (DATE '2026-11-02')), members AS (\n  SELECT DISTINCT member FROM weekly\n), grid AS (\n  SELECT w.week_start, m.member, COALESCE(x.numerator, 0) AS numerator,\n         COALESCE(x.denominator, 0) AS denominator\n  FROM weeks w CROSS JOIN members m LEFT JOIN weekly x\n    ON x.week_start = w.week_start AND x.member = m.member\n), periods AS (\n  SELECT member,\n    SUM(numerator) FILTER (WHERE week_start = DATE '2026-11-02') AS current_numerator,\n    SUM(denominator) FILTER (WHERE week_start = DATE '2026-11-02') AS current_denominator,\n    SUM(numerator) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_numerator,\n    SUM(denominator) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_denominator,\n    AVG(numerator) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_numerator,\n    AVG(denominator) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_denominator,\n    AVG(numerator * 1.0 / NULLIF(denominator, 0)) FILTER\n      (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean\n  FROM grid GROUP BY member\n), rates AS (\n  SELECT *, current_numerator * 1.0 / NULLIF(current_denominator, 0) AS current_value,\n    comparison_numerator * 1.0 / NULLIF(comparison_denominator, 0) AS comparison_value,\n    current_denominator * 1.0 / NULLIF(SUM(current_denominator) OVER (), 0) AS current_weight,\n    comparison_denominator * 1.0 / NULLIF(SUM(comparison_denominator) OVER (), 0) AS comparison_weight,\n    baseline_denominator / NULLIF(SUM(baseline_denominator) OVER (), 0) AS baseline_weight\n  FROM periods\n)\nSELECT member AS session_source, current_numerator, current_denominator,\n  comparison_numerator, comparison_denominator, baseline_numerator, baseline_denominator,\n  current_value, comparison_value, baseline_8p_mean, current_weight, comparison_weight, baseline_weight,\n  current_weight * (current_value - baseline_8p_mean) AS rate_effect,\n  (current_weight - baseline_weight) * (baseline_8p_mean - SUM(baseline_weight * baseline_8p_mean) OVER ()) AS mix_effect\nFROM rates ORDER BY member",
+    "parameters": [],
+    "ok": true,
+    "rows": [
+      {
+        "session_source": "Adwords",
+        "current_numerator": 1485,
+        "current_denominator": 4949,
+        "comparison_numerator": 1548,
+        "comparison_denominator": 5159,
+        "baseline_numerator": 1491.5,
+        "baseline_denominator": 4971.75,
+        "current_value": 0.30006061830672864,
+        "comparison_value": 0.30005815080441944,
+        "baseline_8p_mean": 0.2999945749969663,
+        "current_weight": 0.4142809308555165,
+        "comparison_weight": 0.573094867807154,
+        "baseline_weight": 0.5714901504375188,
+        "rate_effect": 2.7360483845122478e-05,
+        "mix_effect": -0.0026084366349847453
+      },
+      {
+        "session_source": "Email",
+        "current_numerator": 196,
+        "current_denominator": 492,
+        "comparison_numerator": 206,
+        "comparison_denominator": 516,
+        "baseline_numerator": 198.0,
+        "baseline_denominator": 497.0,
+        "current_value": 0.3983739837398374,
+        "comparison_value": 0.3992248062015504,
+        "baseline_8p_mean": 0.3983849278483054,
+        "current_weight": 0.04118533400301356,
+        "comparison_weight": 0.05732059542323928,
+        "baseline_weight": 0.057128899234162395,
+        "rate_effect": -4.507367626208216e-07,
+        "mix_effect": -0.0018332307995984215
+      },
+      {
+        "session_source": "Facebook",
+        "current_numerator": 263,
+        "current_denominator": 1052,
+        "comparison_numerator": 269,
+        "comparison_denominator": 1076,
+        "baseline_numerator": 263.625,
+        "baseline_denominator": 1054.5,
+        "current_value": 0.25,
+        "comparison_value": 0.25,
+        "baseline_8p_mean": 0.25,
+        "current_weight": 0.08806294994140298,
+        "comparison_weight": 0.11952899355698733,
+        "baseline_weight": 0.12121212121212122,
+        "rate_effect": 0.0,
+        "mix_effect": 0.0011072631957930823
+      },
+      {
+        "session_source": "Organic",
+        "current_numerator": 381,
+        "current_denominator": 1089,
+        "comparison_numerator": 397,
+        "comparison_denominator": 1135,
+        "baseline_numerator": 382.375,
+        "baseline_denominator": 1093.125,
+        "current_value": 0.349862258953168,
+        "comparison_value": 0.3497797356828194,
+        "baseline_8p_mean": 0.3498000363225199,
+        "current_weight": 0.09116022099447514,
+        "comparison_weight": 0.12608309264607864,
+        "baseline_weight": 0.12565196775723092,
+        "rate_effect": 5.6722287607425445e-06,
+        "mix_effect": -0.002290169086988242
+      },
+      {
+        "session_source": "YouTube",
+        "current_numerator": 524,
+        "current_denominator": 4364,
+        "comparison_numerator": 134,
+        "comparison_denominator": 1116,
+        "baseline_numerator": 130.0,
+        "baseline_denominator": 1083.25,
+        "current_value": 0.12007332722273144,
+        "comparison_value": 0.12007168458781362,
+        "baseline_8p_mean": 0.12000872165627752,
+        "current_weight": 0.3653105642055918,
+        "comparison_weight": 0.12397245056654077,
+        "baseline_weight": 0.12451686135896663,
+        "rate_effect": 2.360109593210366e-05,
+        "mix_effect": -0.03934417839919885
+      }
+    ],
+    "truncated": false,
+    "metric": "conversion_rate",
+    "scope_country": null,
+    "dimension": "session_source",
+    "dominant_member": "YouTube",
+    "effect_basis": "Rate and mix effects use current weights and an eight-week weighted-rate reference.",
+    "rate_effect": 5.618307177534786e-05,
+    "mix_effect": -0.04496875172497718,
+    "mechanism": "mix_shift",
+    "own_rate_declines": []
+  }
+]

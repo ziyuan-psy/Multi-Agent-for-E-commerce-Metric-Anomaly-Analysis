@@ -1,0 +1,67 @@
+{
+  "case_id": "C41",
+  "snapshot_id": "snapshot_41",
+  "question": "Why did the site-wide conversion rate drop this week? Did one channel's conversion get worse?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "stopped",
+  "checks": [
+    "BudgetExceeded: Model-call or observed-token budget reached."
+  ],
+  "stats": {
+    "model_calls": 10,
+    "input_tokens": 123487,
+    "output_tokens": 1783,
+    "total_tokens": 125270,
+    "usage_available": true,
+    "tool_calls": 8,
+    "max_tool_calls": 15,
+    "seconds": 24.98
+  },
+  "question_target": {
+    "metric": "conversion_rate",
+    "country": null
+  },
+  "prediction": {
+    "conclusion": "The site-wide conversion rate drop is explained by a mix shift in which the channel mix changed in a way that lowers the overall rate, while the named channel’s own conversion rate did not deteriorate compared with its own baseline. In particular, YouTube remains at around its own baseline rate, but its larger share in the mix contributes to the site-wide decline.",
+    "metric": "conversion_rate",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "session_source",
+      "value": "YouTube"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did one channel's conversion get worse?",
+      "evidence": "Analysis by channel shows YouTube’s own conversion rate is essentially stable relative to its own baseline, while YouTube’s share of the total mix increased enough to drive the site-wide rate lower. The decline is thus attributable to mix effects rather than a decline in YouTube’s own conversion performance.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 0.23848987108655617,
+    "comparison_period_value": 0.28371473005998665,
+    "baseline_8p_mean": 0.28340170012926147
+  },
+  "model_prediction": {
+    "conclusion": "The site-wide conversion rate drop is explained by a mix shift in which the channel mix changed in a way that lowers the overall rate, while the named channel’s own conversion rate did not deteriorate compared with its own baseline. In particular, YouTube remains at around its own baseline rate, but its larger share in the mix contributes to the site-wide decline.",
+    "metric": "conversion_rate",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "session_source",
+      "value": "YouTube"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did one channel's conversion get worse?",
+      "evidence": "Analysis by channel shows YouTube’s own conversion rate is essentially stable relative to its own baseline, while YouTube’s share of the total mix increased enough to drive the site-wide rate lower. The decline is thus attributable to mix effects rather than a decline in YouTube’s own conversion performance.",
+      "verdict": "rejected"
+    }
+  },
+  "final_text": "",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": false
+}

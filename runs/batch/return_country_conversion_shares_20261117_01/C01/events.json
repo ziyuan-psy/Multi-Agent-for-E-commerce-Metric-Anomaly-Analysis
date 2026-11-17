@@ -1,0 +1,7 @@
+[
+  {
+    "author": "investigator",
+    "text": "{\n  \"conclusion\": \"The rise in return rate this week is largely explained by an uptick in the Jeans category's own return rate relative to its own eight‑week baseline, rather than a broad shift in traffic composition. The overall mix effect is negligible, so the mechanism points to category-specific behavior rather than a sitewide traffic problem.\",\n  \"metric\": \"return_rate\",\n  \"root_cause_type\": \"category_return_spike\",\n  \"uncertainty\": \"The observed data support this pattern; the underlying operational trigger is not established.\",\n  \"anomaly_exists\": true,\n  \"main_driver\": {\n    \"dimension\": \"category\",\n    \"value\": \"Jeans\"\n  },\n  \"hypothesis_check\": {\n    \"hypothesis\": \"\",\n    \"evidence\": \"\",\n    \"verdict\": \"not_applicable\"\n  }\n}",
+    "final": true
+  }
+]

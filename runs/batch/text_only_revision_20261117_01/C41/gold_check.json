@@ -1,0 +1,106 @@
+{
+  "folder": "runs\\batch\\text_only_revision_20261117_01\\C41",
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Leave all session traffic weights and converted-session shares to code. In conclusion and hypothesis evidence describe only the source's OWN conversion-rate behavior. Session weight = source sessions / all sessions; converted-session share = source purchase sessions / all purchase sessions. These have different denominators and must not be substituted for each other."
+  ],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [
+    "Leave all session traffic weights and converted-session shares to code. In conclusion and hypothesis evidence describe only the source's OWN conversion-rate behavior. Session weight = source sessions / all sessions; converted-session share = source purchase sessions / all purchase sessions. These have different denominators and must not be substituted for each other."
+  ],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "conversion_rate",
+      "gold": "conversion_rate",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 0.28340170012926147,
+      "gold": 0.283402,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 0.28371473005998665,
+      "gold": 0.283715,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 0.23848987108655617,
+      "gold": 0.23849,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "mix_shift",
+      "gold": "mix_shift",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "session_source",
+      "gold": "session_source",
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "YouTube",
+      "gold": "YouTube",
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "rejected",
+      "gold": "rejected",
+      "passed": true
+    }
+  ],
+  "stats": {
+    "model_calls": 7,
+    "input_tokens": 72742,
+    "output_tokens": 2182,
+    "total_tokens": 74924,
+    "usage_available": true,
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "seconds": 33.68
+  },
+  "prediction": {
+    "conclusion": "The site-wide conversion rate declined due to a shift in mix toward a session source with a comparatively stable but lower impact, specifically YouTube, whose own conversion rate stayed near its own baseline while its share of sessions increased in the current week.",
+    "metric": "conversion_rate",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "session_source",
+      "value": "YouTube"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did one channel's conversion get worse?",
+      "evidence": "The named channel's own conversion rate is near its own baseline, and the overall decline aligns with a shift in the current mix toward that channel.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 0.23848987108655617,
+    "comparison_period_value": 0.28371473005998665,
+    "baseline_8p_mean": 0.28340170012926147
+  },
+  "sql_successes": 3,
+  "sql_errors": 0,
+  "case_id": "C41",
+  "snapshot_id": "snapshot_41",
+  "split": "train",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

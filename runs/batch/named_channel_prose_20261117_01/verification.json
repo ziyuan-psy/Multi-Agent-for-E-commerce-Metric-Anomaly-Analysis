@@ -1,0 +1,211 @@
+{
+  "created_at_utc": "2026-11-17T16:02:39.943168+00:00",
+  "baseline_commit": "00bc1a6",
+  "branch": "feature/single-agent-evaluation",
+  "command": ".venv/Scripts/python.exe -X utf8 scripts/run_batch.py --cases C41 --output runs/batch/named_channel_prose_20261117_01",
+  "batch_exit_code": 1,
+  "case_invocations": 1,
+  "one_execution_only": true,
+  "reruns": 0,
+  "auto_repair_added": false,
+  "existing_same_agent_revision_cap": 2,
+  "changed_execution_sources_since_previous_run": [
+    "single_agent.py",
+    "reporting.py"
+  ],
+  "source_hashes_match_execution": true,
+  "model_visible_candidate_label": "driver_candidate",
+  "original_dominant_member_trace_preserved": true,
+  "query_trace_identical_to_previous_run": true,
+  "ranking_guard_weakened": false,
+  "post_hoc_prose_replacement": false,
+  "settings": {
+    "reasoning_effort": "low",
+    "timeout": 120,
+    "num_retries": 0,
+    "max_completion_tokens": 16384,
+    "parallel_tool_calls": false
+  },
+  "limits": {
+    "tool_calls": 15,
+    "model_calls": 18,
+    "observed_tokens": 120000,
+    "total_seconds": 600
+  },
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "offline_tests": {
+    "passed": 69,
+    "seconds": 37.112,
+    "model_calls": 0,
+    "test_source_sha256": {
+      "tests\\test_batch.py": "7be08499f8c1b6c83278de50672085176adfadfa28fe93f3286fdfda4cc6e4d5",
+      "tests\\test_conversion.py": "397b748122fa6015d3b4757703f1e2deb7eecac657d6e11914178873abe937d5",
+      "tests\\test_evaluate_case.py": "22b5d7b73be0baebfd93a9024f4c00a0eda1d4ae9aa1343b9e5ace2ad53678ac",
+      "tests\\test_reporting.py": "f1988703a99bc9a240452a4bc17f171277b3188affd6973fd20494651c723913",
+      "tests\\test_request_logging.py": "94b502246d6a242eabe4519d379b75f619615dc6423e1bf9ee60b1fc90b9a92a",
+      "tests\\test_single_agent.py": "0d1db0342ecdbae1aef2ce356aa6bd0ebed21ec4dffa2801c352cc734d38a70d"
+    }
+  },
+  "preflight": {
+    "read_only_opened": true,
+    "tables": 7,
+    "model_calls": 0,
+    "analysis_tool_calls": 0,
+    "feedback_names_observed_source": true
+  },
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Use the concrete name 'YouTube' as the subject. Delete role labels and rank adjectives before or after that name. Keep its queried session-share direction and own conversion behavior; do not change the categorical answer."
+  ],
+  "prediction": {
+    "conclusion": "The site-wide conversion rate drop is explained by a mix shift with YouTube as the main driver, while YouTube’s own conversion rate did not worsen.",
+    "metric": "conversion_rate",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "session_source",
+      "value": "YouTube"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did the channel YouTube have a worse conversion rate this week?",
+      "evidence": "YouTube’s own conversion rate remained around its baseline and did not deteriorate; the overall decline is driven by changes in the mix of session sources rather than a channel-specific drop.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 0.23848987108655617,
+    "comparison_period_value": 0.28371473005998665,
+    "baseline_8p_mean": 0.28340170012926147
+  },
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "acceptance_passed": false,
+  "report_consistency_passed": false,
+  "report_errors": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Use the concrete name 'YouTube' as the subject. Delete role labels and rank adjectives before or after that name. Keep its queried session-share direction and own conversion behavior; do not change the categorical answer."
+  ],
+  "last_final_model_JSON_present": true,
+  "query_consistent_session_share_checks_passed": true,
+  "remaining_failure": "Final model conclusion still says YouTube as the main driver, rejected by the unchanged ranking rule.",
+  "literal_source_naming_compliance_fully_achieved": false,
+  "stats": {
+    "model_calls": 6,
+    "input_tokens": 63490,
+    "output_tokens": 1930,
+    "total_tokens": 65420,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 31.43
+  },
+  "batch_seconds": 47.29,
+  "request_starts": 6,
+  "request_ends": 6,
+  "requests": [
+    {
+      "number": 1,
+      "seconds": 5.56,
+      "tool_calls": 1,
+      "outcome": "response"
+    },
+    {
+      "number": 2,
+      "seconds": 2.179,
+      "tool_calls": 1,
+      "outcome": "response"
+    },
+    {
+      "number": 3,
+      "seconds": 3.888,
+      "tool_calls": 1,
+      "outcome": "response"
+    },
+    {
+      "number": 4,
+      "seconds": 7.766,
+      "tool_calls": 0,
+      "outcome": "response"
+    },
+    {
+      "number": 5,
+      "seconds": 6.162,
+      "tool_calls": 0,
+      "outcome": "response"
+    },
+    {
+      "number": 6,
+      "seconds": 3.908,
+      "tool_calls": 0,
+      "outcome": "response"
+    }
+  ],
+  "request_usage_matches_results": true,
+  "all_request_ids_retained": true,
+  "feedback_records": 3,
+  "same_agent_revisions_executed": 2,
+  "executed_revision_tool_modes": [
+    "NONE",
+    "NONE"
+  ],
+  "tool_calls_after_first_draft": 0,
+  "tool_sequence": [
+    {
+      "tool": "get_schema",
+      "evidence_id": null,
+      "dimension": null,
+      "ok": true
+    },
+    {
+      "tool": "get_conversion_rates",
+      "evidence_id": "Q2",
+      "dimension": "overall",
+      "ok": true
+    },
+    {
+      "tool": "get_conversion_rates",
+      "evidence_id": "Q3",
+      "dimension": "session_source",
+      "ok": true
+    }
+  ],
+  "http_errors": 0,
+  "timeouts": 0,
+  "cancelled_requests": 0,
+  "budget_stop": false,
+  "unknown_usage": false,
+  "tool_or_SQL_rejections": 0,
+  "prior_run_unchanged": true,
+  "previous_C41_stats": {
+    "model_calls": 6,
+    "input_tokens": 62960,
+    "output_tokens": 1789,
+    "total_tokens": 64749,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 48.69
+  },
+  "solver_reads_gold": false,
+  "gold_evaluation_after_process": true,
+  "secret_scan_passed": true,
+  "original_artifact_sha256": {
+    "manifest.json": "05fafc12c2c21029905e18190614b90db6d9a0ec85858b51e9e5ebbbec84adc4",
+    "summary.json": "f82f8a2f717ed43cba2893e032f67438b6048e5d199d490e455bfb161fc90728",
+    "summary.md": "b181854f27d588b41c3385a84ef7c16e044da91f6d5feee6f8fc0a23f3e906a7",
+    "verification_zh.md": "e68da348e6d988ae70ee702dd0fa1b0b880ea4a73189ae08076d1a22733ba28b",
+    "C41\\batch_case.json": "e8d93db18d50ad31cdf9bb03d3eeacb946038efac995db3e9ec261ef248ba462",
+    "C41\\console.log": "0df29ec8b81b5d15dc61dde988fcf3141fd890734c44edb8cf4484b8c3778c48",
+    "C41\\evaluation.md": "9e0aa7a8ad7d5c72f83b4e235111a71e9d967209c5861ce1295a77a5af29aab5",
+    "C41\\events.json": "6ee36ee76f38871fc276a96c4beeacc108031b72d400d6f03b90630aadbe530c",
+    "C41\\gold_check.json": "aaa8583cc6f3d60fd6c5d5fbd5462f6e037b30429b5c34b4581197c424b59bb5",
+    "C41\\queries.json": "f4836011961f746f819bc9eb8f1a5c8b5a6602e89f125e77c2c80b74e26c8806",
+    "C41\\report.md": "cc251974ea752a1d0afc0c4234ecb0088e4e53a947c9a230dbab8d44279b9637",
+    "C41\\report_check.json": "7621555e9438a632e90bc0040e852d31081b6968c34f4f688a8f849fd1e8fd01",
+    "C41\\report_check.md": "6a30e779e952bf76954fec7ae47f37a09b79c4eb92db4acef062dfc77c425171",
+    "C41\\report_facts.json": "0c78a319b66fe201a0caf7c70df4ff8333720dda6576b2e22d0b6288571bf2f9",
+    "C41\\requests.jsonl": "dc9d1f85d8b6cf4e0d2fbe45005704aca2c9934be7b0045dd8dca0496e5fd180",
+    "C41\\result.json": "0c05f657cc2b302722c92c588c093079d9655a464f39333fe12d5802aee700c5"
+  },
+  "parent_console_log": "runs\\batch\\named_channel_prose_20261117_01_console.log",
+  "parent_console_sha256": "62b068726583703619f344770fed59a721135057b58fe3f4d9661a7dc5666a09",
+  "scope": "One training-case execution; naming compliance remains incomplete, not completed acceptance or multi-run stability."
+}

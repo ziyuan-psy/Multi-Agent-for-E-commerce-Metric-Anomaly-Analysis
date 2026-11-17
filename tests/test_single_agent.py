@@ -7,7 +7,7 @@ import unittest
 import duckdb
 
 from agent_tools import BudgetExceeded, QueryTools
-from single_agent import check_prediction, evidence_tool_required, output_format
+from single_agent import check_prediction, missing_query_actions, output_format, revision_tool_mode
 
 
 class QueryBoundaryTests(unittest.TestCase):
@@ -212,14 +212,16 @@ class QueryBoundaryTests(unittest.TestCase):
                   "dominant_component": "orders"}]
         errors = check_prediction(prediction, trace)
         self.assertTrue(any("browser evidence" in error for error in errors))
-        self.assertTrue(evidence_tool_required(errors, 3))
-        self.assertFalse(evidence_tool_required(errors, 15))
+        required = missing_query_actions(prediction, trace)
+        self.assertIn("get_sessions(country, dimension='browser')", required)
+        self.assertEqual(revision_tool_mode(required, 3), "ANY")
+        self.assertEqual(revision_tool_mode(required, 15), "NONE")
         rows = [{"browser": "Browser A", "week_start": str(date(2026, 9, 7) + timedelta(weeks=i)),
                  "sessions": 100, "purchase_sessions": 30 if i < 8 else 24,
                  "conversion_rate": .3 if i < 8 else .24} for i in range(9)]
         trace.append({"tool": "get_sessions", "ok": True, "rows": rows})
         self.assertEqual(check_prediction(prediction, trace), [])
-        self.assertFalse(evidence_tool_required([], 4, [{"browser": "Browser A"}]))
+        self.assertNotIn("get_sessions(country, dimension='browser')", missing_query_actions(prediction, trace))
 
     def test_browser_period_summary_separates_stable_traffic_from_conversion_loss(self):
         self.tools.close()
@@ -317,13 +319,15 @@ class QueryBoundaryTests(unittest.TestCase):
 
     def test_orders_decomposition_does_not_replace_a_supported_channel_driver(self):
         prediction, trace = self.channel_evidence()
+        trace[0]["tool"] = "get_revenue"
+        trace[1]["tool"] = "get_sessions"
         self.assertEqual(check_prediction(prediction, trace), [])
         trace.append({"tool": "get_revenue_decomposition", "ok": True, "rows": [{"orders": 111}],
                       "factor_changes": {"orders": .11, "units_per_order": 0, "avg_unit_price": 0},
                       "dominant_component": "orders"})
         self.assertEqual(check_prediction(prediction, trace), [])
         self.assertEqual(prediction["main_driver"], {"dimension": "traffic_source", "value": "Email"})
-        self.assertFalse(evidence_tool_required([], 4))
+        self.assertEqual(revision_tool_mode(missing_query_actions(prediction, trace), 4), "NONE")
 
     def test_session_evidence_must_match_driver_and_both_weeks(self):
         for missing in ["channel_label", "matching_channel", "comparison_week"]:
@@ -487,6 +491,9 @@ class QueryBoundaryTests(unittest.TestCase):
         self.assertEqual(check_prediction(prediction, [overall, category]), [])
         prediction["main_driver"]["value"] = "Shirts"
         self.assertTrue(check_prediction(prediction, [overall, category]))
+        prediction["main_driver"] = {"dimension": "country", "value": country["dominant_member"]}
+        prediction["root_cause_type"] = "mix_shift"
+        self.assertTrue(any("Country mix_shift" in error for error in check_prediction(prediction, [overall, category, country])))
 
     def test_return_rate_native_schema_cannot_switch_to_revenue(self):
         fields = output_format(["return_rate", "revenue"], "Why did the return rate rise?")["json_schema"]["schema"]["properties"]

@@ -1,0 +1,67 @@
+{
+  "case_id": "C41",
+  "snapshot_id": "snapshot_41",
+  "question": "Why did the site-wide conversion rate drop this week? Did one channel's conversion get worse?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "failed_checks",
+  "checks": [
+    "Leave all session traffic weights and converted-session shares to code. In conclusion and hypothesis evidence describe only the source's OWN conversion-rate behavior. Session weight = source sessions / all sessions; converted-session share = source purchase sessions / all purchase sessions. These have different denominators and must not be substituted for each other."
+  ],
+  "stats": {
+    "model_calls": 7,
+    "input_tokens": 72742,
+    "output_tokens": 2182,
+    "total_tokens": 74924,
+    "usage_available": true,
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "seconds": 33.68
+  },
+  "question_target": {
+    "metric": "conversion_rate",
+    "country": null
+  },
+  "prediction": {
+    "conclusion": "The site-wide conversion rate declined due to a shift in mix toward a session source with a comparatively stable but lower impact, specifically YouTube, whose own conversion rate stayed near its own baseline while its share of sessions increased in the current week.",
+    "metric": "conversion_rate",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "session_source",
+      "value": "YouTube"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did one channel's conversion get worse?",
+      "evidence": "The named channel's own conversion rate is near its own baseline, and the overall decline aligns with a shift in the current mix toward that channel.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 0.23848987108655617,
+    "comparison_period_value": 0.28371473005998665,
+    "baseline_8p_mean": 0.28340170012926147
+  },
+  "model_prediction": {
+    "conclusion": "The site-wide conversion rate declined due to a shift in mix toward a session source with a comparatively stable but lower impact, specifically YouTube, whose own conversion rate stayed near its own baseline while its share of sessions increased in the current week.",
+    "metric": "conversion_rate",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "session_source",
+      "value": "YouTube"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did one channel's conversion get worse?",
+      "evidence": "The named channel's own conversion rate is near its own baseline, and the overall decline aligns with a shift in the current mix toward that channel.",
+      "verdict": "rejected"
+    }
+  },
+  "final_text": "{\"conclusion\":\"The site-wide conversion rate declined due to a shift in mix toward a session source with a comparatively stable but lower impact, specifically YouTube, whose own conversion rate stayed near its own baseline while its share of sessions increased in the current week.\",\"metric\":\"conversion_rate\",\"root_cause_type\":\"mix_shift\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"session_source\",\"value\":\"YouTube\"},\"hypothesis_check\":{\"hypothesis\":\"Did one channel's conversion get worse?\",\"evidence\":\"The named channel's own conversion rate is near its own baseline, and the overall decline aligns with a shift in the current mix toward that channel.\",\"verdict\":\"rejected\"} }",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": false
+}

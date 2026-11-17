@@ -16,6 +16,11 @@ checks the original metric and both headline and breakdown scopes, as well as
 the typed rate/count facts. This is dictionary-phrase matching, not a general
 natural-language parser.
 
+A country return-rate driver now needs its own observed country member and
+rate/mix checks. It cannot bypass a stronger, concentrated category rate increase.
+The same check runs during investigation and independent report acceptance;
+it uses query effects and does not hardcode a case, country or category.
+
 Conversion-rate questions likewise use schema, `get_conversion_rates(dimension)`
 and read-only SQL, with the original population bound in code. Overall and
 `session_source` views count deduplicated sessions and purchase sessions, then
@@ -25,6 +30,19 @@ member-rate deterioration from denominator-weight changes, reconcile channel
 counts with overall counts, and test a channel-conversion hypothesis separately
 from the overall anomaly. Code fills percentages, session counts and percentage
 point effects in the report, including any weekly-mean decomposition residual.
+Session traffic weight means source sessions divided by all sessions;
+`purchase_session_share` means source purchase sessions divided by all purchase
+sessions. Code computes and labels both separately. Model prose may describe
+an explicitly named source's session traffic share when the direction matches
+its queried baseline/comparison weight. Ambiguous denominators, converted-session
+shares substituted for traffic weights, and contradictory directions are rejected.
+Numbers and contribution/ranking statements remain code-generated. These are
+targeted English phrase checks, not unrestricted semantic judging.
+Conversion report prose uses literal source names directly, without role/rank
+adjectives. The model-facing tool view labels the selected source `driver_candidate`;
+the original `dominant_member` query/trace metadata remains intact for code checks.
+If ranking prose appears, feedback names the concrete source to use. Rank and
+contribution statements remain code-generated, with the existing guard retained.
 
 The code adapts the instructor's
 `Week7_Planning_Reflection_and_Verification_GoogleADK.ipynb`: cell 3's imports and
@@ -158,6 +176,23 @@ Cancellation without an HTTP response is recorded explicitly. Request headers,
 prompts and hidden reasoning text are not logged. This wrapper adds no retries
 and does not change model settings or time limits.
 
+Feedback now lists absent validated query results explicitly, using the metric,
+selected mechanism and saved tool views. Error text is not used to decide whether
+to query. If required results are present, the next revision uses tool mode
+`NONE` and edits only JSON/text; missing results use `ANY` within the original
+tool budget. `events.json` records `required_queries` and `revision_tool_mode`.
+This adds no Agent, retry or model stage and keeps the existing two-revision cap.
+
+For conversion-rate reports, `report_view` now generates the source fact sentences
+from the selected, queried session source. It changes only the displayed conclusion
+and hypothesis evidence. Metric, anomaly, root cause, driver, verdict and headline
+values remain unchanged and are still checked against query evidence. Raw model
+text stays in `model_prediction`, `prediction`, `final_text` and `events.json`;
+`report_prose` records what is displayed and `model_prose_checks` keeps raw wording
+warnings for audit. Report acceptance checks the generated Markdown and facts,
+instead of rejecting a valid report for model prose that is not published.
+Other metric report paths are unchanged.
+
 ## Serial batch and scoring
 
 From the repository root, with the selected snapshot DuckDB files already loaded:
@@ -214,6 +249,68 @@ The batch used 14 tools, 23 model requests and 251,702 tokens (243,184 input;
 wall time. No HTTP error or timeout occurred. See
 [summary](runs/batch/auxiliary_decomposition_20261117_01/summary.md) and
 [verification](runs/batch/auxiliary_decomposition_20261117_01/verification_zh.md).
+
+After country return-rate validation and separate conversion-share labels were
+added, C01/C41 were each executed once in a new serial batch. C01 returned
+original `completed`, gold 9/9 and passed report checks (3 tools, 40,690 tokens,
+13.21 seconds). C41 stopped at the unchanged observed-token budget (8 tools,
+125,270 tokens, 24.98 seconds). Its retained pre-stop draft matches gold 9/9,
+but report acceptance failed; it is not a completed answer.
+
+The new conversion wording error includes the word `evidence`, which the existing
+tool-action keyword gate misreads as missing query evidence. This caused repeated
+queries despite complete overall/source data. The model also retained forbidden
+share/ranking prose. The code-generated facts correctly distinguish YouTube's
+36.53% session weight from its 18.39% converted-session share. No post-run code
+repair or rerun was made; this unresolved interaction is preserved with the
+original artifacts. All 66 offline tests passed, plus a focused report-format
+test, but those did not cover the wording-to-tool-action interaction. See
+[summary](runs/batch/return_country_conversion_shares_20261117_01/summary.md) and
+[verification](runs/batch/return_country_conversion_shares_20261117_01/verification_zh.md).
+
+With explicit missing-query routing, one further C41 execution returned original
+`failed_checks`, gold 9/9 and failed report acceptance. Both executed feedback
+revisions used `NONE`, with no tool call after the first draft. It used 4 tools
+(including one initial rejected SQL), 7 model requests, 74,924 tokens (72,742
+input; 2,182 output), 33.68 seconds Agent time and 47.95 seconds batch wall time.
+There was no HTTP error, timeout or budget stop. The remaining failure is the
+existing prose rule: the final model explanation still says `share of sessions`,
+although shares are reserved for code-generated statements. This is not a
+completed report. All 67 offline tests passed, including wording-error versus
+missing-view routing. No automatic rerun occurred. See
+[verification](runs/batch/text_only_revision_20261117_01/verification_zh.md).
+
+With query-consistent session share wording allowed, one further C41 execution
+returned original `failed_checks`, gold 9/9 and failed report acceptance. Session
+share wording passed the new denominator/source/direction checks; the remaining
+error was the unchanged ranking rule rejecting `dominant channel`. It used
+3 tools, 6 model requests, 64,749 tokens (62,960 input; 1,789 output), 48.69
+seconds Agent time and 62.98 seconds batch wall time. No tools ran after the
+first draft, and no HTTP error, timeout, budget stop or rerun occurred. All 68
+offline tests and a focused final phrase test passed. See
+[verification](runs/batch/session_share_validation_20261117_01/verification_zh.md).
+
+With a neutral model-facing candidate label and literal-source-name instructions,
+one further C41 execution returned original `failed_checks`, gold 9/9 and failed
+report acceptance. The model removed the previous role phrase but still wrote
+`YouTube as the main driver` in its conclusion, so the unchanged ranking guard
+rejected it. It used 3 tools, 6 model requests, 65,420 tokens (63,490 input;
+1,930 output), 31.43 seconds Agent time and 47.29 seconds batch wall time.
+Both feedback revisions used `NONE`, with no extra queries. All 69 offline tests
+passed; no HTTP error, timeout, budget stop or rerun occurred. These instruction
+changes did not fully solve report naming compliance. See
+[verification](runs/batch/named_channel_prose_20261117_01/verification_zh.md).
+
+With code-generated conversion source fact sentences, one fresh C41 execution
+returned original `completed`, `checks=[]`, gold 9/9 and passed independent report
+acceptance. It used 3 tools, 4 model requests and 38,211 tokens (37,069 input;
+1,142 output), with 16.00 seconds Agent time and 31.79 seconds batch wall time.
+There were no feedback revisions, reruns, HTTP errors or timeouts. The report
+uses queried YouTube facts; all original model fields remain unchanged in the
+saved prediction except the existing three code-bound headline additions.
+All 70 offline tests passed. Raw prose also happened to pass its audit checks
+in this execution; the bad-raw-prose presentation safeguard is covered offline.
+See [verification](runs/batch/code_channel_facts_20261117_01/verification_zh.md).
 
 ## Limits and checks
 

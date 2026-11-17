@@ -20,7 +20,7 @@ from dotenv import dotenv_values
 import yaml
 
 from agent_tools import BudgetExceeded, MAX_TOOL_CALLS, QueryTools
-from reporting import bind_headline_values, check_report, conversion_evidence_errors, explanation_errors, question_target, render_report, report_facts
+from reporting import bind_headline_values, check_report, conversion_evidence_errors, explanation_errors, question_target, render_report, report_facts, report_view, return_evidence_errors
 
 ROOT = Path(__file__).resolve().parent
 MODEL = "@30875-fall26-openai/gpt-5-nano"
@@ -35,17 +35,30 @@ Read headline_check for the overall anomaly. Read channel sessions, purchase
 sessions, own conversion rates, traffic weights, rate_effect and mix_effect.
 The code-computed mechanism distinguishes changed channel rates from changed
 traffic composition. For mix_shift use main_driver.dimension=session_source and
-the observed dominant_member. Stable channel conversion does NOT mean the overall
+the observed driver_candidate name. Stable channel conversion does NOT mean the overall
 conversion is normal: traffic can shift toward a lower-converting source.
 Test a channel-own-conversion hypothesis against each channel's own baseline,
 separately from the overall anomaly; use own_rate_declines as evidence. Do not
 write event SQL, query unrelated revenue or substitute browser evidence here.
+For conversion-rate reports, code fills all share numbers and decomposition facts.
+Session traffic weight = source sessions / all sessions. Converted-session share
+= source purchase sessions / all purchase sessions; it is NOT the traffic weight.
+You may describe a named source's session traffic share qualitatively when its
+direction matches the queried current versus baseline weight. Say 'share of
+sessions' or 'session traffic weight' explicitly. Never substitute conversion or
+purchase-session share for session weight. Keep numbers and contribution/ranking
+statements in code; describe own conversion rates separately from traffic shares.
+In report prose refer to sources ONLY by their literal session_source names.
+Use the driver_candidate name directly, without a role label or rank adjective
+before or after it. A candidate is selected for the mechanism, not for traffic size.
 For return_rate, use get_return_rates(dimension='overall'), then category and
 country views. This tool is already bound to the ORIGINAL QUESTION population;
 no country argument is needed. Do not switch to revenue or add a country filter.
 Use category rate/mix effects to locate a rate increase; a concentrated category
 rate increase uses category_return_spike and main_driver.dimension=category.
 Explain the category's observed return behavior without claiming a product defect.
+Country projections do not override a more concentrated category rate increase.
+A country mix_shift requires changed denominator weights, not just higher returns.
 First check the headline against the anomaly threshold. When anomaly_exists=true,
 investigate a relevant dimension, identify its main contributor and verify the
 mechanism. When anomaly_exists=false, return root_cause_type="no_anomaly" and
@@ -151,6 +164,14 @@ no_anomaly_calendar_effect. Do not output hidden chain-of-thought.
 """
 
 
+def conversion_model_result(result):
+    """Expose a neutral candidate label; preserve the original query/trace metadata."""
+    visible = dict(result)
+    if "dominant_member" in visible:
+        visible["driver_candidate"] = visible.pop("dominant_member")
+    return visible
+
+
 def check_prediction(prediction, trace):
     """Check key fields against executed results; no gold access or fixed query order."""
     if not isinstance(prediction, dict):
@@ -160,8 +181,10 @@ def check_prediction(prediction, trace):
                 "main_driver", "hypothesis_check", "uncertainty"}
     if required - prediction.keys():
         return [f"Missing fields: {sorted(required - prediction.keys())}"]
-    errors = explanation_errors(prediction)
-    errors += conversion_evidence_errors(prediction, trace)
+    view = report_view(prediction, trace)
+    errors = explanation_errors(view)
+    errors += conversion_evidence_errors(view, trace)
+    errors += return_evidence_errors(prediction, trace)
     dictionary = yaml.safe_load((ROOT / "config/metric_dictionary.yaml").read_text(encoding="utf-8"))
     if not isinstance(prediction["metric"], str) or prediction["metric"] not in dictionary["metrics"]:
         errors.append("metric must be an exact metric dictionary key, not a display label.")
@@ -322,29 +345,47 @@ def check_prediction(prediction, trace):
                     errors.append(f"The user's traffic-loss hypothesis concerns session VOLUME: total sessions changed {change:+.2%} "
                                   "versus the eight-week mean, with no drop beyond the threshold. Set hypothesis_check.verdict='rejected'; "
                                   "a browser conversion drop explains revenue but does NOT support losing traffic. Keep the revenue anomaly and browser cause separate.")
-    if prediction["metric"] == "return_rate" and prediction["anomaly_exists"] is True:
-        if prediction["root_cause_type"] == "category_return_spike" and (
-                not isinstance(driver, dict) or driver.get("dimension") != "category"):
-            errors.append("category_return_spike requires main_driver.dimension='category' and the observed category name.")
-        category = next((q for q in reversed(queries) if q.get("tool") == "get_return_rates"
-                         and q.get("dimension") == "category" and q.get("dominant_member")), None)
-        if category is None:
-            errors.append("Missing category return-rate evidence. Call get_return_rates(dimension='category') now; keep the original overall population.")
-        elif isinstance(driver, dict) and driver.get("dimension") == "category":
-            if driver.get("value") != category["dominant_member"]:
-                errors.append(f"Saved category rate/mix effects select {category['dominant_member']!r}; revise main_driver.value using the return-rate evidence.")
-            else:
-                member = next(row for row in category["rows"] if row["category"] == driver["value"])
-                if (member["rate_effect"] > abs(member["mix_effect"])
-                        and prediction["root_cause_type"] != "category_return_spike"):
-                    errors.append("The observed category increase is a rate effect, not a mix shift. Use category_return_spike and the observed category member.")
     return errors
 
 
-def evidence_tool_required(errors, calls, browser_summary=None):
-    """Arithmetic decomposition never substitutes for missing session evidence."""
-    return not browser_summary and calls < MAX_TOOL_CALLS and any(
-        "evidence" in error or "investigat" in error for error in errors)
+def missing_query_actions(prediction, trace):
+    """Request absent query results explicitly, independently of error wording."""
+    queries = [q for q in trace if q.get("ok") and q.get("rows")]
+
+    def has(tool, dimension=None):
+        return any(q.get("tool") == tool and (dimension is None or
+                   (dimension in q["rows"][0] if tool == "get_sessions" else q.get("dimension") == dimension))
+                   for q in queries)
+
+    requests = []
+    metric = prediction.get("metric")
+    if metric == "conversion_rate":
+        for dimension in ("overall", "session_source"):
+            if not has("get_conversion_rates", dimension):
+                requests.append(f"get_conversion_rates(dimension='{dimension}')")
+    elif metric == "return_rate":
+        if not has("get_return_rates", "overall"):
+            requests.append("get_return_rates(dimension='overall')")
+        if prediction.get("anomaly_exists") is True:
+            for dimension in ("category", "country"):
+                if (dimension == "category" or (prediction.get("main_driver") or {}).get("dimension") == "country") and not has("get_return_rates", dimension):
+                    requests.append(f"get_return_rates(dimension='{dimension}')")
+    elif metric == "revenue":
+        if not has("get_revenue"):
+            requests.append("get_revenue(country)")
+        if prediction.get("anomaly_exists") is True:
+            cause = prediction.get("root_cause_type")
+            dimension = "browser" if cause == "funnel_conversion_drop" else "session_source"
+            if cause in ("funnel_conversion_drop", "channel_traffic_spike", "channel_traffic_drop") and not has("get_sessions", dimension):
+                requests.append(f"get_sessions(country, dimension='{dimension}')")
+            if (prediction.get("main_driver") or {}).get("dimension") == "revenue_decomposition" and not has("get_revenue_decomposition"):
+                requests.append("get_revenue_decomposition(country)")
+    return requests
+
+
+def revision_tool_mode(required_queries, calls):
+    """Only missing query results allow a tool action; text/field repairs do not."""
+    return "ANY" if required_queries and calls < MAX_TOOL_CALLS else "NONE"
 
 
 def general_why_question(question):
@@ -370,6 +411,8 @@ def output_format(metric_names, question=""):
     target = question_target(question, dictionary)
     if target["metric"]:
         fields["metric"]["enum"] = [target["metric"]]
+    if target["metric"] == "conversion_rate":
+        fields["conclusion"]["description"] = "Use the literal session_source name directly, with no role label or rank adjective. Explain its own conversion rate and any query-consistent change in its share of sessions. No numerals or contribution/ranking language; code supplies rankings."
     fields["main_driver"] = {"type": ["object", "null"], "properties": {
         "dimension": {"type": "string", "enum": list(dimensions)},
         "value": {"type": "string", "description": "Observed member from query results. For revenue_decomposition use orders, units_per_order or avg_unit_price; for browser use its actual name. Never a direction such as decreased."}},
@@ -382,6 +425,8 @@ def output_format(metric_names, question=""):
     fields["hypothesis_check"]["properties"]["evidence"]["description"] = "Explain the named member's own observations qualitatively; no numeric, calendar, contribution or dominance/ranking claims. Code supplies those checked facts."
     fields["hypothesis_check"]["properties"]["hypothesis"]["description"] = "Keep the original user's explicit concern, including a question about a named channel having a problem. Do not clear it when anomaly_exists=false. Empty only if the original question has no hypothesis; never substitute your discovered cause."
     fields["hypothesis_check"]["properties"]["verdict"]["description"] = "An explicit user hypothesis must be supported or rejected, even when anomaly_exists=false. Use not_applicable with empty hypothesis/evidence ONLY when the original question supplies no explicit hypothesis."
+    if target["metric"] == "conversion_rate":
+        fields["hypothesis_check"]["properties"]["evidence"]["description"] = "Use only literal session_source names, with no role label or rank adjective. Test own conversion rates; query-consistent share of sessions descriptions are allowed. No numeric or contribution/ranking claims."
     if general_why_question(question):
         for key, value in (("hypothesis", ""), ("evidence", ""), ("verdict", "not_applicable")):
             fields["hypothesis_check"]["properties"][key]["enum"] = [value]
@@ -456,7 +501,11 @@ async def investigate(case_id, database, output):
         task += (" This is a CONVERSION-RATE task. Use get_conversion_rates for overall and session_source views. "
                  "The tool fixes the original population, including all countries for a site-wide question. "
                  "Use its own-rate and traffic-mix effects to choose the mechanism; test the user's channel "
-                 "conversion concern against member rates, not the overall rate. Do not use revenue tools.")
+                 "conversion concern against member rates, not the overall rate. Do not use revenue tools. "
+                 "Code fills share numbers. You may describe a query-consistent increase/decrease in a named "
+                 "source's share of sessions, with that denominator explicit. Do not call it a share of conversions "
+                 "or confuse it with the source's own conversion rate. Use only the literal session_source name "
+                 "directly in prose, without role labels or rank adjectives. Keep contribution/ranking statements in code.")
     if not database.is_file():
         raise FileNotFoundError(f"Snapshot database not found: {database}")
     context = "\n\n".join((ROOT / "config" / name).read_text(encoding="utf-8")
@@ -482,7 +531,7 @@ async def investigate(case_id, database, output):
         Code supplies sessions, purchase sessions, conversion, traffic weights,
         eight-week baselines and rate/mix effects. No country argument is needed.
         """
-        return tools.get_conversion_rates(dimension, target["country"] or "")
+        return conversion_model_result(tools.get_conversion_rates(dimension, target["country"] or ""))
 
     if target["metric"] == "return_rate":
         analysis_tools = [tools.get_schema, get_return_rates, tools.run_sql]
@@ -493,19 +542,19 @@ async def investigate(case_id, database, output):
     stats = {"model_calls": 0, "input_tokens": 0, "output_tokens": 0, "total_tokens": 0,
              "usage_available": True}
     events_log = []
-    force_tool = False
+    next_tool_mode = None
     started = time.perf_counter()
     output.mkdir(parents=True, exist_ok=True)
 
     def before_model(callback_context, llm_request):
-        nonlocal force_tool
+        nonlocal next_tool_mode
         if stats["model_calls"] >= 18 or stats["total_tokens"] >= 120_000:
             raise BudgetExceeded("Model-call or observed-token budget reached.")
         stats["model_calls"] += 1
-        if force_tool:
+        if next_tool_mode is not None:
             llm_request.config.tool_config = types.ToolConfig(
-                function_calling_config=types.FunctionCallingConfig(mode="ANY"))
-            force_tool = False  # One real action, then inspect its result normally.
+                function_calling_config=types.FunctionCallingConfig(mode=next_tool_mode))
+            next_tool_mode = None  # Apply once, then inspect the returned result.
 
     model = LiteLlm(model=model_name, api_key=api_key, custom_llm_provider="openai",
                     llm_client=LoggedLiteLLMClient(output / "requests.jsonl", api_key),
@@ -605,18 +654,15 @@ async def investigate(case_id, database, output):
                     message += "\nAlready queried browser comparisons: " + "; ".join(comparisons) + ". Read these observed values before choosing the mechanism and hypothesis verdict. "
                     message += "Return corrected JSON directly using existing data. Keep prose short: only observed sessions/conversion movements, without channel ranking, contribution or calendar claims."
                     message += " Update root_cause_type AND both main_driver fields to match the corrected explanation: browser conversion loss is funnel_conversion_drop with dimension=browser and the observed browser name. Do not keep an old traffic/channel label after changing the explanation."
-                force_tool = evidence_tool_required(errors, tools.calls, browser_summary)
-                if force_tool:
-                    if any("browser evidence" in error for error in errors):
-                        message += (" Execute get_sessions(country, dimension='browser') for the original country now; "
-                                    "the default channel view and revenue decomposition do not supply browser evidence.")
-                    elif target["metric"] == "return_rate":
-                        message += " Execute the missing get_return_rates dimension above before drafting. Never query revenue for return-rate evidence."
-                    elif target["metric"] == "conversion_rate":
-                        message += " Execute the missing get_conversion_rates view above before drafting. Query overall and session_source; never substitute revenue or a country slice."
-                    else:
-                        message += " Execute the exact missing tool request above before drafting: get_revenue(country) for validated revenue or get_sessions for session/conversion. Use existing correct results."
-                events_log.append({"code_feedback": message})
+                required_queries = missing_query_actions(model_prediction or {"metric": target["metric"]}, tools.trace)
+                next_tool_mode = revision_tool_mode(required_queries, tools.calls)
+                if next_tool_mode == "ANY":
+                    message += " Required missing query results: " + "; ".join(required_queries) + ". Use the original question population."
+                else:
+                    message += (" No required query result is missing or the tool budget is exhausted. "
+                                "Revise only the JSON/text using the existing results; tool calls are disabled for this revision.")
+                events_log.append({"code_feedback": message, "required_queries": required_queries,
+                                   "revision_tool_mode": next_tool_mode})
                 if attempt < 2:
                     print("[check] Revision requested from the same investigator.", flush=True)
             if errors:
@@ -635,11 +681,16 @@ async def investigate(case_id, database, output):
         facts = report_facts(prediction, tools.trace, calendar, dictionary) if prediction else []
         (output / "report_facts.json").write_text(json.dumps(facts, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         report_check = check_report(original_question, status, prediction, tools.trace, calendar, dictionary)
-        report = render_report(case["question"], status, prediction or {}, facts, errors, report_check["statements"])
+        report = render_report(case["question"], status, prediction or {}, facts, errors, report_check["statements"], trace=tools.trace)
         (output / "report.md").write_text(report.replace(api_key, "[REDACTED]"), encoding="utf-8")
         report_check = check_report(original_question, status, prediction, tools.trace, calendar, dictionary,
                                     report_text=report, runtime_errors=errors)
         result["report_consistency_passed"] = report_check["passed"]
+        view = report_view(prediction, tools.trace) if prediction else {}
+        result["report_prose"] = {"conclusion": view.get("conclusion", ""),
+                                  "hypothesis_evidence": view.get("hypothesis_check", {}).get("evidence", ""),
+                                  "uncertainty": view.get("uncertainty", "")}
+        result["model_prose_checks"] = explanation_errors(prediction) if prediction else []
         for name, value in [("result.json", result), ("queries.json", tools.trace), ("events.json", events_log),
                             ("report_check.json", report_check)]:
             (output / name).write_text(json.dumps(value, ensure_ascii=False, indent=2, default=str).replace(api_key, "[REDACTED]") + "\n", encoding="utf-8")

@@ -1,0 +1,42 @@
+{
+  "cases": [
+    "C41"
+  ],
+  "finished": 1,
+  "completed": 0,
+  "fully_passed": 0,
+  "totals": {
+    "tool_calls": 4,
+    "model_calls": 7,
+    "input_tokens": 72742,
+    "output_tokens": 2182,
+    "total_tokens": 74924,
+    "seconds": 33.68
+  },
+  "batch_seconds": 47.95,
+  "usage_may_be_incomplete_cases": [],
+  "rows": [
+    {
+      "case_id": "C41",
+      "run": "runs\\batch\\text_only_revision_20261117_01\\C41",
+      "process_returncode": 1,
+      "runtime_status": "failed_checks",
+      "runtime_checks": [
+        "Leave all session traffic weights and converted-session shares to code. In conclusion and hypothesis evidence describe only the source's OWN conversion-rate behavior. Session weight = source sessions / all sessions; converted-session share = source purchase sessions / all purchase sessions. These have different denominators and must not be substituted for each other."
+      ],
+      "gold_fields_passed": 9,
+      "gold_fields_total": 9,
+      "report_passed": false,
+      "passed": false,
+      "errors": [],
+      "usage_may_be_incomplete": false,
+      "tool_calls": 4,
+      "model_calls": 7,
+      "input_tokens": 72742,
+      "output_tokens": 2182,
+      "total_tokens": 74924,
+      "seconds": 33.68,
+      "process_seconds": 47.8
+    }
+  ]
+}

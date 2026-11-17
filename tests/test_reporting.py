@@ -8,11 +8,29 @@ import unittest
 
 import yaml
 
-from reporting import bind_headline_values, calendar_context, check_report, explanation_errors, question_target, render_report, report_facts
+from reporting import bind_headline_values, calendar_context, check_report, explanation_errors, question_target, render_report, report_facts, return_evidence_errors
 from scripts.check_report import evaluate_report
 
 
 class ReportingTests(unittest.TestCase):
+    def test_country_return_driver_cannot_bypass_category_or_mix_checks(self):
+        prediction = {"metric": "return_rate", "anomaly_exists": True, "root_cause_type": "mix_shift",
+                      "main_driver": {"dimension": "country", "value": "Country A"}}
+        category = {"tool": "get_return_rates", "ok": True, "dimension": "category", "dominant_member": "Category A",
+                    "rows": [{"category": "Category A", "rate_effect": .08, "mix_effect": 0}]}
+        country = {"tool": "get_return_rates", "ok": True, "dimension": "country", "dominant_member": "Country A",
+                   "rows": [{"country": "Country A", "rate_effect": .04, "mix_effect": 0}]}
+        self.assertTrue(any("Missing country" in e for e in return_evidence_errors(prediction, [category])))
+        errors = return_evidence_errors(prediction, [category, country])
+        self.assertTrue(any("Country mix_shift" in e for e in errors))
+        self.assertTrue(any("category='Category A'" in e for e in errors))
+        # A real country denominator mix change is still allowed.
+        category["rows"][0].update(rate_effect=.001, mix_effect=.002)
+        country["rows"][0].update(rate_effect=0, mix_effect=.1)
+        self.assertEqual(return_evidence_errors(prediction, [category, country]), [])
+        prediction["main_driver"]["value"] = "Invented Country"
+        self.assertTrue(return_evidence_errors(prediction, [category, country]))
+
     def setUp(self):
         root = Path(__file__).resolve().parents[1]
         self.calendar = yaml.safe_load((root / "config/business_calendar.yaml").read_text(encoding="utf-8"))

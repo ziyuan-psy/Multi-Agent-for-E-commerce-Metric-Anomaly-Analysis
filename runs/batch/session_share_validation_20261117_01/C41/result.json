@@ -1,0 +1,67 @@
+{
+  "case_id": "C41",
+  "snapshot_id": "snapshot_41",
+  "question": "Why did the site-wide conversion rate drop this week? Did one channel's conversion get worse?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "failed_checks",
+  "checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion, hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ],
+  "stats": {
+    "model_calls": 6,
+    "input_tokens": 62960,
+    "output_tokens": 1789,
+    "total_tokens": 64749,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 48.69
+  },
+  "question_target": {
+    "metric": "conversion_rate",
+    "country": null
+  },
+  "prediction": {
+    "conclusion": "The site-wide conversion rate declined primarily due to a shift in where sessions were sourced, not because any single channel’s conversion rate deteriorated. The dominant channel increased its share of sessions while per-channel conversion rates remained steady relative to their own baselines.",
+    "metric": "conversion_rate",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "session_source",
+      "value": "YouTube"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did one channel's conversion get worse?",
+      "evidence": "Channel-level conversion rates appear broadly stable, and the dominant channel YouTube increased its share of sessions rather than showing a drop in its own conversion rate.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 0.23848987108655617,
+    "comparison_period_value": 0.28371473005998665,
+    "baseline_8p_mean": 0.28340170012926147
+  },
+  "model_prediction": {
+    "conclusion": "The site-wide conversion rate declined primarily due to a shift in where sessions were sourced, not because any single channel’s conversion rate deteriorated. The dominant channel increased its share of sessions while per-channel conversion rates remained steady relative to their own baselines.",
+    "metric": "conversion_rate",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "session_source",
+      "value": "YouTube"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did one channel's conversion get worse?",
+      "evidence": "Channel-level conversion rates appear broadly stable, and the dominant channel YouTube increased its share of sessions rather than showing a drop in its own conversion rate.",
+      "verdict": "rejected"
+    }
+  },
+  "final_text": "{\"conclusion\":\"The site-wide conversion rate declined primarily due to a shift in where sessions were sourced, not because any single channel’s conversion rate deteriorated. The dominant channel increased its share of sessions while per-channel conversion rates remained steady relative to their own baselines.\",\"metric\":\"conversion_rate\",\"root_cause_type\":\"mix_shift\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"session_source\",\"value\":\"YouTube\"},\"hypothesis_check\":{\"hypothesis\":\"Did one channel's conversion get worse?\",\"evidence\":\"Channel-level conversion rates appear broadly stable, and the dominant channel YouTube increased its share of sessions rather than showing a drop in its own conversion rate.\",\"verdict\":\"rejected\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": false
+}

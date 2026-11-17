@@ -1,6 +1,7 @@
 # Minimal single-agent baseline
 
-One ADK Investigator uses `get_schema()`, `run_sql()`, `get_revenue()` and `get_sessions()` to investigate a train
+One ADK Investigator uses `get_schema()`, `run_sql()`, `get_revenue()`,
+`get_revenue_decomposition()` and `get_sessions()` to investigate a train
 case. There is no second agent, MCP server, web UI or persistent conversation memory.
 
 The code adapts the instructor's
@@ -68,6 +69,22 @@ session volume, separately from conversion changes. The native JSON schema now
 restricts driver dimensions to dictionary keys and uncertainty to two bounded,
 factual statements. Generic funnel-mechanism verbs are allowed; channel
 contribution/ranking and calendar statements remain code-controlled.
+
+Anomalous revenue investigations also use `get_revenue_decomposition(country)`.
+One read-only query returns nine weekly rows of non-cancelled orders, units and
+revenue, plus units per order, average unit price and AOV. The tool computes
+current/comparison/eight-week means and the three revenue-identity factor changes.
+Baseline identity references use ratios of eight-week totals so the product
+reconciles exactly; the report's baseline facts retain arithmetic weekly means.
+The derived `revenue_decomposition` dimension accepts the observed component key
+(`orders`, `units_per_order`, `avg_unit_price`). The model still selects the cause
+and member; code checks the choice and fills the numeric report facts.
+
+For a clear single general-why question without explicit causal language, the
+native schema requires empty hypothesis/evidence and `not_applicable`. A factual
+premise such as stable order counts is not a proposed cause. Questions that
+explicitly ask about a candidate cause retain supported/rejected evaluation.
+This is a targeted English question-shape rule, not a general semantic parser.
 Every revision restates the original question and keeps the target metric and
 overall population fixed. Code binds headline values to overall query totals;
 session/conversion queries supply mechanism evidence only.
@@ -321,6 +338,39 @@ This is one successful execution, not a stability estimate. See the
 [final C18 verification](runs/C18/low_browser_schema_07/verification_zh.md),
 [report acceptance](runs/C18/low_browser_schema_07/report_check.md), and
 [published report](runs/C18/low_browser_schema_07/report.md).
+
+## C21 coverage observation
+
+One full C21 run on unchanged commit `f31d81c` returned original `failed_checks`,
+gold **5/9**, and failed separate report consistency. It used 4 tools, 7 model
+requests, 79,135 reported tokens (76,521 input, 2,614 output) and 32.68 seconds.
+There were no SQL execution errors, HTTP errors or timeouts. Low, 600 seconds,
+logging and all other settings were preserved; no extra full run was made.
+
+The three revenue totals and anomaly flag matched gold. The Agent stayed on a
+Search traffic-drop explanation despite stable sessions and did not query the
+orders/units/price decomposition. Gold is `aov_drop_basket_size` with
+`revenue_decomposition=units_per_order`; that derived dimension is absent from
+the current dictionary/output-schema enum. It also invented a user hypothesis
+and kept channel-contribution prose. These are recorded gaps, not fixes in this
+coverage run. See the [C21 verification](runs/C21/coverage_3afaab96/verification_zh.md).
+
+After adding the derived dimension, revenue-identity tool and general-why schema
+constraint, one fresh full C21 run returned original `completed`, `checks=[]`,
+gold **9/9** and passed separate report consistency, without feedback revisions.
+The raw model selected `aov_drop_basket_size` / `revenue_decomposition=units_per_order`
+and empty hypothesis/evidence with `not_applicable`. Orders changed about +0.97%,
+units per order -21.30% and average unit price +1.17% against the identity reference.
+Weekly and baseline revenue identities reconcile; an independent orders-table
+query confirms the nine weekly order counts. The report has 31 typed facts.
+
+This run used 4 tools, 5 model requests, 49,609 reported tokens (48,638 input,
+971 output) and 16.23 seconds. There were no SQL execution errors, HTTP errors
+or timeouts. All 51 offline tests pass. Low, the 600-second deadline, error logging
+and request/tool budgets remain unchanged; the original 5/9 run is preserved.
+See the [C21 final verification](runs/C21/low_revenue_decomposition_01/verification_zh.md),
+[report check](runs/C21/low_revenue_decomposition_01/report_check.md), and
+[published report](runs/C21/low_revenue_decomposition_01/report.md).
 
 ## C06 verification
 

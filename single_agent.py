@@ -62,6 +62,13 @@ For revenue, call get_revenue(country). Code executes the validated template for
 overall AND channel revenue, excluding the current week from the eight-week mean.
 Do not rewrite revenue SQL or use eight-week sums as weekly baselines. This tool
 returns headline totals and all channel deltas in one query and counts once.
+For an anomalous revenue question also call get_revenue_decomposition(country)
+before choosing the mechanism. Revenue = orders x units_per_order x avg_unit_price.
+Read its period_summary and factor_changes: stable orders do not imply stable
+revenue. A fall in units_per_order supports aov_drop_basket_size; a fall in
+avg_unit_price supports price_drop. For a component explanation set main_driver
+to dimension="revenue_decomposition", value equal to the observed component key.
+The channel with a revenue shortfall is not automatically a traffic problem.
 Rank by revenue_delta = current_revenue - baseline_revenue, never by
 current revenue size. For an increase choose the largest positive revenue_delta;
 for a decline choose the most negative. Keep all channels in the query result,
@@ -264,6 +271,17 @@ def check_prediction(prediction, trace):
             baseline_rate = sum(row["conversion_rate"] for row in base_rows) / 8
             if baseline_rate <= 0 or rows[current_week]["conversion_rate"] / baseline_rate - 1 >= -0.05:
                 errors.append("Browser evidence does not show a conversion-rate drop versus its eight-week mean; revise the cause/member.")
+    if isinstance(driver, dict) and driver.get("dimension") == "revenue_decomposition":
+        decomposition = next((q for q in reversed(queries) if q.get("tool") == "get_revenue_decomposition"
+                              and q.get("factor_changes")), None)
+        if decomposition is None:
+            errors.append("Revenue-component evidence is missing. Call get_revenue_decomposition(country) for orders, units_per_order and avg_unit_price.")
+        elif driver.get("value") != decomposition["dominant_component"]:
+            errors.append(f"Saved revenue decomposition selects {decomposition['dominant_component']!r} as the same-direction component; revise main_driver.value.")
+        else:
+            expected_cause = {"units_per_order": "aov_drop_basket_size", "avg_unit_price": "price_drop"}.get(driver["value"])
+            if expected_cause and current < baseline and prediction["root_cause_type"] != expected_cause:
+                errors.append(f"This observed revenue-component decrease uses root_cause_type={expected_cause!r}; update the categorical fields consistently.")
     if (isinstance(hypothesis, dict) and hypothesis.get("verdict") == "supported"
             and re.search(r"\b(?:lose|lost|drop\w*|declin\w*|decreas\w*)\s+(?:in\s+)?traffic\b|\btraffic\s+(?:loss|drop\w*|declin\w*|decreas\w*)\b",
                           hypothesis.get("hypothesis", ""), re.I)):
@@ -285,7 +303,13 @@ def check_prediction(prediction, trace):
     return errors
 
 
-def output_format(metric_names):
+def general_why_question(question):
+    """Constrain clear general why questions, retaining explicit cause concerns."""
+    return (question.strip().lower().startswith("why ") and question.count("?") == 1
+            and not re.search(r"\b(because|due to|caused by|suspect|hypothes\w*|problem with|issue with)\b", question, re.I))
+
+
+def output_format(metric_names, question=""):
     """Use the gateway's native JSON schema, avoiding format-only repair calls."""
     fields = {name: {"type": "string"} for name in ("conclusion", "metric", "root_cause_type", "uncertainty")}
     fields["metric"]["enum"] = list(metric_names)
@@ -300,7 +324,7 @@ def output_format(metric_names):
     dimensions = yaml.safe_load((ROOT / "config/metric_dictionary.yaml").read_text(encoding="utf-8"))["dimension_labels"]
     fields["main_driver"] = {"type": ["object", "null"], "properties": {
         "dimension": {"type": "string", "enum": list(dimensions)},
-        "value": {"type": "string", "description": "Actual member literal from successful query rows; for browser use the row's browser name. Never a metric or a direction such as decreased."}},
+        "value": {"type": "string", "description": "Observed member from query results. For revenue_decomposition use orders, units_per_order or avg_unit_price; for browser use its actual name. Never a direction such as decreased."}},
         "required": ["dimension", "value"], "additionalProperties": False}
     fields["main_driver"]["description"] = "Must be null when anomaly_exists=false, even if ordinary channel changes or an explicit user hypothesis are examined."
     fields["hypothesis_check"] = {"type": "object", "properties": {
@@ -310,6 +334,9 @@ def output_format(metric_names):
     fields["hypothesis_check"]["properties"]["evidence"]["description"] = "Explain the named member's own observations qualitatively; no numeric, calendar, contribution or dominance/ranking claims. Code supplies those checked facts."
     fields["hypothesis_check"]["properties"]["hypothesis"]["description"] = "Keep the original user's explicit concern, including a question about a named channel having a problem. Do not clear it when anomaly_exists=false. Empty only if the original question has no hypothesis; never substitute your discovered cause."
     fields["hypothesis_check"]["properties"]["verdict"]["description"] = "An explicit user hypothesis must be supported or rejected, even when anomaly_exists=false. Use not_applicable with empty hypothesis/evidence ONLY when the original question supplies no explicit hypothesis."
+    if general_why_question(question):
+        for key, value in (("hypothesis", ""), ("evidence", ""), ("verdict", "not_applicable")):
+            fields["hypothesis_check"]["properties"][key]["enum"] = [value]
     return {"type": "json_schema", "json_schema": {"name": "investigation", "strict": True,
         "schema": {"type": "object", "properties": fields,
                    "required": list(fields), "additionalProperties": False}}}
@@ -365,6 +392,10 @@ async def investigate(case_id, database, output):
             "Keep any explicit hypothesis or named-channel concern from the ORIGINAL QUESTION in hypothesis_check "
             "through every revision, including when anomaly_exists=false. Test it as supported or rejected; "
             "no_anomaly is not a reason to clear it or mark it not_applicable.")
+    if general_why_question(original_question):
+        task += (" This is a general why question with an observed premise, not an explicit candidate cause. "
+                 "Return hypothesis_check with empty hypothesis/evidence and verdict=not_applicable.")
+    task += " For anomalous revenue, call get_revenue_decomposition(country) and inspect the three identity factors before choosing the root cause."
     if not database.is_file():
         raise FileNotFoundError(f"Snapshot database not found: {database}")
     context = "\n\n".join((ROOT / "config" / name).read_text(encoding="utf-8")
@@ -394,12 +425,12 @@ async def investigate(case_id, database, output):
                     api_base="https://api.portkey.ai/v1", num_retries=0, timeout=120,
                     _skip_mcp_handler=True, max_completion_tokens=16384,
                     reasoning_effort="low", parallel_tool_calls=False,
-                    response_format=output_format(yaml.safe_load((ROOT / "config/metric_dictionary.yaml").read_text(encoding="utf-8"))["metrics"]),
+                    response_format=output_format(yaml.safe_load((ROOT / "config/metric_dictionary.yaml").read_text(encoding="utf-8"))["metrics"], original_question),
                     allowed_openai_params=["reasoning_effort", "max_completion_tokens", "parallel_tool_calls", "response_format", "tool_choice"])
     # A provider preserves literal YAML/SQL braces (e.g. {time_column}); a plain
     # instruction string would make ADK interpret these as session placeholders.
     agent = Agent(name="investigator", model=model, instruction=lambda ctx: INSTRUCTION + "\n\n" + context + "\n\n" + task,
-                  tools=[tools.get_schema, tools.run_sql, tools.get_revenue, tools.get_sessions], before_model_callback=before_model)
+                  tools=[tools.get_schema, tools.run_sql, tools.get_revenue, tools.get_revenue_decomposition, tools.get_sessions], before_model_callback=before_model)
     service = InMemorySessionService()
     runner = Runner(agent=agent, app_name="ecommerce_single_agent", session_service=service)
     session = await service.create_session(app_name="ecommerce_single_agent", user_id="analyst")
@@ -441,6 +472,10 @@ async def investigate(case_id, database, output):
                                          "country; code supplies both overall and channel eight-week means. Do not rewrite revenue SQL.")
                     prediction = bind_headline_values(model_prediction, tools.trace)
                     errors = check_prediction(prediction, tools.trace)
+                    if prediction["metric"] == "revenue" and prediction["anomaly_exists"] is True and not any(
+                            q.get("tool") == "get_revenue_decomposition" and q.get("period_summary") for q in tools.trace):
+                        errors.append("Missing revenue decomposition evidence. Call get_revenue_decomposition(country) now; "
+                                      "inspect orders, units_per_order and avg_unit_price before deciding the mechanism. Do not repeat revenue/channel queries.")
                     report_check = check_report(original_question, "draft", prediction, tools.trace, calendar, dictionary)
                     errors += [error for error in report_check["errors"] if error not in errors]
                 except (ValueError, TypeError) as error:
@@ -455,8 +490,17 @@ async def investigate(case_id, database, output):
                     message += (f"\nVerified target REVENUE change versus eight-week mean: {headline_check['change_vs_eight_week_mean']:+.2%}; "
                                 f"anomaly_exists must be {str(headline_check['anomaly_exists']).lower()}. "
                                 "This is independent of whether the traffic hypothesis is rejected. Keep the target metric fixed.")
+                decomposition = next((q for q in reversed(tools.trace) if q.get("tool") == "get_revenue_decomposition"
+                                      and q.get("factor_changes")), None)
+                if decomposition:
+                    message += "\nSaved revenue identity factor changes: " + "; ".join(
+                        f"{name} {change:+.2%}" for name, change in decomposition["factor_changes"].items())
+                    message += (f". Observed same-direction component: {decomposition['dominant_component']}. "
+                                "Use revenue_decomposition as the dimension for this mechanism, with the component key as value; "
+                                "units_per_order weakness maps to aov_drop_basket_size and unit-price weakness to price_drop. "
+                                "Describe the mechanism only; code writes all channel contribution statements.")
                 browser_summary = next((q.get("period_summary") for q in reversed(tools.trace)
-                                        if q.get("ok") and q.get("period_summary")
+                                        if q.get("tool") == "get_sessions" and q.get("ok") and q.get("period_summary")
                                         and "browser" in q["period_summary"][0]), None)
                 if browser_summary:
                     comparisons = [f"{row['browser']}: sessions {row['sessions_change_vs_baseline']:+.2%} versus baseline; "
@@ -467,7 +511,7 @@ async def investigate(case_id, database, output):
                     message += "\nAlready queried browser comparisons: " + "; ".join(comparisons) + ". Read these observed values before choosing the mechanism and hypothesis verdict. "
                     message += "Return corrected JSON directly using existing data. Keep prose short: only observed sessions/conversion movements, without channel ranking, contribution or calendar claims."
                     message += " Update root_cause_type AND both main_driver fields to match the corrected explanation: browser conversion loss is funnel_conversion_drop with dimension=browser and the observed browser name. Do not keep an old traffic/channel label after changing the explanation."
-                force_tool = not browser_summary and tools.calls < MAX_TOOL_CALLS and any(
+                force_tool = not (browser_summary or decomposition) and tools.calls < MAX_TOOL_CALLS and any(
                     "evidence" in error or "investigat" in error for error in errors)
                 if force_tool:
                     message += " Execute the exact missing tool request above before drafting: get_revenue(country) for validated revenue, get_sessions(country, dimension='browser') for browser conversion, or the default session_source for channel traffic. Use existing correct results."

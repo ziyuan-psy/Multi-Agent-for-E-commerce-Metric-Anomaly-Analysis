@@ -7,7 +7,7 @@ import unittest
 import duckdb
 
 from agent_tools import BudgetExceeded, QueryTools
-from single_agent import check_prediction
+from single_agent import check_prediction, output_format
 
 
 class QueryBoundaryTests(unittest.TestCase):
@@ -365,6 +365,52 @@ class QueryBoundaryTests(unittest.TestCase):
         for row in trace[1]["rows"]:
             row.pop("comparison_revenue")
         self.assertEqual(check_prediction(prediction, trace), [])
+
+    def test_revenue_decomposition_verifies_basket_size_and_preserves_boundaries(self):
+        self.tools.close()
+        with duckdb.connect(str(self.path), config={"threads": 1}) as con:
+            con.execute("CREATE TABLE order_items(order_id INTEGER, user_id INTEGER, created_at TIMESTAMP, status VARCHAR, sale_price DOUBLE)")
+            items = [(week * 10 + order, 1, date(2026, 9, 7) + timedelta(weeks=week), "Complete", 10)
+                     for week in range(8) for order in range(2) for _ in range(2)]
+            items += [(900 + order, 1, date(2026, 11, 2), "Returned" if order else "Complete", 10) for order in range(2)]
+            items += [(999, 1, date(2026, 11, 2), "Cancelled", 9000),
+                      (998, 1, date(2026, 9, 6), "Complete", 9000),
+                      (997, 1, date(2026, 11, 9), "Complete", 9000)]
+            con.executemany("INSERT INTO order_items VALUES (?, ?, ?, ?, ?)", items)
+        self.tools = QueryTools(self.path)
+        result = self.tools.get_revenue_decomposition("Brazil")
+        self.assertTrue(result["ok"], result)
+        self.assertEqual(len(result["rows"]), 9)
+        self.assertEqual(self.tools.calls, 1)
+        self.assertEqual(result["parameters"], ["Brasil"])
+        self.assertEqual(result["period_summary"]["revenue"], {"current": 20, "comparison": 40, "baseline": 40})
+        self.assertEqual(result["period_summary"]["orders"]["current"], 2)
+        self.assertEqual(result["factor_changes"], {"orders": 0, "units_per_order": -.5, "avg_unit_price": 0})
+        self.assertEqual(result["dominant_component"], "units_per_order")
+        reference = result["identity_reference"]
+        self.assertEqual(reference["orders"] * reference["units_per_order"] * reference["avg_unit_price"], 40)
+        prediction = dict(conclusion="Customers bought fewer items per order.", metric="revenue", anomaly_exists=True,
+            current_period_value=20, comparison_period_value=40, baseline_8p_mean=40,
+            root_cause_type="aov_drop_basket_size", main_driver={"dimension": "revenue_decomposition", "value": "units_per_order"},
+            hypothesis_check={"hypothesis": "", "evidence": "", "verdict": "not_applicable"}, uncertainty="")
+        trace = [{"ok": True, "rows": [{"current_value": 20, "comparison_value": 40, "baseline_8p_mean": 40}]}, result]
+        self.assertEqual(check_prediction(prediction, trace), [])
+        prediction["main_driver"]["value"] = "avg_unit_price"
+        self.assertTrue(any("selects" in error for error in check_prediction(prediction, trace)))
+        self.assertEqual(self.tools.get_revenue_decomposition("Brasil' OR 1=1 --")["rows"], [])
+
+    def test_general_why_schema_has_no_invented_hypothesis_but_keeps_explicit_concerns(self):
+        schema = output_format(["revenue"], "Why did revenue fall even though orders look stable?")["json_schema"]["schema"]
+        props = schema["properties"]
+        self.assertIn("revenue_decomposition", props["main_driver"]["properties"]["dimension"]["enum"])
+        hypothesis = props["hypothesis_check"]["properties"]
+        self.assertEqual(hypothesis["verdict"]["enum"], ["not_applicable"])
+        self.assertEqual(hypothesis["hypothesis"]["enum"], [""])
+        for question in ("Why did revenue fall? Is something wrong with Facebook?", "US revenue fell. Did we lose traffic?",
+                         "Why did revenue fall because of a price problem?"):
+            with self.subTest(question=question):
+                fields = output_format(["revenue"], question)["json_schema"]["schema"]["properties"]["hypothesis_check"]["properties"]
+                self.assertIn("supported", fields["verdict"]["enum"])
 
 
 if __name__ == "__main__":

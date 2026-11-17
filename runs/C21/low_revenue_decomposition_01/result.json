@@ -1,0 +1,61 @@
+{
+  "case_id": "C21",
+  "snapshot_id": "snapshot_21",
+  "question": "Why did Germany's revenue fall this week even though the order count looks about the same?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "model_calls": 5,
+    "input_tokens": 48638,
+    "output_tokens": 971,
+    "total_tokens": 49609,
+    "usage_available": true,
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "seconds": 16.23
+  },
+  "prediction": {
+    "conclusion": "The revenue decline is explained by a reduction in the average items per order, meaning customers bought fewer units per order even though the number of orders was roughly stable. This drop in basket size is the mechanism driving the lower revenue rather than fewer orders.",
+    "metric": "revenue",
+    "root_cause_type": "aov_drop_basket_size",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "revenue_decomposition",
+      "value": "units_per_order"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 6154.989999999999,
+    "comparison_period_value": 7755.0599999999995,
+    "baseline_8p_mean": 7656.364999999997
+  },
+  "model_prediction": {
+    "conclusion": "The revenue decline is explained by a reduction in the average items per order, meaning customers bought fewer units per order even though the number of orders was roughly stable. This drop in basket size is the mechanism driving the lower revenue rather than fewer orders.",
+    "metric": "revenue",
+    "root_cause_type": "aov_drop_basket_size",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "revenue_decomposition",
+      "value": "units_per_order"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    }
+  },
+  "final_text": "{\n  \"conclusion\": \"The revenue decline is explained by a reduction in the average items per order, meaning customers bought fewer units per order even though the number of orders was roughly stable. This drop in basket size is the mechanism driving the lower revenue rather than fewer orders.\",\n  \"metric\": \"revenue\",\n  \"root_cause_type\": \"aov_drop_basket_size\",\n  \"uncertainty\": \"The observed data support this pattern; the underlying operational trigger is not established.\",\n  \"anomaly_exists\": true,\n  \"main_driver\": {\n    \"dimension\": \"revenue_decomposition\",\n    \"value\": \"units_per_order\"\n  },\n  \"hypothesis_check\": {\n    \"hypothesis\": \"\",\n    \"evidence\": \"\",\n    \"verdict\": \"not_applicable\"\n  }\n}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": true
+}

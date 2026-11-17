@@ -1,0 +1,156 @@
+{
+  "case_id": "C21",
+  "snapshot_id": "snapshot_21",
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "gold_fields": "9/9",
+  "gold_acceptance_passed": true,
+  "report_consistency_passed": true,
+  "stats": {
+    "model_calls": 5,
+    "input_tokens": 48638,
+    "output_tokens": 971,
+    "total_tokens": 49609,
+    "usage_available": true,
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "seconds": 16.23
+  },
+  "settings": {
+    "reasoning_effort": "low",
+    "timeout": 120,
+    "num_retries": 0,
+    "max_completion_tokens": 16384,
+    "parallel_tool_calls": false
+  },
+  "limits": {
+    "tool_calls": 15,
+    "model_calls": 18,
+    "observed_tokens": 120000,
+    "total_seconds": 600
+  },
+  "offline_tests_passed": 51,
+  "full_runs_this_task": 1,
+  "same_agent_revisions": 0,
+  "all_model_fields_preserved": true,
+  "hypothesis_check": {
+    "hypothesis": "",
+    "evidence": "",
+    "verdict": "not_applicable"
+  },
+  "revenue_decomposition": {
+    "weekly_rows": 9,
+    "baseline_week_count": 8,
+    "current": {
+      "week_start": "2026-11-02T00:00:00",
+      "orders": 91,
+      "units": 103,
+      "revenue": 6154.989999999995,
+      "units_per_order": 1.1318681318681318,
+      "avg_unit_price": 59.757184466019375,
+      "aov": 67.63725274725269
+    },
+    "weekly_mean_baseline": {
+      "revenue": {
+        "current": 6154.989999999995,
+        "comparison": 7755.059999999994,
+        "baseline": 7656.364999999993
+      },
+      "orders": {
+        "current": 91,
+        "comparison": 91,
+        "baseline": 90.125
+      },
+      "units": {
+        "current": 103,
+        "comparison": 129,
+        "baseline": 129.625
+      },
+      "units_per_order": {
+        "current": 1.1318681318681318,
+        "comparison": 1.4175824175824177,
+        "baseline": 1.4384212461871841
+      },
+      "avg_unit_price": {
+        "current": 59.757184466019375,
+        "comparison": 60.11674418604647,
+        "baseline": 59.0840325856472
+      },
+      "aov": {
+        "current": 67.63725274725269,
+        "comparison": 85.2204395604395,
+        "baseline": 84.95322493049845
+      }
+    },
+    "identity_reference": {
+      "orders": 90.125,
+      "units_per_order": 1.4382801664355063,
+      "avg_unit_price": 59.06549662487941
+    },
+    "factor_changes": {
+      "orders": 0.009708737864077666,
+      "units_per_order": -0.2130405756249537,
+      "avg_unit_price": 0.011710522736020135
+    },
+    "dominant_component": "units_per_order",
+    "orders_cross_checked_against_orders_table": true,
+    "per_week_and_baseline_identities_reconcile": true
+  },
+  "typed_report_facts": 31,
+  "calendar": {
+    "scope_validated": true,
+    "country": "Germany",
+    "matched_events": []
+  },
+  "report_contribution": {
+    "member": "Search",
+    "share": 0.5223103821496953,
+    "delta": -784.1837499999979,
+    "basis": "eight-week mean",
+    "evidence_id": "Q2"
+  },
+  "request_starts": 5,
+  "request_ends": 5,
+  "all_request_usage_matches": true,
+  "all_returned_request_ids_retained": true,
+  "request_seconds": [
+    4.716,
+    1.836,
+    2.589,
+    1.224,
+    4.038
+  ],
+  "sql_errors": 0,
+  "http_errors": 0,
+  "timeouts": 0,
+  "source_hashes_match": true,
+  "previous_failed_run_unchanged": true,
+  "scorer_logging_calendar_and_runtime_settings_unchanged": true,
+  "credential_scan_passed": true,
+  "previous_coverage": {
+    "folder": "runs/C21/coverage_3afaab96",
+    "status": "failed_checks",
+    "gold": "5/9",
+    "stats": {
+      "model_calls": 7,
+      "input_tokens": 76521,
+      "output_tokens": 2614,
+      "total_tokens": 79135,
+      "usage_available": true,
+      "tool_calls": 4,
+      "max_tool_calls": 15,
+      "seconds": 32.68
+    }
+  },
+  "scope": "Targeted calendar/contribution/report rendering plus revenue identity and typed facts. Native schema constrains clear general-why questions without explicit causal language; other wording still follows model instructions. No gold or categorical answer overwrite; one successful execution is not a stability estimate. Duration excludes imports, data preparation, offline SQL smoke/test and scoring.",
+  "original_artifact_sha256": {
+    "result.json": "68084e60cf1a6abed143ccd3b4cdc86e47aa724634c9f718193ebe8b8a865f0f",
+    "queries.json": "61f7572c43e81dccda2a2138bd1c32175bf9c88522634f4f130bbf6eaaa39809",
+    "events.json": "5634867a6bb823236c07a3b8879682d3fc7d5447d31b2be9b7cdea5d159faa29",
+    "requests.jsonl": "fbfa78b7135134d8644f3a7e181058fed74f04f3899ba61be78f5572b55f551a",
+    "report.md": "c03982d167e76fa2928310fb89c0da4fa75ae1fc0adec365a53806531b236287",
+    "report_facts.json": "5bdd9f1c8c1e750d20133ed2d42b34da8a8a274438d99554fd0c509cbc32e1a0",
+    "gold_check.json": "775d017e3366bfa6e046ecf66f64d68174aefcc5307531d220371262149aedda",
+    "report_check.json": "f279ce2ac9d91db9059cb0a6b63ecc4358cd8eed1448a6a928614045fe9ef3fd"
+  }
+}

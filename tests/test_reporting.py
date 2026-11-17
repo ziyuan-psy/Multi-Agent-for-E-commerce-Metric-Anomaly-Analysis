@@ -239,6 +239,25 @@ class ReportingTests(unittest.TestCase):
         self.prediction["conclusion"] = "The Search channel is contributing to the revenue decline."
         self.assertTrue(explanation_errors(self.prediction))
 
+    def test_revenue_decomposition_facts_and_identity_are_checked_separately_from_channels(self):
+        rows = [{"week_start": str(date(2026, 9, 7) + timedelta(weeks=i)), "orders": 10, "units": 20,
+                 "revenue": 1000, "units_per_order": 2, "avg_unit_price": 50, "aov": 100} for i in range(8)]
+        rows.append({"week_start": "2026-11-02", "orders": 10, "units": 10, "revenue": 1110,
+                     "units_per_order": 1, "avg_unit_price": 111, "aov": 111})
+        self.trace.append({"tool": "get_revenue_decomposition", "ok": True, "evidence_id": "Q4", "rows": rows,
+                           "period_summary": {"revenue": {"current": 1110, "comparison": 1000, "baseline": 1000}}})
+        bound = bind_headline_values(self.prediction, self.trace)
+        checked = check_report("Why did revenue change?", "completed", bound, self.trace, self.calendar, self.dictionary)
+        self.assertTrue(checked["passed"], checked["errors"])
+        facts = report_facts(bound, self.trace, self.calendar, self.dictionary)
+        price = next(row for row in facts if row["scope"] == "Revenue decomposition" and row["metric"] == "avg_unit_price")
+        self.assertEqual((price["current"], price["baseline"], price["unit"]), (111, 50, "money"))
+        text = render_report("Why did revenue change?", "completed", bound, facts, [], checked["statements"])
+        self.assertIn("| Revenue decomposition | units_per_order | decimal | 1 | 2 | 2 | Q4 |", text)
+        self.assertIn("verified per week", text)
+        rows[-1]["units_per_order"] = 3
+        self.assertFalse(check_report("Why did revenue change?", "completed", bound, self.trace, self.calendar, self.dictionary)["passed"])
+
     def test_separate_report_acceptance_catches_tampering_without_changing_completed_result(self):
         bound = bind_headline_values(self.prediction, self.trace)
         question = "Why did US revenue change?"

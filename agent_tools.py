@@ -121,6 +121,57 @@ FROM channels ORDER BY revenue_delta DESC"""
                 self.trace[-1]["headline_check"] = result["headline_check"]
         return result
 
+    def get_revenue_decomposition(self, country: str) -> dict:
+        """Explain revenue as orders x units_per_order x avg_unit_price.
+
+        Args:
+            country: Country from the original question, using the glossary.
+
+        Returns nine weekly rows and code-computed current/comparison/eight-week
+        means. Non-cancelled item rows define orders, units and revenue consistently.
+        Read factor_changes and dominant_component before selecting the mechanism.
+        Counts as one call in the same fifteen-call budget.
+        """
+        info = self._schema_info()
+        country = info["glossary"]["countries"]["aliases"].get(country, country)
+        periods = info["periods"]
+        query = f"""WITH weekly AS (
+  SELECT DATE_TRUNC('week', oi.created_at) AS week_start,
+         COUNT(DISTINCT CASE WHEN oi.status <> 'Cancelled' THEN oi.order_id END) AS orders,
+         COUNT(CASE WHEN oi.status <> 'Cancelled' THEN 1 END) AS units,
+         SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue
+  FROM order_items oi JOIN users u ON u.id = oi.user_id
+  WHERE u.country = ? AND oi.created_at >= TIMESTAMP '{periods['baseline']['start']}'
+    AND oi.created_at < TIMESTAMP '{periods['current_period']['end_exclusive']}'
+  GROUP BY 1
+)
+SELECT *, units * 1.0 / NULLIF(orders, 0) AS units_per_order,
+       revenue / NULLIF(units, 0) AS avg_unit_price,
+       revenue / NULLIF(orders, 0) AS aov
+FROM weekly ORDER BY week_start"""
+        result = self._execute_sql(query, "get_revenue_decomposition", [country])
+        if result["ok"] and result["rows"]:
+            rows = {row["week_start"][:10]: row for row in result["rows"]}
+            current = rows.get(periods["current_period"]["start"])
+            comparison = rows.get(periods["comparison_period"]["start"])
+            baseline = [row for week, row in rows.items() if periods["baseline"]["start"] <= week < periods["current_period"]["start"]]
+            if (len(baseline) == 8 and current and comparison
+                    and all(row["orders"] > 0 and row["units"] > 0 for row in result["rows"])):
+                summary = {metric: {"current": current[metric], "comparison": comparison[metric],
+                                   "baseline": sum(row[metric] for row in baseline) / 8}
+                           for metric in ("revenue", "orders", "units", "units_per_order", "avg_unit_price", "aov")}
+                # Ratios of baseline totals keep the multiplicative identity exact.
+                reference = {"orders": summary["orders"]["baseline"],
+                             "units_per_order": sum(row["units"] for row in baseline) / sum(row["orders"] for row in baseline),
+                             "avg_unit_price": sum(row["revenue"] for row in baseline) / sum(row["units"] for row in baseline)}
+                changes = {metric: current[metric] / value - 1 for metric, value in reference.items() if value > 0}
+                if len(changes) == 3:
+                    choose = min if current["revenue"] < summary["revenue"]["baseline"] else max
+                    result.update(period_summary=summary, identity_reference=reference, factor_changes=changes,
+                                  dominant_component=choose(changes, key=changes.get))
+                    self.trace[-1].update({key: result[key] for key in ("period_summary", "identity_reference", "factor_changes", "dominant_component")})
+        return result
+
     def get_sessions(self, country: str, dimension: str = "session_source") -> dict:
         """Query weekly sessions, purchase sessions and conversion by channel or browser.
 

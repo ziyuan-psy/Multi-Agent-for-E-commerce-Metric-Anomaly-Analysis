@@ -1,0 +1,64 @@
+{
+  "case_id": "C21",
+  "snapshot_id": "snapshot_21",
+  "question": "Why did Germany's revenue fall this week even though the order count looks about the same?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "failed_checks",
+  "checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.",
+    "Session evidence does not support the claimed traffic change versus its eight-week mean. Call get_sessions(country, dimension='browser') if not already available. Revise root_cause_type, main_driver.dimension and main_driver.value, not just the prose. A browser conversion loss uses root_cause_type='funnel_conversion_drop', main_driver.dimension='browser' and the affected browser name from the observed data; a revenue channel's contribution is not the browser mechanism."
+  ],
+  "stats": {
+    "model_calls": 7,
+    "input_tokens": 76521,
+    "output_tokens": 2614,
+    "total_tokens": 79135,
+    "usage_available": true,
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "seconds": 32.68
+  },
+  "prediction": {
+    "conclusion": "Germany’s revenue decline is explained by a channel-driven shortfall in revenue from the acquisition channel that contributed less than its baseline this week, while orders remained roughly unchanged. This suggests a shift in where revenue is generated rather than a broad drop in buyer activity.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Search"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Why did Germany's revenue fall this week even though the order count looks about the same?",
+      "evidence": "Revenue decline is concentrated in the channel associated with user acquisition, which shows a negative delta relative to its eight-week baseline. Other channels do not negate the overall pattern of reduced revenue. Conversion rates across channels remain roughly stable, suggesting the mechanism is a channel mix issue rather than a systemic drop in conversion. The anomaly decision aligns with the eight-week mean comparison.",
+      "verdict": "supported"
+    },
+    "current_period_value": 6154.989999999999,
+    "comparison_period_value": 7755.0599999999995,
+    "baseline_8p_mean": 7656.364999999997
+  },
+  "model_prediction": {
+    "conclusion": "Germany’s revenue decline is explained by a channel-driven shortfall in revenue from the acquisition channel that contributed less than its baseline this week, while orders remained roughly unchanged. This suggests a shift in where revenue is generated rather than a broad drop in buyer activity.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Search"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Why did Germany's revenue fall this week even though the order count looks about the same?",
+      "evidence": "Revenue decline is concentrated in the channel associated with user acquisition, which shows a negative delta relative to its eight-week baseline. Other channels do not negate the overall pattern of reduced revenue. Conversion rates across channels remain roughly stable, suggesting the mechanism is a channel mix issue rather than a systemic drop in conversion. The anomaly decision aligns with the eight-week mean comparison.",
+      "verdict": "supported"
+    }
+  },
+  "final_text": "{\"conclusion\":\"Germany’s revenue decline is explained by a channel-driven shortfall in revenue from the acquisition channel that contributed less than its baseline this week, while orders remained roughly unchanged. This suggests a shift in where revenue is generated rather than a broad drop in buyer activity.\",\"metric\":\"revenue\",\"root_cause_type\":\"channel_traffic_drop\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"traffic_source\",\"value\":\"Search\"},\"hypothesis_check\":{\"hypothesis\":\"Why did Germany's revenue fall this week even though the order count looks about the same?\",\"evidence\":\"Revenue decline is concentrated in the channel associated with user acquisition, which shows a negative delta relative to its eight-week baseline. Other channels do not negate the overall pattern of reduced revenue. Conversion rates across channels remain roughly stable, suggesting the mechanism is a channel mix issue rather than a systemic drop in conversion. The anomaly decision aligns with the eight-week mean comparison.\",\"verdict\":\"supported\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": false
+}

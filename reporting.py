@@ -176,6 +176,18 @@ def check_report(question, status, prediction, trace, calendar, dictionary, repo
             statements.append("Overall revenue equals its eight-week mean; net-change contribution shares are undefined.")
         if prediction.get("anomaly_exists") is False:
             statements.append("These channel changes describe ordinary variation; no anomaly driver is assigned.")
+    decomposition = next((q for q in reversed(trace) if q.get("tool") == "get_revenue_decomposition"
+                          and q.get("ok") and q.get("period_summary")), None)
+    if decomposition:
+        summary = decomposition["period_summary"]["revenue"]
+        if (any(not math.isclose(row["revenue"], row["orders"] * row["units_per_order"] * row["avg_unit_price"],
+                                 rel_tol=1e-6, abs_tol=1e-6) for row in decomposition["rows"])
+                or any(not math.isclose(summary[key], facts[0][key], rel_tol=1e-6, abs_tol=1e-6)
+                       for key in ("current", "comparison", "baseline"))):
+            errors.append("Revenue decomposition must reconcile with headline revenue and the per-week orders x units_per_order x avg_unit_price identity.")
+        statements.append("Revenue = orders × units per order × average unit price is verified per week "
+                          f"({decomposition['evidence_id']}). Baseline facts average weekly values; "
+                          "factor-change references use ratios of eight-week totals to preserve the multiplicative identity.")
     if report_text is not None:
         expected = render_report(question, status, prediction, facts, runtime_errors, statements)
         if report_text != expected:
@@ -211,6 +223,20 @@ def report_facts(prediction, trace, calendar, dictionary):
             facts.append({"scope": scope, "metric": "contribution_to_baseline_change", "unit": "%",
                           "current": (row["current_revenue"] - row["baseline_revenue"]) / total_delta if total_delta else None,
                           "comparison": None, "baseline": None, "evidence_id": channels["evidence_id"]})
+    decomposition = next((q for q in reversed(queries) if q.get("tool") == "get_revenue_decomposition"
+                          and q.get("period_summary")), None)
+    if decomposition:
+        periods = calendar["periods"]
+        rows = {str(row["week_start"])[:10]: row for row in decomposition["rows"]}
+        current_week = str(periods["current_period"]["start"])
+        baseline = [row for week, row in rows.items() if str(periods["baseline"]["start"]) <= week < current_week]
+        for measure in ("orders", "units", "units_per_order", "avg_unit_price", "aov"):
+            facts.append({"scope": "Revenue decomposition", "metric": measure,
+                          "unit": dictionary["metrics"][measure]["unit"],
+                          "current": rows[current_week][measure],
+                          "comparison": rows[str(periods["comparison_period"]["start"])][measure],
+                          "baseline": sum(row[measure] for row in baseline) / len(periods["baseline"]["weeks"]),
+                          "evidence_id": decomposition["evidence_id"]})
     for dimension in ("session_source", "browser"):
         sessions = next((q for q in reversed(queries) if q.get("tool") == "get_sessions"
                          and dimension in q["rows"][0]), None)

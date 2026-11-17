@@ -1,0 +1,20 @@
+{
+  "case_id": "C21",
+  "run": "runs\\batch\\serial_regression_20261117_01\\C21",
+  "process_returncode": 0,
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "report_passed": true,
+  "passed": true,
+  "errors": [],
+  "usage_may_be_incomplete": false,
+  "tool_calls": 5,
+  "model_calls": 7,
+  "input_tokens": 81509,
+  "output_tokens": 2502,
+  "total_tokens": 84011,
+  "seconds": 19.86,
+  "process_seconds": 36.68
+}

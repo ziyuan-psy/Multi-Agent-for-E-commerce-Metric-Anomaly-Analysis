@@ -7,7 +7,7 @@ import unittest
 import duckdb
 
 from agent_tools import BudgetExceeded, QueryTools
-from single_agent import check_prediction, output_format
+from single_agent import check_prediction, evidence_tool_required, output_format
 
 
 class QueryBoundaryTests(unittest.TestCase):
@@ -201,6 +201,26 @@ class QueryBoundaryTests(unittest.TestCase):
         rows[-1].update(purchase_sessions=15, conversion_rate=.3)
         self.assertTrue(any("browser evidence" in error for error in check_prediction(prediction, trace)))
 
+    def test_decomposition_does_not_satisfy_browser_evidence_or_block_a_tool_action(self):
+        prediction = dict(conclusion="Conversion weakened.", metric="revenue", anomaly_exists=True,
+            current_period_value=80, comparison_period_value=100, baseline_8p_mean=100,
+            root_cause_type="funnel_conversion_drop", main_driver={"dimension": "browser", "value": "Browser A"},
+            hypothesis_check={}, uncertainty="")
+        trace = [{"ok": True, "rows": [{"current_value": 80, "comparison_value": 100, "baseline_8p_mean": 100}]},
+                 {"tool": "get_revenue_decomposition", "ok": True, "rows": [{"orders": 80}],
+                  "factor_changes": {"orders": -.2, "units_per_order": 0, "avg_unit_price": 0},
+                  "dominant_component": "orders"}]
+        errors = check_prediction(prediction, trace)
+        self.assertTrue(any("browser evidence" in error for error in errors))
+        self.assertTrue(evidence_tool_required(errors, 3))
+        self.assertFalse(evidence_tool_required(errors, 15))
+        rows = [{"browser": "Browser A", "week_start": str(date(2026, 9, 7) + timedelta(weeks=i)),
+                 "sessions": 100, "purchase_sessions": 30 if i < 8 else 24,
+                 "conversion_rate": .3 if i < 8 else .24} for i in range(9)]
+        trace.append({"tool": "get_sessions", "ok": True, "rows": rows})
+        self.assertEqual(check_prediction(prediction, trace), [])
+        self.assertFalse(evidence_tool_required([], 4, [{"browser": "Browser A"}]))
+
     def test_browser_period_summary_separates_stable_traffic_from_conversion_loss(self):
         self.tools.close()
         with duckdb.connect(str(self.path), config={"threads": 1}) as con:
@@ -294,6 +314,16 @@ class QueryBoundaryTests(unittest.TestCase):
         prediction, trace = self.channel_evidence()
         trace[0]["rows"] = trace[0]["rows"][:1]
         self.assertTrue(any("reconcile" in error for error in check_prediction(prediction, trace)))
+
+    def test_orders_decomposition_does_not_replace_a_supported_channel_driver(self):
+        prediction, trace = self.channel_evidence()
+        self.assertEqual(check_prediction(prediction, trace), [])
+        trace.append({"tool": "get_revenue_decomposition", "ok": True, "rows": [{"orders": 111}],
+                      "factor_changes": {"orders": .11, "units_per_order": 0, "avg_unit_price": 0},
+                      "dominant_component": "orders"})
+        self.assertEqual(check_prediction(prediction, trace), [])
+        self.assertEqual(prediction["main_driver"], {"dimension": "traffic_source", "value": "Email"})
+        self.assertFalse(evidence_tool_required([], 4))
 
     def test_session_evidence_must_match_driver_and_both_weeks(self):
         for missing in ["channel_label", "matching_channel", "comparison_week"]:

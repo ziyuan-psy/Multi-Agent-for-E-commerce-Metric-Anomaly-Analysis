@@ -1,0 +1,4 @@
+[tool] get_schema
+[tool] get_revenue
+[check] Revision requested from the same investigator.
+{"status": "completed", "model_calls": 4, "input_tokens": 34861, "output_tokens": 2003, "total_tokens": 36864, "usage_available": true, "tool_calls": 2, "max_tool_calls": 15, "seconds": 14.99, "output": "D:\\OneDrive\\文档\\A UTAustin\\26 fall\\agentic\\DA_group project 2\\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\\runs\\batch\\serial_regression_20261117_01\\C46"}

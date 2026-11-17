@@ -1,0 +1,17 @@
+[batch] Starting C01 (one execution).
+[batch] C01: status=completed, gold=6/9, report=True, passed=False.
+[batch] Starting C06 (one execution).
+[batch] C06: status=failed_checks, gold=6/9, report=False, passed=False.
+[batch] Starting C07 (one execution).
+[batch] C07: status=failed_checks, gold=6/9, report=False, passed=False.
+[batch] Starting C11 (one execution).
+[batch] C11: status=failed_checks, gold=6/9, report=False, passed=False.
+[batch] Starting C18 (one execution).
+[batch] C18: status=failed_checks, gold=7/9, report=True, passed=False.
+[batch] Starting C21 (one execution).
+[batch] C21: status=completed, gold=9/9, report=True, passed=True.
+[batch] Starting C41 (one execution).
+[batch] C41: status=failed_checks, gold=9/9, report=False, passed=False.
+[batch] Starting C46 (one execution).
+[batch] C46: status=completed, gold=9/9, report=True, passed=True.
+[batch] Finished 8 cases; 2 fully passed. Summary: D:\OneDrive\文档\A UTAustin\26 fall\agentic\DA_group project 2\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\runs\batch\serial_regression_20261117_01\summary.md

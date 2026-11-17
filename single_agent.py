@@ -80,12 +80,14 @@ For revenue, call get_revenue(country). Code executes the validated template for
 overall AND channel revenue, excluding the current week from the eight-week mean.
 Do not rewrite revenue SQL or use eight-week sums as weekly baselines. This tool
 returns headline totals and all channel deltas in one query and counts once.
-For an anomalous revenue question also call get_revenue_decomposition(country)
-before choosing the mechanism. Revenue = orders x units_per_order x avg_unit_price.
-Read its period_summary and factor_changes: stable orders do not imply stable
-revenue. A fall in units_per_order supports aov_drop_basket_size; a fall in
-avg_unit_price supports price_drop. For a component explanation set main_driver
-to dimension="revenue_decomposition", value equal to the observed component key.
+Revenue decomposition is optional supporting evidence: revenue = orders x
+units_per_order x avg_unit_price. Use get_revenue_decomposition(country) when
+checking basket-size or price changes. A fall in units_per_order supports
+aov_drop_basket_size; a fall in avg_unit_price supports price_drop. For those
+component explanations use main_driver.dimension="revenue_decomposition".
+An orders change does not establish the underlying mechanism: channel traffic
+and browser conversion changes can both change orders. Preserve a channel or
+browser driver supported by session evidence; decomposition does not replace it.
 The channel with a revenue shortfall is not automatically a traffic problem.
 Rank by revenue_delta = current_revenue - baseline_revenue, never by
 current revenue size. For an increase choose the largest positive revenue_delta;
@@ -339,6 +341,12 @@ def check_prediction(prediction, trace):
     return errors
 
 
+def evidence_tool_required(errors, calls, browser_summary=None):
+    """Arithmetic decomposition never substitutes for missing session evidence."""
+    return not browser_summary and calls < MAX_TOOL_CALLS and any(
+        "evidence" in error or "investigat" in error for error in errors)
+
+
 def general_why_question(question):
     """Constrain clear general why questions, retaining explicit cause concerns."""
     return (question.strip().lower().startswith("why ") and question.count("?") == 1
@@ -437,7 +445,8 @@ async def investigate(case_id, database, output):
     if general_why_question(original_question):
         task += (" This is a general why question with an observed premise, not an explicit candidate cause. "
                  "Return hypothesis_check with empty hypothesis/evidence and verdict=not_applicable.")
-    task += " For anomalous revenue, call get_revenue_decomposition(country) and inspect the three identity factors before choosing the root cause."
+    task += (" Revenue decomposition is optional supporting evidence for basket-size or price changes. "
+             "An orders change must not replace a channel/browser cause supported by session evidence.")
     task += f" ORIGINAL TARGET: metric={target['metric']}; overall scope={target['country'] or 'all countries'}. Never change this target in a revision."
     if target["metric"] == "return_rate":
         task += (" This is a RETURN-RATE task. Call get_return_rates for overall, category and country views. "
@@ -550,10 +559,6 @@ async def investigate(case_id, database, output):
                                          "country; code supplies both overall and channel eight-week means. Do not rewrite revenue SQL.")
                     prediction = bind_headline_values(model_prediction, tools.trace)
                     errors = check_prediction(prediction, tools.trace)
-                    if prediction["metric"] == "revenue" and prediction["anomaly_exists"] is True and not any(
-                            q.get("tool") == "get_revenue_decomposition" and q.get("period_summary") for q in tools.trace):
-                        errors.append("Missing revenue decomposition evidence. Call get_revenue_decomposition(country) now; "
-                                      "inspect orders, units_per_order and avg_unit_price before deciding the mechanism. Do not repeat revenue/channel queries.")
                     report_check = check_report(original_question, "draft", prediction, tools.trace, calendar, dictionary)
                     errors += [error for error in report_check["errors"] if error not in errors]
                 except (ValueError, TypeError) as error:
@@ -584,10 +589,10 @@ async def investigate(case_id, database, output):
                 if decomposition:
                     message += "\nSaved revenue identity factor changes: " + "; ".join(
                         f"{name} {change:+.2%}" for name, change in decomposition["factor_changes"].items())
-                    message += (f". Observed same-direction component: {decomposition['dominant_component']}. "
-                                "Use revenue_decomposition as the dimension for this mechanism, with the component key as value; "
-                                "units_per_order weakness maps to aov_drop_basket_size and unit-price weakness to price_drop. "
-                                "Describe the mechanism only; code writes all channel contribution statements.")
+                    message += (". These are supporting arithmetic facts, not a required cause or driver dimension. "
+                                "Orders can change because of traffic or conversion; retain the channel/browser driver "
+                                "supported by session evidence. Decomposition does not supply missing browser evidence. "
+                                "Use a component driver only for an observed basket-size or price mechanism.")
                 browser_summary = next((q.get("period_summary") for q in reversed(tools.trace)
                                         if q.get("tool") == "get_sessions" and q.get("ok") and q.get("period_summary")
                                         and "browser" in q["period_summary"][0]), None)
@@ -600,15 +605,17 @@ async def investigate(case_id, database, output):
                     message += "\nAlready queried browser comparisons: " + "; ".join(comparisons) + ". Read these observed values before choosing the mechanism and hypothesis verdict. "
                     message += "Return corrected JSON directly using existing data. Keep prose short: only observed sessions/conversion movements, without channel ranking, contribution or calendar claims."
                     message += " Update root_cause_type AND both main_driver fields to match the corrected explanation: browser conversion loss is funnel_conversion_drop with dimension=browser and the observed browser name. Do not keep an old traffic/channel label after changing the explanation."
-                force_tool = not (browser_summary or decomposition) and tools.calls < MAX_TOOL_CALLS and any(
-                    "evidence" in error or "investigat" in error for error in errors)
+                force_tool = evidence_tool_required(errors, tools.calls, browser_summary)
                 if force_tool:
-                    if target["metric"] == "return_rate":
+                    if any("browser evidence" in error for error in errors):
+                        message += (" Execute get_sessions(country, dimension='browser') for the original country now; "
+                                    "the default channel view and revenue decomposition do not supply browser evidence.")
+                    elif target["metric"] == "return_rate":
                         message += " Execute the missing get_return_rates dimension above before drafting. Never query revenue for return-rate evidence."
                     elif target["metric"] == "conversion_rate":
                         message += " Execute the missing get_conversion_rates view above before drafting. Query overall and session_source; never substitute revenue or a country slice."
                     else:
-                        message += " Execute the exact missing tool request above before drafting: get_revenue(country) for validated revenue, get_revenue_decomposition(country) for revenue identity, or get_sessions for session/conversion. Use existing correct results."
+                        message += " Execute the exact missing tool request above before drafting: get_revenue(country) for validated revenue or get_sessions for session/conversion. Use existing correct results."
                 events_log.append({"code_feedback": message})
                 if attempt < 2:
                     print("[check] Revision requested from the same investigator.", flush=True)

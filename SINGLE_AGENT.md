@@ -92,7 +92,11 @@ restricts driver dimensions to dictionary keys and uncertainty to two bounded,
 factual statements. Generic funnel-mechanism verbs are allowed; channel
 contribution/ranking and calendar statements remain code-controlled.
 
-Anomalous revenue investigations also use `get_revenue_decomposition(country)`.
+Revenue investigations may use `get_revenue_decomposition(country)` as optional
+supporting evidence for basket-size or price mechanisms. It does not replace a
+channel/browser driver supported by sessions, and an orders change alone does
+not identify its underlying mechanism. Missing browser evidence still requests
+`get_sessions(country, dimension="browser")` even when decomposition is available.
 One read-only query returns nine weekly rows of non-cancelled orders, units and
 revenue, plus units per order, average unit price and AOV. The tool computes
 current/comparison/eight-week means and the three revenue-identity factor changes.
@@ -153,6 +157,63 @@ Errors retain the raw HTTP response body, with the project API key redacted.
 Cancellation without an HTTP response is recorded explicitly. Request headers,
 prompts and hidden reasoning text are not logged. This wrapper adds no retries
 and does not change model settings or time limits.
+
+## Serial batch and scoring
+
+From the repository root, with the selected snapshot DuckDB files already loaded:
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 scripts/run_batch.py --cases C01 C06 C07 C11 C18 C21 C41 C46
+```
+
+The thin runner starts one isolated `single_agent.py` process per case, serially,
+then calls the existing `evaluate_case` and independent `evaluate_report`
+functions. It never changes Agent settings, repairs an answer or reruns a case.
+The existing Agent's same-session feedback remains unchanged. The 600-second
+deadline applies to each case; batch wall time includes all cases and scoring.
+Duplicate/unknown train IDs and an existing output folder are rejected.
+Use `--output runs/batch/<new-name>` to choose a fresh batch directory.
+
+Each case has its own console, request, query, result, gold and report records;
+`batch_case.json` records process exit, original status, scores, usage and any
+batch-stage exception. A failed process or scoring/report exception does not
+prevent the next case. No answer or missing artifact is recorded as unavailable,
+with the original logs retained. Token totals include only recorded usage;
+failed/in-flight requests may have additional unknown usage.
+
+`manifest.json` records source hashes and the case order. `summary.json` and
+`summary.md` are saved after each case and show original runtime status, gold,
+report acceptance, tool/model calls, input/output/total tokens and elapsed time.
+Full acceptance requires exit zero, original `completed`, existing gold
+acceptance and separate report acceptance. A nonzero batch exit means at least
+one case did not pass; it does not mean the batch stopped at that case.
+
+The first same-version eight-case batch finished all eight invocations, with
+three original `completed` statuses and **two full passes: C21 and C46**.
+C01 completed with gold 6/9; C06/C07/C11 failed checks with 6/9; C18 failed
+checks with 7/9; C41 matched gold 9/9 but failed report wording checks.
+The batch retained every result without Agent changes or reruns. It used 36
+tools, 56 model requests and 681,295 tokens (661,074 input; 20,221 output).
+Summed Agent time was 158.86 seconds; batch wall time including startup/scoring
+was 287.97 seconds. All requests returned with usage/IDs; no HTTP error or
+timeout occurred. All 62 offline tests passed before execution. See the
+[batch summary](runs/batch/serial_regression_20261117_01/summary.md) and
+[verification](runs/batch/serial_regression_20261117_01/verification_zh.md).
+These results show the current run's gaps; historical isolated successes do
+not substitute for this batch's original statuses and independent acceptance.
+
+After making revenue decomposition optional supporting evidence and preserving
+missing-browser tool requests, one new serial run each of C06/C07/C11/C18
+returned original `completed`, gold **9/9** and passed separate report acceptance
+in all four cases. Channel drivers stayed Facebook/Email/Search; C18 queried
+the browser view and selected Chrome. No decomposition call was needed in these
+four executions. The runner, scorers, logging and model/budget settings were
+unchanged; no case was rerun within the batch. All 64 offline tests passed.
+The batch used 14 tools, 23 model requests and 251,702 tokens (243,184 input;
+8,518 output), with 72.83 seconds summed Agent time and 136.59 seconds batch
+wall time. No HTTP error or timeout occurred. See
+[summary](runs/batch/auxiliary_decomposition_20261117_01/summary.md) and
+[verification](runs/batch/auxiliary_decomposition_20261117_01/verification_zh.md).
 
 ## Limits and checks
 

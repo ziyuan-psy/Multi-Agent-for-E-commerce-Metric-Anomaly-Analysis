@@ -1,0 +1,5 @@
+[tool] get_schema
+[tool] get_return_rates
+[tool] get_return_rates
+[tool] get_return_rates
+{"status": "completed", "model_calls": 5, "input_tokens": 57238, "output_tokens": 853, "total_tokens": 58091, "usage_available": true, "tool_calls": 4, "max_tool_calls": 15, "seconds": 12.9, "output": "D:\\OneDrive\\文档\\A UTAustin\\26 fall\\agentic\\DA_group project 2\\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\\runs\\batch\\serial_regression_20261117_01\\C01"}

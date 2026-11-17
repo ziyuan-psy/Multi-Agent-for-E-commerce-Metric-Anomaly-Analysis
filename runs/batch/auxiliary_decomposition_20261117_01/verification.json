@@ -1,0 +1,518 @@
+{
+  "created_at_utc": "2026-11-17T05:24:14.413670+00:00",
+  "baseline_commit": "1a7b036",
+  "branch": "feature/single-agent-evaluation",
+  "command": ".venv/Scripts/python.exe -X utf8 scripts/run_batch.py --cases C06 C07 C11 C18 --output runs/batch/auxiliary_decomposition_20261117_01",
+  "batch_exit_code": 0,
+  "case_invocations": 4,
+  "one_execution_per_case": true,
+  "reruns": 0,
+  "auto_repair_added": false,
+  "existing_same_agent_feedback_unchanged": true,
+  "changes": "Optional supporting revenue decomposition; no forced component driver; decomposition no longer suppresses missing-browser tool action.",
+  "changed_execution_sources": [
+    "single_agent.py"
+  ],
+  "source_hashes_match_execution": true,
+  "serial_request_intervals_verified": true,
+  "settings": {
+    "reasoning_effort": "low",
+    "timeout": 120,
+    "num_retries": 0,
+    "max_completion_tokens": 16384,
+    "parallel_tool_calls": false
+  },
+  "limits": {
+    "tool_calls": 15,
+    "model_calls": 18,
+    "observed_tokens": 120000,
+    "total_seconds": 600
+  },
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "offline_tests": {
+    "passed": 64,
+    "seconds": 26.381,
+    "model_calls": 0,
+    "command": ".venv/Scripts/python.exe -X utf8 -m unittest discover -s tests -v",
+    "test_source_sha256": {
+      "tests\\test_batch.py": "7be08499f8c1b6c83278de50672085176adfadfa28fe93f3286fdfda4cc6e4d5",
+      "tests\\test_conversion.py": "d3a246e7b139f6c05cd12237bf4c8a5c345cd9db0d9dd34a51e2fdf0c9bd377c",
+      "tests\\test_evaluate_case.py": "22b5d7b73be0baebfd93a9024f4c00a0eda1d4ae9aa1343b9e5ace2ad53678ac",
+      "tests\\test_reporting.py": "8bf7a80d1d7715aefff2f83f50d60f25cbdd540a096e5ffbfa6d352548a3c0aa",
+      "tests\\test_request_logging.py": "94b502246d6a242eabe4519d379b75f619615dc6423e1bf9ee60b1fc90b9a92a",
+      "tests\\test_single_agent.py": "ca0346c3d809e422a18bd2e1bdee3135428c328cbcf35f22d5bcc65986f8b03a"
+    }
+  },
+  "read_only_database_preflight": {
+    "databases": 4,
+    "tables_per_database": 7,
+    "model_calls": 0,
+    "analysis_tool_calls": 0
+  },
+  "finished": 4,
+  "original_completed": 4,
+  "full_acceptance_passed": 4,
+  "totals": {
+    "tool_calls": 14,
+    "model_calls": 23,
+    "input_tokens": 243184,
+    "output_tokens": 8518,
+    "total_tokens": 251702,
+    "seconds": 72.83
+  },
+  "batch_seconds": 136.59,
+  "http_errors": 0,
+  "timeouts": 0,
+  "cancelled_requests": 0,
+  "sql_execution_errors": 0,
+  "unknown_usage_cases": [],
+  "all_request_usage_matches_results": true,
+  "secret_scan_passed": true,
+  "solver_reads_gold": false,
+  "gold_evaluation_after_each_process": true,
+  "decomposition_calls_in_this_batch": 0,
+  "existing_decomposition_missing_browser_gate_exercised_live": false,
+  "missing_browser_with_decomposition_gate_tested_offline": true,
+  "browser_view_queried_in_C18": true,
+  "prior_batch_unchanged": true,
+  "prior_batch_path": "runs\\batch\\serial_regression_20261117_01",
+  "prior_same_cases_totals": {
+    "tool_calls": 22,
+    "model_calls": 34,
+    "input_tokens": 426373,
+    "output_tokens": 12891,
+    "total_tokens": 439264,
+    "seconds": 94.34
+  },
+  "cases": [
+    {
+      "case_id": "C06",
+      "runtime_status": "completed",
+      "runtime_checks": [],
+      "prediction": {
+        "conclusion": "The Brazil revenue increase compared to last week is explained by a rise in revenue from the Facebook channel, while the Google channel did not exhibit a drop that would account for the uplift. The overall weekly revenue rose consistent with the Facebook-driven improvement and not due to a downturn in Google traffic.",
+        "metric": "revenue",
+        "root_cause_type": "channel_traffic_spike",
+        "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+        "anomaly_exists": true,
+        "main_driver": {
+          "dimension": "traffic_source",
+          "value": "Facebook"
+        },
+        "hypothesis_check": {
+          "hypothesis": "Did a drop in the Google channel cause Brazil's revenue to rise this week?",
+          "evidence": "Revenue by channel shows a pronounced increase from Facebook with Google/Adwords near its baseline; no evidence of a Google drop driving the uplift.",
+          "verdict": "rejected"
+        },
+        "current_period_value": 32069.519999999982,
+        "comparison_period_value": 27319.889999999985,
+        "baseline_8p_mean": 27004.906249999978
+      },
+      "gold_fields_passed": 9,
+      "gold_fields_total": 9,
+      "report_consistency_passed": true,
+      "stats": {
+        "model_calls": 5,
+        "input_tokens": 51002,
+        "output_tokens": 1611,
+        "total_tokens": 52613,
+        "usage_available": true,
+        "tool_calls": 3,
+        "max_tool_calls": 15,
+        "seconds": 17.0
+      },
+      "request_starts": 5,
+      "request_ends": 5,
+      "request_seconds": [
+        4.997,
+        1.465,
+        2.095,
+        3.315,
+        3.043
+      ],
+      "first_request_utc": "2026-11-17T05:19:46.718898+00:00",
+      "last_request_utc": "2026-11-17T05:20:02.056165+00:00",
+      "request_ids_retained": true,
+      "same_agent_feedback_records": 1,
+      "tool_sequence": [
+        {
+          "tool": "get_schema",
+          "evidence_id": null,
+          "view": null
+        },
+        {
+          "tool": "get_revenue",
+          "evidence_id": "Q2",
+          "view": null
+        },
+        {
+          "tool": "get_sessions",
+          "evidence_id": "Q3",
+          "view": "session_source"
+        }
+      ],
+      "prior_batch_row": {
+        "case_id": "C06",
+        "run": "runs\\batch\\serial_regression_20261117_01\\C06",
+        "process_returncode": 1,
+        "runtime_status": "failed_checks",
+        "runtime_checks": [
+          "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.",
+          "A conversion-drop cause needs browser evidence: call get_sessions(country, dimension='browser'), inspect current/comparison plus eight baseline weeks, and identify the affected browser."
+        ],
+        "gold_fields_passed": 6,
+        "gold_fields_total": 9,
+        "report_passed": false,
+        "passed": false,
+        "errors": [],
+        "usage_may_be_incomplete": false,
+        "tool_calls": 6,
+        "model_calls": 9,
+        "input_tokens": 118208,
+        "output_tokens": 3534,
+        "total_tokens": 121742,
+        "seconds": 24.25,
+        "process_seconds": 38.69
+      }
+    },
+    {
+      "case_id": "C07",
+      "runtime_status": "completed",
+      "runtime_checks": [],
+      "prediction": {
+        "conclusion": "US revenue rose this week and the increase is associated with the Email channel's stronger performance relative to its own baseline. The Google search channel did not grow compared to its baseline.",
+        "metric": "revenue",
+        "root_cause_type": "channel_traffic_spike",
+        "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+        "anomaly_exists": true,
+        "main_driver": {
+          "dimension": "traffic_source",
+          "value": "Email"
+        },
+        "hypothesis_check": {
+          "hypothesis": "Did Google search traffic grow?",
+          "evidence": "Google search traffic did not grow against its own baseline for the current period; the named Email channel showed uplift against its baseline.",
+          "verdict": "rejected"
+        },
+        "current_period_value": 46074.17000000004,
+        "comparison_period_value": 42195.440000000046,
+        "baseline_8p_mean": 41619.68625000006
+      },
+      "gold_fields_passed": 9,
+      "gold_fields_total": 9,
+      "report_consistency_passed": true,
+      "stats": {
+        "model_calls": 7,
+        "input_tokens": 73726,
+        "output_tokens": 2615,
+        "total_tokens": 76341,
+        "usage_available": true,
+        "tool_calls": 4,
+        "max_tool_calls": 15,
+        "seconds": 20.72
+      },
+      "request_starts": 7,
+      "request_ends": 7,
+      "request_seconds": [
+        2.25,
+        3.078,
+        5.235,
+        1.928,
+        2.519,
+        1.335,
+        2.563
+      ],
+      "first_request_utc": "2026-11-17T05:20:18.698133+00:00",
+      "last_request_utc": "2026-11-17T05:20:38.155132+00:00",
+      "request_ids_retained": true,
+      "same_agent_feedback_records": 2,
+      "tool_sequence": [
+        {
+          "tool": "get_schema",
+          "evidence_id": null,
+          "view": null
+        },
+        {
+          "tool": "get_revenue",
+          "evidence_id": "Q2",
+          "view": null
+        },
+        {
+          "tool": "get_revenue",
+          "evidence_id": "Q3",
+          "view": null
+        },
+        {
+          "tool": "get_sessions",
+          "evidence_id": "Q4",
+          "view": "session_source"
+        }
+      ],
+      "prior_batch_row": {
+        "case_id": "C07",
+        "run": "runs\\batch\\serial_regression_20261117_01\\C07",
+        "process_returncode": 1,
+        "runtime_status": "failed_checks",
+        "runtime_checks": [
+          "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion, hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.",
+          "mix_shift concerns ratio denominator weights and is invalid for this additive metric. Read the existing browser period_summary and compare sessions with conversion-rate changes; do not repeat revenue queries."
+        ],
+        "gold_fields_passed": 6,
+        "gold_fields_total": 9,
+        "report_passed": false,
+        "passed": false,
+        "errors": [],
+        "usage_may_be_incomplete": false,
+        "tool_calls": 5,
+        "model_calls": 8,
+        "input_tokens": 97989,
+        "output_tokens": 3098,
+        "total_tokens": 101087,
+        "seconds": 21.78,
+        "process_seconds": 38.23
+      }
+    },
+    {
+      "case_id": "C11",
+      "runtime_status": "completed",
+      "runtime_checks": [],
+      "prediction": {
+        "conclusion": "The US revenue decline is explained by a pronounced drop in revenue from the Search channel, indicating a channel-traffic drop as the primary mechanism behind the sharp week-over-week decline.",
+        "metric": "revenue",
+        "root_cause_type": "channel_traffic_drop",
+        "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+        "anomaly_exists": true,
+        "main_driver": {
+          "dimension": "traffic_source",
+          "value": "Search"
+        },
+        "hypothesis_check": {
+          "hypothesis": "",
+          "evidence": "",
+          "verdict": "not_applicable"
+        },
+        "current_period_value": 31027.979999999985,
+        "comparison_period_value": 42195.440000000046,
+        "baseline_8p_mean": 41619.68625000006
+      },
+      "gold_fields_passed": 9,
+      "gold_fields_total": 9,
+      "report_consistency_passed": true,
+      "stats": {
+        "model_calls": 5,
+        "input_tokens": 50844,
+        "output_tokens": 1961,
+        "total_tokens": 52805,
+        "usage_available": true,
+        "tool_calls": 3,
+        "max_tool_calls": 15,
+        "seconds": 15.35
+      },
+      "request_starts": 5,
+      "request_ends": 5,
+      "request_seconds": [
+        2.339,
+        1.544,
+        2.651,
+        4.141,
+        2.863
+      ],
+      "first_request_utc": "2026-11-17T05:20:54.422724+00:00",
+      "last_request_utc": "2026-11-17T05:21:08.356211+00:00",
+      "request_ids_retained": true,
+      "same_agent_feedback_records": 1,
+      "tool_sequence": [
+        {
+          "tool": "get_schema",
+          "evidence_id": null,
+          "view": null
+        },
+        {
+          "tool": "get_revenue",
+          "evidence_id": "Q2",
+          "view": null
+        },
+        {
+          "tool": "get_sessions",
+          "evidence_id": "Q3",
+          "view": "session_source"
+        }
+      ],
+      "prior_batch_row": {
+        "case_id": "C11",
+        "run": "runs\\batch\\serial_regression_20261117_01\\C11",
+        "process_returncode": 1,
+        "runtime_status": "failed_checks",
+        "runtime_checks": [
+          "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.",
+          "A conversion-drop cause needs browser evidence: call get_sessions(country, dimension='browser'), inspect current/comparison plus eight baseline weeks, and identify the affected browser."
+        ],
+        "gold_fields_passed": 6,
+        "gold_fields_total": 9,
+        "report_passed": false,
+        "passed": false,
+        "errors": [],
+        "usage_may_be_incomplete": false,
+        "tool_calls": 5,
+        "model_calls": 8,
+        "input_tokens": 89849,
+        "output_tokens": 2699,
+        "total_tokens": 92548,
+        "seconds": 22.21,
+        "process_seconds": 39.62
+      }
+    },
+    {
+      "case_id": "C18",
+      "runtime_status": "completed",
+      "runtime_checks": [],
+      "prediction": {
+        "conclusion": "The revenue decline is associated with weaker conversion performance inside certain browsers, not a broad loss of sessions. The browser-level evidence shows a drop in conversion rate for at least one major browser alongside lower session momentum, which explains the revenue drop without confirming a traffic-volume failure.",
+        "metric": "revenue",
+        "root_cause_type": "funnel_conversion_drop",
+        "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+        "anomaly_exists": true,
+        "main_driver": {
+          "dimension": "browser",
+          "value": "Chrome"
+        },
+        "hypothesis_check": {
+          "hypothesis": "Traffic loss question from the original concern",
+          "evidence": "Browser period_summary shows a notable drop in the conversion rate for the Chrome browser in the current period compared to the baseline, while session counts remain broadly in line with prior weeks. This pattern is consistent with a funnel-conversion issue within a specific browser rather than a universal traffic decline.",
+          "verdict": "rejected"
+        },
+        "current_period_value": 37457.83000000002,
+        "comparison_period_value": 42195.440000000046,
+        "baseline_8p_mean": 41619.68625000006
+      },
+      "gold_fields_passed": 9,
+      "gold_fields_total": 9,
+      "report_consistency_passed": true,
+      "stats": {
+        "model_calls": 6,
+        "input_tokens": 67612,
+        "output_tokens": 2331,
+        "total_tokens": 69943,
+        "usage_available": true,
+        "tool_calls": 4,
+        "max_tool_calls": 15,
+        "seconds": 19.76
+      },
+      "request_starts": 6,
+      "request_ends": 6,
+      "request_seconds": [
+        2.899,
+        1.394,
+        1.417,
+        5.336,
+        3.19,
+        3.636
+      ],
+      "first_request_utc": "2026-11-17T05:21:24.817346+00:00",
+      "last_request_utc": "2026-11-17T05:21:43.247764+00:00",
+      "request_ids_retained": true,
+      "same_agent_feedback_records": 1,
+      "tool_sequence": [
+        {
+          "tool": "get_schema",
+          "evidence_id": null,
+          "view": null
+        },
+        {
+          "tool": "get_revenue",
+          "evidence_id": "Q2",
+          "view": null
+        },
+        {
+          "tool": "get_sessions",
+          "evidence_id": "Q3",
+          "view": "session_source"
+        },
+        {
+          "tool": "get_sessions",
+          "evidence_id": "Q4",
+          "view": "browser"
+        }
+      ],
+      "prior_batch_row": {
+        "case_id": "C18",
+        "run": "runs\\batch\\serial_regression_20261117_01\\C18",
+        "process_returncode": 1,
+        "runtime_status": "failed_checks",
+        "runtime_checks": [
+          "A conversion-drop cause needs browser evidence: call get_sessions(country, dimension='browser'), inspect current/comparison plus eight baseline weeks, and identify the affected browser."
+        ],
+        "gold_fields_passed": 7,
+        "gold_fields_total": 9,
+        "report_passed": true,
+        "passed": false,
+        "errors": [],
+        "usage_may_be_incomplete": false,
+        "tool_calls": 6,
+        "model_calls": 9,
+        "input_tokens": 120327,
+        "output_tokens": 3560,
+        "total_tokens": 123887,
+        "seconds": 26.1,
+        "process_seconds": 42.45
+      }
+    }
+  ],
+  "original_artifact_sha256": {
+    "manifest.json": "ffff0aa761df982a6ffa94b689b8eec76543bcc5fa50972257fb5ae63b9378b8",
+    "summary.json": "e673647c4d3c20dff5c28304de2ddf8017b9a9cde693c190bbfbb19836c7d58a",
+    "summary.md": "727b4d535182498c61592a701b7e82c0ed786b8e1695738eea665de2c68d93cd",
+    "verification_zh.md": "83fd311e5a18060d63804bc0bea596486106c3c8e27772a3d6b8f42e9ba70c42",
+    "C06\\batch_case.json": "8972d5332fdfe75af2c4077dc0191c9833c15970863c61c09bbb95770faa6dbc",
+    "C06\\console.log": "949fa0d8bd063687106678055e9333349cdbc084ab21f2fba69439f9be0775aa",
+    "C06\\evaluation.md": "cd1545615c33fa9c4f4defc00d43310e41cc0d65e2b7269eaf081e188fc8153e",
+    "C06\\events.json": "20529c4e5f796ba72a37e2d7348992bbeada2820e744080f506b084b7e7616aa",
+    "C06\\gold_check.json": "e7837af23bee6f0bb4da5bfe9b1c88e41be9116df84aa22b0e827dd28409f9cd",
+    "C06\\queries.json": "272d07e42d59ad151a96dca2c66b4bb43e6042cbbc6acf987b64e8b78d53897b",
+    "C06\\report.md": "a7cd381b528da709f6a1bf77b48d2f76ebeeb80e9e256dc6de53804da29daf68",
+    "C06\\report_check.json": "5e4341a04691b89bd0e44eb064f9a65e3d6e7ea8fca1b92fe8104951f5a15b0e",
+    "C06\\report_check.md": "3749bfc60f1ce675780ce868360be52ff9a7917ef769835164a48aab2152a440",
+    "C06\\report_facts.json": "2f67212923ecafb13359a0b1fcb6c93949d7d2b177aadcf4b8a49fdd8df24419",
+    "C06\\requests.jsonl": "ab770f4104d3a0d6193eb5c317cc1ee4dafcca6fb3819a4227c45d3f104d9d5b",
+    "C06\\result.json": "5af105e203611811d7687c1d36408fba00c61be08c9c9c876f2529a1673d8074",
+    "C07\\batch_case.json": "3bb414e748c2f832ed4225a1a10d3af122a4e5448bdc4ff1118c90c89ed5f5a7",
+    "C07\\console.log": "6ac39f121d272a2de927534d50f774ecda11d9ff360b54356852142f50058784",
+    "C07\\evaluation.md": "fc7b3b6d7e233e2242be5f4e58c4dd277508df915aef65ce61d4918b26f651b3",
+    "C07\\events.json": "bf38ed1575d1cd98005288bf4a3dcba8645fbae4f39956c9c9876c84fcceddb6",
+    "C07\\gold_check.json": "bb8067a496bf8243e390461c53f86f2b48e0908e5c32278b7e3808ad04a06832",
+    "C07\\queries.json": "7118f56c6fe7747c3e7e373e92bdaaf09f79a0ff26cee6fa31e828a08d8e9916",
+    "C07\\report.md": "68956f7bb2723e6c044e134d6550480e4f0078643f92938e3d11d1fcec0c04be",
+    "C07\\report_check.json": "ff6dd3f91c1e092ec56c50407ca5e0601c13da90f99b30f0ce389002ef57e239",
+    "C07\\report_check.md": "4b32093176864a1999787b63120f06cd695dedb5bd9c6c2cdb060b00223b846c",
+    "C07\\report_facts.json": "d13ef04830bd896d4c87301aa453a45224d9e061f8beb1965bee8cd05bb9c9f1",
+    "C07\\requests.jsonl": "90d83595c3dae00902093fcf3d4ae63158d877de1b820a0cdf6a7a5790a56f64",
+    "C07\\result.json": "4ae6964b4eb61c27a4a3a09f71fa46d11cd502e47f42fac3db2a3ed0f289cb33",
+    "C11\\batch_case.json": "c695c9e21a6ad6563fa102ac8305147d68c3de55de09431492b3e554afa4ed03",
+    "C11\\console.log": "5a7a39bd7677d8fabd1149d880d447239bd360438aa06ea4f26a787d3f75b11c",
+    "C11\\evaluation.md": "2bd9de4de25e085cd57df1e4e4b7cd9f1b0bd908b5f7d3a5f8673e3f80ee8f0e",
+    "C11\\events.json": "ca298458a9813661e2fd5a06a5383902c0a27a9447319eb314a8d0e678796418",
+    "C11\\gold_check.json": "167c4501920d3317a89519f6adda44b577700117c4e91ea42ca19f17fec8c0ba",
+    "C11\\queries.json": "b78ba79307f96f90f2514442337d2846633888a87e57a62ed3d998b6175d62d4",
+    "C11\\report.md": "116e938a17631081d784589711e2f239717aaed6d415f371f8279f306eed7604",
+    "C11\\report_check.json": "979e8383d0462752de669f1616e33eb7e1eceb6e80f0a03b85f3c587dde05a1f",
+    "C11\\report_check.md": "f1aca1a0a0fa1e7633aed7be4232bdd283eae29ef98463cf8d61a605a0a2f844",
+    "C11\\report_facts.json": "d17d8691994f5454d795c79dee665f297cdb5c3245deebaaccae64bb0d387e8f",
+    "C11\\requests.jsonl": "2748cd3c7d9544b425bb2ce959fb96825e7f06fbbfd31f301d4bc48cc095b5a7",
+    "C11\\result.json": "8b4c3d84ad4230944ed42c0044a9cf6ecca356656134cb8a483f436c558a3cd0",
+    "C18\\batch_case.json": "9352d3622ce27050445eb32fa7e174a583013353622bb4d23a91f554c648ef91",
+    "C18\\console.log": "2989238da00085ead562c4b675c82fc0542cc700f6b11cd349fb2be793266691",
+    "C18\\evaluation.md": "b46b78b0ff3e9a4b74e81ef2ee20de4045c526b4baaa0ee8de82a222372d9d68",
+    "C18\\events.json": "05ea083a5977ec816f9c9310432ee55f8b83cd8769f67165fee769e5383deef7",
+    "C18\\gold_check.json": "830079bd480c2863fabf2515fd1f729339c97b6b9124ab4ebba97d2cccca7c6c",
+    "C18\\queries.json": "4da7c2a589ab37e5a9a4207730bf1dfa6c940f20b35c0cdb83e7f101d909debc",
+    "C18\\report.md": "04e5ae463c8d3d024c0113f949bfadbbcc8aaf5aea5cae9117a47be0e1fbe1ef",
+    "C18\\report_check.json": "cb657b520b7a9dda83bf333e40fc3e0efbaa6191dcd609f9c6339d210d4871fb",
+    "C18\\report_check.md": "9923ac2a4d8fd0bc68dcddc4a09a4367f991d577ffc5f2bcd0d9ecaea421e730",
+    "C18\\report_facts.json": "0d3a4f89c5a1cac467a4c0a492980f075dd0a7db908de540aac77014b6f7a793",
+    "C18\\requests.jsonl": "c779f80559d426f4af03063c451fcc20308faec6f1c2ad84968a7938b8c2a797",
+    "C18\\result.json": "9cbdf7b4d6a242494cbe05db23a1ea249f3756f0d069652be5724b345875ac12"
+  },
+  "parent_console_log": "runs\\batch\\auxiliary_decomposition_20261117_01_console.log",
+  "parent_console_sha256": "6ae1dd6a6bbec2549ec69ba554e9a0ea9b6bdb4b9e9f3c28f6aa56149e9ab38d",
+  "scope": "One execution per selected train case and existing targeted report acceptance; not multi-run stability or unrestricted narrative grading."
+}

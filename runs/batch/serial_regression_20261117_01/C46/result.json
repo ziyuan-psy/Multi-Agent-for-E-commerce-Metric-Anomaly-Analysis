@@ -1,0 +1,59 @@
+{
+  "case_id": "C46",
+  "snapshot_id": "snapshot_46",
+  "question": "Why did US revenue decline compared with last week? Is something wrong with the Facebook channel?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "model_calls": 4,
+    "input_tokens": 34861,
+    "output_tokens": 2003,
+    "total_tokens": 36864,
+    "usage_available": true,
+    "tool_calls": 2,
+    "max_tool_calls": 15,
+    "seconds": 14.99
+  },
+  "question_target": {
+    "metric": "revenue",
+    "country": "United States"
+  },
+  "prediction": {
+    "conclusion": "The US revenue declined this week relative to its own eight week baseline, and the Facebook channel shows a decline against its own baseline as well. However this does not indicate a channel problem specific to Facebook; the observed movement aligns with ordinary fluctuations across channels and the overall pattern is not driven by a single channel failure.",
+    "metric": "revenue",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "Is something wrong with the Facebook channel?",
+      "evidence": "Facebook revenue is lower than its own baseline for the current period, but there is no indication that Facebook alone accounts for the overall US revenue movement. The behavior of Facebook is consistent with typical variations observed across channels.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 41206.31000000005,
+    "comparison_period_value": 42195.440000000046,
+    "baseline_8p_mean": 41619.68625000006
+  },
+  "model_prediction": {
+    "conclusion": "The US revenue declined this week relative to its own eight week baseline, and the Facebook channel shows a decline against its own baseline as well. However this does not indicate a channel problem specific to Facebook; the observed movement aligns with ordinary fluctuations across channels and the overall pattern is not driven by a single channel failure.",
+    "metric": "revenue",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "Is something wrong with the Facebook channel?",
+      "evidence": "Facebook revenue is lower than its own baseline for the current period, but there is no indication that Facebook alone accounts for the overall US revenue movement. The behavior of Facebook is consistent with typical variations observed across channels.",
+      "verdict": "rejected"
+    }
+  },
+  "final_text": "{\n  \"conclusion\": \"The US revenue declined this week relative to its own eight week baseline, and the Facebook channel shows a decline against its own baseline as well. However this does not indicate a channel problem specific to Facebook; the observed movement aligns with ordinary fluctuations across channels and the overall pattern is not driven by a single channel failure.\",\n  \"metric\": \"revenue\",\n  \"root_cause_type\": \"no_anomaly\",\n  \"uncertainty\": \"The observed data support this pattern; the underlying operational trigger is not established.\",\n  \"anomaly_exists\": false,\n  \"main_driver\": null,\n  \"hypothesis_check\": {\n    \"hypothesis\": \"Is something wrong with the Facebook channel?\",\n    \"evidence\": \"Facebook revenue is lower than its own baseline for the current period, but there is no indication that Facebook alone accounts for the overall US revenue movement. The behavior of Facebook is consistent with typical variations observed across channels.\",\n    \"verdict\": \"rejected\"\n  }\n}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": true
+}

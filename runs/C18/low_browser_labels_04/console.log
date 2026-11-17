@@ -1,0 +1,8 @@
+[tool] get_schema
+[tool] get_revenue
+[tool] get_sessions
+[check] Revision requested from the same investigator.
+[check] Revision requested from the same investigator.
+[tool] get_sessions
+{"status": "failed_checks", "model_calls": 7, "input_tokens": 76115, "output_tokens": 4850, "total_tokens": 80965, "usage_available": true, "tool_calls": 4, "max_tool_calls": 15, "seconds": 56.22, "output": "D:\\OneDrive\\文档\\A UTAustin\\26 fall\\agentic\\DA_group project 2\\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\\runs\\C18\\low_browser_labels_04"}
+anomaly_exists must use the 5% change versus the eight-week baseline.

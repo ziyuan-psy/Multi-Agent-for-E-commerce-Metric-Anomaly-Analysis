@@ -1,0 +1,108 @@
+{
+  "folder": "runs\\C18\\low_browser_summary_02",
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.",
+    "Session evidence does not support the claimed traffic change versus its eight-week mean. Call get_sessions(country, dimension='browser') and inspect conversion before deciding the cause."
+  ],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.",
+    "Session evidence does not support the claimed traffic change versus its eight-week mean. Call get_sessions(country, dimension='browser') and inspect conversion before deciding the cause."
+  ],
+  "gold_fields_passed": 5,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 41619.68625000006,
+      "gold": 41619.68625,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 42195.440000000046,
+      "gold": 42195.44,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 37457.83000000002,
+      "gold": 37457.83,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "channel_traffic_drop",
+      "gold": "funnel_conversion_drop",
+      "passed": false
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "traffic_source",
+      "gold": "browser",
+      "passed": false
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "Search",
+      "gold": "Chrome",
+      "passed": false
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "supported",
+      "gold": "rejected",
+      "passed": false
+    }
+  ],
+  "stats": {
+    "model_calls": 10,
+    "input_tokens": 135986,
+    "output_tokens": 3840,
+    "total_tokens": 139826,
+    "usage_available": true,
+    "tool_calls": 7,
+    "max_tool_calls": 15,
+    "seconds": 35.43
+  },
+  "prediction": {
+    "conclusion": "US revenue declined this week and the evidence points to a traffic shortfall in the primary channel rather than a broad site-wide traffic collapse. The observed pattern indicates fewer visits coming through the main channel, while other channels remained near their own recent baselines and conversion behavior stayed broadly stable. This supports the idea that the revenue drop is associated with reduced traffic from the main channel rather than a universal traffic problem across all channels.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_drop",
+    "uncertainty": "While the main channel shows a downturn, smaller channels have limited volumes which can swing. Browser-level conversion signals are steady, suggesting the issue is volume rather than a change in visitor quality.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Search"
+    },
+    "hypothesis_check": {
+      "hypothesis": "US revenue decreased this week; did we lose traffic?",
+      "evidence": "The current week revenue is below the eight-week baseline, with the largest negative delta coming from the primary traffic source. Browser-level conversion data across the week shows no sustained deterioration in conversion, indicating the issue is fewer visits rather than weaker intent per visit.",
+      "verdict": "supported"
+    },
+    "current_period_value": 37457.83000000002,
+    "comparison_period_value": 42195.440000000046,
+    "baseline_8p_mean": 41619.68625000006
+  },
+  "sql_successes": 6,
+  "sql_errors": 0,
+  "case_id": "C18",
+  "snapshot_id": "snapshot_18",
+  "split": "train",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

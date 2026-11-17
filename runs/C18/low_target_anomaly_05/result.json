@@ -1,0 +1,63 @@
+{
+  "case_id": "C18",
+  "snapshot_id": "snapshot_18",
+  "question": "US revenue is down this week. Did we lose traffic?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "failed_checks",
+  "checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ],
+  "stats": {
+    "model_calls": 8,
+    "input_tokens": 96831,
+    "output_tokens": 3154,
+    "total_tokens": 99985,
+    "usage_available": true,
+    "tool_calls": 5,
+    "max_tool_calls": 15,
+    "seconds": 37.65
+  },
+  "prediction": {
+    "conclusion": "A browser-level funnel issue in Chrome aligns with the revenue shortfall, indicating the conversion path through Chrome weakened while other browsers remained steadier.",
+    "metric": "revenue",
+    "root_cause_type": "funnel_conversion_drop",
+    "uncertainty": "Evidence points to a Chrome-specific conversion deterioration as the primary lever behind the revenue drop, with limited signal from other browsers. Remaining uncertainty about the full extent of browser effects across the week.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "browser",
+      "value": "Chrome"
+    },
+    "hypothesis_check": {
+      "hypothesis": "US revenue is down this week. Did we lose traffic?",
+      "evidence": "Browser-level data show Chrome experiencing a notable weakening in the conversion pathway compared with baseline, while other browsers show smaller or mixed changes. This pattern is consistent with a browser-specific funnel issue contributing to the revenue decline.",
+      "verdict": "supported"
+    },
+    "current_period_value": 37457.83000000002,
+    "comparison_period_value": 42195.440000000046,
+    "baseline_8p_mean": 41619.68625000006
+  },
+  "model_prediction": {
+    "conclusion": "A browser-level funnel issue in Chrome aligns with the revenue shortfall, indicating the conversion path through Chrome weakened while other browsers remained steadier.",
+    "metric": "revenue",
+    "root_cause_type": "funnel_conversion_drop",
+    "uncertainty": "Evidence points to a Chrome-specific conversion deterioration as the primary lever behind the revenue drop, with limited signal from other browsers. Remaining uncertainty about the full extent of browser effects across the week.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "browser",
+      "value": "Chrome"
+    },
+    "hypothesis_check": {
+      "hypothesis": "US revenue is down this week. Did we lose traffic?",
+      "evidence": "Browser-level data show Chrome experiencing a notable weakening in the conversion pathway compared with baseline, while other browsers show smaller or mixed changes. This pattern is consistent with a browser-specific funnel issue contributing to the revenue decline.",
+      "verdict": "supported"
+    }
+  },
+  "final_text": "{\n  \"conclusion\": \"A browser-level funnel issue in Chrome aligns with the revenue shortfall, indicating the conversion path through Chrome weakened while other browsers remained steadier.\",\n  \"metric\": \"revenue\",\n  \"root_cause_type\": \"funnel_conversion_drop\",\n  \"uncertainty\": \"Evidence points to a Chrome-specific conversion deterioration as the primary lever behind the revenue drop, with limited signal from other browsers. Remaining uncertainty about the full extent of browser effects across the week.\",\n  \"anomaly_exists\": true,\n  \"main_driver\": {\n    \"dimension\": \"browser\",\n    \"value\": \"Chrome\"\n  },\n  \"hypothesis_check\": {\n    \"hypothesis\": \"US revenue is down this week. Did we lose traffic?\",\n    \"evidence\": \"Browser-level data show Chrome experiencing a notable weakening in the conversion pathway compared with baseline, while other browsers show smaller or mixed changes. This pattern is consistent with a browser-specific funnel issue contributing to the revenue decline.\",\n    \"verdict\": \"supported\"\n  }\n}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": false
+}

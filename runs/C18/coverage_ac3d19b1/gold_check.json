@@ -1,0 +1,109 @@
+{
+  "folder": "runs\\C18\\coverage_ac3d19b1",
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Leave calendar statements to the code-generated country/time check; remove them from model prose.",
+    "Channel contribution evidence must reconcile with headline totals and current-minus-baseline deltas.",
+    "Channel contribution evidence does not reconcile with the overall current/comparison/baseline totals."
+  ],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [
+    "Leave calendar statements to the code-generated country/time check; remove them from model prose.",
+    "Channel contribution evidence must reconcile with headline totals and current-minus-baseline deltas."
+  ],
+  "gold_fields_passed": 4,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 41157.2577777778,
+      "gold": 41619.68625,
+      "passed": false
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 42195.43999999998,
+      "gold": 42195.44,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 37457.83000000003,
+      "gold": 37457.83,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "channel_traffic_drop",
+      "gold": "funnel_conversion_drop",
+      "passed": false
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "traffic_source",
+      "gold": "browser",
+      "passed": false
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "Organic",
+      "gold": "Chrome",
+      "passed": false
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "supported",
+      "gold": "rejected",
+      "passed": false
+    }
+  ],
+  "stats": {
+    "model_calls": 10,
+    "input_tokens": 112892,
+    "output_tokens": 5410,
+    "total_tokens": 118302,
+    "usage_available": true,
+    "tool_calls": 7,
+    "max_tool_calls": 15,
+    "seconds": 44.36
+  },
+  "prediction": {
+    "conclusion": "The United States revenue dip this week aligns with a broad downturn in traffic, with Organic showing the strongest alignment to the overall decline when viewed against its own baseline.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_drop",
+    "uncertainty": "There is remaining ambiguity about the exact mix within the baseline window, since multiple channels moved downward together and one channel does not alone explain all variation.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Organic"
+    },
+    "hypothesis_check": {
+      "hypothesis": "US revenue is down this week. Did we lose traffic?",
+      "evidence": "The revenue decline corresponds to weaker performance from the Organic channel relative to its own eight week baseline, consistent with a general drop in traffic rather than a calendar-only blip for this country.",
+      "verdict": "supported"
+    },
+    "current_period_value": 37457.83000000003,
+    "comparison_period_value": 42195.43999999998,
+    "baseline_8p_mean": 41157.2577777778
+  },
+  "sql_successes": 6,
+  "sql_errors": 0,
+  "case_id": "C18",
+  "snapshot_id": "snapshot_18",
+  "split": "train",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

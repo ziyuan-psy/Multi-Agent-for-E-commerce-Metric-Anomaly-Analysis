@@ -95,20 +95,71 @@ FROM channels ORDER BY revenue_delta DESC"""
         return {"ok": True, "tables": self.schema, "glossary": dictionary["glossary"],
                 "grains": dictionary["grains"], "periods": periods,
                 "session_query_template": session_query,
+                "browser_session_query_template": session_query.replace("s.session_source", "s.browser"),
                 "revenue_attribution_query_template": revenue_query}
 
-    def get_sessions(self, country: str) -> dict:
-        """Query weekly sessions, purchase sessions and conversion by channel.
+    def get_revenue(self, country: str) -> dict:
+        """Query overall and channel revenue with the same eight-week baseline.
 
         Args:
-            country: Country name from the question, e.g. Brazil or Brasil.
+            country: Country from the original question, using the glossary.
 
-        Executes the validated session template in code; counts as one tool call.
+        Code executes the supplied template. Baselines exclude the current week
+        and divide the eight complete weeks by eight. Counts as one tool call.
         """
         info = self._schema_info()
         country = info["glossary"]["countries"]["aliases"].get(country, country)
-        query = info["session_query_template"].replace("'{country}'", "?")
-        return self._execute_sql(query, "get_sessions", [country])
+        query = info["revenue_attribution_query_template"].replace("'{country}'", "?")
+        result = self._execute_sql(query, "get_revenue", [country])
+        if result["ok"] and result["rows"]:
+            row = result["rows"][0]
+            baseline = row["baseline_8p_mean"]
+            if baseline > 0:
+                change = row["current_value"] / baseline - 1
+                result["headline_check"] = {"metric": "revenue", "change_vs_eight_week_mean": change,
+                                            "threshold": .05, "anomaly_exists": abs(change) > .05}
+                self.trace[-1]["headline_check"] = result["headline_check"]
+        return result
+
+    def get_sessions(self, country: str, dimension: str = "session_source") -> dict:
+        """Query weekly sessions, purchase sessions and conversion by channel or browser.
+
+        Args:
+            country: Country name from the question, e.g. Brazil or Brasil.
+            dimension: session_source (acquisition channel, default) or browser.
+
+        Executes the validated session template in code; counts as one tool call.
+        """
+        if dimension not in ("session_source", "browser"):
+            self._reserve()
+            record = {"tool": "get_sessions", "evidence_id": f"Q{self.calls}", "ok": False,
+                      "error": "dimension must be session_source or browser."}
+            self.trace.append(record)
+            return {**record, "remaining_calls": MAX_TOOL_CALLS - self.calls}
+        info = self._schema_info()
+        country = info["glossary"]["countries"]["aliases"].get(country, country)
+        template = "browser_session_query_template" if dimension == "browser" else "session_query_template"
+        query = info[template].replace("'{country}'", "?")
+        result = self._execute_sql(query, "get_sessions", [country])
+        if result["ok"] and result["rows"]:
+            periods = info["periods"]
+            summary = []
+            for member in sorted({row[dimension] for row in result["rows"]}):
+                rows = {row["week_start"][:10]: row for row in result["rows"] if row[dimension] == member}
+                current = rows.get(periods["current_period"]["start"], {})
+                comparison = rows.get(periods["comparison_period"]["start"], {})
+                baseline = [row for week, row in rows.items()
+                            if periods["baseline"]["start"] <= week < periods["current_period"]["start"]]
+                item = {dimension: member}
+                for measure in ("sessions", "conversion_rate"):
+                    mean = sum(row[measure] for row in baseline) / 8 if len(baseline) == 8 else None
+                    item.update({f"current_{measure}": current.get(measure),
+                                 f"comparison_{measure}": comparison.get(measure), f"baseline_{measure}": mean,
+                                 f"{measure}_change_vs_baseline": current[measure] / mean - 1 if mean and measure in current else None})
+                summary.append(item)
+            result["period_summary"] = summary
+            self.trace[-1]["period_summary"] = summary
+        return result
 
     def run_sql(self, query: str) -> dict:
         """Run one aggregate SELECT against the snapshot. Prefer explicit columns.

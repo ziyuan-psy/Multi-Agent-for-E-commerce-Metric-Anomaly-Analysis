@@ -12,6 +12,9 @@ HEADLINE = {"current_period_value": "current_value",
 
 
 def headline_query(trace):
+    validated = [q for q in trace if q.get("tool") == "get_revenue" and q.get("ok") and q.get("rows")]
+    if validated:
+        return validated[-1], HEADLINE
     # Prefer canonical overall columns before falling back to revenue aliases.
     for current in ("current_value", "current_revenue"):
         for comparison in ("comparison_value", "comparison_revenue"):
@@ -72,8 +75,10 @@ def explanation_errors(prediction):
         errors.append("Use qualitative explanations only, without numerals, currency symbols or percentages; code fills the report facts and units.")
     if any(re.search(r"\b(calendar|holidays?|festivals?|pre[- ]?sale)\b", text, re.I) for text in texts):
         errors.append("Leave calendar statements to the code-generated country/time check; remove them from model prose.")
-    ranks = r"\b(contribut\w*|dominat\w*|dominan\w*|largest|biggest|smallest|majority|minority)\b|\b(main|primary|leading)\s+(driver|drag)\b"
-    blocked = [name for name, text in fields.items() if re.search(ranks, text, re.I)]
+    ranks = r"\b(contribut(?:ion|or)\w*|dominat\w*|dominan\w*|largest|biggest|smallest|majority|minority)\b|\b(main|primary|leading)\s+(driver|drag)\b"
+    blocked = [name for name, text in fields.items() if re.search(ranks, text, re.I)
+               or (re.search(r"\bcontribut(?:e|es|ed|ing)\b", text, re.I)
+                   and re.search(r"\b(channels?|shares?|rank\w*)\b", text, re.I))]
     if blocked:
         errors.append("Leave channel contribution and ranking statements to code; remove them from model prose. "
                       "Rewrite these fields: " + ", ".join(blocked) + ". Delete all cross-channel comparisons, including negations "
@@ -90,6 +95,9 @@ def calendar_context(trace, calendar):
         sources = set(headline.get("headline_sources", {"all": headline["evidence_id"]}).values())
         for source in sources:
             query = next((q for q in trace if q.get("evidence_id") == source), {})
+            if query.get("tool") == "get_revenue" and len(query.get("parameters", [])) == 1:
+                scopes.append(query["parameters"][0])  # Bound country in the code-owned template.
+                continue
             try:
                 tree = sqlglot.parse_one(query.get("query", ""), read="duckdb")
                 wheres = list(tree.find_all(exp.Where))
@@ -188,7 +196,7 @@ def report_facts(prediction, trace, calendar, dictionary):
               "comparison": headline["rows"][0][columns["comparison_period_value"]],
               "baseline": headline["rows"][0]["baseline_8p_mean"], "evidence_id": headline["evidence_id"],
               "source_evidence": headline.get("headline_sources", {key: headline["evidence_id"] for key in HEADLINE})}]
-    channels = next((q for q in reversed(queries) if all(
+    channels = next((q for q in reversed(queries) if q.get("tool") == "get_revenue"), None) or next((q for q in reversed(queries) if all(
         {"traffic_source", "current_revenue"} <= row.keys()
         and ("baseline_revenue" in row or "baseline_8p_mean" in row) for row in q["rows"])), None)
     if channels:
@@ -203,18 +211,22 @@ def report_facts(prediction, trace, calendar, dictionary):
             facts.append({"scope": scope, "metric": "contribution_to_baseline_change", "unit": "%",
                           "current": (row["current_revenue"] - row["baseline_revenue"]) / total_delta if total_delta else None,
                           "comparison": None, "baseline": None, "evidence_id": channels["evidence_id"]})
-    sessions = next((q for q in reversed(queries) if q["tool"] == "get_sessions"), None)
-    if sessions:
+    for dimension in ("session_source", "browser"):
+        sessions = next((q for q in reversed(queries) if q.get("tool") == "get_sessions"
+                         and dimension in q["rows"][0]), None)
+        if sessions is None:
+            continue
         current_week = str(calendar["periods"]["current_period"]["start"])
         previous_week = str(calendar["periods"]["comparison_period"]["start"])
         baseline_start = str(calendar["periods"]["baseline"]["start"])
         count = len(calendar["periods"]["baseline"]["weeks"])
         mapping = {value: key for key, value in dictionary["glossary"]["channels"]["mapping"].items()}
-        for source in sorted({row["session_source"] for row in sessions["rows"]}):
-            rows = {str(row["week_start"])[:10]: row for row in sessions["rows"] if row["session_source"] == source}
+        for source in sorted({row[dimension] for row in sessions["rows"]}):
+            rows = {str(row["week_start"])[:10]: row for row in sessions["rows"] if row[dimension] == source}
             baseline = [row for week, row in rows.items() if baseline_start <= week < current_week]
             for measure in ("sessions", "purchase_sessions", "conversion_rate"):
-                facts.append({"scope": f"Channel {mapping.get(source, source)} ({source})", "metric": measure,
+                scope = f"Browser {source}" if dimension == "browser" else f"Channel {mapping.get(source, source)} ({source})"
+                facts.append({"scope": scope, "metric": measure,
                               "unit": "%" if measure == "conversion_rate" else "sessions",
                               "current": rows.get(current_week, {}).get(measure),
                               "comparison": rows.get(previous_week, {}).get(measure),

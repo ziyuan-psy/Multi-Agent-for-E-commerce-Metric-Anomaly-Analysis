@@ -1,0 +1,110 @@
+{
+  "folder": "runs\\C18\\low_hypothesis_consistency_06",
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Leave calendar statements to the code-generated country/time check; remove them from model prose.",
+    "main_driver.dimension must use a dictionary dimension identifier.",
+    "A conversion-drop cause needs browser evidence: call get_sessions(country, dimension='browser'), inspect current/comparison plus eight baseline weeks, and identify the affected browser."
+  ],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [
+    "Leave calendar statements to the code-generated country/time check; remove them from model prose.",
+    "main_driver.dimension must use a dictionary dimension identifier.",
+    "A conversion-drop cause needs browser evidence: call get_sessions(country, dimension='browser'), inspect current/comparison plus eight baseline weeks, and identify the affected browser."
+  ],
+  "gold_fields_passed": 7,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 41619.68625000006,
+      "gold": 41619.68625,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 42195.440000000046,
+      "gold": 42195.44,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 37457.83000000002,
+      "gold": 37457.83,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "funnel_conversion_drop",
+      "gold": "funnel_conversion_drop",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "conversion_rate",
+      "gold": "browser",
+      "passed": false
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "decreased",
+      "gold": "Chrome",
+      "passed": false
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "rejected",
+      "gold": "rejected",
+      "passed": true
+    }
+  ],
+  "stats": {
+    "model_calls": 8,
+    "input_tokens": 93776,
+    "output_tokens": 3087,
+    "total_tokens": 96863,
+    "usage_available": true,
+    "tool_calls": 5,
+    "max_tool_calls": 15,
+    "seconds": 42.59
+  },
+  "prediction": {
+    "conclusion": "US revenue declined this week primarily due to weaker conversion rather than a drop in traffic. Sessions remained near their usual baseline, while per-session performance showed lower conversion, especially when examining browser-level evidence and recent channel behavior. The observed pattern points to a conversion-driven mechanism rather than an outright loss of visitors.",
+    "metric": "revenue",
+    "root_cause_type": "funnel_conversion_drop",
+    "uncertainty": "There is some residual uncertainty about calendar nuances and campaign-level shifts that could influence conversion propensity; however, the browser-based conversion signals and per-channel conversion changes indicate the main issue lies in conversion rather than a broad decline in traffic.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "conversion_rate",
+      "value": "decreased"
+    },
+    "hypothesis_check": {
+      "hypothesis": "US revenue is down this week. Did we lose traffic?",
+      "evidence": "Browser and browser-week conversion evidence show that sessions are near baseline while conversion rates declined, indicating the revenue drop is driven by weaker conversion rather than fewer visitors.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 37457.83000000002,
+    "comparison_period_value": 42195.440000000046,
+    "baseline_8p_mean": 41619.68625000006
+  },
+  "sql_successes": 4,
+  "sql_errors": 0,
+  "case_id": "C18",
+  "snapshot_id": "snapshot_18",
+  "split": "train",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

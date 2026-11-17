@@ -11,6 +11,7 @@ from importlib.metadata import version
 import json
 import logging
 import math
+import re
 from pathlib import Path
 import time
 from uuid import uuid4
@@ -36,6 +37,14 @@ comparison; main_driver remains null. In either branch, still query and test any
 explicit user hypothesis. No overall anomaly does not by itself settle that
 hypothesis, and it does not make an explicit hypothesis not_applicable. If needed
 evidence is still pending and calls remain, continue investigating.
+Rejecting a cause hypothesis does NOT make the target metric non-anomalous. Read
+get_revenue.headline_check for the revenue anomaly decision independently of
+traffic health. Revenue can be anomalous while traffic is normal and conversion
+has deteriorated. Keep anomaly_exists=true in that situation and explain the
+conversion mechanism; do not switch to no_anomaly just because traffic is stable.
+When the user asks whether traffic was lost, that hypothesis is about session
+volume. A conversion decline with near-normal session volume rejects the traffic
+hypothesis while supporting a conversion explanation for anomalous revenue.
 The original question fixes the target metric and overall population throughout
 all revisions. Channel/session queries supply mechanism evidence only; they do
 not change the target metric or narrow the headline population to the driver.
@@ -49,9 +58,10 @@ from eight TOTAL weekly values for the requested scope, not week-by-channel rows
 Return headline columns current_value, comparison_value, baseline_8p_mean. Separate
 queries for those numbers are fine. For additive attribution, compare each member
 with its eight-week baseline and calculate its share of the total baseline delta.
-For revenue by channel, copy get_schema.revenue_attribution_query_template verbatim
-and replace ONLY its country placeholder using the glossary. Do not add columns
-or rewrite its CTEs. It returns headline totals and all channel deltas in one query.
+For revenue, call get_revenue(country). Code executes the validated template for
+overall AND channel revenue, excluding the current week from the eight-week mean.
+Do not rewrite revenue SQL or use eight-week sums as weekly baselines. This tool
+returns headline totals and all channel deltas in one query and counts once.
 Rank by revenue_delta = current_revenue - baseline_revenue, never by
 current revenue size. For an increase choose the largest positive revenue_delta;
 for a decline choose the most negative. Keep all channels in the query result,
@@ -61,6 +71,10 @@ Before claiming a channel traffic spike/drop, call get_sessions(country) to veri
 the driver's sessions and conversion. Code executes the validated template with
 bound parameters. Do not write session SQL in run_sql or substitute orders/items
 for sessions. get_sessions returns all channels by week for the requested country.
+Read its code-computed period_summary first: it separates each member's session
+change from conversion-rate change versus the SAME eight prior weeks. A channel
+revenue table describes where revenue changed; it does not prove the mechanism
+or require the root-cause driver to be a channel.
 Conversion = purchase_sessions / sessions, not sessions / sessions. Query current,
 previous and baseline together when practical. All baseline weeks exist in the data.
 Return session evidence columns sessions, purchase_sessions, conversion_rate.
@@ -69,6 +83,15 @@ verify a channel cause. Map the selected acquisition channel using
 glossary.channels.mapping and inspect its current and comparison weeks. Report
 its session counts and conversion rates, and evaluate the user's named channel
 separately. Use existing query results instead of repeating correct queries.
+For a traffic-loss hypothesis, query BOTH the default channel view and the browser
+view before concluding; read period_summary. Compare sessions and conversion separately. If
+traffic is near its own baseline but conversion falls, call get_sessions(country,
+dimension="browser") before deciding the cause. Inspect all browsers against their
+own eight-week session counts and conversion rates; use dimension="browser" and
+the observed browser name for a browser conversion problem. A revenue drop alone
+does not establish traffic loss. Browser conversion evidence comes from this same
+validated session tool; do not write event SQL. Keep calendar remarks out of prose,
+including negations such as 'rather than a calendar blip'.
 The cause mix_shift means a RATIO changed because denominator weights changed while
 member rates stayed stable; a growing revenue channel alone is not mix_shift.
 Only test a candidate cause explicitly proposed in the ORIGINAL QUESTION. A
@@ -117,6 +140,8 @@ def check_prediction(prediction, trace):
     driver = prediction["main_driver"]
     if prediction["anomaly_exists"] is True and driver is None:
         errors.append("An anomaly report needs a main driver supported by a dimension breakdown; continue investigating.")
+    if prediction["anomaly_exists"] is True and prediction["root_cause_type"] in ("no_anomaly", "no_anomaly_calendar_effect"):
+        errors.append("An anomalous metric cannot use a no_anomaly label. Select a mechanism supported by the observed session/conversion changes.")
     if prediction["anomaly_exists"] is False and (driver is not None or prediction["root_cause_type"] not in
             ("no_anomaly", "no_anomaly_calendar_effect")):
         errors.append("The metric is not anomalous: return root_cause_type='no_anomaly' and main_driver=null; "
@@ -126,12 +151,14 @@ def check_prediction(prediction, trace):
             or driver.get("dimension") not in dictionary["dimension_labels"]):
         errors.append("main_driver.dimension must use a dictionary dimension identifier.")
     queries = [q for q in trace if q.get("ok") and q.get("rows")]
+    queries = [q for q in queries if q.get("tool") != "get_revenue"] + [q for q in queries if q.get("tool") == "get_revenue"]
     hypothesis = prediction["hypothesis_check"]
     if isinstance(hypothesis, dict) and hypothesis.get("hypothesis") and hypothesis.get("verdict") == "not_applicable":
         errors.append("A stated user hypothesis must be tested and supported or rejected, not left not_applicable.")
     if (prediction["anomaly_exists"] is True and prediction["root_cause_type"] == "mix_shift"
             and dictionary["metrics"].get(prediction["metric"], {}).get("type") != "ratio"):
-        errors.append("mix_shift in this task concerns ratio denominator weights; investigate the mechanism of the additive metric instead.")
+        errors.append("mix_shift concerns ratio denominator weights and is invalid for this additive metric. "
+                      "Read the existing browser period_summary and compare sessions with conversion-rate changes; do not repeat revenue queries.")
     aliases = {
         "current_period_value": {"current_period_value", "current_value", "current_week_revenue", "current_revenue"},
         "comparison_period_value": {"comparison_period_value", "comparison_value", "previous_week_revenue", "comparison_revenue"},
@@ -147,7 +174,11 @@ def check_prediction(prediction, trace):
     current, baseline = prediction["current_period_value"], prediction["baseline_8p_mean"]
     if type(baseline) in (float, int) and baseline > 0 and type(current) in (float, int):
         if type(prediction["anomaly_exists"]) is not bool or prediction["anomaly_exists"] != (abs(current / baseline - 1) > 0.05):
-            errors.append("anomaly_exists must use the 5% change versus the eight-week baseline.")
+            expected = abs(current / baseline - 1) > .05
+            errors.append(f"anomaly_exists must use the 5% change versus the eight-week baseline: "
+                          f"target current={current}, baseline={baseline}, change={current / baseline - 1:+.2%}; "
+                          f"set anomaly_exists={str(expected).lower()}. A rejected cause hypothesis does not change "
+                          "the target metric's anomaly decision; choose the supported alternative mechanism.")
     else:
         errors.append("Headline requires a positive baseline.")
     if (prediction["metric"] == "revenue" and prediction["anomaly_exists"] is True
@@ -199,6 +230,58 @@ def check_prediction(prediction, trace):
                 r["conversion_rate"], r["purchase_sessions"] / r["sessions"],
                 rel_tol=1e-5, abs_tol=1e-5) for r in rows):
             errors.append(f"A channel traffic cause needs current/comparison session and conversion evidence from events for session_source={source!r}, with week_start; country totals are insufficient.")
+        by_week = {str(row.get("week_start", ""))[:10]: row for row in rows}
+        current_week = str(calendar["periods"]["current_period"]["start"])
+        base_rows = [row for week, row in by_week.items()
+                     if str(calendar["periods"]["baseline"]["start"]) <= week < current_week]
+        if len(base_rows) == 8 and current_week in by_week:
+            baseline_sessions = sum(row["sessions"] for row in base_rows) / 8
+            change = by_week[current_week]["sessions"] / baseline_sessions - 1 if baseline_sessions else 0
+            if ((prediction["root_cause_type"] == "channel_traffic_drop" and change >= -0.05)
+                    or (prediction["root_cause_type"] == "channel_traffic_spike" and change <= 0.05)):
+                errors.append("Session evidence does not support the claimed traffic change versus its eight-week mean. "
+                              "Call get_sessions(country, dimension='browser') if not already available. "
+                              "Revise root_cause_type, main_driver.dimension and main_driver.value, not just the prose. "
+                              "A browser conversion loss uses root_cause_type='funnel_conversion_drop', "
+                              "main_driver.dimension='browser' and the affected browser name from the observed data; "
+                              "a revenue channel's contribution is not the browser mechanism.")
+    if prediction["anomaly_exists"] is True and prediction["root_cause_type"] == "funnel_conversion_drop":
+        calendar = yaml.safe_load((ROOT / "config/business_calendar.yaml").read_text(encoding="utf-8"))
+        browser = driver.get("value") if isinstance(driver, dict) and driver.get("dimension") == "browser" else None
+        evidence = next((q for q in reversed(queries) if q.get("tool") == "get_sessions"
+                         and "browser" in q["rows"][0]), None)
+        rows = {str(row["week_start"])[:10]: row for row in evidence["rows"] if row["browser"] == browser} if evidence else {}
+        current_week = str(calendar["periods"]["current_period"]["start"])
+        comparison_week = str(calendar["periods"]["comparison_period"]["start"])
+        base_rows = [row for week, row in rows.items() if str(calendar["periods"]["baseline"]["start"]) <= week < current_week]
+        if (not browser or current_week not in rows or comparison_week not in rows or len(base_rows) != 8
+                or any(row["sessions"] <= 0 or not 0 <= row["purchase_sessions"] <= row["sessions"]
+                       or not math.isclose(row["conversion_rate"], row["purchase_sessions"] / row["sessions"], rel_tol=1e-5)
+                       for row in rows.values())):
+            errors.append("A conversion-drop cause needs browser evidence: call get_sessions(country, dimension='browser'), "
+                          "inspect current/comparison plus eight baseline weeks, and identify the affected browser.")
+        else:
+            baseline_rate = sum(row["conversion_rate"] for row in base_rows) / 8
+            if baseline_rate <= 0 or rows[current_week]["conversion_rate"] / baseline_rate - 1 >= -0.05:
+                errors.append("Browser evidence does not show a conversion-rate drop versus its eight-week mean; revise the cause/member.")
+    if (isinstance(hypothesis, dict) and hypothesis.get("verdict") == "supported"
+            and re.search(r"\b(?:lose|lost|drop\w*|declin\w*|decreas\w*)\s+(?:in\s+)?traffic\b|\btraffic\s+(?:loss|drop\w*|declin\w*|decreas\w*)\b",
+                          hypothesis.get("hypothesis", ""), re.I)):
+        session_query = next((q for q in reversed(queries) if q.get("tool") == "get_sessions"), None)
+        if session_query:
+            calendar = yaml.safe_load((ROOT / "config/business_calendar.yaml").read_text(encoding="utf-8"))
+            totals = {}
+            for row in session_query["rows"]:
+                week = str(row["week_start"])[:10]
+                totals[week] = totals.get(week, 0) + row["sessions"]
+            current_week = str(calendar["periods"]["current_period"]["start"])
+            baseline = [value for week, value in totals.items() if str(calendar["periods"]["baseline"]["start"]) <= week < current_week]
+            if len(baseline) == 8 and current_week in totals and sum(baseline) > 0:
+                change = totals[current_week] / (sum(baseline) / 8) - 1
+                if change >= -.05:
+                    errors.append(f"The user's traffic-loss hypothesis concerns session VOLUME: total sessions changed {change:+.2%} "
+                                  "versus the eight-week mean, with no drop beyond the threshold. Set hypothesis_check.verdict='rejected'; "
+                                  "a browser conversion drop explains revenue but does NOT support losing traffic. Keep the revenue anomaly and browser cause separate.")
     return errors
 
 
@@ -211,8 +294,13 @@ def output_format(metric_names):
     fields["anomaly_exists"] = {"type": "boolean"}
     for name in ("conclusion", "uncertainty"):
         fields[name]["description"] = "Qualitative mechanism explanation only; no numerals, calendar claims, channel-contribution or dominance/ranking statements. Code supplies those checked facts."
+    fields["uncertainty"]["enum"] = [
+        "The observed data support this pattern; the underlying operational trigger is not established.",
+        "No further mechanism is supported by the available query results."]
+    dimensions = yaml.safe_load((ROOT / "config/metric_dictionary.yaml").read_text(encoding="utf-8"))["dimension_labels"]
     fields["main_driver"] = {"type": ["object", "null"], "properties": {
-        "dimension": {"type": "string"}, "value": {"type": "string"}},
+        "dimension": {"type": "string", "enum": list(dimensions)},
+        "value": {"type": "string", "description": "Actual member literal from successful query rows; for browser use the row's browser name. Never a metric or a direction such as decreased."}},
         "required": ["dimension", "value"], "additionalProperties": False}
     fields["main_driver"]["description"] = "Must be null when anomaly_exists=false, even if ordinary channel changes or an explicit user hypothesis are examined."
     fields["hypothesis_check"] = {"type": "object", "properties": {
@@ -268,6 +356,9 @@ async def investigate(case_id, database, output):
             "not the main_driver slice. Session/conversion queries are supporting evidence only. "
             "Call get_sessions(country) for session evidence; write qualitative explanations without numeric claims. "
             "Code fills all key report numbers and units from the query evidence. "
+            "Use get_revenue(country) for all revenue headline/channel values and their current-excluded eight-week means. "
+            "For conversion evidence by browser, use get_sessions(country, dimension='browser'). "
+            "Read its period_summary to distinguish traffic volume from conversion; channel revenue shares do not identify the mechanism. "
             "Code also writes calendar and channel contribution/ranking paragraphs. In conclusion, uncertainty "
             "and hypothesis_check.evidence, omit ALL cross-channel comparisons, including 'no channel dominates' "
             "or 'not the primary driver'. Explain the named member against its OWN baseline only. "
@@ -308,7 +399,7 @@ async def investigate(case_id, database, output):
     # A provider preserves literal YAML/SQL braces (e.g. {time_column}); a plain
     # instruction string would make ADK interpret these as session placeholders.
     agent = Agent(name="investigator", model=model, instruction=lambda ctx: INSTRUCTION + "\n\n" + context + "\n\n" + task,
-                  tools=[tools.get_schema, tools.run_sql, tools.get_sessions], before_model_callback=before_model)
+                  tools=[tools.get_schema, tools.run_sql, tools.get_revenue, tools.get_sessions], before_model_callback=before_model)
     service = InMemorySessionService()
     runner = Runner(agent=agent, app_name="ecommerce_single_agent", session_service=service)
     session = await service.create_session(app_name="ecommerce_single_agent", user_id="analyst")
@@ -344,6 +435,10 @@ async def investigate(case_id, database, output):
                     await stream.aclose()
                 try:
                     model_prediction = json.loads(final_text.strip().removeprefix("```json").removesuffix("```").strip())
+                    if model_prediction.get("metric") == "revenue" and not any(
+                            q.get("tool") == "get_revenue" and q.get("ok") and q.get("rows") for q in tools.trace):
+                        raise ValueError("Missing validated revenue evidence. Call get_revenue(country) now for the original "
+                                         "country; code supplies both overall and channel eight-week means. Do not rewrite revenue SQL.")
                     prediction = bind_headline_values(model_prediction, tools.trace)
                     errors = check_prediction(prediction, tools.trace)
                     report_check = check_report(original_question, "draft", prediction, tools.trace, calendar, dictionary)
@@ -354,10 +449,28 @@ async def investigate(case_id, database, output):
                     status = "completed"
                     break
                 message = task + "\n\nProgrammatic checks failed: " + "; ".join(errors) + ". Correct the JSON using your query evidence; query again only if needed."
-                force_tool = tools.calls < MAX_TOOL_CALLS and any(
+                headline_check = next((q["headline_check"] for q in reversed(tools.trace)
+                                       if q.get("ok") and q.get("headline_check")), None)
+                if headline_check:
+                    message += (f"\nVerified target REVENUE change versus eight-week mean: {headline_check['change_vs_eight_week_mean']:+.2%}; "
+                                f"anomaly_exists must be {str(headline_check['anomaly_exists']).lower()}. "
+                                "This is independent of whether the traffic hypothesis is rejected. Keep the target metric fixed.")
+                browser_summary = next((q.get("period_summary") for q in reversed(tools.trace)
+                                        if q.get("ok") and q.get("period_summary")
+                                        and "browser" in q["period_summary"][0]), None)
+                if browser_summary:
+                    comparisons = [f"{row['browser']}: sessions {row['sessions_change_vs_baseline']:+.2%} versus baseline; "
+                                   f"conversion {row['baseline_conversion_rate']:.2%} -> {row['current_conversion_rate']:.2%} "
+                                   f"({row['conversion_rate_change_vs_baseline']:+.2%} relative)"
+                                   for row in browser_summary if all(row.get(key) is not None for key in
+                                   ("sessions_change_vs_baseline", "baseline_conversion_rate", "current_conversion_rate", "conversion_rate_change_vs_baseline"))]
+                    message += "\nAlready queried browser comparisons: " + "; ".join(comparisons) + ". Read these observed values before choosing the mechanism and hypothesis verdict. "
+                    message += "Return corrected JSON directly using existing data. Keep prose short: only observed sessions/conversion movements, without channel ranking, contribution or calendar claims."
+                    message += " Update root_cause_type AND both main_driver fields to match the corrected explanation: browser conversion loss is funnel_conversion_drop with dimension=browser and the observed browser name. Do not keep an old traffic/channel label after changing the explanation."
+                force_tool = not browser_summary and tools.calls < MAX_TOOL_CALLS and any(
                     "evidence" in error or "investigat" in error for error in errors)
                 if force_tool:
-                    message += " Take the missing investigative action now: get_sessions(country) for session/conversion evidence, run_sql for other evidence, before drafting another answer."
+                    message += " Execute the exact missing tool request above before drafting: get_revenue(country) for validated revenue, get_sessions(country, dimension='browser') for browser conversion, or the default session_source for channel traffic. Use existing correct results."
                 events_log.append({"code_feedback": message})
                 if attempt < 2:
                     print("[check] Revision requested from the same investigator.", flush=True)

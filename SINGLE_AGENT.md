@@ -1,6 +1,6 @@
 # Minimal single-agent baseline
 
-One ADK Investigator uses `get_schema()`, `run_sql()` and `get_sessions()` to investigate a train
+One ADK Investigator uses `get_schema()`, `run_sql()`, `get_revenue()` and `get_sessions()` to investigate a train
 case. There is no second agent, MCP server, web UI or persistent conversation memory.
 
 The code adapts the instructor's
@@ -37,6 +37,37 @@ session evidence labelled with the selected channel's mapped session source.
 Session evidence now uses `get_sessions(country)`: code executes the verified
 template with bound parameters. Handwritten event SQL is rejected by `run_sql`;
 all tools still share the same 15-call budget, and a session query counts once.
+`get_sessions(country, dimension="browser")` uses the same session grain and
+limits to return weekly browser sessions, purchase sessions and conversion rates.
+Only `session_source` (default) and `browser` are accepted as dimensions. Browser
+conversion causes require matching current/comparison and eight-week baseline
+evidence; a channel traffic claim with eight-week evidence must show the claimed
+session change. A stable traffic count alone cannot explain declining conversion.
+The tool also returns a code-computed `period_summary` for each member, separating
+current/comparison/eight-week mean sessions and conversion rates and their changes.
+It adds no query or tool call. Traffic-loss investigations compare both channel
+and browser views; a revenue channel's contribution does not establish a cause.
+If a draft fails checks after browser data is available, the existing same-Agent
+feedback quotes the observed session/conversion comparisons and does not force
+another query. The model still chooses the categorical answer; the code does not
+replace its cause, member or hypothesis verdict. The two-revision cap is unchanged.
+
+Revenue investigations now require `get_revenue(country)`, which executes the
+existing complete attribution template in code. Its overall and channel
+baselines use the same eight complete weeks before the current week, dividing by
+eight even if a member has a zero week. The code-owned result takes precedence
+over handwritten headline/channel queries. This tool uses a bound country and
+counts once toward the unchanged 15-call budget. It prevents rewritten revenue
+SQL from substituting a nine-week mean or an eight-week sum in live output.
+Its `headline_check` shows the existing anomaly formula applied to those totals.
+Rejecting a traffic-loss hypothesis does not make anomalous revenue normal;
+feedback keeps that target-metric decision separate from the mechanism. The raw
+model flag and cause remain preserved and checked, rather than overwritten.
+Explicit English traffic-loss hypotheses are checked against saved overall
+session volume, separately from conversion changes. The native JSON schema now
+restricts driver dimensions to dictionary keys and uncertainty to two bounded,
+factual statements. Generic funnel-mechanism verbs are allowed; channel
+contribution/ranking and calendar statements remain code-controlled.
 Every revision restates the original question and keeps the target metric and
 overall population fixed. Code binds headline values to overall query totals;
 session/conversion queries supply mechanism evidence only.
@@ -54,6 +85,7 @@ the report's typed numeric facts with units and evidence IDs. The model supplies
 categorical decisions and qualitative prose without numeric claims. `result.json`
 keeps both the raw `model_prediction` and code-bound `prediction`; `report.md`
 uses code-generated numbers, and `report_facts.json` keeps their raw values.
+Channel and browser session facts retain separate labels, units and evidence IDs.
 The numeric part of gold evaluation now measures system output rather than
 model-generated arithmetic. The dictionary specifies money but no currency code.
 
@@ -246,6 +278,49 @@ request is additional unknown usage. See the
 [C46 report verification](runs/C46/low_report_feedback_mwjst1/verification_zh.md),
 [report acceptance](runs/C46/low_report_feedback_mwjst1/report_check.md) and
 [published report](runs/C46/low_report_feedback_mwjst1/report.md).
+
+## C18 coverage observation
+
+One full C18 run on unchanged commit `4db9c3c` returned original
+`failed_checks`, gold **4/9**, and failed separate report consistency. It used
+7 tools, 10 model requests, 118,302 reported tokens (112,892 input, 5,410 output)
+and 44.36 seconds. There were no SQL execution errors, HTTP errors or timeouts.
+Low, the 600-second deadline, logging and all other settings were preserved.
+
+The headline SQL averaged nine weeks including the current week, while the channel
+SQL used eight-week sums instead of means. Two existing same-Agent revisions
+repeated session queries without fixing those revenue queries. The model selected
+`channel_traffic_drop` / Organic and supported the traffic hypothesis; gold is
+`funnel_conversion_drop` / `browser=Chrome` with the hypothesis rejected. The
+report guard also caught calendar prose and unreconciled contribution totals.
+The failed report is diagnostic output, not accepted findings. No code was changed
+and no additional full run was made. See the
+[C18 verification](runs/C18/coverage_ac3d19b1/verification_zh.md).
+
+After the revenue/browser corrections, a fresh full C18 run returned original
+`completed`, `checks=[]`, gold **9/9** and passed separate report consistency.
+The raw model selected `funnel_conversion_drop`, `browser=Chrome`, and rejected
+the traffic-loss hypothesis. Revenue was 37,457.83 versus an eight-week mean of
+41,619.68625. Chrome sessions were 970 versus a mean of 975.75, while conversion
+fell to 22.58% from a mean of 28.48%. Overall and channel baselines reconcile;
+the report contains 41 typed facts with separate money/session/percentage units.
+
+The final run used 5 tools, 8 model requests, 97,500 reported tokens (93,984 input,
+3,516 output) and 37.68 seconds, including two existing same-Agent revisions.
+All 48 offline tests pass; low, 600 seconds, logging and request/tool budgets
+remain unchanged. There were no SQL execution errors, HTTP errors or timeouts.
+
+Six earlier attempts after the initial 4/9 coverage run failed while exposing
+mechanism misreadings, stale categorical fields, confusion between a rejected
+hypothesis and target anomaly, a prose false positive, and an invalid driver
+dimension. All originals are retained. These seven development runs consumed
+745,808 reported tokens in total, excluding the previous coverage run's 118,302
+tokens. The observed-token limit is checked between requests; two failed runs
+crossed 120,000 tokens in their final request without another request afterwards.
+This is one successful execution, not a stability estimate. See the
+[final C18 verification](runs/C18/low_browser_schema_07/verification_zh.md),
+[report acceptance](runs/C18/low_browser_schema_07/report_check.md), and
+[published report](runs/C18/low_browser_schema_07/report.md).
 
 ## C06 verification
 

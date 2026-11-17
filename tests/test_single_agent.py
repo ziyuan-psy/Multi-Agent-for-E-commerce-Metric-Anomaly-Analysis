@@ -171,6 +171,86 @@ class QueryBoundaryTests(unittest.TestCase):
         self.assertFalse(result["ok"])
         self.assertIn("get_sessions(country)", result["error"])
 
+    def test_browser_sessions_preserve_session_grain_and_reject_other_dimensions(self):
+        result = self.tools.get_sessions("Brazil", dimension="browser")
+        self.assertTrue(result["ok"], result)
+        self.assertEqual({row["browser"] for row in result["rows"]}, {"Chrome"})
+        self.assertEqual(sum(row["sessions"] for row in result["rows"]), 4)
+        self.assertEqual(sum(row["purchase_sessions"] for row in result["rows"]), 2)
+        self.assertNotIn("session_source", result["rows"][0])
+        rejected = self.tools.get_sessions("Brazil", dimension="browser; DROP TABLE events")
+        self.assertFalse(rejected["ok"])
+        self.assertEqual(self.tools.calls, 2)
+        self.assertEqual(self.tools.con.execute("SELECT count(*) FROM events").fetchone()[0], 8)
+
+    def test_browser_conversion_cause_needs_matching_eight_week_evidence(self):
+        prediction = dict(conclusion="Conversion weakened.", metric="revenue", anomaly_exists=True,
+            current_period_value=80, comparison_period_value=100, baseline_8p_mean=100,
+            root_cause_type="funnel_conversion_drop", main_driver={"dimension": "browser", "value": "Browser A"},
+            hypothesis_check={}, uncertainty="")
+        trace = [{"ok": True, "rows": [{"current_value": 80, "comparison_value": 100, "baseline_8p_mean": 100}]}]
+        self.assertTrue(any("browser evidence" in error for error in check_prediction(prediction, trace)))
+        rows = [{"browser": "Browser A", "week_start": str(date(2026, 9, 7) + timedelta(weeks=i)),
+                 "sessions": 100, "purchase_sessions": 30, "conversion_rate": .3} for i in range(8)]
+        rows.append({"browser": "Browser A", "week_start": "2026-11-02", "sessions": 100,
+                     "purchase_sessions": 15, "conversion_rate": .15})
+        trace.append({"tool": "get_sessions", "ok": True, "rows": rows})
+        self.assertEqual(check_prediction(prediction, trace), [])
+        rows[-1].update(purchase_sessions=30, conversion_rate=.3)
+        self.assertTrue(any("does not show" in error for error in check_prediction(prediction, trace)))
+        rows[-1].update(purchase_sessions=15, conversion_rate=.3)
+        self.assertTrue(any("browser evidence" in error for error in check_prediction(prediction, trace)))
+
+    def test_browser_period_summary_separates_stable_traffic_from_conversion_loss(self):
+        self.tools.close()
+        with duckdb.connect(str(self.path), config={"threads": 1}) as con:
+            con.execute("DELETE FROM events")
+            events = []
+            for week in range(9):
+                stamp = date(2026, 9, 7) + timedelta(weeks=week)
+                for member in ("a", "b"):
+                    events.append((f"{week}{member}", stamp, "home", 1, "Browser A", "Email"))
+                if week < 8:
+                    events.append((f"{week}a", stamp, "purchase", 1, "Browser A", "Email"))
+            con.executemany("INSERT INTO events VALUES (?, ?, ?, ?, ?, ?)", events)
+        self.tools = QueryTools(self.path)
+        result = self.tools.get_sessions("Brazil", dimension="browser")
+        summary = result["period_summary"][0]
+        self.assertEqual(summary["baseline_sessions"], 2)
+        self.assertEqual(summary["current_sessions"], 2)
+        self.assertEqual(summary["sessions_change_vs_baseline"], 0)
+        self.assertEqual(summary["baseline_conversion_rate"], .5)
+        self.assertEqual(summary["comparison_conversion_rate"], .5)
+        self.assertEqual(summary["current_conversion_rate"], 0)
+        self.assertEqual(summary["conversion_rate_change_vs_baseline"], -1)
+        self.assertEqual(self.tools.calls, 1)
+
+    def test_channel_traffic_claim_needs_an_observed_session_change(self):
+        prediction, trace = self.channel_evidence()
+        trace[-1]["rows"] += [{"session_source": "Email", "week_start": str(date(2026, 9, 7) + timedelta(weeks=i)),
+                               "sessions": 10, "purchase_sessions": 2, "conversion_rate": .2} for i in range(7)]
+        current = next(row for row in trace[-1]["rows"] if row["session_source"] == "Email" and row["week_start"] == "2026-11-02")
+        current.update(sessions=10, purchase_sessions=2)
+        errors = check_prediction(prediction, trace)
+        self.assertTrue(any("does not support" in error and "dimension='browser'" in error for error in errors))
+        message = " ".join(errors)
+        for field in ("root_cause_type", "main_driver.dimension", "main_driver.value", "funnel_conversion_drop"):
+            self.assertIn(field, message)
+
+    def test_conversion_loss_with_stable_visits_does_not_support_traffic_loss_hypothesis(self):
+        prediction = dict(conclusion="Conversion weakened.", metric="revenue", anomaly_exists=True,
+            current_period_value=80, comparison_period_value=100, baseline_8p_mean=100,
+            root_cause_type="funnel_conversion_drop", main_driver={"dimension": "browser", "value": "Browser A"},
+            hypothesis_check={"hypothesis": "Did we lose traffic?", "verdict": "supported"}, uncertainty="")
+        rows = [{"browser": "Browser A", "week_start": str(date(2026, 9, 7) + timedelta(weeks=i)),
+                 "sessions": 100, "purchase_sessions": 30, "conversion_rate": .3} for i in range(8)]
+        rows.append({"browser": "Browser A", "week_start": "2026-11-02", "sessions": 100, "purchase_sessions": 15, "conversion_rate": .15})
+        trace = [{"ok": True, "rows": [{"current_value": 80, "comparison_value": 100, "baseline_8p_mean": 100}]},
+                 {"tool": "get_sessions", "ok": True, "rows": rows}]
+        self.assertTrue(any("verdict='rejected'" in error for error in check_prediction(prediction, trace)))
+        prediction["hypothesis_check"]["verdict"] = "rejected"
+        self.assertEqual(check_prediction(prediction, trace), [])
+
     def test_unknown_cte_names_are_reported_and_corrected_query_executes(self):
         rejected = self.tools.run_sql("WITH current AS (SELECT 1 AS sessions) SELECT sessions FROM current_calc")
         self.assertFalse(rejected["ok"])
@@ -250,6 +330,8 @@ class QueryBoundaryTests(unittest.TestCase):
             items = [(user, date(2026, 9, 7) + timedelta(weeks=week), value, "Complete")
                      for week in range(8) for user, value in [(1, 100), (2, 900)]]
             items += [(1, date(2026, 11, 2), 200, "Complete"),
+                      (1, date(2026, 9, 6), 90000, "Complete"),
+                      (1, date(2026, 11, 9), 90000, "Complete"),
                       (1, date(2026, 11, 2), 5000, "Cancelled"),
                       (2, date(2026, 11, 2), 900, "Complete"),
                       (2, date(2026, 11, 2), 10, "Returned"),
@@ -266,6 +348,15 @@ class QueryBoundaryTests(unittest.TestCase):
         self.assertEqual(rows[0]["current_value"], 1110)
         self.assertEqual(rows[0]["comparison_value"], 1000)
         self.assertEqual(rows[0]["baseline_8p_mean"], 1000)
+        verified = self.tools.get_revenue("Brazil")
+        self.assertTrue(verified["ok"], verified)
+        self.assertEqual(verified["tool"], "get_revenue")
+        self.assertEqual(verified["rows"], rows)
+        self.assertEqual(verified["parameters"], ["Brasil"])
+        self.assertTrue(verified["headline_check"]["anomaly_exists"])
+        self.assertAlmostEqual(verified["headline_check"]["change_vs_eight_week_mean"], .11)
+        self.assertEqual(self.tools.calls, 3)
+        self.assertEqual(self.tools.get_revenue("Brasil' OR 1=1 --")["rows"], [])
 
     def test_baseline_contribution_accepts_latest_complete_result_without_previous_column(self):
         prediction, trace = self.channel_evidence()

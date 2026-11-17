@@ -1,0 +1,222 @@
+{
+  "case_id": "C18",
+  "snapshot_id": "snapshot_18",
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "gold_fields": "9/9",
+  "gold_acceptance_passed": true,
+  "report_consistency_passed": true,
+  "stats": {
+    "model_calls": 8,
+    "input_tokens": 93984,
+    "output_tokens": 3516,
+    "total_tokens": 97500,
+    "usage_available": true,
+    "tool_calls": 5,
+    "max_tool_calls": 15,
+    "seconds": 37.68
+  },
+  "settings": {
+    "reasoning_effort": "low",
+    "timeout": 120,
+    "num_retries": 0,
+    "max_completion_tokens": 16384,
+    "parallel_tool_calls": false
+  },
+  "limits": {
+    "tool_calls": 15,
+    "model_calls": 18,
+    "observed_tokens": 120000,
+    "total_seconds": 600
+  },
+  "offline_tests_passed": 48,
+  "raw_model_categories_preserved": true,
+  "browser_summary": {
+    "browser": "Chrome",
+    "current_sessions": 970,
+    "comparison_sessions": 987,
+    "baseline_sessions": 975.75,
+    "sessions_change_vs_baseline": -0.005892902895208829,
+    "current_conversion_rate": 0.22577319587628866,
+    "comparison_conversion_rate": 0.2847011144883485,
+    "baseline_conversion_rate": 0.2847858775963141,
+    "conversion_rate_change_vs_baseline": -0.2072177251839583
+  },
+  "independent_revenue_check": {
+    "baseline_week_count": 8,
+    "current_week_excluded": true,
+    "current": 37457.83000000003,
+    "comparison": 42195.43999999998,
+    "baseline": 41619.68625000001,
+    "channel_totals_reconcile": true
+  },
+  "typed_report_facts": 41,
+  "report_contribution": {
+    "member": "Search",
+    "share": 0.6171951518027604,
+    "delta": -2568.677500000038,
+    "basis": "eight-week mean",
+    "evidence_id": "Q4"
+  },
+  "calendar": {
+    "scope_validated": true,
+    "country": "United States",
+    "matched_events": []
+  },
+  "same_agent_revisions": 2,
+  "sql_errors": 0,
+  "http_errors": 0,
+  "timeouts": 0,
+  "all_request_usage_verified": true,
+  "source_hashes_match": true,
+  "original_and_prior_attempt_artifacts_unchanged": true,
+  "credential_scan_passed": true,
+  "attempts_this_task": [
+    {
+      "folder": "runs/C18/low_baseline_browser_fix_01",
+      "status": "failed_checks",
+      "gold": "6/9",
+      "report_consistency_passed": false,
+      "stats": {
+        "model_calls": 10,
+        "input_tokens": 127606,
+        "output_tokens": 4270,
+        "total_tokens": 131876,
+        "usage_available": true,
+        "tool_calls": 7,
+        "max_tool_calls": 15,
+        "seconds": 37.23
+      },
+      "sql_errors": 0,
+      "http_errors": 0,
+      "timeouts": 0
+    },
+    {
+      "folder": "runs/C18/low_browser_summary_02",
+      "status": "failed_checks",
+      "gold": "5/9",
+      "report_consistency_passed": false,
+      "stats": {
+        "model_calls": 10,
+        "input_tokens": 135986,
+        "output_tokens": 3840,
+        "total_tokens": 139826,
+        "usage_available": true,
+        "tool_calls": 7,
+        "max_tool_calls": 15,
+        "seconds": 35.43
+      },
+      "sql_errors": 0,
+      "http_errors": 0,
+      "timeouts": 0
+    },
+    {
+      "folder": "runs/C18/low_browser_feedback_03",
+      "status": "failed_checks",
+      "gold": "6/9",
+      "report_consistency_passed": true,
+      "stats": {
+        "model_calls": 8,
+        "input_tokens": 95001,
+        "output_tokens": 3792,
+        "total_tokens": 98793,
+        "usage_available": true,
+        "tool_calls": 5,
+        "max_tool_calls": 15,
+        "seconds": 35.44
+      },
+      "sql_errors": 0,
+      "http_errors": 0,
+      "timeouts": 0
+    },
+    {
+      "folder": "runs/C18/low_browser_labels_04",
+      "status": "failed_checks",
+      "gold": "5/9",
+      "report_consistency_passed": true,
+      "stats": {
+        "model_calls": 7,
+        "input_tokens": 76115,
+        "output_tokens": 4850,
+        "total_tokens": 80965,
+        "usage_available": true,
+        "tool_calls": 4,
+        "max_tool_calls": 15,
+        "seconds": 56.22
+      },
+      "sql_errors": 0,
+      "http_errors": 0,
+      "timeouts": 0
+    },
+    {
+      "folder": "runs/C18/low_target_anomaly_05",
+      "status": "failed_checks",
+      "gold": "8/9",
+      "report_consistency_passed": false,
+      "stats": {
+        "model_calls": 8,
+        "input_tokens": 96831,
+        "output_tokens": 3154,
+        "total_tokens": 99985,
+        "usage_available": true,
+        "tool_calls": 5,
+        "max_tool_calls": 15,
+        "seconds": 37.65
+      },
+      "sql_errors": 0,
+      "http_errors": 0,
+      "timeouts": 0
+    },
+    {
+      "folder": "runs/C18/low_hypothesis_consistency_06",
+      "status": "failed_checks",
+      "gold": "7/9",
+      "report_consistency_passed": false,
+      "stats": {
+        "model_calls": 8,
+        "input_tokens": 93776,
+        "output_tokens": 3087,
+        "total_tokens": 96863,
+        "usage_available": true,
+        "tool_calls": 5,
+        "max_tool_calls": 15,
+        "seconds": 42.59
+      },
+      "sql_errors": 0,
+      "http_errors": 0,
+      "timeouts": 0
+    },
+    {
+      "folder": "runs/C18/low_browser_schema_07",
+      "status": "completed",
+      "gold": "9/9",
+      "report_consistency_passed": true,
+      "stats": {
+        "model_calls": 8,
+        "input_tokens": 93984,
+        "output_tokens": 3516,
+        "total_tokens": 97500,
+        "usage_available": true,
+        "tool_calls": 5,
+        "max_tool_calls": 15,
+        "seconds": 37.68
+      },
+      "sql_errors": 0,
+      "http_errors": 0,
+      "timeouts": 0
+    }
+  ],
+  "total_reported_tokens_this_task": 745808,
+  "previous_user_turn_coverage_tokens_excluded": 118302,
+  "scope": "Targeted report consistency of calendar country/time, contribution, facts/units and controlled rendering; no extra judge/model. Raw model flag, cause, member and verdict were not overwritten. Single successful execution is not a stability estimate.",
+  "original_artifact_sha256": {
+    "result.json": "5b532f4f986ede3326508c9aadd6d07b2d7536e058494911c2311c529a7c7878",
+    "queries.json": "8dc0f11ad948a31f066519fa68fb1ca1bee6df162415d159f0d904895d4e4b77",
+    "events.json": "4f026cf433ba9c42815769a8c702fa0997f4890fc78606a7974508e23ab5ff1c",
+    "report.md": "0f9df489726a4fb7be0c6d745757d43861041bb755554aa4a3f2749229ffe94b",
+    "report_facts.json": "ab54654d1e1c6388eea3d1070020701454182a5dbdad0f9d2edc4e2a5e43f20d",
+    "requests.jsonl": "3a55911762fb1bc14fef8f3d6b3dc05b5eb201c5ae3979f83265b0d8f8f7a0b5",
+    "gold_check.json": "80b53813c38bb7a0fc0f3b711d6263b87b8a995bd88e84dcaf65ddbefed6d79c",
+    "report_check.json": "68d7539f19819a687785329ea2c45b79b734e614465aefe8e46c15b14daa7a7f"
+  }
+}

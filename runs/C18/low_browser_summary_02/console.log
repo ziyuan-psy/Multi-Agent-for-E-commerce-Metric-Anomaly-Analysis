@@ -1,0 +1,12 @@
+[tool] get_schema
+[tool] get_revenue
+[tool] get_sessions
+[check] Revision requested from the same investigator.
+[tool] get_revenue
+[tool] get_sessions
+[check] Revision requested from the same investigator.
+[tool] get_revenue
+[tool] get_sessions
+{"status": "failed_checks", "model_calls": 10, "input_tokens": 135986, "output_tokens": 3840, "total_tokens": 139826, "usage_available": true, "tool_calls": 7, "max_tool_calls": 15, "seconds": 35.43, "output": "D:\\OneDrive\\文档\\A UTAustin\\26 fall\\agentic\\DA_group project 2\\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\\runs\\C18\\low_browser_summary_02"}
+Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.
+Session evidence does not support the claimed traffic change versus its eight-week mean. Call get_sessions(country, dimension='browser') and inspect conversion before deciding the cause.

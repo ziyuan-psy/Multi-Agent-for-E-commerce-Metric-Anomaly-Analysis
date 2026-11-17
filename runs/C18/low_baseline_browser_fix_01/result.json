@@ -1,0 +1,64 @@
+{
+  "case_id": "C18",
+  "snapshot_id": "snapshot_18",
+  "question": "US revenue is down this week. Did we lose traffic?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "failed_checks",
+  "checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion, hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.",
+    "mix_shift in this task concerns ratio denominator weights; investigate the mechanism of the additive metric instead."
+  ],
+  "stats": {
+    "model_calls": 10,
+    "input_tokens": 127606,
+    "output_tokens": 4270,
+    "total_tokens": 131876,
+    "usage_available": true,
+    "tool_calls": 7,
+    "max_tool_calls": 15,
+    "seconds": 37.23
+  },
+  "prediction": {
+    "conclusion": "US revenue declined this week driven by a shift in channel contributions, with the Search channel being the primary negative contributor. The pattern suggests a mix shift rather than a broad loss of traffic across the site.",
+    "metric": "revenue",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "Traffic signals within individual channels appear consistent with recent weeks; the decline is best explained by a redistribution of revenue across channels rather than a wholesale drop in visits.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Search"
+    },
+    "hypothesis_check": {
+      "hypothesis": "US revenue down this week; did we lose traffic?",
+      "evidence": "Revenue decline coincides with Search channel being the largest negative contributor, while overall traffic signals by channel do not show a blanket drop in sessions; conversion rates across browsers remain broadly stable, indicating no comprehensive traffic collapse.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 37457.83000000002,
+    "comparison_period_value": 42195.440000000046,
+    "baseline_8p_mean": 41619.68625000006
+  },
+  "model_prediction": {
+    "conclusion": "US revenue declined this week driven by a shift in channel contributions, with the Search channel being the primary negative contributor. The pattern suggests a mix shift rather than a broad loss of traffic across the site.",
+    "metric": "revenue",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "Traffic signals within individual channels appear consistent with recent weeks; the decline is best explained by a redistribution of revenue across channels rather than a wholesale drop in visits.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Search"
+    },
+    "hypothesis_check": {
+      "hypothesis": "US revenue down this week; did we lose traffic?",
+      "evidence": "Revenue decline coincides with Search channel being the largest negative contributor, while overall traffic signals by channel do not show a blanket drop in sessions; conversion rates across browsers remain broadly stable, indicating no comprehensive traffic collapse.",
+      "verdict": "rejected"
+    }
+  },
+  "final_text": "{\"conclusion\":\"US revenue declined this week driven by a shift in channel contributions, with the Search channel being the primary negative contributor. The pattern suggests a mix shift rather than a broad loss of traffic across the site.\",\"metric\":\"revenue\",\"root_cause_type\":\"mix_shift\",\"uncertainty\":\"Traffic signals within individual channels appear consistent with recent weeks; the decline is best explained by a redistribution of revenue across channels rather than a wholesale drop in visits.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"traffic_source\",\"value\":\"Search\"},\"hypothesis_check\":{\"hypothesis\":\"US revenue down this week; did we lose traffic?\",\"evidence\":\"Revenue decline coincides with Search channel being the largest negative contributor, while overall traffic signals by channel do not show a blanket drop in sessions; conversion rates across browsers remain broadly stable, indicating no comprehensive traffic collapse.\",\"verdict\":\"rejected\"} }",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": false
+}

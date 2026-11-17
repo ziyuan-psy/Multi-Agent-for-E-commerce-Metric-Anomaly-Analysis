@@ -1,5 +1,6 @@
 """Regression tests for scope binding and the sessions-as-money report error."""
 from pathlib import Path
+from datetime import date, timedelta
 import copy
 import json
 import tempfile
@@ -87,6 +88,35 @@ class ReportingTests(unittest.TestCase):
         text = render_report("Why did revenue grow?", "failed_checks", bound, facts, ["Revise explanation"])
         self.assertNotIn("Adwords revenue fell", text)
         self.assertIn("Explanation requires revision.", text)
+
+    def test_browser_and_channel_session_facts_keep_their_own_units_and_evidence(self):
+        rows = [{"browser": "Browser A", "week_start": str(date(2026, 9, 7) + timedelta(weeks=i)),
+                 "sessions": 100, "purchase_sessions": 20, "conversion_rate": .2} for i in range(8)]
+        rows.append({"browser": "Browser A", "week_start": "2026-11-02", "sessions": 100,
+                     "purchase_sessions": 10, "conversion_rate": .1})
+        self.trace.append({"tool": "get_sessions", "ok": True, "evidence_id": "Q4", "rows": rows})
+        bound = bind_headline_values(self.prediction, self.trace)
+        facts = report_facts(bound, self.trace, self.calendar, self.dictionary)
+        rate = next(f for f in facts if f["scope"] == "Browser Browser A" and f["metric"] == "conversion_rate")
+        self.assertAlmostEqual(rate["baseline"], .2)
+        self.assertEqual((rate["current"], rate["unit"], rate["evidence_id"]), (.1, "%", "Q4"))
+        text = render_report("Why did revenue change?", "completed", bound, facts, [])
+        self.assertIn("| Browser Browser A | conversion_rate | % | 10.00 | 20.00 | 20.00 | Q4 |", text)
+        self.assertIn("| Channel Search (Adwords) | sessions | sessions |", text)
+
+    def test_validated_revenue_takes_priority_over_later_handwritten_totals(self):
+        verified = copy.deepcopy(self.trace[0])
+        verified.update(tool="get_revenue", evidence_id="Q4", query=verified["query"].replace("'United States'", "?"),
+                        parameters=["United States"])
+        self.trace += [verified, {"tool": "run_sql", "ok": True, "evidence_id": "Q5", "rows": [
+            {"traffic_source": "Wrong", "current_value": 99, "comparison_value": 98,
+             "baseline_8p_mean": 97, "current_revenue": 99, "baseline_revenue": 97}]}]
+        bound = bind_headline_values(self.prediction, self.trace)
+        self.assertEqual(bound["baseline_8p_mean"], 1000)
+        checked = check_report("Why did revenue change?", "completed", bound, self.trace, self.calendar, self.dictionary)
+        self.assertTrue(checked["passed"], checked["errors"])
+        self.assertEqual(checked["calendar"]["country"], "United States")
+        self.assertEqual(checked["contribution"]["evidence_id"], "Q4")
 
     def test_overall_revenue_aliases_bind_identically_in_json_and_report(self):
         for current in ("current_value", "current_revenue"):
@@ -202,6 +232,12 @@ class ReportingTests(unittest.TestCase):
         self.assertIn("Missing full channel contribution evidence", messages)
         self.assertIn("Call run_sql now", messages)
         self.assertIn("get_schema.revenue_attribution_query_template", messages)
+
+    def test_generic_funnel_mechanism_verb_is_not_a_channel_contribution_claim(self):
+        self.prediction["conclusion"] = "A browser-specific funnel issue is contributing to the revenue decline."
+        self.assertEqual(explanation_errors(self.prediction), [])
+        self.prediction["conclusion"] = "The Search channel is contributing to the revenue decline."
+        self.assertTrue(explanation_errors(self.prediction))
 
     def test_separate_report_acceptance_catches_tampering_without_changing_completed_result(self):
         bound = bind_headline_values(self.prediction, self.trace)

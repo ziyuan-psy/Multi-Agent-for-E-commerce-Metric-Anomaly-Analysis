@@ -1,0 +1,73 @@
+{
+  "case_id": "C30",
+  "snapshot_id": "snapshot_30",
+  "question": "Why did womenswear (Women) revenue drop this week?",
+  "split": "train",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "model_calls": 9,
+    "input_tokens": 120108,
+    "output_tokens": 2442,
+    "total_tokens": 122550,
+    "usage_available": true,
+    "tool_calls": 6,
+    "max_tool_calls": 15,
+    "seconds": 25.88
+  },
+  "question_target": {
+    "metric": "revenue",
+    "country": null,
+    "department": "Women"
+  },
+  "prediction": {
+    "conclusion": "The drop in Women’s revenue this week is explained by a price decline within a single category that carries a large portion of the department’s revenue. The Jeans category shows a sharp reduction in average selling price, which outweighed any small changes in volume, producing the overall revenue shortfall for this department.",
+    "metric": "revenue",
+    "root_cause_type": "price_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "category",
+      "value": "Jeans"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 78947.19,
+    "comparison_period_value": 92306.60999999977,
+    "baseline_8p_mean": 87189.54624999988
+  },
+  "model_prediction": {
+    "conclusion": "The drop in Women’s revenue this week is explained by a price decline within a single category that carries a large portion of the department’s revenue. The Jeans category shows a sharp reduction in average selling price, which outweighed any small changes in volume, producing the overall revenue shortfall for this department.",
+    "metric": "revenue",
+    "root_cause_type": "price_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "category",
+      "value": "Jeans"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    }
+  },
+  "final_text": "{\"conclusion\":\"The drop in Women’s revenue this week is explained by a price decline within a single category that carries a large portion of the department’s revenue. The Jeans category shows a sharp reduction in average selling price, which outweighed any small changes in volume, producing the overall revenue shortfall for this department.\",\"metric\":\"revenue\",\"root_cause_type\":\"price_drop\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"category\",\"value\":\"Jeans\"},\"hypothesis_check\":{\"hypothesis\":\"\",\"evidence\":\"\",\"verdict\":\"not_applicable\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": true,
+  "report_prose": {
+    "conclusion": "Jeans's revenue was below its eight-week baseline. Jeans's non-cancelled unit count remained near its eight-week baseline. Jeans's average unit price was below its eight-week baseline.",
+    "hypothesis_evidence": "",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prose_checks": []
+}

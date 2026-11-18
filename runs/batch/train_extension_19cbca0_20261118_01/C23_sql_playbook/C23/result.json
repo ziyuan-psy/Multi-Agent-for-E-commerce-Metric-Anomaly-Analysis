@@ -1,0 +1,47 @@
+{
+  "case_id": "C23",
+  "snapshot_id": "snapshot_23",
+  "split": "train",
+  "question": "Total revenue dropped this week while orders held up. Did we cut prices?",
+  "method": "sql_playbook",
+  "model": null,
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "tool_calls": 6,
+    "max_tool_calls": 15,
+    "model_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "usage_available": true,
+    "seconds": 0.83
+  },
+  "question_target": {
+    "metric": "revenue",
+    "country": null,
+    "department": null
+  },
+  "prediction": {
+    "method": "sql_playbook",
+    "metric": "revenue",
+    "anomaly_exists": true,
+    "current_period_value": 159791.20000000033,
+    "comparison_period_value": 190945.27000000002,
+    "baseline_8p_mean": 184217.05,
+    "root_cause_type": "aov_drop_basket_size",
+    "main_driver": {
+      "dimension": "revenue_decomposition",
+      "value": "units_per_order"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did we cut prices?",
+      "verdict": "rejected",
+      "evidence": "The query evidence does not support the proposed explanation."
+    },
+    "conclusion": "The fixed SQL rules found a change outside the expected baseline range.",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prediction": null,
+  "report_consistency_passed": true
+}

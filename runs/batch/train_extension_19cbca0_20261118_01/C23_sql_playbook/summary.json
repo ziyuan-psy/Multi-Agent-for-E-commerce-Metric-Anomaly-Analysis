@@ -1,0 +1,44 @@
+{
+  "method": "sql_playbook",
+  "split": "train",
+  "cases": [
+    "C23"
+  ],
+  "finished": 1,
+  "completed": 1,
+  "fully_passed": 1,
+  "totals": {
+    "tool_calls": 6,
+    "model_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "seconds": 0.83
+  },
+  "batch_seconds": 4.82,
+  "usage_may_be_incomplete_cases": [],
+  "rows": [
+    {
+      "case_id": "C23",
+      "split": "train",
+      "method": "sql_playbook",
+      "run": "runs\\batch\\train_extension_19cbca0_20261118_01\\C23_sql_playbook\\C23",
+      "process_returncode": 0,
+      "runtime_status": "completed",
+      "runtime_checks": [],
+      "gold_fields_passed": 9,
+      "gold_fields_total": 9,
+      "report_passed": true,
+      "passed": true,
+      "errors": [],
+      "usage_may_be_incomplete": false,
+      "tool_calls": 6,
+      "model_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total_tokens": 0,
+      "seconds": 0.83,
+      "process_seconds": 4.52
+    }
+  ]
+}

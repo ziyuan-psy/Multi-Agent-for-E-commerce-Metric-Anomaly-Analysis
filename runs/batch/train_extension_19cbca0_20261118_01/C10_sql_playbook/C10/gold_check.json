@@ -1,0 +1,104 @@
+{
+  "folder": "runs\\batch\\train_extension_19cbca0_20261118_01\\C10_sql_playbook\\C10",
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 9694.896249999993,
+      "gold": 9694.89625,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 9909.709999999992,
+      "gold": 9909.71,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 11030.61999999999,
+      "gold": 11030.62,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "channel_traffic_spike",
+      "gold": "channel_traffic_spike",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "traffic_source",
+      "gold": "traffic_source",
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "Search",
+      "gold": "Search",
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "not_applicable",
+      "gold": null,
+      "passed": true,
+      "comparison_note": "Gold hypothesis_check=null means no user hypothesis; accept only not_applicable with empty hypothesis text."
+    }
+  ],
+  "stats": {
+    "tool_calls": 6,
+    "max_tool_calls": 15,
+    "model_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "usage_available": true,
+    "seconds": 0.66
+  },
+  "prediction": {
+    "method": "sql_playbook",
+    "metric": "revenue",
+    "anomaly_exists": true,
+    "current_period_value": 11030.61999999999,
+    "comparison_period_value": 9909.709999999992,
+    "baseline_8p_mean": 9694.896249999993,
+    "root_cause_type": "channel_traffic_spike",
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Search"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "verdict": "not_applicable",
+      "evidence": ""
+    },
+    "conclusion": "The fixed SQL rules found a change outside the expected baseline range.",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "sql_successes": 5,
+  "sql_errors": 0,
+  "case_id": "C10",
+  "snapshot_id": "snapshot_10",
+  "split": "train",
+  "acceptance_passed": true,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

@@ -1,0 +1,339 @@
+{
+  "code_commit": "19cbca03bf53aee2f3989cdbff6e38621414bfee",
+  "branch": "feature/single-agent-evaluation",
+  "cases": [
+    "C04",
+    "C10",
+    "C14",
+    "C23",
+    "C30",
+    "C44"
+  ],
+  "methods": [
+    "sql_playbook",
+    "single_agent"
+  ],
+  "execution_order": [
+    [
+      "C04",
+      "sql_playbook"
+    ],
+    [
+      "C04",
+      "single_agent"
+    ],
+    [
+      "C10",
+      "sql_playbook"
+    ],
+    [
+      "C10",
+      "single_agent"
+    ],
+    [
+      "C14",
+      "sql_playbook"
+    ],
+    [
+      "C14",
+      "single_agent"
+    ],
+    [
+      "C23",
+      "sql_playbook"
+    ],
+    [
+      "C23",
+      "single_agent"
+    ],
+    [
+      "C30",
+      "sql_playbook"
+    ],
+    [
+      "C30",
+      "single_agent"
+    ],
+    [
+      "C44",
+      "sql_playbook"
+    ],
+    [
+      "C44",
+      "single_agent"
+    ]
+  ],
+  "full_runs_per_case_per_method": 1,
+  "automatic_repairs": false,
+  "automatic_reruns": false,
+  "split": "train",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "reasoning_effort": "low",
+  "total_timeout_seconds": 600,
+  "max_tool_calls": 15,
+  "request_timeout_seconds": 120,
+  "num_retries": 0,
+  "error_logging": true,
+  "source_sha256": {
+    "single_agent.py": "cb25579ba2a9019199841af49eab3af89b55a818946cbf99b8da6992ae63f246",
+    "sql_playbook.py": "c1c7fe3845dfca78e35dbf69073f7fa045941824070e3b3de2f66cb6e9ac634f",
+    "agent_tools.py": "5994cf0516e44567453361897d66d0168518b81b2c1fe82a7b8473e2d955c63f",
+    "reporting.py": "dc9eb6db7ec513e3330fdb5b569b17c0dafb3062c450dbf6d7c3ac4c43774263",
+    "request_logging.py": "7bb3d6c2cff85b8497e01d81feea1b85e76c6f23aa1a5a241b7dec351c163665",
+    "scripts/run_batch.py": "1f4f615873b978a647dd9b09a4c2cadfb973ce273b00f2df8c12d44055b50ecd",
+    "scripts/evaluate_case.py": "413d02ceb647bdd571d5e583995d5ce3730134ff112419841568d31e32e8f9f5",
+    "scripts/compare_c06_effort.py": "3335adcc0d854b5b3867832e23552a43ad5614875b1e60f745198c50b96fd252",
+    "scripts/check_report.py": "0ff6fc52bfc4ec4034019ef0a26edb61a081deba7a2b63c882ae0967ac10e6fe",
+    "scripts/build_cases.py": "2e59e017a837852836c43ae9ae68142990a972b72aeabbc6965b0fa9f8781a54",
+    "scripts/delta.py": "495c40c7251a46a6ee450036ff823507bad25e06f5104f6a271f0549ed08e514",
+    "scripts/load_snapshot.py": "365b93dfc0a488a19235aabd55a58752fb371a71a363439b26e1309ffd56df91",
+    "scripts/check_integrity.py": "5b124d7f5af886fb63feb48b4fd8418b5a58ae810587ea5ec3b7cce8523b4535",
+    "config/metric_dictionary.yaml": "a0178e70cf76e5124440de0bd2d8574be2aa49551a1744e1cd2819e13097e08d",
+    "config/business_calendar.yaml": "273dd14d2e9d2bc4af0283c0d1d7520c16664bf93949f216d3d0d55ee6e0aa80"
+  },
+  "public_train_sha256": "fd36946b5bf369b8f3283e29e9f42b41881ec0b1893f11a7d40cdfa91e56dc6c",
+  "databases": [
+    {
+      "case_id": "C04",
+      "snapshot_id": "snapshot_04",
+      "database": "snap04.duckdb",
+      "database_sha256": "db619fa9fbf337a1ffd072b599bbc0f1704043f0469ec9546774e463ca6daf20",
+      "integrity_checks": {
+        "order_items.order_id -> orders": 0,
+        "order_items.user_id -> users": 0,
+        "order_items.product_id -> products": 0,
+        "order_items.inventory_item_id -> inventory_items": 0,
+        "inventory_item used once": 0,
+        "orders.user_id -> users": 0,
+        "events.user_id -> users": 0,
+        "products.dc -> distribution_centers": 0,
+        "orders.num_of_item = #items": 0,
+        "orders without items": 0,
+        "item status = order status": 0,
+        "item created_at = order created_at": 0,
+        "gender matches department": 0,
+        "timestamps ordered": 0,
+        "status vs timestamps": 0,
+        "sold inventory only for non-cancelled items": 0,
+        "users created before first event": 0,
+        "orders inside data window": 0,
+        "sessions inside data window": 0,
+        "one purchase event per order (count match)": 0,
+        "purchase sessions have a cart event": 0,
+        "unique ids": 0,
+        "session single user/browser/source": 0
+      },
+      "table_counts": {
+        "distribution_centers": 10,
+        "products": 576,
+        "users": 20611,
+        "orders": 39067,
+        "order_items": 56655,
+        "inventory_items": 65153,
+        "events": 592465
+      }
+    },
+    {
+      "case_id": "C10",
+      "snapshot_id": "snapshot_10",
+      "database": "snap10.duckdb",
+      "database_sha256": "a0fe525baaed59d0af9583e189cccf5077f797c32494d533e6a9422bda880ac4",
+      "integrity_checks": {
+        "order_items.order_id -> orders": 0,
+        "order_items.user_id -> users": 0,
+        "order_items.product_id -> products": 0,
+        "order_items.inventory_item_id -> inventory_items": 0,
+        "inventory_item used once": 0,
+        "orders.user_id -> users": 0,
+        "events.user_id -> users": 0,
+        "products.dc -> distribution_centers": 0,
+        "orders.num_of_item = #items": 0,
+        "orders without items": 0,
+        "item status = order status": 0,
+        "item created_at = order created_at": 0,
+        "gender matches department": 0,
+        "timestamps ordered": 0,
+        "status vs timestamps": 0,
+        "sold inventory only for non-cancelled items": 0,
+        "users created before first event": 0,
+        "orders inside data window": 0,
+        "sessions inside data window": 0,
+        "one purchase event per order (count match)": 0,
+        "purchase sessions have a cart event": 0,
+        "unique ids": 0,
+        "session single user/browser/source": 0
+      },
+      "table_counts": {
+        "distribution_centers": 10,
+        "products": 576,
+        "users": 20611,
+        "orders": 39087,
+        "order_items": 56682,
+        "inventory_items": 65180,
+        "events": 592737
+      }
+    },
+    {
+      "case_id": "C14",
+      "snapshot_id": "snapshot_14",
+      "database": "snap14.duckdb",
+      "database_sha256": "7f73467817ba22a1e6c016caf8f08c7df2f5fe1804501ff7584a67a9f9f46e05",
+      "integrity_checks": {
+        "order_items.order_id -> orders": 0,
+        "order_items.user_id -> users": 0,
+        "order_items.product_id -> products": 0,
+        "order_items.inventory_item_id -> inventory_items": 0,
+        "inventory_item used once": 0,
+        "orders.user_id -> users": 0,
+        "events.user_id -> users": 0,
+        "products.dc -> distribution_centers": 0,
+        "orders.num_of_item = #items": 0,
+        "orders without items": 0,
+        "item status = order status": 0,
+        "item created_at = order created_at": 0,
+        "gender matches department": 0,
+        "timestamps ordered": 0,
+        "status vs timestamps": 0,
+        "sold inventory only for non-cancelled items": 0,
+        "users created before first event": 0,
+        "orders inside data window": 0,
+        "sessions inside data window": 0,
+        "one purchase event per order (count match)": 0,
+        "purchase sessions have a cart event": 0,
+        "unique ids": 0,
+        "session single user/browser/source": 0
+      },
+      "table_counts": {
+        "distribution_centers": 10,
+        "products": 576,
+        "users": 20611,
+        "orders": 38958,
+        "order_items": 56503,
+        "inventory_items": 65153,
+        "events": 590909
+      }
+    },
+    {
+      "case_id": "C23",
+      "snapshot_id": "snapshot_23",
+      "database": "snap23.duckdb",
+      "database_sha256": "210c41d164c5c127feb43534a26d8e2522635f57a6daa683156983d52a9e892d",
+      "integrity_checks": {
+        "order_items.order_id -> orders": 0,
+        "order_items.user_id -> users": 0,
+        "order_items.product_id -> products": 0,
+        "order_items.inventory_item_id -> inventory_items": 0,
+        "inventory_item used once": 0,
+        "orders.user_id -> users": 0,
+        "events.user_id -> users": 0,
+        "products.dc -> distribution_centers": 0,
+        "orders.num_of_item = #items": 0,
+        "orders without items": 0,
+        "item status = order status": 0,
+        "item created_at = order created_at": 0,
+        "gender matches department": 0,
+        "timestamps ordered": 0,
+        "status vs timestamps": 0,
+        "sold inventory only for non-cancelled items": 0,
+        "users created before first event": 0,
+        "orders inside data window": 0,
+        "sessions inside data window": 0,
+        "one purchase event per order (count match)": 0,
+        "purchase sessions have a cart event": 0,
+        "unique ids": 0,
+        "session single user/browser/source": 0
+      },
+      "table_counts": {
+        "distribution_centers": 10,
+        "products": 576,
+        "users": 20611,
+        "orders": 39067,
+        "order_items": 56207,
+        "inventory_items": 65153,
+        "events": 591121
+      }
+    },
+    {
+      "case_id": "C30",
+      "snapshot_id": "snapshot_30",
+      "database": "snap30.duckdb",
+      "database_sha256": "0533fe333419acfb0301ae75d39dfbaa57ae4e370b1a965ebef7369d319bf76b",
+      "integrity_checks": {
+        "order_items.order_id -> orders": 0,
+        "order_items.user_id -> users": 0,
+        "order_items.product_id -> products": 0,
+        "order_items.inventory_item_id -> inventory_items": 0,
+        "inventory_item used once": 0,
+        "orders.user_id -> users": 0,
+        "events.user_id -> users": 0,
+        "products.dc -> distribution_centers": 0,
+        "orders.num_of_item = #items": 0,
+        "orders without items": 0,
+        "item status = order status": 0,
+        "item created_at = order created_at": 0,
+        "gender matches department": 0,
+        "timestamps ordered": 0,
+        "status vs timestamps": 0,
+        "sold inventory only for non-cancelled items": 0,
+        "users created before first event": 0,
+        "orders inside data window": 0,
+        "sessions inside data window": 0,
+        "one purchase event per order (count match)": 0,
+        "purchase sessions have a cart event": 0,
+        "unique ids": 0,
+        "session single user/browser/source": 0
+      },
+      "table_counts": {
+        "distribution_centers": 10,
+        "products": 576,
+        "users": 20611,
+        "orders": 39067,
+        "order_items": 56655,
+        "inventory_items": 65153,
+        "events": 592465
+      }
+    },
+    {
+      "case_id": "C44",
+      "snapshot_id": "snapshot_44",
+      "database": "snap44.duckdb",
+      "database_sha256": "1580be835276ab6ccda96343370986bef9947ce1ed7785dffa269a02ed03dbbc",
+      "integrity_checks": {
+        "order_items.order_id -> orders": 0,
+        "order_items.user_id -> users": 0,
+        "order_items.product_id -> products": 0,
+        "order_items.inventory_item_id -> inventory_items": 0,
+        "inventory_item used once": 0,
+        "orders.user_id -> users": 0,
+        "events.user_id -> users": 0,
+        "products.dc -> distribution_centers": 0,
+        "orders.num_of_item = #items": 0,
+        "orders without items": 0,
+        "item status = order status": 0,
+        "item created_at = order created_at": 0,
+        "gender matches department": 0,
+        "timestamps ordered": 0,
+        "status vs timestamps": 0,
+        "sold inventory only for non-cancelled items": 0,
+        "users created before first event": 0,
+        "orders inside data window": 0,
+        "sessions inside data window": 0,
+        "one purchase event per order (count match)": 0,
+        "purchase sessions have a cart event": 0,
+        "unique ids": 0,
+        "session single user/browser/source": 0
+      },
+      "table_counts": {
+        "distribution_centers": 10,
+        "products": 576,
+        "users": 20611,
+        "orders": 39142,
+        "order_items": 56772,
+        "inventory_items": 65270,
+        "events": 594952
+      }
+    }
+  ],
+  "test_gold_read": false,
+  "test_runs": 0
+}

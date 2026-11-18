@@ -1,0 +1,47 @@
+{
+  "case_id": "C44",
+  "snapshot_id": "snapshot_44",
+  "split": "train",
+  "question": "Why did Brazil's conversion rate decline this week?",
+  "method": "sql_playbook",
+  "model": null,
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "model_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "usage_available": true,
+    "seconds": 0.75
+  },
+  "question_target": {
+    "metric": "conversion_rate",
+    "country": "Brasil",
+    "department": null
+  },
+  "prediction": {
+    "method": "sql_playbook",
+    "metric": "conversion_rate",
+    "anomaly_exists": true,
+    "current_period_value": 0.2223918575063613,
+    "comparison_period_value": 0.27031019202363366,
+    "baseline_8p_mean": 0.2698391507700933,
+    "root_cause_type": "mix_shift",
+    "main_driver": {
+      "dimension": "session_source",
+      "value": "YouTube"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "verdict": "not_applicable",
+      "evidence": ""
+    },
+    "conclusion": "The fixed SQL rules found a change outside the expected baseline range.",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prediction": null,
+  "report_consistency_passed": true
+}

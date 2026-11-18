@@ -1,0 +1,84 @@
+[
+  {
+    "case_id": "C04",
+    "method": "sql_playbook",
+    "primary_category": "question_understanding_hypothesis_identification",
+    "actual_status": "stopped",
+    "gold_score": null,
+    "report_passed": false,
+    "reason": "The ordinary follow-up What is causing it? is extracted as an explicit hypothesis. The fixed hypothesis rules then reject this unsupported concern, so no prediction is returned.",
+    "query_errors": 0,
+    "api_errors": 0,
+    "prediction_present": false,
+    "evidence_files": [
+      "runs\\batch\\train_extension_19cbca0_20261118_01\\C04_sql_playbook\\C04\\result.json",
+      "runs\\batch\\train_extension_19cbca0_20261118_01\\C04_sql_playbook\\C04\\queries.json",
+      "runs\\batch\\train_extension_19cbca0_20261118_01\\C04_sql_playbook\\C04\\report_check.json"
+    ],
+    "source_locations": [
+      "reporting.py::explicit_hypothesis",
+      "single_agent.py::general_why_question",
+      "sql_playbook.py::hypothesis_result"
+    ],
+    "classification_note": "A question-parsing/coverage defect, not a failed SQL query or a numeric attribution mistake. Report failure follows from having no prediction; gold remains N/A rather than 0/9."
+  },
+  {
+    "case_id": "C23",
+    "method": "single_agent",
+    "primary_category": "evidence_planning_and_missing_query_routing",
+    "secondary_categories": [
+      "incorrect_structured_attribution",
+      "report_wording_constraint"
+    ],
+    "actual_status": "failed_checks",
+    "gold_score": "6/9",
+    "report_passed": false,
+    "reason": "Only schema, revenue and channel sessions were queried. Revenue decomposition was never requested. The final answer selects channel_traffic_drop / traffic_source / Search despite Adwords sessions remaining close to their eight-week mean.",
+    "wrong_gold_fields": [
+      {
+        "field": "root_cause_type",
+        "actual": "channel_traffic_drop",
+        "gold": "aov_drop_basket_size",
+        "passed": false
+      },
+      {
+        "field": "main_driver.dimension",
+        "actual": "traffic_source",
+        "gold": "revenue_decomposition",
+        "passed": false
+      },
+      {
+        "field": "main_driver.value",
+        "actual": "Search",
+        "gold": "units_per_order",
+        "passed": false
+      }
+    ],
+    "observed_session_change": -0.00457585357268564,
+    "playbook_factor_evidence": {
+      "orders_change": -0.004090097355838429,
+      "units_per_order_change": -0.12898673988079146,
+      "avg_unit_price_change": -5.015482224079992e-05
+    },
+    "routing_evidence": "orders_stable_question does not recognize orders held up. The first feedback has required_queries=[] and revision_tool_mode=NONE; the second allows channel sessions. The final draft still lacks decomposition and keeps the unsupported traffic cause. A final saved NONE feedback is not an additional executed revision.",
+    "report_evidence": "hypothesis_check.evidence retains channel contribution prose disallowed by the current report rule.",
+    "query_errors": 0,
+    "api_errors": 0,
+    "tool_calls": 3,
+    "budget_exhausted": false,
+    "evidence_files": [
+      "runs\\batch\\train_extension_19cbca0_20261118_01\\C23_single_agent\\C23\\result.json",
+      "runs\\batch\\train_extension_19cbca0_20261118_01\\C23_single_agent\\C23\\queries.json",
+      "runs\\batch\\train_extension_19cbca0_20261118_01\\C23_single_agent\\C23\\events.json",
+      "runs\\batch\\train_extension_19cbca0_20261118_01\\C23_single_agent\\C23\\gold_check.json",
+      "runs\\batch\\train_extension_19cbca0_20261118_01\\C23_single_agent\\C23\\report_check.json",
+      "runs\\batch\\train_extension_19cbca0_20261118_01\\C23_single_agent\\C23\\requests.jsonl"
+    ],
+    "source_locations": [
+      "reporting.py::orders_stable_question",
+      "single_agent.py::missing_query_actions",
+      "single_agent.py::revision_tool_mode"
+    ],
+    "classification_note": "The checker correctly rejects the unsupported traffic mechanism. This is not merely a false report alarm: root cause type, driver dimension and driver value are all wrong. The price-cut verdict matches gold but no direct decomposition/price evidence was queried."
+  }
+]

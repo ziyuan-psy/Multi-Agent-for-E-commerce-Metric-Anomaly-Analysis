@@ -1,0 +1,104 @@
+{
+  "folder": "runs\\batch\\train_extension_19cbca0_20261118_01\\C30_sql_playbook\\C30",
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 87189.54625000013,
+      "gold": 87189.54625,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 92306.61000000009,
+      "gold": 92306.61,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 78947.18999999999,
+      "gold": 78947.19,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "price_drop",
+      "gold": "price_drop",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "category",
+      "gold": "category",
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "Jeans",
+      "gold": "Jeans",
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "not_applicable",
+      "gold": null,
+      "passed": true,
+      "comparison_note": "Gold hypothesis_check=null means no user hypothesis; accept only not_applicable with empty hypothesis text."
+    }
+  ],
+  "stats": {
+    "tool_calls": 7,
+    "max_tool_calls": 15,
+    "model_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "usage_available": true,
+    "seconds": 0.83
+  },
+  "prediction": {
+    "method": "sql_playbook",
+    "metric": "revenue",
+    "anomaly_exists": true,
+    "current_period_value": 78947.18999999999,
+    "comparison_period_value": 92306.61000000009,
+    "baseline_8p_mean": 87189.54625000013,
+    "root_cause_type": "price_drop",
+    "main_driver": {
+      "dimension": "category",
+      "value": "Jeans"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "verdict": "not_applicable",
+      "evidence": ""
+    },
+    "conclusion": "The fixed SQL rules found a change outside the expected baseline range.",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "sql_successes": 6,
+  "sql_errors": 0,
+  "case_id": "C30",
+  "snapshot_id": "snapshot_30",
+  "split": "train",
+  "acceptance_passed": true,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

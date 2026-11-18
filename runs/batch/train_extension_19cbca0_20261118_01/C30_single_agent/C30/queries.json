@@ -1,0 +1,1043 @@
+[
+  {
+    "tool": "get_schema",
+    "ok": true
+  },
+  {
+    "tool": "get_revenue",
+    "evidence_id": "Q2",
+    "query": "WITH weekly AS (\n  SELECT DATE_TRUNC('week', oi.created_at) AS week_start, u.traffic_source,\n         SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue\n  FROM order_items oi JOIN users u ON u.id = oi.user_id JOIN products p ON p.id = oi.product_id\n  WHERE p.department = ? AND TRUE\n    AND oi.created_at >= TIMESTAMP '2026-09-07'\n    AND oi.created_at < TIMESTAMP '2026-11-09'\n  GROUP BY 1, 2\n), channels AS (\n  SELECT traffic_source,\n         COALESCE(SUM(revenue) FILTER (WHERE week_start = TIMESTAMP '2026-11-02'), 0) AS current_revenue,\n         COALESCE(SUM(revenue) FILTER (WHERE week_start = TIMESTAMP '2026-10-26'), 0) AS comparison_revenue,\n         COALESCE(SUM(revenue) FILTER (WHERE week_start < TIMESTAMP '2026-11-02'), 0)\n           / 8.0 AS baseline_revenue\n  FROM weekly GROUP BY traffic_source\n)\nSELECT traffic_source, current_revenue, comparison_revenue, baseline_revenue,\n       current_revenue - baseline_revenue AS revenue_delta,\n       (current_revenue - baseline_revenue)\n         / NULLIF(SUM(current_revenue - baseline_revenue) OVER (), 0) AS contribution_share,\n       SUM(current_revenue) OVER () AS current_value,\n       SUM(comparison_revenue) OVER () AS comparison_value,\n       SUM(baseline_revenue) OVER () AS baseline_8p_mean\nFROM channels ORDER BY revenue_delta DESC",
+    "parameters": [
+      "Women"
+    ],
+    "ok": true,
+    "rows": [
+      {
+        "traffic_source": "Display",
+        "current_revenue": 4571.509999999998,
+        "comparison_revenue": 5233.689999999998,
+        "baseline_revenue": 4417.017499999998,
+        "revenue_delta": 154.4925000000003,
+        "contribution_share": -0.018743729986192118,
+        "current_value": 78947.19,
+        "comparison_value": 92306.60999999977,
+        "baseline_8p_mean": 87189.54624999988
+      },
+      {
+        "traffic_source": "Email",
+        "current_revenue": 6813.0099999999975,
+        "comparison_revenue": 6824.499999999994,
+        "baseline_revenue": 6672.3612499999945,
+        "revenue_delta": 140.64875000000302,
+        "contribution_share": -0.017064143520853697,
+        "current_value": 78947.19,
+        "comparison_value": 92306.60999999977,
+        "baseline_8p_mean": 87189.54624999988
+      },
+      {
+        "traffic_source": "Organic",
+        "current_revenue": 12745.999999999993,
+        "comparison_revenue": 15370.519999999988,
+        "baseline_revenue": 13478.526249999988,
+        "revenue_delta": -732.5262499999953,
+        "contribution_share": 0.08887340316065666,
+        "current_value": 78947.19,
+        "comparison_value": 92306.60999999977,
+        "baseline_8p_mean": 87189.54624999988
+      },
+      {
+        "traffic_source": "Facebook",
+        "current_revenue": 7833.559999999993,
+        "comparison_revenue": 8399.06999999999,
+        "baseline_revenue": 9629.62874999999,
+        "revenue_delta": -1796.0687499999976,
+        "contribution_share": 0.2179071973502758,
+        "current_value": 78947.19,
+        "comparison_value": 92306.60999999977,
+        "baseline_8p_mean": 87189.54624999988
+      },
+      {
+        "traffic_source": "Search",
+        "current_revenue": 46983.11000000003,
+        "comparison_revenue": 56478.82999999979,
+        "baseline_revenue": 52992.012499999895,
+        "revenue_delta": -6008.9024999998655,
+        "contribution_share": 0.7290272729961134,
+        "current_value": 78947.19,
+        "comparison_value": 92306.60999999977,
+        "baseline_8p_mean": 87189.54624999988
+      }
+    ],
+    "truncated": false,
+    "scope_country": null,
+    "scope_department": "Women",
+    "headline_check": {
+      "metric": "revenue",
+      "change_vs_eight_week_mean": -0.09453376699961769,
+      "threshold": 0.05,
+      "anomaly_exists": true
+    }
+  },
+  {
+    "tool": "get_revenue_decomposition",
+    "evidence_id": "Q3",
+    "query": "WITH weekly AS (\n  SELECT DATE_TRUNC('week', oi.created_at) AS week_start,\n         COUNT(DISTINCT CASE WHEN oi.status <> 'Cancelled' THEN oi.order_id END) AS orders,\n         COUNT(CASE WHEN oi.status <> 'Cancelled' THEN 1 END) AS units,\n         SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue\n  FROM order_items oi JOIN users u ON u.id = oi.user_id JOIN products p ON p.id = oi.product_id\n  WHERE p.department = ? AND TRUE AND oi.created_at >= TIMESTAMP '2026-09-07'\n    AND oi.created_at < TIMESTAMP '2026-11-09'\n  GROUP BY 1\n)\nSELECT *, units * 1.0 / NULLIF(orders, 0) AS units_per_order,\n       revenue / NULLIF(units, 0) AS avg_unit_price,\n       revenue / NULLIF(orders, 0) AS aov\nFROM weekly ORDER BY week_start",
+    "parameters": [
+      "Women"
+    ],
+    "ok": true,
+    "rows": [
+      {
+        "week_start": "2026-09-07T00:00:00",
+        "orders": 1065,
+        "units": 1570,
+        "revenue": 85368.01000000011,
+        "units_per_order": 1.4741784037558685,
+        "avg_unit_price": 54.37452866242045,
+        "aov": 80.15775586854471
+      },
+      {
+        "week_start": "2026-09-14T00:00:00",
+        "orders": 1084,
+        "units": 1588,
+        "revenue": 87636.99000000025,
+        "units_per_order": 1.4649446494464944,
+        "avg_unit_price": 55.187021410579504,
+        "aov": 80.84593173431757
+      },
+      {
+        "week_start": "2026-09-21T00:00:00",
+        "orders": 1083,
+        "units": 1547,
+        "revenue": 85245.39000000028,
+        "units_per_order": 1.4284395198522621,
+        "avg_unit_price": 55.10367808661944,
+        "aov": 78.7122714681443
+      },
+      {
+        "week_start": "2026-09-28T00:00:00",
+        "orders": 1099,
+        "units": 1613,
+        "revenue": 88328.70000000019,
+        "units_per_order": 1.4676979071883531,
+        "avg_unit_price": 54.76050836949795,
+        "aov": 80.37188353048242
+      },
+      {
+        "week_start": "2026-10-05T00:00:00",
+        "orders": 1075,
+        "units": 1554,
+        "revenue": 84601.87999999993,
+        "units_per_order": 1.4455813953488372,
+        "avg_unit_price": 54.441364221364175,
+        "aov": 78.69942325581388
+      },
+      {
+        "week_start": "2026-10-12T00:00:00",
+        "orders": 1098,
+        "units": 1574,
+        "revenue": 86005.66000000009,
+        "units_per_order": 1.4335154826958105,
+        "avg_unit_price": 54.64146124523513,
+        "aov": 78.32938069216766
+      },
+      {
+        "week_start": "2026-10-19T00:00:00",
+        "orders": 1077,
+        "units": 1570,
+        "revenue": 88023.13000000012,
+        "units_per_order": 1.457753017641597,
+        "avg_unit_price": 56.06568789808925,
+        "aov": 81.72992571959158
+      },
+      {
+        "week_start": "2026-10-26T00:00:00",
+        "orders": 1128,
+        "units": 1648,
+        "revenue": 92306.61000000009,
+        "units_per_order": 1.4609929078014185,
+        "avg_unit_price": 56.01129247572821,
+        "aov": 81.83210106382987
+      },
+      {
+        "week_start": "2026-11-02T00:00:00",
+        "orders": 1080,
+        "units": 1567,
+        "revenue": 78947.18999999999,
+        "units_per_order": 1.450925925925926,
+        "avg_unit_price": 50.381104020421176,
+        "aov": 73.09924999999998
+      }
+    ],
+    "truncated": false,
+    "scope_country": null,
+    "scope_department": "Women",
+    "period_summary": {
+      "revenue": {
+        "current": 78947.18999999999,
+        "comparison": 92306.61000000009,
+        "baseline": 87189.54625000013
+      },
+      "orders": {
+        "current": 1080,
+        "comparison": 1128,
+        "baseline": 1088.625
+      },
+      "units": {
+        "current": 1567,
+        "comparison": 1648,
+        "baseline": 1583.0
+      },
+      "units_per_order": {
+        "current": 1.450925925925926,
+        "comparison": 1.4609929078014185,
+        "baseline": 1.4541379104663301
+      },
+      "avg_unit_price": {
+        "current": 50.381104020421176,
+        "comparison": 56.01129247572821,
+        "baseline": 55.07319279619176
+      },
+      "aov": {
+        "current": 73.09924999999998,
+        "comparison": 81.83210106382987,
+        "baseline": 80.0848341666115
+      }
+    },
+    "identity_reference": {
+      "orders": 1088.625,
+      "units_per_order": 1.4541279136525433,
+      "avg_unit_price": 55.078677353127055
+    },
+    "factor_changes": {
+      "orders": -0.007922838442990021,
+      "units_per_order": -0.0022019986663859292,
+      "avg_unit_price": -0.08528841937485587
+    },
+    "dominant_component": "avg_unit_price"
+  },
+  {
+    "tool": "get_revenue",
+    "evidence_id": "Q4",
+    "query": "WITH weekly AS (\n  SELECT DATE_TRUNC('week', oi.created_at) AS week_start, u.traffic_source,\n         SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue\n  FROM order_items oi JOIN users u ON u.id = oi.user_id JOIN products p ON p.id = oi.product_id\n  WHERE p.department = ? AND TRUE\n    AND oi.created_at >= TIMESTAMP '2026-09-07'\n    AND oi.created_at < TIMESTAMP '2026-11-09'\n  GROUP BY 1, 2\n), channels AS (\n  SELECT traffic_source,\n         COALESCE(SUM(revenue) FILTER (WHERE week_start = TIMESTAMP '2026-11-02'), 0) AS current_revenue,\n         COALESCE(SUM(revenue) FILTER (WHERE week_start = TIMESTAMP '2026-10-26'), 0) AS comparison_revenue,\n         COALESCE(SUM(revenue) FILTER (WHERE week_start < TIMESTAMP '2026-11-02'), 0)\n           / 8.0 AS baseline_revenue\n  FROM weekly GROUP BY traffic_source\n)\nSELECT traffic_source, current_revenue, comparison_revenue, baseline_revenue,\n       current_revenue - baseline_revenue AS revenue_delta,\n       (current_revenue - baseline_revenue)\n         / NULLIF(SUM(current_revenue - baseline_revenue) OVER (), 0) AS contribution_share,\n       SUM(current_revenue) OVER () AS current_value,\n       SUM(comparison_revenue) OVER () AS comparison_value,\n       SUM(baseline_revenue) OVER () AS baseline_8p_mean\nFROM channels ORDER BY revenue_delta DESC",
+    "parameters": [
+      "Women"
+    ],
+    "ok": true,
+    "rows": [
+      {
+        "traffic_source": "Display",
+        "current_revenue": 4571.509999999998,
+        "comparison_revenue": 5233.689999999998,
+        "baseline_revenue": 4417.017499999998,
+        "revenue_delta": 154.4925000000003,
+        "contribution_share": -0.018743729986192118,
+        "current_value": 78947.19,
+        "comparison_value": 92306.60999999977,
+        "baseline_8p_mean": 87189.54624999988
+      },
+      {
+        "traffic_source": "Email",
+        "current_revenue": 6813.0099999999975,
+        "comparison_revenue": 6824.499999999994,
+        "baseline_revenue": 6672.3612499999945,
+        "revenue_delta": 140.64875000000302,
+        "contribution_share": -0.017064143520853697,
+        "current_value": 78947.19,
+        "comparison_value": 92306.60999999977,
+        "baseline_8p_mean": 87189.54624999988
+      },
+      {
+        "traffic_source": "Organic",
+        "current_revenue": 12745.999999999993,
+        "comparison_revenue": 15370.519999999988,
+        "baseline_revenue": 13478.526249999988,
+        "revenue_delta": -732.5262499999953,
+        "contribution_share": 0.08887340316065666,
+        "current_value": 78947.19,
+        "comparison_value": 92306.60999999977,
+        "baseline_8p_mean": 87189.54624999988
+      },
+      {
+        "traffic_source": "Facebook",
+        "current_revenue": 7833.559999999993,
+        "comparison_revenue": 8399.06999999999,
+        "baseline_revenue": 9629.62874999999,
+        "revenue_delta": -1796.0687499999976,
+        "contribution_share": 0.2179071973502758,
+        "current_value": 78947.19,
+        "comparison_value": 92306.60999999977,
+        "baseline_8p_mean": 87189.54624999988
+      },
+      {
+        "traffic_source": "Search",
+        "current_revenue": 46983.11000000003,
+        "comparison_revenue": 56478.82999999979,
+        "baseline_revenue": 52992.012499999895,
+        "revenue_delta": -6008.9024999998655,
+        "contribution_share": 0.7290272729961134,
+        "current_value": 78947.19,
+        "comparison_value": 92306.60999999977,
+        "baseline_8p_mean": 87189.54624999988
+      }
+    ],
+    "truncated": false,
+    "scope_country": null,
+    "scope_department": "Women",
+    "headline_check": {
+      "metric": "revenue",
+      "change_vs_eight_week_mean": -0.09453376699961769,
+      "threshold": 0.05,
+      "anomaly_exists": true
+    }
+  },
+  {
+    "tool": "get_category_revenue",
+    "evidence_id": "Q5",
+    "query": "WITH weekly AS (\n  SELECT DATE_TRUNC('week', oi.created_at) AS week_start, p.category,\n    SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue,\n    COUNT(CASE WHEN oi.status <> 'Cancelled' THEN 1 END) AS units\n  FROM order_items oi JOIN users u ON u.id = oi.user_id JOIN products p ON p.id = oi.product_id\n  WHERE p.department = ? AND TRUE AND oi.created_at >= TIMESTAMP '2026-09-07'\n    AND oi.created_at < TIMESTAMP '2026-11-09'\n  GROUP BY 1, 2\n), categories AS (\n  SELECT category,\n    COALESCE(SUM(revenue) FILTER (WHERE week_start = TIMESTAMP '2026-11-02'), 0) AS current_revenue,\n    COALESCE(SUM(revenue) FILTER (WHERE week_start = TIMESTAMP '2026-10-26'), 0) AS comparison_revenue,\n    COALESCE(SUM(revenue) FILTER (WHERE week_start < TIMESTAMP '2026-11-02'), 0) / 8.0 AS baseline_revenue,\n    COALESCE(SUM(units) FILTER (WHERE week_start = TIMESTAMP '2026-11-02'), 0) AS current_units,\n    COALESCE(SUM(units) FILTER (WHERE week_start = TIMESTAMP '2026-10-26'), 0) AS comparison_units,\n    COALESCE(SUM(units) FILTER (WHERE week_start < TIMESTAMP '2026-11-02'), 0) / 8.0 AS baseline_units,\n    AVG(revenue / NULLIF(units, 0)) FILTER (WHERE week_start < TIMESTAMP '2026-11-02') AS baseline_avg_unit_price,\n    COUNT(*) FILTER (WHERE week_start < TIMESTAMP '2026-11-02' AND units > 0) AS baseline_price_weeks\n  FROM weekly GROUP BY category\n), prices AS (\n  SELECT *, current_revenue / NULLIF(current_units, 0) AS current_avg_unit_price,\n    comparison_revenue / NULLIF(comparison_units, 0) AS comparison_avg_unit_price,\n    current_revenue - baseline_revenue AS revenue_delta\n  FROM categories\n)\nSELECT *, current_avg_unit_price / NULLIF(baseline_avg_unit_price, 0) - 1 AS price_change_vs_baseline,\n  current_units / NULLIF(baseline_units, 0) - 1 AS units_change_vs_baseline\nFROM prices ORDER BY revenue_delta, category",
+    "parameters": [
+      "Women"
+    ],
+    "ok": true,
+    "rows": [
+      {
+        "category": "Jeans",
+        "current_revenue": 1876.079999999999,
+        "comparison_revenue": 9670.619999999997,
+        "baseline_revenue": 8999.262499999997,
+        "current_units": 89,
+        "comparison_units": 89,
+        "baseline_units": 85.875,
+        "baseline_avg_unit_price": 104.79902517708882,
+        "baseline_price_weeks": 8,
+        "current_avg_unit_price": 21.079550561797742,
+        "comparison_avg_unit_price": 108.65865168539322,
+        "revenue_delta": -7123.182499999998,
+        "price_change_vs_baseline": -0.7988573793870923,
+        "units_change_vs_baseline": 0.0363901018922852
+      },
+      {
+        "category": "Intimates",
+        "current_revenue": 7950.809999999989,
+        "comparison_revenue": 9105.039999999986,
+        "baseline_revenue": 8607.398749999988,
+        "current_units": 226,
+        "comparison_units": 248,
+        "baseline_units": 234.0,
+        "baseline_avg_unit_price": 36.78994552081924,
+        "baseline_price_weeks": 8,
+        "current_avg_unit_price": 35.18057522123889,
+        "comparison_avg_unit_price": 36.71387096774188,
+        "revenue_delta": -656.588749999999,
+        "price_change_vs_baseline": -0.043744840520886674,
+        "units_change_vs_baseline": -0.03418803418803418
+      },
+      {
+        "category": "Jumpsuits & Rompers",
+        "current_revenue": 300.42999999999995,
+        "comparison_revenue": 759.05,
+        "baseline_revenue": 639.2750000000001,
+        "current_units": 12,
+        "comparison_units": 15,
+        "baseline_units": 15.625,
+        "baseline_avg_unit_price": 40.99359221813725,
+        "baseline_price_weeks": 8,
+        "current_avg_unit_price": 25.03583333333333,
+        "comparison_avg_unit_price": 50.60333333333333,
+        "revenue_delta": -338.84500000000014,
+        "price_change_vs_baseline": -0.38927447001689097,
+        "units_change_vs_baseline": -0.23199999999999998
+      },
+      {
+        "category": "Sleep & Lounge",
+        "current_revenue": 6006.539999999997,
+        "comparison_revenue": 6546.329999999997,
+        "baseline_revenue": 6304.184999999998,
+        "current_units": 83,
+        "comparison_units": 89,
+        "baseline_units": 84.875,
+        "baseline_avg_unit_price": 74.30088365889497,
+        "baseline_price_weeks": 8,
+        "current_avg_unit_price": 72.36795180722888,
+        "comparison_avg_unit_price": 73.55426966292131,
+        "revenue_delta": -297.64500000000044,
+        "price_change_vs_baseline": -0.026014924136567696,
+        "units_change_vs_baseline": -0.022091310751104598
+      },
+      {
+        "category": "Swim",
+        "current_revenue": 5351.579999999995,
+        "comparison_revenue": 5777.679999999994,
+        "baseline_revenue": 5563.312499999993,
+        "current_units": 84,
+        "comparison_units": 89,
+        "baseline_units": 84.875,
+        "baseline_avg_unit_price": 65.61561805822393,
+        "baseline_price_weeks": 8,
+        "current_avg_unit_price": 63.709285714285656,
+        "comparison_avg_unit_price": 64.9177528089887,
+        "revenue_delta": -211.73249999999734,
+        "price_change_vs_baseline": -0.029053027318079905,
+        "units_change_vs_baseline": -0.010309278350515427
+      },
+      {
+        "category": "Outerwear & Coats",
+        "current_revenue": 6278.0099999999975,
+        "comparison_revenue": 6652.689999999997,
+        "baseline_revenue": 6465.046249999997,
+        "current_units": 58,
+        "comparison_units": 60,
+        "baseline_units": 58.375,
+        "baseline_avg_unit_price": 110.79512268428982,
+        "baseline_price_weeks": 8,
+        "current_avg_unit_price": 108.24155172413789,
+        "comparison_avg_unit_price": 110.87816666666662,
+        "revenue_delta": -187.0362499999992,
+        "price_change_vs_baseline": -0.023047683853632428,
+        "units_change_vs_baseline": -0.0064239828693790635
+      },
+      {
+        "category": "Pants & Capris",
+        "current_revenue": 2504.919999999999,
+        "comparison_revenue": 2514.429999999998,
+        "baseline_revenue": 2647.0562499999987,
+        "current_units": 59,
+        "comparison_units": 61,
+        "baseline_units": 62.375,
+        "baseline_avg_unit_price": 42.44285183173032,
+        "baseline_price_weeks": 8,
+        "current_avg_unit_price": 42.45627118644067,
+        "comparison_avg_unit_price": 41.220163934426196,
+        "revenue_delta": -142.13624999999956,
+        "price_change_vs_baseline": 0.00031617467090905294,
+        "units_change_vs_baseline": -0.054108216432865786
+      },
+      {
+        "category": "Maternity",
+        "current_revenue": 3806.3700000000003,
+        "comparison_revenue": 4173.849999999999,
+        "baseline_revenue": 3923.48125,
+        "current_units": 84,
+        "comparison_units": 90,
+        "baseline_units": 87.0,
+        "baseline_avg_unit_price": 45.08034004514161,
+        "baseline_price_weeks": 8,
+        "current_avg_unit_price": 45.313928571428576,
+        "comparison_avg_unit_price": 46.37611111111111,
+        "revenue_delta": -117.11124999999947,
+        "price_change_vs_baseline": 0.005181605241953768,
+        "units_change_vs_baseline": -0.03448275862068961
+      },
+      {
+        "category": "Fashion Hoodies & Sweatshirts",
+        "current_revenue": 3549.119999999997,
+        "comparison_revenue": 3767.799999999996,
+        "baseline_revenue": 3660.607499999997,
+        "current_units": 82,
+        "comparison_units": 93,
+        "baseline_units": 88.75,
+        "baseline_avg_unit_price": 41.25462685358911,
+        "baseline_price_weeks": 8,
+        "current_avg_unit_price": 43.28195121951216,
+        "comparison_avg_unit_price": 40.513978494623615,
+        "revenue_delta": -111.48749999999973,
+        "price_change_vs_baseline": 0.049141745315451235,
+        "units_change_vs_baseline": -0.07605633802816902
+      },
+      {
+        "category": "Leggings",
+        "current_revenue": 2743.09,
+        "comparison_revenue": 2842.489999999996,
+        "baseline_revenue": 2850.7249999999985,
+        "current_units": 54,
+        "comparison_units": 61,
+        "baseline_units": 56.875,
+        "baseline_avg_unit_price": 50.19629951189221,
+        "baseline_price_weeks": 8,
+        "current_avg_unit_price": 50.79796296296296,
+        "comparison_avg_unit_price": 46.59819672131141,
+        "revenue_delta": -107.6349999999984,
+        "price_change_vs_baseline": 0.011986211272968728,
+        "units_change_vs_baseline": -0.05054945054945059
+      },
+      {
+        "category": "Shorts",
+        "current_revenue": 2836.2299999999996,
+        "comparison_revenue": 2915.3999999999996,
+        "baseline_revenue": 2921.3949999999995,
+        "current_units": 80,
+        "comparison_units": 81,
+        "baseline_units": 82.75,
+        "baseline_avg_unit_price": 35.33129924887255,
+        "baseline_price_weeks": 8,
+        "current_avg_unit_price": 35.45287499999999,
+        "comparison_avg_unit_price": 35.99259259259259,
+        "revenue_delta": -85.16499999999996,
+        "price_change_vs_baseline": 0.003441021239300346,
+        "units_change_vs_baseline": -0.033232628398791486
+      },
+      {
+        "category": "Skirts",
+        "current_revenue": 1384.8400000000001,
+        "comparison_revenue": 1548.4500000000003,
+        "baseline_revenue": 1440.1762500000002,
+        "current_units": 36,
+        "comparison_units": 37,
+        "baseline_units": 34.5,
+        "baseline_avg_unit_price": 41.70564255474917,
+        "baseline_price_weeks": 8,
+        "current_avg_unit_price": 38.46777777777778,
+        "comparison_avg_unit_price": 41.85000000000001,
+        "revenue_delta": -55.336250000000064,
+        "price_change_vs_baseline": -0.07763613215456089,
+        "units_change_vs_baseline": 0.04347826086956519
+      },
+      {
+        "category": "Socks & Hosiery",
+        "current_revenue": 1301.3300000000004,
+        "comparison_revenue": 1397.89,
+        "baseline_revenue": 1327.38875,
+        "current_units": 67,
+        "comparison_units": 70,
+        "baseline_units": 67.375,
+        "baseline_avg_unit_price": 19.690593774847336,
+        "baseline_price_weeks": 8,
+        "current_avg_unit_price": 19.42283582089553,
+        "comparison_avg_unit_price": 19.969857142857144,
+        "revenue_delta": -26.05874999999969,
+        "price_change_vs_baseline": -0.01359826712254053,
+        "units_change_vs_baseline": -0.005565862708719838
+      },
+      {
+        "category": "Clothing Sets",
+        "current_revenue": 402.0,
+        "comparison_revenue": 405.97,
+        "baseline_revenue": 414.51,
+        "current_units": 4,
+        "comparison_units": 5,
+        "baseline_units": 4.375,
+        "baseline_avg_unit_price": 94.91575,
+        "baseline_price_weeks": 8,
+        "current_avg_unit_price": 100.5,
+        "comparison_avg_unit_price": 81.194,
+        "revenue_delta": -12.509999999999991,
+        "price_change_vs_baseline": 0.058833755198689275,
+        "units_change_vs_baseline": -0.08571428571428574
+      },
+      {
+        "category": "Sweaters",
+        "current_revenue": 4890.979999999998,
+        "comparison_revenue": 5438.099999999997,
+        "baseline_revenue": 4884.768749999997,
+        "current_units": 75,
+        "comparison_units": 81,
+        "baseline_units": 73.75,
+        "baseline_avg_unit_price": 66.21010407375827,
+        "baseline_price_weeks": 8,
+        "current_avg_unit_price": 65.21306666666663,
+        "comparison_avg_unit_price": 67.13703703703699,
+        "revenue_delta": 6.211250000000291,
+        "price_change_vs_baseline": -0.015058689622069354,
+        "units_change_vs_baseline": 0.016949152542372836
+      },
+      {
+        "category": "Active",
+        "current_revenue": 5901.049999999998,
+        "comparison_revenue": 6809.549999999999,
+        "baseline_revenue": 5845.30625,
+        "current_units": 68,
+        "comparison_units": 69,
+        "baseline_units": 66.625,
+        "baseline_avg_unit_price": 87.47121602542376,
+        "baseline_price_weeks": 8,
+        "current_avg_unit_price": 86.7801470588235,
+        "comparison_avg_unit_price": 98.6891304347826,
+        "revenue_delta": 55.74374999999873,
+        "price_change_vs_baseline": -0.007900530002914241,
+        "units_change_vs_baseline": 0.02063789868667909
+      },
+      {
+        "category": "Dresses",
+        "current_revenue": 4702.209999999997,
+        "comparison_revenue": 4932.769999999998,
+        "baseline_revenue": 4615.987499999998,
+        "current_units": 95,
+        "comparison_units": 96,
+        "baseline_units": 92.875,
+        "baseline_avg_unit_price": 49.73144353364081,
+        "baseline_price_weeks": 8,
+        "current_avg_unit_price": 49.496947368421026,
+        "comparison_avg_unit_price": 51.38302083333331,
+        "revenue_delta": 86.22249999999894,
+        "price_change_vs_baseline": -0.004715249519374076,
+        "units_change_vs_baseline": 0.02288021534320328
+      },
+      {
+        "category": "Suits",
+        "current_revenue": 2141.6099999999997,
+        "comparison_revenue": 2582.2400000000002,
+        "baseline_revenue": 2028.9150000000002,
+        "current_units": 20,
+        "comparison_units": 23,
+        "baseline_units": 18.75,
+        "baseline_avg_unit_price": 108.22923570752195,
+        "baseline_price_weeks": 8,
+        "current_avg_unit_price": 107.08049999999999,
+        "comparison_avg_unit_price": 112.2713043478261,
+        "revenue_delta": 112.69499999999948,
+        "price_change_vs_baseline": -0.0106139131447468,
+        "units_change_vs_baseline": 0.06666666666666665
+      },
+      {
+        "category": "Plus",
+        "current_revenue": 2690.9199999999996,
+        "comparison_revenue": 2740.309999999999,
+        "baseline_revenue": 2567.088749999999,
+        "current_units": 77,
+        "comparison_units": 78,
+        "baseline_units": 72.75,
+        "baseline_avg_unit_price": 35.268733625955974,
+        "baseline_price_weeks": 8,
+        "current_avg_unit_price": 34.94701298701298,
+        "comparison_avg_unit_price": 35.13217948717948,
+        "revenue_delta": 123.83125000000064,
+        "price_change_vs_baseline": -0.0091219787575878,
+        "units_change_vs_baseline": 0.05841924398625431
+      },
+      {
+        "category": "Accessories",
+        "current_revenue": 2454.6600000000008,
+        "comparison_revenue": 2137.9700000000007,
+        "baseline_revenue": 2177.5887500000003,
+        "current_units": 76,
+        "comparison_units": 79,
+        "baseline_units": 75.5,
+        "baseline_avg_unit_price": 28.850931041167755,
+        "baseline_price_weeks": 8,
+        "current_avg_unit_price": 32.29815789473685,
+        "comparison_avg_unit_price": 27.062911392405073,
+        "revenue_delta": 277.0712500000004,
+        "price_change_vs_baseline": 0.11948407656758842,
+        "units_change_vs_baseline": 0.0066225165562914245
+      },
+      {
+        "category": "Blazers & Jackets",
+        "current_revenue": 6903.200000000002,
+        "comparison_revenue": 6908.26,
+        "baseline_revenue": 6619.1275,
+        "current_units": 55,
+        "comparison_units": 53,
+        "baseline_units": 55.5,
+        "baseline_avg_unit_price": 119.33110784940713,
+        "baseline_price_weeks": 8,
+        "current_avg_unit_price": 125.5127272727273,
+        "comparison_avg_unit_price": 130.34452830188678,
+        "revenue_delta": 284.07250000000204,
+        "price_change_vs_baseline": 0.05180224615966211,
+        "units_change_vs_baseline": -0.009009009009009028
+      },
+      {
+        "category": "Tops & Tees",
+        "current_revenue": 2971.209999999998,
+        "comparison_revenue": 2679.7199999999984,
+        "baseline_revenue": 2686.943749999999,
+        "current_units": 83,
+        "comparison_units": 81,
+        "baseline_units": 79.625,
+        "baseline_avg_unit_price": 33.73530843022786,
+        "baseline_price_weeks": 8,
+        "current_avg_unit_price": 35.79771084337347,
+        "comparison_avg_unit_price": 33.082962962962945,
+        "revenue_delta": 284.2662499999992,
+        "price_change_vs_baseline": 0.061134831993936656,
+        "units_change_vs_baseline": 0.042386185243328045
+      }
+    ],
+    "truncated": false,
+    "scope_country": null,
+    "scope_department": "Women"
+  },
+  {
+    "tool": "get_sessions",
+    "evidence_id": "Q6",
+    "query": "SELECT DATE_TRUNC('week', s.session_start) AS week_start,\n       s.session_source, COUNT(*) AS sessions,\n       SUM(s.has_purchase) AS purchase_sessions,\n       SUM(s.has_purchase) * 1.0 / NULLIF(COUNT(*), 0) AS conversion_rate\nFROM (SELECT session_id,\n        MIN(created_at) AS session_start,\n        ANY_VALUE(user_id) AS user_id,\n        ANY_VALUE(browser) AS browser,\n        ANY_VALUE(traffic_source) AS session_source,\n        MAX(CASE WHEN event_type = 'cart' THEN 1 ELSE 0 END) AS has_cart,\n        MAX(CASE WHEN event_type = 'purchase' THEN 1 ELSE 0 END) AS has_purchase\n   FROM events\n  GROUP BY session_id) s\n  LEFT JOIN users u ON u.id = s.user_id\nWHERE TRUE\n  AND s.session_start >= TIMESTAMP '2026-09-07'\n  AND s.session_start < TIMESTAMP '2026-11-09'\nGROUP BY 1, 2\nORDER BY 1, 2",
+    "parameters": [],
+    "ok": true,
+    "rows": [
+      {
+        "week_start": "2026-09-07T00:00:00",
+        "session_source": "Adwords",
+        "sessions": 4897,
+        "purchase_sessions": 1469,
+        "conversion_rate": 0.2999795793342863
+      },
+      {
+        "week_start": "2026-09-07T00:00:00",
+        "session_source": "Email",
+        "sessions": 497,
+        "purchase_sessions": 198,
+        "conversion_rate": 0.3983903420523139
+      },
+      {
+        "week_start": "2026-09-07T00:00:00",
+        "session_source": "Facebook",
+        "sessions": 1060,
+        "purchase_sessions": 265,
+        "conversion_rate": 0.25
+      },
+      {
+        "week_start": "2026-09-07T00:00:00",
+        "session_source": "Organic",
+        "sessions": 1078,
+        "purchase_sessions": 377,
+        "conversion_rate": 0.349721706864564
+      },
+      {
+        "week_start": "2026-09-07T00:00:00",
+        "session_source": "YouTube",
+        "sessions": 1075,
+        "purchase_sessions": 129,
+        "conversion_rate": 0.12
+      },
+      {
+        "week_start": "2026-09-14T00:00:00",
+        "session_source": "Adwords",
+        "sessions": 4904,
+        "purchase_sessions": 1471,
+        "conversion_rate": 0.29995921696574224
+      },
+      {
+        "week_start": "2026-09-14T00:00:00",
+        "session_source": "Email",
+        "sessions": 490,
+        "purchase_sessions": 195,
+        "conversion_rate": 0.3979591836734694
+      },
+      {
+        "week_start": "2026-09-14T00:00:00",
+        "session_source": "Facebook",
+        "sessions": 1040,
+        "purchase_sessions": 260,
+        "conversion_rate": 0.25
+      },
+      {
+        "week_start": "2026-09-14T00:00:00",
+        "session_source": "Organic",
+        "sessions": 1075,
+        "purchase_sessions": 376,
+        "conversion_rate": 0.3497674418604651
+      },
+      {
+        "week_start": "2026-09-14T00:00:00",
+        "session_source": "YouTube",
+        "sessions": 1059,
+        "purchase_sessions": 127,
+        "conversion_rate": 0.11992445703493862
+      },
+      {
+        "week_start": "2026-09-21T00:00:00",
+        "session_source": "Adwords",
+        "sessions": 4950,
+        "purchase_sessions": 1485,
+        "conversion_rate": 0.3
+      },
+      {
+        "week_start": "2026-09-21T00:00:00",
+        "session_source": "Email",
+        "sessions": 490,
+        "purchase_sessions": 195,
+        "conversion_rate": 0.3979591836734694
+      },
+      {
+        "week_start": "2026-09-21T00:00:00",
+        "session_source": "Facebook",
+        "sessions": 1048,
+        "purchase_sessions": 262,
+        "conversion_rate": 0.25
+      },
+      {
+        "week_start": "2026-09-21T00:00:00",
+        "session_source": "Organic",
+        "sessions": 1089,
+        "purchase_sessions": 381,
+        "conversion_rate": 0.349862258953168
+      },
+      {
+        "week_start": "2026-09-21T00:00:00",
+        "session_source": "YouTube",
+        "sessions": 1075,
+        "purchase_sessions": 129,
+        "conversion_rate": 0.12
+      },
+      {
+        "week_start": "2026-09-28T00:00:00",
+        "session_source": "Adwords",
+        "sessions": 4971,
+        "purchase_sessions": 1491,
+        "conversion_rate": 0.299939649969825
+      },
+      {
+        "week_start": "2026-09-28T00:00:00",
+        "session_source": "Email",
+        "sessions": 494,
+        "purchase_sessions": 197,
+        "conversion_rate": 0.39878542510121456
+      },
+      {
+        "week_start": "2026-09-28T00:00:00",
+        "session_source": "Facebook",
+        "sessions": 1068,
+        "purchase_sessions": 267,
+        "conversion_rate": 0.25
+      },
+      {
+        "week_start": "2026-09-28T00:00:00",
+        "session_source": "Organic",
+        "sessions": 1095,
+        "purchase_sessions": 383,
+        "conversion_rate": 0.3497716894977169
+      },
+      {
+        "week_start": "2026-09-28T00:00:00",
+        "session_source": "YouTube",
+        "sessions": 1092,
+        "purchase_sessions": 131,
+        "conversion_rate": 0.11996336996336997
+      },
+      {
+        "week_start": "2026-10-05T00:00:00",
+        "session_source": "Adwords",
+        "sessions": 4947,
+        "purchase_sessions": 1484,
+        "conversion_rate": 0.29997978572872447
+      },
+      {
+        "week_start": "2026-10-05T00:00:00",
+        "session_source": "Email",
+        "sessions": 495,
+        "purchase_sessions": 197,
+        "conversion_rate": 0.397979797979798
+      },
+      {
+        "week_start": "2026-10-05T00:00:00",
+        "session_source": "Facebook",
+        "sessions": 1044,
+        "purchase_sessions": 261,
+        "conversion_rate": 0.25
+      },
+      {
+        "week_start": "2026-10-05T00:00:00",
+        "session_source": "Organic",
+        "sessions": 1083,
+        "purchase_sessions": 379,
+        "conversion_rate": 0.34995383194829177
+      },
+      {
+        "week_start": "2026-10-05T00:00:00",
+        "session_source": "YouTube",
+        "sessions": 1083,
+        "purchase_sessions": 130,
+        "conversion_rate": 0.12003693444136658
+      },
+      {
+        "week_start": "2026-10-12T00:00:00",
+        "session_source": "Adwords",
+        "sessions": 4973,
+        "purchase_sessions": 1492,
+        "conversion_rate": 0.30002010858636635
+      },
+      {
+        "week_start": "2026-10-12T00:00:00",
+        "session_source": "Email",
+        "sessions": 497,
+        "purchase_sessions": 198,
+        "conversion_rate": 0.3983903420523139
+      },
+      {
+        "week_start": "2026-10-12T00:00:00",
+        "session_source": "Facebook",
+        "sessions": 1048,
+        "purchase_sessions": 262,
+        "conversion_rate": 0.25
+      },
+      {
+        "week_start": "2026-10-12T00:00:00",
+        "session_source": "Organic",
+        "sessions": 1092,
+        "purchase_sessions": 382,
+        "conversion_rate": 0.3498168498168498
+      },
+      {
+        "week_start": "2026-10-12T00:00:00",
+        "session_source": "YouTube",
+        "sessions": 1075,
+        "purchase_sessions": 129,
+        "conversion_rate": 0.12
+      },
+      {
+        "week_start": "2026-10-19T00:00:00",
+        "session_source": "Adwords",
+        "sessions": 4973,
+        "purchase_sessions": 1492,
+        "conversion_rate": 0.30002010858636635
+      },
+      {
+        "week_start": "2026-10-19T00:00:00",
+        "session_source": "Email",
+        "sessions": 497,
+        "purchase_sessions": 198,
+        "conversion_rate": 0.3983903420523139
+      },
+      {
+        "week_start": "2026-10-19T00:00:00",
+        "session_source": "Facebook",
+        "sessions": 1052,
+        "purchase_sessions": 263,
+        "conversion_rate": 0.25
+      },
+      {
+        "week_start": "2026-10-19T00:00:00",
+        "session_source": "Organic",
+        "sessions": 1098,
+        "purchase_sessions": 384,
+        "conversion_rate": 0.34972677595628415
+      },
+      {
+        "week_start": "2026-10-19T00:00:00",
+        "session_source": "YouTube",
+        "sessions": 1091,
+        "purchase_sessions": 131,
+        "conversion_rate": 0.12007332722273144
+      },
+      {
+        "week_start": "2026-10-26T00:00:00",
+        "session_source": "Adwords",
+        "sessions": 5159,
+        "purchase_sessions": 1548,
+        "conversion_rate": 0.30005815080441944
+      },
+      {
+        "week_start": "2026-10-26T00:00:00",
+        "session_source": "Email",
+        "sessions": 516,
+        "purchase_sessions": 206,
+        "conversion_rate": 0.3992248062015504
+      },
+      {
+        "week_start": "2026-10-26T00:00:00",
+        "session_source": "Facebook",
+        "sessions": 1076,
+        "purchase_sessions": 269,
+        "conversion_rate": 0.25
+      },
+      {
+        "week_start": "2026-10-26T00:00:00",
+        "session_source": "Organic",
+        "sessions": 1135,
+        "purchase_sessions": 397,
+        "conversion_rate": 0.3497797356828194
+      },
+      {
+        "week_start": "2026-10-26T00:00:00",
+        "session_source": "YouTube",
+        "sessions": 1116,
+        "purchase_sessions": 134,
+        "conversion_rate": 0.12007168458781362
+      },
+      {
+        "week_start": "2026-11-02T00:00:00",
+        "session_source": "Adwords",
+        "sessions": 4949,
+        "purchase_sessions": 1485,
+        "conversion_rate": 0.30006061830672864
+      },
+      {
+        "week_start": "2026-11-02T00:00:00",
+        "session_source": "Email",
+        "sessions": 492,
+        "purchase_sessions": 196,
+        "conversion_rate": 0.3983739837398374
+      },
+      {
+        "week_start": "2026-11-02T00:00:00",
+        "session_source": "Facebook",
+        "sessions": 1052,
+        "purchase_sessions": 263,
+        "conversion_rate": 0.25
+      },
+      {
+        "week_start": "2026-11-02T00:00:00",
+        "session_source": "Organic",
+        "sessions": 1089,
+        "purchase_sessions": 381,
+        "conversion_rate": 0.349862258953168
+      },
+      {
+        "week_start": "2026-11-02T00:00:00",
+        "session_source": "YouTube",
+        "sessions": 1091,
+        "purchase_sessions": 131,
+        "conversion_rate": 0.12007332722273144
+      }
+    ],
+    "truncated": false,
+    "scope_country": null,
+    "period_summary": [
+      {
+        "session_source": "Adwords",
+        "current_sessions": 4949,
+        "comparison_sessions": 5159,
+        "baseline_sessions": 4971.75,
+        "sessions_change_vs_baseline": -0.00457585357268564,
+        "current_conversion_rate": 0.30006061830672864,
+        "comparison_conversion_rate": 0.30005815080441944,
+        "baseline_conversion_rate": 0.29999457499696625,
+        "conversion_rate_change_vs_baseline": 0.00022014834689287888
+      },
+      {
+        "session_source": "Email",
+        "current_sessions": 492,
+        "comparison_sessions": 516,
+        "baseline_sessions": 497.0,
+        "sessions_change_vs_baseline": -0.010060362173038184,
+        "current_conversion_rate": 0.3983739837398374,
+        "comparison_conversion_rate": 0.3992248062015504,
+        "baseline_conversion_rate": 0.3983849278483054,
+        "conversion_rate_change_vs_baseline": -2.747119105916962e-05
+      },
+      {
+        "session_source": "Facebook",
+        "current_sessions": 1052,
+        "comparison_sessions": 1076,
+        "baseline_sessions": 1054.5,
+        "sessions_change_vs_baseline": -0.0023707918444760834,
+        "current_conversion_rate": 0.25,
+        "comparison_conversion_rate": 0.25,
+        "baseline_conversion_rate": 0.25,
+        "conversion_rate_change_vs_baseline": 0.0
+      },
+      {
+        "session_source": "Organic",
+        "current_sessions": 1089,
+        "comparison_sessions": 1135,
+        "baseline_sessions": 1093.125,
+        "sessions_change_vs_baseline": -0.0037735849056603765,
+        "current_conversion_rate": 0.349862258953168,
+        "comparison_conversion_rate": 0.3497797356828194,
+        "baseline_conversion_rate": 0.3498000363225199,
+        "conversion_rate_change_vs_baseline": 0.00017788057229006782
+      },
+      {
+        "session_source": "YouTube",
+        "current_sessions": 1091,
+        "comparison_sessions": 1116,
+        "baseline_sessions": 1083.25,
+        "sessions_change_vs_baseline": 0.007154396492037751,
+        "current_conversion_rate": 0.12007332722273144,
+        "comparison_conversion_rate": 0.12007168458781362,
+        "baseline_conversion_rate": 0.12000872165627753,
+        "conversion_rate_change_vs_baseline": 0.00053834059360236
+      }
+    ]
+  }
+]

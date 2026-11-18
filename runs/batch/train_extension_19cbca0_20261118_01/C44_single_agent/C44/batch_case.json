@@ -1,0 +1,22 @@
+{
+  "case_id": "C44",
+  "split": "train",
+  "method": "single_agent",
+  "run": "runs\\batch\\train_extension_19cbca0_20261118_01\\C44_single_agent\\C44",
+  "process_returncode": 0,
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "report_passed": true,
+  "passed": true,
+  "errors": [],
+  "usage_may_be_incomplete": false,
+  "tool_calls": 3,
+  "model_calls": 4,
+  "input_tokens": 37217,
+  "output_tokens": 930,
+  "total_tokens": 38147,
+  "seconds": 12.2,
+  "process_seconds": 32.27
+}

@@ -1,0 +1,853 @@
+{
+  "created_at_utc": "2026-11-18T03:16:37.712064+00:00",
+  "freeze_commit": "05b857d4edc1d414770f41a5d39b48df3966693b",
+  "branch": "feature/single-agent-evaluation",
+  "command": ".venv/Scripts/python.exe -B -X utf8 scripts/run_batch.py --cases C01 C06 C07 C11 C18 C21 C41 C46 --output runs/batch/freeze_regression_20261117_01",
+  "batch_exit_code": 0,
+  "case_invocations": {
+    "C01": 1,
+    "C06": 1,
+    "C07": 1,
+    "C11": 1,
+    "C18": 1,
+    "C21": 1,
+    "C41": 1,
+    "C46": 1
+  },
+  "full_run_reruns": 0,
+  "automatic_code_repairs": 0,
+  "tracked_files_unchanged_after_commit": true,
+  "source_hashes_match_execution": true,
+  "execution_sources_match_83_test_acceptance": true,
+  "previous_original_records_unchanged": true,
+  "settings": {
+    "model": "@30875-fall26-openai/gpt-5-nano",
+    "reasoning_effort": "low",
+    "total_seconds": 600,
+    "request_timeout": 120,
+    "num_retries": 0,
+    "max_completion_tokens": 16384,
+    "tool_limit": 15,
+    "model_limit": 18,
+    "observed_token_limit": 120000,
+    "existing_feedback_revision_cap": 2
+  },
+  "preflight": {
+    "read_only_databases": 8,
+    "tables_per_database": 7,
+    "model_calls": 0
+  },
+  "unit_tests": "Not rerun during freeze: code and test source hashes match the committed 83-test acceptance.",
+  "summary": {
+    "cases": [
+      "C01",
+      "C06",
+      "C07",
+      "C11",
+      "C18",
+      "C21",
+      "C41",
+      "C46"
+    ],
+    "finished": 8,
+    "completed": 8,
+    "fully_passed": 8,
+    "totals": {
+      "tool_calls": 27,
+      "model_calls": 43,
+      "input_tokens": 460073,
+      "output_tokens": 15441,
+      "total_tokens": 475514,
+      "seconds": 197.22
+    },
+    "batch_seconds": 289.79,
+    "usage_may_be_incomplete_cases": [],
+    "rows": [
+      {
+        "case_id": "C01",
+        "run": "runs\\batch\\freeze_regression_20261117_01\\C01",
+        "process_returncode": 0,
+        "runtime_status": "completed",
+        "runtime_checks": [],
+        "gold_fields_passed": 9,
+        "gold_fields_total": 9,
+        "report_passed": true,
+        "passed": true,
+        "errors": [],
+        "usage_may_be_incomplete": false,
+        "tool_calls": 4,
+        "model_calls": 6,
+        "input_tokens": 69987,
+        "output_tokens": 1894,
+        "total_tokens": 71881,
+        "seconds": 28.58,
+        "process_seconds": 42.22
+      },
+      {
+        "case_id": "C06",
+        "run": "runs\\batch\\freeze_regression_20261117_01\\C06",
+        "process_returncode": 0,
+        "runtime_status": "completed",
+        "runtime_checks": [],
+        "gold_fields_passed": 9,
+        "gold_fields_total": 9,
+        "report_passed": true,
+        "passed": true,
+        "errors": [],
+        "usage_may_be_incomplete": false,
+        "tool_calls": 3,
+        "model_calls": 6,
+        "input_tokens": 65296,
+        "output_tokens": 2113,
+        "total_tokens": 67409,
+        "seconds": 23.57,
+        "process_seconds": 33.94
+      },
+      {
+        "case_id": "C07",
+        "run": "runs\\batch\\freeze_regression_20261117_01\\C07",
+        "process_returncode": 0,
+        "runtime_status": "completed",
+        "runtime_checks": [],
+        "gold_fields_passed": 9,
+        "gold_fields_total": 9,
+        "report_passed": true,
+        "passed": true,
+        "errors": [],
+        "usage_may_be_incomplete": false,
+        "tool_calls": 3,
+        "model_calls": 5,
+        "input_tokens": 52810,
+        "output_tokens": 2185,
+        "total_tokens": 54995,
+        "seconds": 29.21,
+        "process_seconds": 40.53
+      },
+      {
+        "case_id": "C11",
+        "run": "runs\\batch\\freeze_regression_20261117_01\\C11",
+        "process_returncode": 0,
+        "runtime_status": "completed",
+        "runtime_checks": [],
+        "gold_fields_passed": 9,
+        "gold_fields_total": 9,
+        "report_passed": true,
+        "passed": true,
+        "errors": [],
+        "usage_may_be_incomplete": false,
+        "tool_calls": 3,
+        "model_calls": 5,
+        "input_tokens": 50395,
+        "output_tokens": 1668,
+        "total_tokens": 52063,
+        "seconds": 21.59,
+        "process_seconds": 32.49
+      },
+      {
+        "case_id": "C18",
+        "run": "runs\\batch\\freeze_regression_20261117_01\\C18",
+        "process_returncode": 0,
+        "runtime_status": "completed",
+        "runtime_checks": [],
+        "gold_fields_passed": 9,
+        "gold_fields_total": 9,
+        "report_passed": true,
+        "passed": true,
+        "errors": [],
+        "usage_may_be_incomplete": false,
+        "tool_calls": 4,
+        "model_calls": 6,
+        "input_tokens": 69866,
+        "output_tokens": 2859,
+        "total_tokens": 72725,
+        "seconds": 33.6,
+        "process_seconds": 45.05
+      },
+      {
+        "case_id": "C21",
+        "run": "runs\\batch\\freeze_regression_20261117_01\\C21",
+        "process_returncode": 0,
+        "runtime_status": "completed",
+        "runtime_checks": [],
+        "gold_fields_passed": 9,
+        "gold_fields_total": 9,
+        "report_passed": true,
+        "passed": true,
+        "errors": [],
+        "usage_may_be_incomplete": false,
+        "tool_calls": 4,
+        "model_calls": 6,
+        "input_tokens": 64115,
+        "output_tokens": 1727,
+        "total_tokens": 65842,
+        "seconds": 21.25,
+        "process_seconds": 32.52
+      },
+      {
+        "case_id": "C41",
+        "run": "runs\\batch\\freeze_regression_20261117_01\\C41",
+        "process_returncode": 0,
+        "runtime_status": "completed",
+        "runtime_checks": [],
+        "gold_fields_passed": 9,
+        "gold_fields_total": 9,
+        "report_passed": true,
+        "passed": true,
+        "errors": [],
+        "usage_may_be_incomplete": false,
+        "tool_calls": 3,
+        "model_calls": 4,
+        "input_tokens": 37161,
+        "output_tokens": 1004,
+        "total_tokens": 38165,
+        "seconds": 12.9,
+        "process_seconds": 23.88
+      },
+      {
+        "case_id": "C46",
+        "run": "runs\\batch\\freeze_regression_20261117_01\\C46",
+        "process_returncode": 0,
+        "runtime_status": "completed",
+        "runtime_checks": [],
+        "gold_fields_passed": 9,
+        "gold_fields_total": 9,
+        "report_passed": true,
+        "passed": true,
+        "errors": [],
+        "usage_may_be_incomplete": false,
+        "tool_calls": 3,
+        "model_calls": 5,
+        "input_tokens": 50443,
+        "output_tokens": 1991,
+        "total_tokens": 52434,
+        "seconds": 26.52,
+        "process_seconds": 37.56
+      }
+    ]
+  },
+  "cases": [
+    {
+      "case_id": "C01",
+      "run": "runs\\batch\\freeze_regression_20261117_01\\C01",
+      "process_returncode": 0,
+      "runtime_status": "completed",
+      "runtime_checks": [],
+      "gold_fields_passed": 9,
+      "gold_fields_total": 9,
+      "report_passed": true,
+      "passed": true,
+      "errors": [],
+      "usage_may_be_incomplete": false,
+      "tool_calls": 4,
+      "model_calls": 6,
+      "input_tokens": 69987,
+      "output_tokens": 1894,
+      "total_tokens": 71881,
+      "seconds": 28.58,
+      "process_seconds": 42.22,
+      "original_model_fields_retained": true,
+      "report_structured_fields_unchanged": true,
+      "model_prose_checks": [],
+      "executed_existing_feedback_revisions": 1,
+      "feedback": [
+        {
+          "required_queries": [
+            "get_return_rates(dimension='category')"
+          ],
+          "tool_mode": "ANY"
+        }
+      ],
+      "request_starts": 6,
+      "request_ends": 6,
+      "requests": [
+        {
+          "number": 1,
+          "seconds": 3.934,
+          "outcome": "response"
+        },
+        {
+          "number": 2,
+          "seconds": 2.584,
+          "outcome": "response"
+        },
+        {
+          "number": 3,
+          "seconds": 3.757,
+          "outcome": "response"
+        },
+        {
+          "number": 4,
+          "seconds": 9.779,
+          "outcome": "response"
+        },
+        {
+          "number": 5,
+          "seconds": 1.342,
+          "outcome": "response"
+        },
+        {
+          "number": 6,
+          "seconds": 5.719,
+          "outcome": "response"
+        }
+      ]
+    },
+    {
+      "case_id": "C06",
+      "run": "runs\\batch\\freeze_regression_20261117_01\\C06",
+      "process_returncode": 0,
+      "runtime_status": "completed",
+      "runtime_checks": [],
+      "gold_fields_passed": 9,
+      "gold_fields_total": 9,
+      "report_passed": true,
+      "passed": true,
+      "errors": [],
+      "usage_may_be_incomplete": false,
+      "tool_calls": 3,
+      "model_calls": 6,
+      "input_tokens": 65296,
+      "output_tokens": 2113,
+      "total_tokens": 67409,
+      "seconds": 23.57,
+      "process_seconds": 33.94,
+      "original_model_fields_retained": true,
+      "report_structured_fields_unchanged": true,
+      "model_prose_checks": [
+        "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+      ],
+      "executed_existing_feedback_revisions": 2,
+      "feedback": [
+        {
+          "required_queries": [
+            "get_sessions(country, dimension='session_source')"
+          ],
+          "tool_mode": "ANY"
+        },
+        {
+          "required_queries": [],
+          "tool_mode": "NONE"
+        }
+      ],
+      "request_starts": 6,
+      "request_ends": 6,
+      "requests": [
+        {
+          "number": 1,
+          "seconds": 3.034,
+          "outcome": "response"
+        },
+        {
+          "number": 2,
+          "seconds": 2.602,
+          "outcome": "response"
+        },
+        {
+          "number": 3,
+          "seconds": 6.396,
+          "outcome": "response"
+        },
+        {
+          "number": 4,
+          "seconds": 1.395,
+          "outcome": "response"
+        },
+        {
+          "number": 5,
+          "seconds": 4.745,
+          "outcome": "response"
+        },
+        {
+          "number": 6,
+          "seconds": 4.03,
+          "outcome": "response"
+        }
+      ]
+    },
+    {
+      "case_id": "C07",
+      "run": "runs\\batch\\freeze_regression_20261117_01\\C07",
+      "process_returncode": 0,
+      "runtime_status": "completed",
+      "runtime_checks": [],
+      "gold_fields_passed": 9,
+      "gold_fields_total": 9,
+      "report_passed": true,
+      "passed": true,
+      "errors": [],
+      "usage_may_be_incomplete": false,
+      "tool_calls": 3,
+      "model_calls": 5,
+      "input_tokens": 52810,
+      "output_tokens": 2185,
+      "total_tokens": 54995,
+      "seconds": 29.21,
+      "process_seconds": 40.53,
+      "original_model_fields_retained": true,
+      "report_structured_fields_unchanged": true,
+      "model_prose_checks": [],
+      "executed_existing_feedback_revisions": 1,
+      "feedback": [
+        {
+          "required_queries": [],
+          "tool_mode": "NONE"
+        }
+      ],
+      "request_starts": 5,
+      "request_ends": 5,
+      "requests": [
+        {
+          "number": 1,
+          "seconds": 4.448,
+          "outcome": "response"
+        },
+        {
+          "number": 2,
+          "seconds": 2.54,
+          "outcome": "response"
+        },
+        {
+          "number": 3,
+          "seconds": 2.443,
+          "outcome": "response"
+        },
+        {
+          "number": 4,
+          "seconds": 12.841,
+          "outcome": "response"
+        },
+        {
+          "number": 5,
+          "seconds": 5.596,
+          "outcome": "response"
+        }
+      ]
+    },
+    {
+      "case_id": "C11",
+      "run": "runs\\batch\\freeze_regression_20261117_01\\C11",
+      "process_returncode": 0,
+      "runtime_status": "completed",
+      "runtime_checks": [],
+      "gold_fields_passed": 9,
+      "gold_fields_total": 9,
+      "report_passed": true,
+      "passed": true,
+      "errors": [],
+      "usage_may_be_incomplete": false,
+      "tool_calls": 3,
+      "model_calls": 5,
+      "input_tokens": 50395,
+      "output_tokens": 1668,
+      "total_tokens": 52063,
+      "seconds": 21.59,
+      "process_seconds": 32.49,
+      "original_model_fields_retained": true,
+      "report_structured_fields_unchanged": true,
+      "model_prose_checks": [],
+      "executed_existing_feedback_revisions": 1,
+      "feedback": [
+        {
+          "required_queries": [
+            "get_sessions(country, dimension='session_source')"
+          ],
+          "tool_mode": "ANY"
+        }
+      ],
+      "request_starts": 5,
+      "request_ends": 5,
+      "requests": [
+        {
+          "number": 1,
+          "seconds": 2.294,
+          "outcome": "response"
+        },
+        {
+          "number": 2,
+          "seconds": 2.184,
+          "outcome": "response"
+        },
+        {
+          "number": 3,
+          "seconds": 7.524,
+          "outcome": "response"
+        },
+        {
+          "number": 4,
+          "seconds": 1.901,
+          "outcome": "response"
+        },
+        {
+          "number": 5,
+          "seconds": 6.347,
+          "outcome": "response"
+        }
+      ]
+    },
+    {
+      "case_id": "C18",
+      "run": "runs\\batch\\freeze_regression_20261117_01\\C18",
+      "process_returncode": 0,
+      "runtime_status": "completed",
+      "runtime_checks": [],
+      "gold_fields_passed": 9,
+      "gold_fields_total": 9,
+      "report_passed": true,
+      "passed": true,
+      "errors": [],
+      "usage_may_be_incomplete": false,
+      "tool_calls": 4,
+      "model_calls": 6,
+      "input_tokens": 69866,
+      "output_tokens": 2859,
+      "total_tokens": 72725,
+      "seconds": 33.6,
+      "process_seconds": 45.05,
+      "original_model_fields_retained": true,
+      "report_structured_fields_unchanged": true,
+      "model_prose_checks": [],
+      "executed_existing_feedback_revisions": 1,
+      "feedback": [
+        {
+          "required_queries": [
+            "get_sessions(country, dimension='browser')"
+          ],
+          "tool_mode": "ANY"
+        }
+      ],
+      "request_starts": 6,
+      "request_ends": 6,
+      "requests": [
+        {
+          "number": 1,
+          "seconds": 3.067,
+          "outcome": "response"
+        },
+        {
+          "number": 2,
+          "seconds": 1.681,
+          "outcome": "response"
+        },
+        {
+          "number": 3,
+          "seconds": 2.721,
+          "outcome": "response"
+        },
+        {
+          "number": 4,
+          "seconds": 13.536,
+          "outcome": "response"
+        },
+        {
+          "number": 5,
+          "seconds": 2.823,
+          "outcome": "response"
+        },
+        {
+          "number": 6,
+          "seconds": 8.282,
+          "outcome": "response"
+        }
+      ]
+    },
+    {
+      "case_id": "C21",
+      "run": "runs\\batch\\freeze_regression_20261117_01\\C21",
+      "process_returncode": 0,
+      "runtime_status": "completed",
+      "runtime_checks": [],
+      "gold_fields_passed": 9,
+      "gold_fields_total": 9,
+      "report_passed": true,
+      "passed": true,
+      "errors": [],
+      "usage_may_be_incomplete": false,
+      "tool_calls": 4,
+      "model_calls": 6,
+      "input_tokens": 64115,
+      "output_tokens": 1727,
+      "total_tokens": 65842,
+      "seconds": 21.25,
+      "process_seconds": 32.52,
+      "original_model_fields_retained": true,
+      "report_structured_fields_unchanged": true,
+      "model_prose_checks": [],
+      "executed_existing_feedback_revisions": 1,
+      "feedback": [
+        {
+          "required_queries": [
+            "get_revenue_decomposition(country)",
+            "get_sessions(country, dimension='session_source')"
+          ],
+          "tool_mode": "ANY"
+        }
+      ],
+      "request_starts": 6,
+      "request_ends": 6,
+      "requests": [
+        {
+          "number": 1,
+          "seconds": 2.12,
+          "outcome": "response"
+        },
+        {
+          "number": 2,
+          "seconds": 2.151,
+          "outcome": "response"
+        },
+        {
+          "number": 3,
+          "seconds": 5.551,
+          "outcome": "response"
+        },
+        {
+          "number": 4,
+          "seconds": 1.961,
+          "outcome": "response"
+        },
+        {
+          "number": 5,
+          "seconds": 0.9,
+          "outcome": "response"
+        },
+        {
+          "number": 6,
+          "seconds": 7.067,
+          "outcome": "response"
+        }
+      ]
+    },
+    {
+      "case_id": "C41",
+      "run": "runs\\batch\\freeze_regression_20261117_01\\C41",
+      "process_returncode": 0,
+      "runtime_status": "completed",
+      "runtime_checks": [],
+      "gold_fields_passed": 9,
+      "gold_fields_total": 9,
+      "report_passed": true,
+      "passed": true,
+      "errors": [],
+      "usage_may_be_incomplete": false,
+      "tool_calls": 3,
+      "model_calls": 4,
+      "input_tokens": 37161,
+      "output_tokens": 1004,
+      "total_tokens": 38165,
+      "seconds": 12.9,
+      "process_seconds": 23.88,
+      "original_model_fields_retained": true,
+      "report_structured_fields_unchanged": true,
+      "model_prose_checks": [
+        "Session share wording must match query evidence: explicitly use source sessions / all sessions. Do not substitute source purchase sessions / all purchase sessions; these use different denominators. Leave converted-session share statements to the code-generated facts.",
+        "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Use the concrete name 'YouTube' as the subject. Delete role labels and rank adjectives before or after that name. Keep its queried session-share direction and own conversion behavior; do not change the categorical answer."
+      ],
+      "executed_existing_feedback_revisions": 0,
+      "feedback": [],
+      "request_starts": 4,
+      "request_ends": 4,
+      "requests": [
+        {
+          "number": 1,
+          "seconds": 1.911,
+          "outcome": "response"
+        },
+        {
+          "number": 2,
+          "seconds": 1.225,
+          "outcome": "response"
+        },
+        {
+          "number": 3,
+          "seconds": 1.831,
+          "outcome": "response"
+        },
+        {
+          "number": 4,
+          "seconds": 6.588,
+          "outcome": "response"
+        }
+      ]
+    },
+    {
+      "case_id": "C46",
+      "run": "runs\\batch\\freeze_regression_20261117_01\\C46",
+      "process_returncode": 0,
+      "runtime_status": "completed",
+      "runtime_checks": [],
+      "gold_fields_passed": 9,
+      "gold_fields_total": 9,
+      "report_passed": true,
+      "passed": true,
+      "errors": [],
+      "usage_may_be_incomplete": false,
+      "tool_calls": 3,
+      "model_calls": 5,
+      "input_tokens": 50443,
+      "output_tokens": 1991,
+      "total_tokens": 52434,
+      "seconds": 26.52,
+      "process_seconds": 37.56,
+      "original_model_fields_retained": true,
+      "report_structured_fields_unchanged": true,
+      "model_prose_checks": [
+        "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+      ],
+      "executed_existing_feedback_revisions": 1,
+      "feedback": [
+        {
+          "required_queries": [
+            "get_sessions(country, dimension='session_source')"
+          ],
+          "tool_mode": "ANY"
+        }
+      ],
+      "request_starts": 5,
+      "request_ends": 5,
+      "requests": [
+        {
+          "number": 1,
+          "seconds": 4.081,
+          "outcome": "response"
+        },
+        {
+          "number": 2,
+          "seconds": 2.258,
+          "outcome": "response"
+        },
+        {
+          "number": 3,
+          "seconds": 9.231,
+          "outcome": "response"
+        },
+        {
+          "number": 4,
+          "seconds": 2.046,
+          "outcome": "response"
+        },
+        {
+          "number": 5,
+          "seconds": 7.5,
+          "outcome": "response"
+        }
+      ]
+    }
+  ],
+  "request_starts": 43,
+  "request_ends": 43,
+  "request_ids_retained": true,
+  "usage_matches_request_logs": true,
+  "serial_request_windows": true,
+  "http_errors": 0,
+  "timeouts": 0,
+  "cancelled_requests": 0,
+  "query_or_SQL_errors": 0,
+  "original_model_fields_retained": true,
+  "report_structured_decisions_unchanged": true,
+  "secret_scan_passed": true,
+  "solver_reads_gold": false,
+  "gold_scoring_after_process": true,
+  "original_artifact_sha256": {
+    "manifest.json": "de06c3bd8b724cc3f21d65379d05d9e275bbf4f7d864b63c5a3b1b5f70cd122e",
+    "summary.json": "f510ea38fefcf18cecd996529f390c6c62bcbb693d70f44e8c1f3d43ee12db8d",
+    "summary.md": "e1df40db0b826717489f2ef0e650c795b6d48cbdd124510db375da9bd8a6061a",
+    "C01/batch_case.json": "58c7bfdc9229fe48809213b888eab9ec43cb8dfe8c645587bf91d5c8300f9160",
+    "C01/console.log": "a7108b901d3cc65b5688171b65322da3c2c95394198eea423da05a727ff60778",
+    "C01/evaluation.md": "8c4a8015f313a72b99e6f57cdc218c74a68135938f2b04ad4453cb4ab1991bbc",
+    "C01/events.json": "bf1b710041662cfdc1ac9c5c3e78e7a8b5e66b1798e8147d0644e9e2cc95e097",
+    "C01/gold_check.json": "883ec62552c369cc14d9a8cc763b1c3b325a0b9ab88bb468f23d7cf41ca14103",
+    "C01/queries.json": "8572730bc114501fa8a4f5500c63baee0159aa98bac5ade0dd20b81598a75639",
+    "C01/report.md": "7c0279345bcc1e02ec7d1e7d5606689b0a7291959f89257614559138c57c5886",
+    "C01/report_check.json": "10fb8fc6c88d91a4efa5571d8ddf2b4b44abecf0a0b7c7e5515d21f2ffe5a97d",
+    "C01/report_check.md": "42626df7a82d66aa1c8825d3a8e7f1751f715405b14a3d2b2889a564141bd063",
+    "C01/report_facts.json": "c9279f7620f7d6b23e88206daf44fc2e6d9db4ae9f7178ecbd4723b9f00c5a0f",
+    "C01/requests.jsonl": "9cb0a1b6ec9d20e5bbaad4864fbe4fa56086d27fd7c925328d4716901b6c640c",
+    "C01/result.json": "c170dfe9f6b1c1768a1e90db3c8f6d9e6fd2ac7b81e1f4aeb393e5b3c6b566a0",
+    "C06/batch_case.json": "2a43e5628c201f08dfc92ec58f63f0fd3a1e47d1a610a9a6bb6038b1ec32e088",
+    "C06/console.log": "c1947a210108a4eaddaea253a76ea24f9530cef4cf6e6c1fb19b066651d5a773",
+    "C06/evaluation.md": "1e649eb6b0f86b21814f7507738eef8e38f8bee3576c98f05f9f923303e50fea",
+    "C06/events.json": "7916aacab9d09093af33fe56ca9786c7e9bda503049d8aa516f927c3fdbec36e",
+    "C06/gold_check.json": "366ce4ca68869ab6f1f45c37ae1c57cdb4a505d0d22736bad2d89d4aa164e04f",
+    "C06/queries.json": "272d07e42d59ad151a96dca2c66b4bb43e6042cbbc6acf987b64e8b78d53897b",
+    "C06/report.md": "f62c04f4c91662c4849fa0cafc7d17c160a6191ec694b5c75e0b8b89f280365c",
+    "C06/report_check.json": "5e4341a04691b89bd0e44eb064f9a65e3d6e7ea8fca1b92fe8104951f5a15b0e",
+    "C06/report_check.md": "3749bfc60f1ce675780ce868360be52ff9a7917ef769835164a48aab2152a440",
+    "C06/report_facts.json": "2f67212923ecafb13359a0b1fcb6c93949d7d2b177aadcf4b8a49fdd8df24419",
+    "C06/requests.jsonl": "07e334e4008d203df4880e022cf58fed336293cdd6ce102ab6560e7f3a297aec",
+    "C06/result.json": "187adb3715a0d926e830dac859ee9b59bfeaf872d121588350c7f2b675d408a2",
+    "C07/batch_case.json": "1151a050c1b42b21dd741e62a0ab2d2ef6fb82e72f257c17f1c27c21b624469c",
+    "C07/console.log": "0abf4183248ef3dd600c09c9b9c2c46256feb6e0143f0321cf8314258cdf5c01",
+    "C07/evaluation.md": "87592ed643d984c17f6e4c614f2888fd0dacd1eee92ace44c752a718bc70b9a9",
+    "C07/events.json": "8b35bd21b507f9631238092e42d0bb0db95cfb7cb999b0cd87b05f39cb255ada",
+    "C07/gold_check.json": "7050c4f9d3aea9f72b09858d26dcf97482cc1705d07fc20b73ae998626952434",
+    "C07/queries.json": "2cbed074413ca805442569836e4987c52f32a582f82c1f13fe402f590b298747",
+    "C07/report.md": "f32f003cd18c63493ecd823cfd1b6138ac6a1db9ee44781fb9b91b1f2a2959bb",
+    "C07/report_check.json": "259bf8740cbd685f4292b5510b5c263fa4f564ce3e627698cef635ddd86cf522",
+    "C07/report_check.md": "f4685655c37bc7a351b796937d6b76b10abf74af926fa615d44437e92b0753a8",
+    "C07/report_facts.json": "4d8e8f64c5b0866161692f3788f684903c0a64c8cf530e74bef0205e0d9405e8",
+    "C07/requests.jsonl": "ed2c11e8be7854eac705846e66ef54a4ff483baed4edb072b0a1df7a76fa0d35",
+    "C07/result.json": "a1982bae4e243010a10922914d3f4c9836ee4b58c4d2150c9016c21c5948b8b4",
+    "C11/batch_case.json": "bc66b2c3557352424ed3bfe404ebd368be8de491dd04d8720763cb6385b51dcc",
+    "C11/console.log": "edaef78abc304683f80e302954b89254397a146ec65be91a9c507242a7b10c67",
+    "C11/evaluation.md": "82a10eb87d754dfe82fdee08b037d9b318c5d0e0cdbb6b5a54105d904b145b62",
+    "C11/events.json": "95754cff5dd7d38a26ccc666231dbc672f97188f013931e21b5b8740b8188752",
+    "C11/gold_check.json": "0f8df1b0d477425d5751441d11b1409b4fbd80a73966148b2e2082c715806b38",
+    "C11/queries.json": "b78ba79307f96f90f2514442337d2846633888a87e57a62ed3d998b6175d62d4",
+    "C11/report.md": "9f66b9ac00bd33e21a080dff8f363912a00f2bc1a1abbb83676dbe3d3fc5726e",
+    "C11/report_check.json": "979e8383d0462752de669f1616e33eb7e1eceb6e80f0a03b85f3c587dde05a1f",
+    "C11/report_check.md": "f1aca1a0a0fa1e7633aed7be4232bdd283eae29ef98463cf8d61a605a0a2f844",
+    "C11/report_facts.json": "d17d8691994f5454d795c79dee665f297cdb5c3245deebaaccae64bb0d387e8f",
+    "C11/requests.jsonl": "3730b011e9bc0d937bfcb5ad61163d1f9d762934872772ea5d707b76d552c930",
+    "C11/result.json": "2f963b962fefdcff76dc2f31ce69ac55e19438e9b6daf2f62aa1b7b49d8eedd7",
+    "C18/batch_case.json": "a4b59f25e8bd7a3f4958ff7cfb1f9d2040ca6665e116781cd345fe19a76613b6",
+    "C18/console.log": "dd5df5cf0074c953d77eedfa816ada0512c55a4a9e4c02690eb74768a6cc69cd",
+    "C18/evaluation.md": "8ef6b015315026b4c37582a1d7bb6c137ddda59740cc14f14f8bcb91e0af8072",
+    "C18/events.json": "405e4f6298e15bb11d9087234f30c99585d4669b13f00428e667747dc40dddfa",
+    "C18/gold_check.json": "f26451ce44a1b973ff3d3c3043485f69a7945b3486ff82a6a8501adcfe5efb65",
+    "C18/queries.json": "4da7c2a589ab37e5a9a4207730bf1dfa6c940f20b35c0cdb83e7f101d909debc",
+    "C18/report.md": "1a0b78c6fd88f5435a5506bc2b18f3dd047bce8f41ee180c1a9b73d7621a3baf",
+    "C18/report_check.json": "cb657b520b7a9dda83bf333e40fc3e0efbaa6191dcd609f9c6339d210d4871fb",
+    "C18/report_check.md": "9923ac2a4d8fd0bc68dcddc4a09a4367f991d577ffc5f2bcd0d9ecaea421e730",
+    "C18/report_facts.json": "0d3a4f89c5a1cac467a4c0a492980f075dd0a7db908de540aac77014b6f7a793",
+    "C18/requests.jsonl": "4492315f1b47fe26ac2f5a3f5e2436bc160af116c4ddfaf99a9130f432e972c6",
+    "C18/result.json": "ca126c088ff8631a96128a82253def74378676bb9e28b560f46c72d3d6d1db57",
+    "C21/batch_case.json": "16ac05ddcc6ac262ecce7f87be39a648e6bb3c903b8aa90c67487189ff5e681e",
+    "C21/console.log": "8b7973d575118ab3d234e06c57b9d57c89887a929bbe4e502264fe2eeda88e04",
+    "C21/evaluation.md": "34010c0ea94bfae84908674905a47e8c6578a62f96ec685aea8693b6829872eb",
+    "C21/events.json": "0e433f2b97bc2cca88089f7250500ca402af05715f381d23bedd4ed8d92130ec",
+    "C21/gold_check.json": "aca4dd7a6b5ada413ccbebc2e10bc39b32b39eebc8d4fa9e46617754c927a7af",
+    "C21/queries.json": "61f7572c43e81dccda2a2138bd1c32175bf9c88522634f4f130bbf6eaaa39809",
+    "C21/report.md": "ef66cc5b9c3207442774fef99e0387381ea6d11a67fe436a11b88228258092f6",
+    "C21/report_check.json": "daf407bffb19d5ee74312eee45e814bdb4d079cc49694be55e4b64a7d4a81eaf",
+    "C21/report_check.md": "fa1a1469da7d5715e83bc826aa125de76f03bfc96a043f94f829ede906fd18af",
+    "C21/report_facts.json": "5bdd9f1c8c1e750d20133ed2d42b34da8a8a274438d99554fd0c509cbc32e1a0",
+    "C21/requests.jsonl": "b4c8f5259443f8f40416ee2989a8079c58a23d897072b4ee9dd0a47fc31362cd",
+    "C21/result.json": "dfb9448548c4541d5d2d1abc4a86fe34be403d4a856f0cd965d8da3c25bc9b52",
+    "C41/batch_case.json": "98f9f84969d37714a0a12e9787c7569939205355161e464f9a5bf15ed251383e",
+    "C41/console.log": "bcacd96840b778d549bac0d6c272a1dc5547f938aee8a3398baf00a2dc555087",
+    "C41/evaluation.md": "16ebc424a62ee82b7d3bfab72017148ecc3a5683ddad5cad6215c5bb96c604e4",
+    "C41/events.json": "3e4da0056987d567b942d11da1fb00c3eefc7e011b2ae081fe141c02c1e68f63",
+    "C41/gold_check.json": "24a7ed07800efaefb83579276954dd642df6647cb7b545f0473dba2964e5af9b",
+    "C41/queries.json": "f4836011961f746f819bc9eb8f1a5c8b5a6602e89f125e77c2c80b74e26c8806",
+    "C41/report.md": "82fa789dbea4ccb084aedc1ddd2d71d1c74f0262a8b472a25240168910ec7b6d",
+    "C41/report_check.json": "999e47dd89b6d4afc3c230489dd1e5490ada4f12303dfbaa93015af884de5234",
+    "C41/report_check.md": "0a814362aee048f7e5366e0fc5ac0f2f9619a0bd840c22f8252a83980c457060",
+    "C41/report_facts.json": "0c78a319b66fe201a0caf7c70df4ff8333720dda6576b2e22d0b6288571bf2f9",
+    "C41/requests.jsonl": "bfdc5aa973c950a3216c2d4509777a87e26b298ed854dca85ac1da57b50e0743",
+    "C41/result.json": "555deead284bb22af7f6f222c1f1bb0bdd4e0ebf7ae2264e32c81028f5fea8f8",
+    "C46/batch_case.json": "f40817dd6a4e9a478ae628b3543e309dd7e597ae70e6e6da670d46fc1c42d712",
+    "C46/console.log": "8fc46b73f6bb0d713be0cfe7fe5d92cc35dfe6d90a06c9ef8bff57a0ea3d5d84",
+    "C46/evaluation.md": "167570a333cfe6d4dfeabd1f4290791a1c8915c071d40990709027c9b8fee497",
+    "C46/events.json": "0b18e5c829785a2d7b833eb952503c6ef0848885b4d9a7e58dcdfd4b0214a8ec",
+    "C46/gold_check.json": "9f2a49f1f4e9dbea4c730347e9247c7ea7e7d55eef410712d223031eee5cef11",
+    "C46/queries.json": "957b4964efc461fa651fde986a7fc6ec9b326efff0d0daebac7eab2b8be84185",
+    "C46/report.md": "be1921b9864cc918209cbac32caea6e7c4563498efb17836976cf65d795b231a",
+    "C46/report_check.json": "099bf72eff4876a55e9d8d6010c11a814b55da7f4e55c894b6904bc0c7241e19",
+    "C46/report_check.md": "146a7626df3329a0602d41a380e5ed468b52de1d56fce1b69a7f36b8b45da330",
+    "C46/report_facts.json": "5100c1cfea27950e7a6778a5f58ecc551497024dd8305125dbfec3f221677bb8",
+    "C46/requests.jsonl": "9b44a565ea49a5758149daca29378ac02d5e7769f38735bd804f7fc8dd46b002",
+    "C46/result.json": "5368df8f936b85fa36bf690795f914f06d56426a467a9f2439dc3e7c54a38f18"
+  },
+  "parent_console_sha256": "7db126a6e3336e14842fd221bc275f6d5aaa9a1402add0a25957b54872b3b81c",
+  "scope": "A single frozen training-regression snapshot on commit 05b857d, eight distinct cases once each, 8/8 full acceptance. No code changes or full-run retries. Existing same-Agent feedback revisions retained. Not a held-out comparison, repeated-run stability estimate, or unrestricted semantic grading."
+}

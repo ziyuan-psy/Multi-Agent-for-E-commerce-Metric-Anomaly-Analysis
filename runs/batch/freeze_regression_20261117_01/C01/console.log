@@ -1,0 +1,6 @@
+[tool] get_schema
+[tool] get_return_rates
+[tool] get_return_rates
+[check] Revision requested from the same investigator.
+[tool] get_return_rates
+{"status": "completed", "model_calls": 6, "input_tokens": 69987, "output_tokens": 1894, "total_tokens": 71881, "usage_available": true, "tool_calls": 4, "max_tool_calls": 15, "seconds": 28.58, "output": "D:\\OneDrive\\文档\\A UTAustin\\26 fall\\agentic\\DA_group project 2\\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\\runs\\batch\\freeze_regression_20261117_01\\C01"}

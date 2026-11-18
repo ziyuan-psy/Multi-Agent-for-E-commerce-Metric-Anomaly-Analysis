@@ -98,19 +98,37 @@ FROM channels ORDER BY revenue_delta DESC"""
                 "browser_session_query_template": session_query.replace("s.session_source", "s.browser"),
                 "revenue_attribution_query_template": revenue_query}
 
-    def get_revenue(self, country: str) -> dict:
+    def _revenue_query(self, query, tool, country, department):
+        info = self._schema_info()
+        country = info["glossary"]["countries"]["aliases"].get(country, country)
+        parameters = [country] if country else []
+        if not country:
+            query = query.replace("u.country = ?", "TRUE")
+        if department:
+            if "JOIN products p" not in query:
+                query = query.replace("JOIN users u ON u.id = oi.user_id",
+                                      "JOIN users u ON u.id = oi.user_id JOIN products p ON p.id = oi.product_id")
+            query = query.replace("WHERE ", "WHERE p.department = ? AND ", 1)
+            parameters.insert(0, department)
+        result = self._execute_sql(query, tool, parameters)
+        scope = {"scope_country": country or None, "scope_department": department or None}
+        result.update(scope)
+        self.trace[-1].update(scope)
+        return result
+
+    def get_revenue(self, country: str = "", department: str = "") -> dict:
         """Query overall and channel revenue with the same eight-week baseline.
 
         Args:
             country: Country from the original question, using the glossary.
+            department: Product department (Men or Women); empty means all departments.
 
         Code executes the supplied template. Baselines exclude the current week
         and divide the eight complete weeks by eight. Counts as one tool call.
         """
         info = self._schema_info()
-        country = info["glossary"]["countries"]["aliases"].get(country, country)
         query = info["revenue_attribution_query_template"].replace("'{country}'", "?")
-        result = self._execute_sql(query, "get_revenue", [country])
+        result = self._revenue_query(query, "get_revenue", country, department)
         if result["ok"] and result["rows"]:
             row = result["rows"][0]
             baseline = row["baseline_8p_mean"]
@@ -121,11 +139,12 @@ FROM channels ORDER BY revenue_delta DESC"""
                 self.trace[-1]["headline_check"] = result["headline_check"]
         return result
 
-    def get_revenue_decomposition(self, country: str) -> dict:
+    def get_revenue_decomposition(self, country: str = "", department: str = "") -> dict:
         """Explain revenue as orders x units_per_order x avg_unit_price.
 
         Args:
             country: Country from the original question, using the glossary.
+            department: Product department (Men or Women); empty means all departments.
 
         Returns nine weekly rows and code-computed current/comparison/eight-week
         means. Non-cancelled item rows define orders, units and revenue consistently.
@@ -133,7 +152,6 @@ FROM channels ORDER BY revenue_delta DESC"""
         Counts as one call in the same fifteen-call budget.
         """
         info = self._schema_info()
-        country = info["glossary"]["countries"]["aliases"].get(country, country)
         periods = info["periods"]
         query = f"""WITH weekly AS (
   SELECT DATE_TRUNC('week', oi.created_at) AS week_start,
@@ -149,7 +167,7 @@ SELECT *, units * 1.0 / NULLIF(orders, 0) AS units_per_order,
        revenue / NULLIF(units, 0) AS avg_unit_price,
        revenue / NULLIF(orders, 0) AS aov
 FROM weekly ORDER BY week_start"""
-        result = self._execute_sql(query, "get_revenue_decomposition", [country])
+        result = self._revenue_query(query, "get_revenue_decomposition", country, department)
         if result["ok"] and result["rows"]:
             rows = {row["week_start"][:10]: row for row in result["rows"]}
             current = rows.get(periods["current_period"]["start"])
@@ -171,6 +189,46 @@ FROM weekly ORDER BY week_start"""
                                   dominant_component=choose(changes, key=changes.get))
                     self.trace[-1].update({key: result[key] for key in ("period_summary", "identity_reference", "factor_changes", "dominant_component")})
         return result
+
+    def get_category_revenue(self, country: str = "", department: str = "") -> dict:
+        """Query category revenue, non-cancelled units and average selling price.
+
+        Uses the original country/department and the same eight prior weeks.
+        Revenue and units baselines divide eight-week totals by eight; the price
+        baseline averages weekly revenue / units. Rank by revenue_delta, then
+        inspect that category's own price change to distinguish price from volume.
+        Returns all categories in one read-only call within the fifteen-call budget.
+        """
+        periods = self._schema_info()["periods"]
+        query = f"""WITH weekly AS (
+  SELECT DATE_TRUNC('week', oi.created_at) AS week_start, p.category,
+    SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue,
+    COUNT(CASE WHEN oi.status <> 'Cancelled' THEN 1 END) AS units
+  FROM order_items oi JOIN users u ON u.id = oi.user_id JOIN products p ON p.id = oi.product_id
+  WHERE u.country = ? AND oi.created_at >= TIMESTAMP '{periods['baseline']['start']}'
+    AND oi.created_at < TIMESTAMP '{periods['current_period']['end_exclusive']}'
+  GROUP BY 1, 2
+), categories AS (
+  SELECT category,
+    COALESCE(SUM(revenue) FILTER (WHERE week_start = TIMESTAMP '{periods['current_period']['start']}'), 0) AS current_revenue,
+    COALESCE(SUM(revenue) FILTER (WHERE week_start = TIMESTAMP '{periods['comparison_period']['start']}'), 0) AS comparison_revenue,
+    COALESCE(SUM(revenue) FILTER (WHERE week_start < TIMESTAMP '{periods['current_period']['start']}'), 0) / 8.0 AS baseline_revenue,
+    COALESCE(SUM(units) FILTER (WHERE week_start = TIMESTAMP '{periods['current_period']['start']}'), 0) AS current_units,
+    COALESCE(SUM(units) FILTER (WHERE week_start = TIMESTAMP '{periods['comparison_period']['start']}'), 0) AS comparison_units,
+    COALESCE(SUM(units) FILTER (WHERE week_start < TIMESTAMP '{periods['current_period']['start']}'), 0) / 8.0 AS baseline_units,
+    AVG(revenue / NULLIF(units, 0)) FILTER (WHERE week_start < TIMESTAMP '{periods['current_period']['start']}') AS baseline_avg_unit_price,
+    COUNT(*) FILTER (WHERE week_start < TIMESTAMP '{periods['current_period']['start']}' AND units > 0) AS baseline_price_weeks
+  FROM weekly GROUP BY category
+), prices AS (
+  SELECT *, current_revenue / NULLIF(current_units, 0) AS current_avg_unit_price,
+    comparison_revenue / NULLIF(comparison_units, 0) AS comparison_avg_unit_price,
+    current_revenue - baseline_revenue AS revenue_delta
+  FROM categories
+)
+SELECT *, current_avg_unit_price / NULLIF(baseline_avg_unit_price, 0) - 1 AS price_change_vs_baseline,
+  current_units / NULLIF(baseline_units, 0) - 1 AS units_change_vs_baseline
+FROM prices ORDER BY revenue_delta, category"""
+        return self._revenue_query(query, "get_category_revenue", country, department)
 
     def get_return_rates(self, dimension: str = "overall", country: str = "") -> dict:
         """Query return rates for the overall population, categories or countries.
@@ -286,11 +344,11 @@ FROM rates ORDER BY member"""
             self.trace[-1].update(metadata)
         return result
 
-    def get_sessions(self, country: str, dimension: str = "session_source") -> dict:
+    def get_sessions(self, country: str = "", dimension: str = "session_source") -> dict:
         """Query weekly sessions, purchase sessions and conversion by channel or browser.
 
         Args:
-            country: Country name from the question, e.g. Brazil or Brasil.
+            country: Country name, e.g. Brazil or Brasil; empty or 'all countries' means site-wide.
             dimension: session_source (acquisition channel, default) or browser.
 
         Executes the validated session template in code; counts as one tool call.
@@ -302,10 +360,16 @@ FROM rates ORDER BY member"""
             self.trace.append(record)
             return {**record, "remaining_calls": MAX_TOOL_CALLS - self.calls}
         info = self._schema_info()
+        if country.strip().casefold() == "all countries":
+            country = ""
         country = info["glossary"]["countries"]["aliases"].get(country, country)
         template = "browser_session_query_template" if dimension == "browser" else "session_query_template"
         query = info[template].replace("'{country}'", "?")
-        result = self._execute_sql(query, "get_sessions", [country])
+        if not country:
+            query = query.replace("u.country = ?", "TRUE")
+        result = self._execute_sql(query, "get_sessions", [country] if country else [])
+        result["scope_country"] = country or None
+        self.trace[-1]["scope_country"] = country or None
         if result["ok"] and result["rows"]:
             periods = info["periods"]
             summary = []

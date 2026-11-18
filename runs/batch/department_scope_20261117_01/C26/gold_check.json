@@ -1,0 +1,103 @@
+{
+  "folder": "runs\\batch\\department_scope_20261117_01\\C26",
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [],
+  "gold_fields_passed": 7,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 97027.50374999981,
+      "gold": 97027.50375,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 98638.65999999979,
+      "gold": 98638.66,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 88585.87999999983,
+      "gold": 88585.88,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "price_drop",
+      "gold": "price_drop",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "revenue_decomposition",
+      "gold": "category",
+      "passed": false
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "avg_unit_price",
+      "gold": "Outerwear & Coats",
+      "passed": false
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "not_applicable",
+      "gold": null,
+      "passed": true,
+      "comparison_note": "Gold hypothesis_check=null means no user hypothesis; accept only not_applicable with empty hypothesis text."
+    }
+  ],
+  "stats": {
+    "model_calls": 5,
+    "input_tokens": 48805,
+    "output_tokens": 2062,
+    "total_tokens": 50867,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 19.4
+  },
+  "prediction": {
+    "conclusion": "Menswear revenue decreased primarily due to a drop in average unit price in the current week, with orders remaining about the same. The weaker price per unit shifted the revenue outcome downward even though order activity did not collapse, indicating a price-driven shortfall rather than a pure volume shortfall.",
+    "metric": "revenue",
+    "root_cause_type": "price_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "revenue_decomposition",
+      "value": "avg_unit_price"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 88585.87999999983,
+    "comparison_period_value": 98638.65999999979,
+    "baseline_8p_mean": 97027.50374999981
+  },
+  "sql_successes": 2,
+  "sql_errors": 0,
+  "case_id": "C26",
+  "snapshot_id": "snapshot_26",
+  "split": "train",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

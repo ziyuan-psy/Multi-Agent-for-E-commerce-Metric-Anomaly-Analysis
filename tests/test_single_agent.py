@@ -166,6 +166,30 @@ class QueryBoundaryTests(unittest.TestCase):
         self.assertEqual(result["parameters"], ["Brasil' OR 1=1 --"])
         self.assertIn("u.country = ?", result["query"])
 
+    def test_site_wide_sessions_include_all_countries_for_channel_and_browser(self):
+        self.tools.close()
+        with duckdb.connect(str(self.path), config={"threads": 1}) as con:
+            con.execute("INSERT INTO users VALUES (2, 'Elsewhere', 'other@example.invalid')")
+            rows = [(f'other_{week}', date(2026, 9, 7) + timedelta(weeks=week), 'home', 2, 'Firefox', 'Organic') for week in range(9)]
+            con.executemany("INSERT INTO events VALUES (?, ?, ?, ?, ?, ?)", rows)
+        self.tools = QueryTools(self.path)
+        for country, dimension in [("", "session_source"), ("all countries", "session_source"), (" All Countries ", "browser")]:
+            with self.subTest(country=country, dimension=dimension):
+                result = self.tools.get_sessions(country, dimension)
+                self.assertTrue(result["ok"], result)
+                self.assertEqual(result["parameters"], [])
+                self.assertIsNone(result["scope_country"])
+                self.assertNotIn("u.country = ?", result["query"])
+                self.assertEqual(sum(row["sessions"] for row in result["rows"]), 13)
+                member = next(row for row in result["period_summary"] if row.get(dimension) in ("Organic", "Firefox"))
+                self.assertEqual(member["baseline_sessions"], 1)
+                self.assertEqual(member["current_sessions"], 1)
+                self.assertEqual(member["sessions_change_vs_baseline"], 0)
+        filtered = self.tools.get_sessions("Brazil")
+        self.assertEqual(sum(row["sessions"] for row in filtered["rows"]), 4)
+        self.assertEqual(filtered["parameters"], ["Brasil"])
+        self.assertEqual(filtered["scope_country"], "Brasil")
+
     def test_raw_event_sql_requires_the_session_tool(self):
         result = self.tools.run_sql("SELECT COUNT(*) AS sessions FROM events")
         self.assertFalse(result["ok"])

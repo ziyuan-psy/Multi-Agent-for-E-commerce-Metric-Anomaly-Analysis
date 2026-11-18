@@ -300,7 +300,7 @@ class ReportingTests(unittest.TestCase):
         messages = " ".join(checked["errors"])
         self.assertIn("Original question metric", messages)
         self.assertIn("overall scope is all countries", messages)
-        self.assertEqual(question_target("Tell us why the return rate rose", self.dictionary), {"metric":"return_rate", "country":None})
+        self.assertEqual(question_target("Tell us why the return rate rose", self.dictionary), {"metric":"return_rate", "country":None, "department":None})
 
     def test_global_return_rate_headline_and_report_scope_stay_separate_from_revenue(self):
         row = {"scope":"Overall", "current_value":.1, "comparison_value":.08, "baseline_8p_mean":.08,

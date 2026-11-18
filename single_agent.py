@@ -20,7 +20,7 @@ from dotenv import dotenv_values
 import yaml
 
 from agent_tools import BudgetExceeded, MAX_TOOL_CALLS, QueryTools
-from reporting import bind_headline_values, check_report, conversion_evidence_errors, explanation_errors, explicit_hypothesis, named_channel_hypothesis, orders_stable_question, question_target, render_report, report_facts, report_view, return_evidence_errors, revenue_evidence_errors, traffic_loss_question
+from reporting import bind_headline_values, category_price_feedback, check_report, conversion_evidence_errors, explanation_errors, explicit_hypothesis, named_channel_hypothesis, orders_stable_question, question_target, render_report, report_facts, report_view, return_evidence_errors, revenue_evidence_errors, traffic_loss_question
 
 ROOT = Path(__file__).resolve().parent
 MODEL = "@30875-fall26-openai/gpt-5-nano"
@@ -316,7 +316,8 @@ def check_prediction(prediction, trace, question=""):
             change = by_week[current_week]["sessions"] / baseline_sessions - 1 if baseline_sessions else 0
             if ((prediction["root_cause_type"] == "channel_traffic_drop" and change >= -0.05)
                     or (prediction["root_cause_type"] == "channel_traffic_spike" and change <= 0.05)):
-                direction = channel_traffic_feedback(prediction, trace, dictionary)
+                direction = (category_price_feedback(question, prediction, trace, dictionary)
+                             or channel_traffic_feedback(prediction, trace, dictionary))
                 if not direction and orders_stable_question(question):
                     direction = ("Session evidence does not support the claimed traffic change. The original question says orders stayed stable: "
                                  "use get_revenue_decomposition(country) evidence for orders, units_per_order and avg_unit_price. "
@@ -401,14 +402,17 @@ def missing_query_actions(prediction, trace, question=""):
                 if (dimension == "category" or (prediction.get("main_driver") or {}).get("dimension") == "country") and not has("get_return_rates", dimension):
                     requests.append(f"get_return_rates(dimension='{dimension}')")
     elif metric == "revenue":
-        if not has("get_revenue"):
-            requests.append("get_revenue(country)")
         dictionary = yaml.safe_load((ROOT / "config/metric_dictionary.yaml").read_text(encoding="utf-8"))
+        department = question_target(question, dictionary)["department"]
+        if not has("get_revenue"):
+            requests.append("get_revenue()" if department else "get_revenue(country)")
         hypothesis = named_channel_hypothesis(question, trace, dictionary)
         if hypothesis and hypothesis.get("required_query"):
             requests.append(hypothesis["required_query"])
-        if orders_stable_question(question) and not has("get_revenue_decomposition"):
-            requests.append("get_revenue_decomposition(country)")
+        if (orders_stable_question(question) or department) and not has("get_revenue_decomposition"):
+            requests.append("get_revenue_decomposition()" if department else "get_revenue_decomposition(country)")
+        if department and not has("get_category_revenue"):
+            requests.append("get_category_revenue()")
         if prediction.get("anomaly_exists") is True:
             cause = prediction.get("root_cause_type")
             dimensions = set()
@@ -465,6 +469,8 @@ def output_format(metric_names, question=""):
     fields["main_driver"]["description"] = "Must be null when anomaly_exists=false, even if ordinary channel changes or an explicit user hypothesis are examined."
     if target["metric"] == "revenue":
         fields["main_driver"]["description"] += " Revenue channels use traffic_source and the revenue label, such as Search, not the supporting session label Adwords. Choose the overall revenue driver independently of the user's hypothesis channel. Browser and revenue_decomposition remain available for their own mechanisms."
+        if target["department"]:
+            fields["main_driver"]["description"] += " For a departmental price_drop, locate the observed category using get_category_revenue; revenue_decomposition explains the mechanism rather than replacing the category."
     fields["hypothesis_check"] = {"type": "object", "properties": {
         "hypothesis": {"type": "string"}, "evidence": {"type": "string"},
         "verdict": {"type": "string", "enum": ["supported", "rejected", "not_applicable"]}},
@@ -548,6 +554,15 @@ async def investigate(case_id, database, output):
     task += (" Revenue decomposition is optional supporting evidence for basket-size or price changes. "
              "An orders change must not replace a channel/browser cause supported by session evidence.")
     task += f" ORIGINAL TARGET: metric={target['metric']}; overall scope={target['country'] or 'all countries'}. Never change this target in a revision."
+    if target["department"]:
+        task += (f" Product department is fixed to {target['department']!r} via products.department, not users.gender. "
+                 "Call get_revenue(), get_revenue_decomposition() and get_category_revenue() without arguments: code binds ALL to the original department and country. "
+                 "Inspect this same-population revenue identity before choosing the mechanism. "
+                 "Do not substitute all-department totals or invent a country. The decomposition is evidence, not a required categorical answer. "
+                 "For price_drop, use category revenue_delta to locate the largest same-direction revenue shortfall and verify its own average unit price declined. "
+                 "Return main_driver.dimension='category' and the observed category name, not avg_unit_price. "
+                 "Keep the revenue identity as mechanism evidence. In prose describe the named category against its own baseline; leave ranking and numbers to code. "
+                 "Site-wide sessions have no product-department filter: use them as context, not as Men/Women-specific traffic evidence.")
     if target["metric"] == "return_rate":
         task += (" This is a RETURN-RATE task. Call get_return_rates for overall, category and country views. "
                  "The tool fixes the original scope. Do not use revenue/session tools or invent a country. "
@@ -567,6 +582,22 @@ async def investigate(case_id, database, output):
                              for name in ("metric_dictionary.yaml", "business_calendar.yaml"))
     calendar = yaml.safe_load((ROOT / "config/business_calendar.yaml").read_text(encoding="utf-8"))
     tools = QueryTools(database)
+    def get_revenue() -> dict:
+        """Query overall/channel revenue in the original fixed product department and country."""
+        return tools.get_revenue(target["country"] or "", target["department"] or "")
+
+    def get_revenue_decomposition() -> dict:
+        """Query orders, units per order and average unit price in the original fixed department and country."""
+        return tools.get_revenue_decomposition(target["country"] or "", target["department"] or "")
+
+    def get_category_revenue() -> dict:
+        """Query all category revenues, units and average unit prices in the original fixed department and country.
+
+        Inspect revenue_delta and own price change to locate a category price drop.
+        The eight-week price baseline averages weekly prices. No arguments needed.
+        """
+        return tools.get_category_revenue(target["country"] or "", target["department"] or "")
+
     def get_return_rates(dimension: str = "overall") -> dict:
         """Query return rates in the original question's fixed population.
 
@@ -592,6 +623,8 @@ async def investigate(case_id, database, output):
         analysis_tools = [tools.get_schema, get_return_rates, tools.run_sql]
     elif target["metric"] == "conversion_rate":
         analysis_tools = [tools.get_schema, get_conversion_rates, tools.run_sql]
+    elif target["metric"] == "revenue" and target["department"]:
+        analysis_tools = [tools.get_schema, tools.run_sql, get_revenue, get_revenue_decomposition, get_category_revenue, tools.get_sessions]
     else:
         analysis_tools = [tools.get_schema, tools.run_sql, tools.get_revenue, tools.get_revenue_decomposition, tools.get_sessions]
     stats = {"model_calls": 0, "input_tokens": 0, "output_tokens": 0, "total_tokens": 0,
@@ -678,14 +711,17 @@ async def investigate(case_id, database, output):
                                 f"anomaly_exists must be {str(headline_check['anomaly_exists']).lower()}. "
                                 "This is independent of whether the traffic hypothesis is rejected. Keep the target metric fixed.")
                 revenue = next((q for q in reversed(tools.trace) if q.get("tool") == "get_revenue" and q.get("ok") and q.get("rows")), None)
-                if target["metric"] == "revenue" and revenue and (model_prediction or {}).get("anomaly_exists") is True:
+                category_counterevidence = category_price_feedback(original_question, model_prediction or {}, tools.trace, dictionary)
+                if category_counterevidence and category_counterevidence not in errors:
+                    message += "\n" + category_counterevidence
+                if target["metric"] == "revenue" and revenue and (model_prediction or {}).get("anomaly_exists") is True and not category_counterevidence:
                     rows = revenue["rows"]
                     choose = max if sum(row["revenue_delta"] for row in rows) > 0 else min
                     leader = choose(rows, key=lambda row: row["revenue_delta"])
                     message += (f"\nFor channel attribution, existing revenue_delta selects traffic_source={leader['traffic_source']!r}. "
                                 "This channel projection does not replace a supported browser or basket mechanism. "
                                 "Test the user's hypothesis channel separately; do not substitute it for the overall revenue driver.")
-                direction = channel_traffic_feedback(model_prediction or {}, tools.trace, dictionary)
+                direction = "" if category_counterevidence else channel_traffic_feedback(model_prediction or {}, tools.trace, dictionary)
                 if direction and direction not in errors:
                     message += "\n" + direction
                 return_category = next((q for q in reversed(tools.trace) if q.get("tool") == "get_return_rates"

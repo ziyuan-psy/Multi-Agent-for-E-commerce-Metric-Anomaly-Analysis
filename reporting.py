@@ -66,14 +66,87 @@ def named_channel_hypothesis(question, trace, dictionary):
     return {"channel": name, "changes": changes, "verdict": "supported" if supported else "rejected"}
 
 
+def category_price_feedback(question, prediction, trace, dictionary):
+    """Return observed counterevidence to a channel claim; never edit model decisions."""
+    if (prediction.get("metric") != "revenue" or prediction.get("anomaly_exists") is not True
+            or prediction.get("root_cause_type") not in ("channel_traffic_drop", "channel_traffic_spike")):
+        return ""
+    target = question_target(question, dictionary)
+    if not target["department"]:
+        return ""
+    categories = next((q for q in reversed(trace) if q.get("tool") == "get_category_revenue"
+                       and q.get("ok") and q.get("rows") and q.get("scope_department") == target["department"]
+                       and q.get("scope_country") == target["country"]), None)
+    if not categories:
+        return ""
+    rows = categories["rows"]
+    delta = sum(row["revenue_delta"] for row in rows)
+    leader = min(rows, key=lambda row: row["revenue_delta"])
+    threshold = dictionary["anomaly_definition"]["threshold"]
+    if (delta >= 0 or leader["revenue_delta"] / delta < .5 or leader["baseline_price_weeks"] != 8
+            or leader["price_change_vs_baseline"] is None or leader["price_change_vs_baseline"] >= -threshold
+            or leader["units_change_vs_baseline"] is None or abs(leader["units_change_vs_baseline"]) > threshold):
+        return ""
+    source = dictionary["glossary"]["channels"]["mapping"].get((prediction.get("main_driver") or {}).get("value"))
+    session_change = next((row.get("sessions_change_vs_baseline") for q in reversed(trace)
+                           if q.get("tool") == "get_sessions" and q.get("ok") and q.get("scope_country") == target["country"]
+                           for row in q.get("period_summary", []) if row.get("session_source") == source), None)
+    if session_change is not None and ((prediction["root_cause_type"] == "channel_traffic_drop" and session_change < -threshold)
+            or (prediction["root_cause_type"] == "channel_traffic_spike" and session_change > threshold)):
+        return ""  # A corroborated traffic mechanism is not replaced by a price projection.
+    return (f"Category price counterevidence in the original department {target['department']!r}: "
+            f"category={leader['category']!r} has revenue_delta={leader['revenue_delta']:.2f}, "
+            f"{leader['revenue_delta'] / delta:.2%} of the net revenue shortfall; "
+            f"its units changed {leader['units_change_vs_baseline']:+.2%} but own unit price changed {leader['price_change_vs_baseline']:+.2%} "
+            "against eight prior weeks. A channel revenue shortfall alone does not establish traffic loss. "
+            "Re-evaluate root_cause_type and BOTH main_driver fields using these existing results: "
+            f"they support price_drop with dimension='category', value={leader['category']!r}; "
+            "keep revenue decomposition as mechanism evidence. Return corrected JSON; code does not overwrite your judgment.")
+
+
 def revenue_evidence_errors(question, prediction, trace, dictionary):
     if prediction.get("metric") != "revenue":
         return []
     errors = []
-    if orders_stable_question(question) and not any(q.get("tool") == "get_revenue_decomposition"
+    counterevidence = category_price_feedback(question, prediction, trace, dictionary)
+    if counterevidence:
+        errors.append(counterevidence)
+    target = question_target(question, dictionary)
+    if target["department"]:
+        revenue = [q for q in trace if q.get("tool") in ("get_revenue", "get_revenue_decomposition", "get_category_revenue") and q.get("ok") and q.get("rows")]
+        if not any(q["tool"] == "get_revenue" for q in revenue):
+            errors.append("Missing fixed-department headline evidence. Call get_revenue() in the original question population.")
+        if any(q.get("scope_department") != target["department"] or q.get("scope_country") != target["country"] for q in revenue):
+            errors.append(f"Revenue evidence must keep the original department={target['department']!r} and country={target['country']!r}; use the fixed-population tools.")
+        categories = next((q for q in reversed(revenue) if q["tool"] == "get_category_revenue"), None)
+        overall = next((q for q in reversed(revenue) if q["tool"] == "get_revenue"), None)
+        decomposition = next((q for q in reversed(revenue) if q["tool"] == "get_revenue_decomposition" and q.get("period_summary")), None)
+        if categories is None:
+            errors.append("Missing same-population category revenue/units/price evidence. Call get_category_revenue() before finalizing departmental revenue attribution.")
+        else:
+            rows = categories["rows"]
+            if overall and any(not math.isclose(sum(row[f"{period}_revenue"] for row in rows), overall["rows"][0][field], rel_tol=1e-6, abs_tol=1e-6)
+                    for period, field in (("current", "current_value"), ("comparison", "comparison_value"), ("baseline", "baseline_8p_mean"))):
+                errors.append("Category revenues must reconcile with the original department headline in all three periods.")
+            if decomposition and any(not math.isclose(sum(row[f"{period}_units"] for row in rows), decomposition["period_summary"]["units"][period], rel_tol=1e-6, abs_tol=1e-6)
+                    for period in ("current", "comparison", "baseline")):
+                errors.append("Category units must reconcile with the original department revenue decomposition.")
+            if prediction.get("anomaly_exists") is True and prediction.get("root_cause_type") == "price_drop":
+                driver = prediction.get("main_driver") or {}
+                delta = sum(row["revenue_delta"] for row in rows)
+                leader = (min if delta < 0 else max)(rows, key=lambda row: row["revenue_delta"])
+                if driver.get("dimension") != "category" or driver.get("value") != leader["category"]:
+                    errors.append(f"Departmental price attribution needs the observed category with the largest same-direction revenue_delta: category={leader['category']!r}. "
+                                  "Use main_driver.dimension='category'; the revenue identity component remains mechanism evidence.")
+                member = next((row for row in rows if driver.get("dimension") == "category" and row["category"] == driver.get("value")), None)
+                if member and (member["baseline_price_weeks"] != 8 or member["price_change_vs_baseline"] is None
+                               or member["price_change_vs_baseline"] >= -dictionary["anomaly_definition"]["threshold"]):
+                    errors.append("The selected category must show an own-unit-price decline beyond the threshold against eight observed prior weekly prices; revise the mechanism/member using existing results.")
+    if (orders_stable_question(question) or target["department"]) and not any(q.get("tool") == "get_revenue_decomposition"
             and q.get("ok") and q.get("rows") for q in trace):
-        errors.append("The original question contrasts revenue with a stable order count. Missing revenue-component evidence: "
-                      "call get_revenue_decomposition(country) for the original population before selecting the mechanism. "
+        call = "get_revenue_decomposition()" if target["department"] else "get_revenue_decomposition(country)"
+        errors.append("Missing revenue-component evidence for the original question population: "
+                      f"call {call} for the original population before selecting the mechanism. "
                       "Use orders, units_per_order and avg_unit_price as evidence; do not assign a cause merely from a channel projection.")
     driver = prediction.get("main_driver") or {}
     if driver.get("dimension") == "session_source":
@@ -95,7 +168,7 @@ def revenue_evidence_errors(question, prediction, trace, dictionary):
 
 
 def question_target(question, dictionary):
-    """Resolve explicit metric words and country names; no country means all."""
+    """Resolve explicit metric, country and product department; absent scopes mean all."""
     aliases = {key: key for key in dictionary["metrics"]}
     aliases.update({key.replace("_", " "): key for key in dictionary["metrics"]})
     for words, metric in dictionary.get("glossary", {}).get("metrics", {}).items():
@@ -111,7 +184,14 @@ def question_target(question, dictionary):
     country_matches = [(match.start(), country) for word, country in countries.items()
                        if (match := re.search(r"(?<!\w)" + re.escape(word) + r"(?!\w)", question,
                                               0 if word == "US" else re.I))]
-    return {"metric": metric, "country": min(country_matches)[1] if country_matches else None}
+    departments = {}
+    for words, department in dictionary.get("glossary", {}).get("departments", {}).items():
+        departments[department] = department
+        departments.update({word.strip(): department for word in words.split(" / ")})
+    department_matches = [(match.start(), department) for word, department in departments.items()
+                          if (match := re.search(r"(?<!\w)" + re.escape(word) + r"(?!\w)", question, re.I))]
+    return {"metric": metric, "country": min(country_matches)[1] if country_matches else None,
+            "department": min(department_matches)[1] if department_matches else None}
 
 
 def headline_query(trace, metric=None):
@@ -237,6 +317,9 @@ def calendar_context(trace, calendar, metric=None):
         for source in sources:
             query = next((q for q in trace if q.get("evidence_id") == source), {})
             if query.get("tool") in ("get_return_rates", "get_conversion_rates"):
+                scopes.append(query["scope_country"])
+                continue
+            if query.get("tool") == "get_revenue" and "scope_country" in query:
                 scopes.append(query["scope_country"])
                 continue
             if query.get("tool") == "get_revenue" and len(query.get("parameters", [])) == 1:
@@ -388,6 +471,17 @@ def report_view(prediction, trace):
             evidence = ""
         if evidence != hypothesis.get("evidence", ""):
             prediction = {**prediction, "hypothesis_check": {**hypothesis, "evidence": evidence}}
+    if prediction.get("metric") == "revenue" and driver.get("dimension") == "category":
+        member = next((row for q in reversed(trace) if q.get("tool") == "get_category_revenue" and q.get("ok")
+                       for row in q.get("rows", []) if row.get("category") == driver.get("value")), None)
+        measures = {"revenue": "revenue", "units": "non-cancelled unit count", "avg_unit_price": "average unit price"}
+        if member and all(type(member.get(f"{period}_{measure}")) in (int, float)
+                          and math.isfinite(member[f"{period}_{measure}"])
+                          and (period != "baseline" or member[f"{period}_{measure}"] > 0)
+                          for measure in measures for period in ("current", "baseline")):
+            changes = {label: member[f"current_{measure}"] / member[f"baseline_{measure}"] - 1
+                       for measure, label in measures.items()}
+            return {**prediction, "conclusion": facts(member["category"], changes)}
     if prediction.get("metric") == "revenue" and driver.get("dimension") == "traffic_source":
         member = next((row for q in reversed(trace) if q.get("tool") == "get_revenue" and q.get("ok")
                        for row in q.get("rows", []) if row.get("traffic_source") == driver.get("value")), None)
@@ -464,6 +558,12 @@ def check_report(question, status, prediction, trace, calendar, dictionary, repo
             and q.get("scope_country") != target["country"] for q in trace):
         errors.append("Conversion-rate breakdown scope differs from the original question population.")
     statements = []
+    if target["department"]:
+        statements.append(f"Original question population: product department {target['department']}; {target['country'] or 'all countries'}.")
+        if any(q.get("tool") == "get_category_revenue" and q.get("ok") and q.get("rows") for q in trace):
+            statements.append("Category revenue and non-cancelled units are checked against the original department totals. "
+                              "Category average unit prices use revenue / units; their baseline is the mean of prior weekly prices. "
+                              "Revenue decomposition supports the mechanism and does not replace category localization.")
     if not context["scope_validated"]:
         errors.append("Calendar scope requires consistent country filters in the overall SQL results.")
     scope = context["country"] or "all countries"
@@ -555,6 +655,8 @@ def report_facts(prediction, trace, calendar, dictionary):
               "comparison": headline["rows"][0][columns["comparison_period_value"]],
               "baseline": headline["rows"][0]["baseline_8p_mean"], "evidence_id": headline["evidence_id"],
               "source_evidence": headline.get("headline_sources", {key: headline["evidence_id"] for key in HEADLINE})}]
+    if headline.get("scope_department"):
+        facts[0]["scope"] = f"Department {headline['scope_department']} ({headline.get('scope_country') or 'all countries'})"
     channels = next((q for q in reversed(queries) if q.get("tool") == "get_revenue"), None) or next((q for q in reversed(queries) if all(
         {"traffic_source", "current_revenue"} <= row.keys()
         and ("baseline_revenue" in row or "baseline_8p_mean" in row) for row in q["rows"])), None)
@@ -570,6 +672,13 @@ def report_facts(prediction, trace, calendar, dictionary):
             facts.append({"scope": scope, "metric": "contribution_to_baseline_change", "unit": "%",
                           "current": (row["current_revenue"] - row["baseline_revenue"]) / total_delta if total_delta else None,
                           "comparison": None, "baseline": None, "evidence_id": channels["evidence_id"]})
+    if metric == "revenue":
+        categories = next((q for q in reversed(queries) if q.get("tool") == "get_category_revenue"), None)
+        for row in categories["rows"] if categories else []:
+            for measure, unit in (("revenue", "money"), ("units", "count"), ("avg_unit_price", "money")):
+                facts.append({"scope": f"Category {row['category']}", "metric": measure, "unit": unit,
+                              **{period: row[f"{period}_{measure}"] for period in ("current", "comparison", "baseline")},
+                              "evidence_id": categories["evidence_id"]})
     if metric == "return_rate":
         for dimension, label in (("overall", "Overall question population"), ("category", "Category"), ("country", "Country")):
             query = next((q for q in reversed(queries) if q.get("tool") == "get_return_rates"

@@ -1,0 +1,164 @@
+{
+  "base_commit": "174235321772e60257dcad9446eed05db8c81433",
+  "code_changes_uncommitted": true,
+  "case_id": "C26",
+  "full_executions": 1,
+  "automatic_reruns": 0,
+  "source_unchanged_during_run": true,
+  "runtime_settings": {
+    "model": "@30875-fall26-openai/gpt-5-nano",
+    "reasoning_effort": "low",
+    "total_timeout_seconds": 600,
+    "request_timeout_seconds": 120,
+    "num_retries": 0,
+    "max_tool_calls": 15,
+    "max_model_calls": 18,
+    "observed_token_budget": 120000,
+    "same_agent_max_feedback_revisions": 2,
+    "request_error_logging": true,
+    "read_only_duckdb": true
+  },
+  "source_sha256": {
+    "single_agent.py": "c859c88674c83e434401b8e8e5ba02af7dc2ca8c2b666654af0737481f5c5170",
+    "agent_tools.py": "61b40b51e546afef139f90a93f152234002aec99af8dc9f0be0b7a661d101781",
+    "reporting.py": "6a0f31fa24dbe2f7cdfc68e3294c6e6b0259923d09be1be0607a9e724dcf5f62",
+    "request_logging.py": "7bb3d6c2cff85b8497e01d81feea1b85e76c6f23aa1a5a241b7dec351c163665",
+    "scripts/run_batch.py": "8bfde861df9608ce06fff1c046a47e13c177d1de3f4232f00cd9270c51ae84dd",
+    "scripts/evaluate_case.py": "1c8beb03494205c16eb81f410675b71a6e8064eb6fb5cb7e13e881962a6d755a",
+    "scripts/compare_c06_effort.py": "3335adcc0d854b5b3867832e23552a43ad5614875b1e60f745198c50b96fd252",
+    "scripts/check_report.py": "0ff6fc52bfc4ec4034019ef0a26edb61a081deba7a2b63c882ae0967ac10e6fe",
+    "config/metric_dictionary.yaml": "a0178e70cf76e5124440de0bd2d8574be2aa49551a1744e1cd2819e13097e08d",
+    "config/business_calendar.yaml": "273dd14d2e9d2bc4af0283c0d1d7520c16664bf93949f216d3d0d55ee6e0aa80"
+  },
+  "unchanged_files_since_previous_run": {
+    "request_logging.py": true,
+    "scripts/run_batch.py": true,
+    "scripts/evaluate_case.py": true,
+    "scripts/compare_c06_effort.py": true,
+    "scripts/check_report.py": true,
+    "config/metric_dictionary.yaml": true,
+    "config/business_calendar.yaml": true
+  },
+  "previous_run_artifacts_unchanged": true,
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "A channel traffic cause needs current/comparison session and conversion evidence from events for session_source='Adwords', with week_start; country totals are insufficient."
+  ],
+  "gold_score": "6/9",
+  "gold_acceptance_passed": false,
+  "failed_gold_fields": [
+    {
+      "field": "root_cause_type",
+      "actual": "channel_traffic_drop",
+      "gold": "price_drop",
+      "passed": false
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "traffic_source",
+      "gold": "category",
+      "passed": false
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "Search",
+      "gold": "Outerwear & Coats",
+      "passed": false
+    }
+  ],
+  "report_consistency_passed": true,
+  "full_acceptance_passed": false,
+  "stats": {
+    "model_calls": 9,
+    "input_tokens": 113268,
+    "output_tokens": 2499,
+    "total_tokens": 115767,
+    "usage_available": true,
+    "tool_calls": 6,
+    "max_tool_calls": 15,
+    "seconds": 26.1
+  },
+  "process_seconds": 38.58,
+  "batch_seconds": 38.8,
+  "process_returncode": 1,
+  "batch_returncode": 1,
+  "request_starts": 9,
+  "request_ends": 9,
+  "request_ids_present": true,
+  "all_requests_successful": true,
+  "request_durations_seconds": [
+    4.208,
+    1.892,
+    5.48,
+    2.096,
+    0.888,
+    2.046,
+    2.692,
+    2.374,
+    2.538
+  ],
+  "request_usage_matches_result": true,
+  "same_agent_feedback_revisions_executed": 2,
+  "query_tools": [
+    "get_schema",
+    "get_revenue",
+    "get_revenue_decomposition",
+    "get_sessions",
+    "get_category_revenue",
+    "get_sessions"
+  ],
+  "sql_errors": 0,
+  "empty_session_queries": 2,
+  "department_scope_verified": true,
+  "category_count": 14,
+  "query_selected_largest_revenue_shortfall": {
+    "category": "Outerwear & Coats",
+    "current_revenue": 6930.0999999999985,
+    "comparison_revenue": 16088.3,
+    "baseline_revenue": 15591.666249999998,
+    "current_units": 99,
+    "comparison_units": 102,
+    "baseline_units": 97.25,
+    "baseline_avg_unit_price": 160.34327425535696,
+    "baseline_price_weeks": 8,
+    "current_avg_unit_price": 70.00101010101008,
+    "comparison_avg_unit_price": 157.728431372549,
+    "revenue_delta": -8661.56625,
+    "price_change_vs_baseline": -0.563430331418024,
+    "units_change_vs_baseline": 0.01799485861182526
+  },
+  "revenue_identity_factor_changes": {
+    "orders": -0.00023121387283242534,
+    "units_per_order": 0.002151097032853322,
+    "avg_unit_price": -0.08875141756862825
+  },
+  "model_structured_decisions_preserved": true,
+  "no_category_answer_literal_in_runtime_sources": true,
+  "unit_tests_passed": 88,
+  "secret_matches_in_artifacts": 0,
+  "diagnosis": [
+    "Department/category queries succeeded and reconciled with the original Men headline and units. The largest category shortfall also had a clear own-unit-price drop.",
+    "The model initially chose Search/channel_traffic_drop and retained it after obtaining the category and revenue identity evidence. Existing channel feedback continued to highlight Search; category localization checks were conditional on price_drop and therefore did not provide a categorical counterexample to the channel claim.",
+    "Both session queries used country=all countries as a literal, returning zero rows. The unchanged country-only session template could not supply the claimed channel-traffic evidence; runtime validation rejected the final answer after two same-Agent feedback revisions.",
+    "Report consistency passed for code-rendered facts and controlled prose; it does not establish that a channel-traffic mechanism is supported or that the model used the category evidence."
+  ],
+  "artifact_sha256": {
+    "runs\\batch\\department_category_20261117_01\\manifest.json": "8eca3d3931244d6bf35615cf0b457062e47377918311530fa331102d59137c7b",
+    "runs\\batch\\department_category_20261117_01\\summary.json": "e73b4d93460d5d1e93f8b60abf9566090f3ba2f51b0d62514ba8983f3b3fc152",
+    "runs\\batch\\department_category_20261117_01\\summary.md": "90211ef6332058b99515a4d7d981b894907f50429dff4317d79724cd40582741",
+    "runs\\batch\\department_category_20261117_01\\C26\\batch_case.json": "1748b778757afabcbf62f7a7e05af562768fa72f080b1f445fc79ad366d006f0",
+    "runs\\batch\\department_category_20261117_01\\C26\\console.log": "853a853381ae3e71a72b7ef8efd11162ae6424de0b92a0e7f87264f22c33e61b",
+    "runs\\batch\\department_category_20261117_01\\C26\\evaluation.md": "b36f6568c19d8119cde24dde8a0fff250a1127f6c33200a6bfcdb8b98e1d5f0b",
+    "runs\\batch\\department_category_20261117_01\\C26\\events.json": "de12628a05a9d2ce00859fd7b30a78c8b47c711403830b0d1a79c6205915b0e4",
+    "runs\\batch\\department_category_20261117_01\\C26\\gold_check.json": "66badd838fd4414677aa240a0f97c7f55fa39759dd6e4d5cb8776de3b9e0e93d",
+    "runs\\batch\\department_category_20261117_01\\C26\\queries.json": "cb33b813eab149ace89bcfbf3ea21239650dfaca12986d3a60a1e2b32da41c5c",
+    "runs\\batch\\department_category_20261117_01\\C26\\report.md": "f51dac03f11d11067ebe98bce9194883b76e8d7da4e5b17f3bcec0b04c0dc2f6",
+    "runs\\batch\\department_category_20261117_01\\C26\\report_check.json": "f23306ea4ebf30aa0352d37b88d1fa5474d420b239bd70081ffc7165eb48cdc9",
+    "runs\\batch\\department_category_20261117_01\\C26\\report_check.md": "c4bf50aa149cd6bfb907ee4b83a19a15aa12578ca3f00cf3462129a2c2f0afe1",
+    "runs\\batch\\department_category_20261117_01\\C26\\report_facts.json": "5d50738b2be456e9df8699c07acbd53dc89882f66792d84c6fca0b35b17cba92",
+    "runs\\batch\\department_category_20261117_01\\C26\\requests.jsonl": "9d45b85a57a7f358f57ef1ecece414572fdf7be050bef6185678be66d1652568",
+    "runs\\batch\\department_category_20261117_01\\C26\\result.json": "a40f8ecfaa6bde0d9f85e62a0befd4e602f7f84fb658a402ae2fae2fef921881",
+    "runs\\batch\\department_category_20261117_01_console.log": "b86f0f191721ed440293820497d0660561cb843a72629352c8413ce69b87737f",
+    "runs\\batch\\department_category_20261117_01_tests.log": "46a5c3f44cbba7f9472b9a2d128dcfbba8c069d6e8c2271850f1742bfc6d1893"
+  }
+}

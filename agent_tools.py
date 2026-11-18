@@ -249,10 +249,20 @@ FROM prices ORDER BY revenue_delta, category"""
         """
         return self._get_rates("conversion_rate", dimension, country)
 
+    def get_shipping_times(self, dimension: str = "overall", country: str = "") -> dict:
+        """Query average shipping days overall or by distribution_center.
+
+        Uses the dictionary's order-item timestamps and second differences / 86400.
+        Baselines average the eight complete weekly values before the current week.
+        Empty country covers the whole site. One read-only call shares the tool budget.
+        """
+        return self._get_rates("avg_ship_days", dimension, country)
+
     def _get_rates(self, metric, dimension, country):
         conversion = metric == "conversion_rate"
-        tool = "get_conversion_rates" if conversion else "get_return_rates"
-        dimensions = ("overall", "session_source") if conversion else ("overall", "category", "country")
+        shipping = metric == "avg_ship_days"
+        tool = "get_shipping_times" if shipping else "get_conversion_rates" if conversion else "get_return_rates"
+        dimensions = ("overall", "distribution_center") if shipping else ("overall", "session_source") if conversion else ("overall", "category", "country")
         if dimension not in dimensions:
             self._reserve()
             record = {"tool": tool, "evidence_id": f"Q{self.calls}", "ok": False,
@@ -264,7 +274,7 @@ FROM prices ORDER BY revenue_delta, category"""
         periods = info["periods"]
         start = date.fromisoformat(periods["baseline"]["start"])
         weeks = ", ".join(f"(DATE '{start + timedelta(weeks=i)}')" for i in range(9))
-        member = {"overall": "'Overall'", "category": "p.category", "country": "u.country", "session_source": "s.session_source"}[dimension]
+        member = {"overall": "'Overall'", "category": "p.category", "country": "u.country", "session_source": "s.session_source", "distribution_center": "dc.name"}[dimension]
         joins = " JOIN products p ON p.id = oi.product_id" if dimension == "category" else ""
         if country or dimension == "country":
             joins += " JOIN users u ON u.id = oi.user_id"
@@ -277,6 +287,12 @@ FROM prices ORDER BY revenue_delta, category"""
         if conversion:
             source = info["grains"]["session"]["from"]
             time_column, numerator, denominator = "s.session_start", "SUM(s.has_purchase)", "COUNT(*)"
+        if shipping:
+            definition = yaml.safe_load((Path(__file__).parent / "config/metric_dictionary.yaml").read_text(encoding="utf-8"))["metrics"][metric]
+            source = info["grains"]["order_item"]["from"]
+            numerator, denominator = definition["numerator"], definition["denominator"]
+        coverage = (f", COUNT(*) FILTER (WHERE week_start < DATE '{periods['current_period']['start']}' AND denominator > 0) AS baseline_observed_weeks"
+                    if shipping else "")
         query = f"""WITH weekly AS (
   SELECT DATE_TRUNC('week', {time_column}) AS week_start, {member} AS member,
          {numerator} AS numerator, {denominator} AS denominator
@@ -300,7 +316,7 @@ FROM prices ORDER BY revenue_delta, category"""
     AVG(numerator) FILTER (WHERE week_start < DATE '{periods['current_period']['start']}') AS baseline_numerator,
     AVG(denominator) FILTER (WHERE week_start < DATE '{periods['current_period']['start']}') AS baseline_denominator,
     AVG(numerator * 1.0 / NULLIF(denominator, 0)) FILTER
-      (WHERE week_start < DATE '{periods['current_period']['start']}') AS baseline_8p_mean
+      (WHERE week_start < DATE '{periods['current_period']['start']}') AS baseline_8p_mean{coverage}
   FROM grid GROUP BY member
 ), rates AS (
   SELECT *, current_numerator * 1.0 / NULLIF(current_denominator, 0) AS current_value,
@@ -312,7 +328,7 @@ FROM prices ORDER BY revenue_delta, category"""
 )
 SELECT member AS {column}, current_numerator, current_denominator,
   comparison_numerator, comparison_denominator, baseline_numerator, baseline_denominator,
-  current_value, comparison_value, baseline_8p_mean, current_weight, comparison_weight, baseline_weight,
+  current_value, comparison_value, baseline_8p_mean{', baseline_observed_weeks' if shipping else ''}, current_weight, comparison_weight, baseline_weight,
   current_weight * (current_value - baseline_8p_mean) AS rate_effect,
   (current_weight - baseline_weight) * (baseline_8p_mean - SUM(baseline_weight * baseline_8p_mean) OVER ()) AS mix_effect
 FROM rates ORDER BY member"""

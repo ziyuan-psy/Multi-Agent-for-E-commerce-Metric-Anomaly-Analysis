@@ -1,0 +1,205 @@
+[
+  {
+    "scope": "Overall question population",
+    "metric": "avg_ship_days",
+    "unit": "days",
+    "current": 1.819956625852632,
+    "comparison": 1.5015285884272114,
+    "baseline": 1.5006404684774588,
+    "evidence_id": "Q2",
+    "source_evidence": {
+      "current_period_value": "Q2",
+      "comparison_period_value": "Q2",
+      "baseline_8p_mean": "Q2"
+    }
+  },
+  {
+    "scope": "Overall question population",
+    "metric": "shipped_items",
+    "unit": "count",
+    "current": 3133,
+    "comparison": 3241,
+    "baseline": 3146.0,
+    "evidence_id": "Q2"
+  },
+  {
+    "scope": "Distribution center Charleston SC",
+    "metric": "avg_ship_days",
+    "unit": "days",
+    "current": 1.4976441318455207,
+    "comparison": 1.5104142610748004,
+    "baseline": 1.5032139146389885,
+    "evidence_id": "Q3"
+  },
+  {
+    "scope": "Distribution center Charleston SC",
+    "metric": "shipped_items",
+    "unit": "count",
+    "current": 234,
+    "comparison": 255,
+    "baseline": 253.625,
+    "evidence_id": "Q3"
+  },
+  {
+    "scope": "Distribution center Chicago IL",
+    "metric": "avg_ship_days",
+    "unit": "days",
+    "current": 1.500343898385565,
+    "comparison": 1.5008361100114367,
+    "baseline": 1.5004243210478112,
+    "evidence_id": "Q3"
+  },
+  {
+    "scope": "Distribution center Chicago IL",
+    "metric": "shipped_items",
+    "unit": "count",
+    "current": 390,
+    "comparison": 421,
+    "baseline": 404.25,
+    "evidence_id": "Q3"
+  },
+  {
+    "scope": "Distribution center Houston TX",
+    "metric": "avg_ship_days",
+    "unit": "days",
+    "current": 4.5004157683803205,
+    "comparison": 1.4928588955026456,
+    "baseline": 1.5007254563461,
+    "evidence_id": "Q3"
+  },
+  {
+    "scope": "Distribution center Houston TX",
+    "metric": "shipped_items",
+    "unit": "count",
+    "current": 335,
+    "comparison": 350,
+    "baseline": 320.0,
+    "evidence_id": "Q3"
+  },
+  {
+    "scope": "Distribution center Los Angeles CA",
+    "metric": "avg_ship_days",
+    "unit": "days",
+    "current": 1.493078123388012,
+    "comparison": 1.5017273000785931,
+    "baseline": 1.5006487402349653,
+    "evidence_id": "Q3"
+  },
+  {
+    "scope": "Distribution center Los Angeles CA",
+    "metric": "shipped_items",
+    "unit": "count",
+    "current": 359,
+    "comparison": 377,
+    "baseline": 370.375,
+    "evidence_id": "Q3"
+  },
+  {
+    "scope": "Distribution center Memphis TN",
+    "metric": "avg_ship_days",
+    "unit": "days",
+    "current": 1.4999737604859131,
+    "comparison": 1.502591750841751,
+    "baseline": 1.5005862644104015,
+    "evidence_id": "Q3"
+  },
+  {
+    "scope": "Distribution center Memphis TN",
+    "metric": "shipped_items",
+    "unit": "count",
+    "current": 468,
+    "comparison": 440,
+    "baseline": 460.125,
+    "evidence_id": "Q3"
+  },
+  {
+    "scope": "Distribution center Mobile AL",
+    "metric": "avg_ship_days",
+    "unit": "days",
+    "current": 1.503937740974413,
+    "comparison": 1.499363029100529,
+    "baseline": 1.500867593157123,
+    "evidence_id": "Q3"
+  },
+  {
+    "scope": "Distribution center Mobile AL",
+    "metric": "shipped_items",
+    "unit": "count",
+    "current": 317,
+    "comparison": 350,
+    "baseline": 347.875,
+    "evidence_id": "Q3"
+  },
+  {
+    "scope": "Distribution center New Orleans LA",
+    "metric": "avg_ship_days",
+    "unit": "days",
+    "current": 1.4945731524348422,
+    "comparison": 1.501961450211176,
+    "baseline": 1.5009985491512998,
+    "evidence_id": "Q3"
+  },
+  {
+    "scope": "Distribution center New Orleans LA",
+    "metric": "shipped_items",
+    "unit": "count",
+    "current": 216,
+    "comparison": 228,
+    "baseline": 210.875,
+    "evidence_id": "Q3"
+  },
+  {
+    "scope": "Distribution center Philadelphia PA",
+    "metric": "avg_ship_days",
+    "unit": "days",
+    "current": 1.4937011582028765,
+    "comparison": 1.5031319205803741,
+    "baseline": 1.4979918069469318,
+    "evidence_id": "Q3"
+  },
+  {
+    "scope": "Distribution center Philadelphia PA",
+    "metric": "shipped_items",
+    "unit": "count",
+    "current": 291,
+    "comparison": 291,
+    "baseline": 281.5,
+    "evidence_id": "Q3"
+  },
+  {
+    "scope": "Distribution center Port Authority of New York/New Jersey NY/NJ",
+    "metric": "avg_ship_days",
+    "unit": "days",
+    "current": 1.50711994747151,
+    "comparison": 1.4979380600358423,
+    "baseline": 1.502122909859046,
+    "evidence_id": "Q3"
+  },
+  {
+    "scope": "Distribution center Port Authority of New York/New Jersey NY/NJ",
+    "metric": "shipped_items",
+    "unit": "count",
+    "current": 312,
+    "comparison": 310,
+    "baseline": 302.625,
+    "evidence_id": "Q3"
+  },
+  {
+    "scope": "Distribution center Savannah GA",
+    "metric": "avg_ship_days",
+    "unit": "days",
+    "current": 1.4987425947867299,
+    "comparison": 1.5098533422120752,
+    "baseline": 1.4983844112236062,
+    "evidence_id": "Q3"
+  },
+  {
+    "scope": "Distribution center Savannah GA",
+    "metric": "shipped_items",
+    "unit": "count",
+    "current": 211,
+    "comparison": 219,
+    "baseline": 194.75,
+    "evidence_id": "Q3"
+  }
+]

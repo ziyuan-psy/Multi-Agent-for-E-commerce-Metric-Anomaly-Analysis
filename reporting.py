@@ -200,7 +200,8 @@ def headline_query(trace, metric=None):
     validated = [q for q in trace if q.get("ok") and q.get("rows") and (
         (q.get("tool") == "get_revenue" and metric in (None, "revenue")) or
         (q.get("tool") == "get_return_rates" and q.get("dimension") == "overall" and metric in (None, "return_rate")) or
-        (q.get("tool") == "get_conversion_rates" and q.get("dimension") == "overall" and metric in (None, "conversion_rate")))]
+        (q.get("tool") == "get_conversion_rates" and q.get("dimension") == "overall" and metric in (None, "conversion_rate")) or
+        (q.get("tool") == "get_shipping_times" and q.get("dimension") == "overall" and metric in (None, "avg_ship_days")))]
     if validated:
         return validated[-1], HEADLINE
     # Prefer canonical overall columns before falling back to revenue aliases.
@@ -232,6 +233,9 @@ def headline_query(trace, metric=None):
 
 
 def bind_headline_values(prediction, trace):
+    if prediction.get("metric") == "avg_ship_days" and not any(q.get("tool") == "get_shipping_times"
+            and q.get("ok") and q.get("rows") and q.get("dimension") == "overall" for q in trace):
+        raise ValueError("Missing overall shipping-time evidence. Call get_shipping_times(dimension='overall') for the original population; code supplies current/comparison/eight-week means in days.")
     if prediction.get("metric") == "conversion_rate" and not any(q.get("tool") == "get_conversion_rates"
             and q.get("ok") and q.get("rows") and q.get("dimension") == "overall" for q in trace):
         raise ValueError("Missing overall conversion-rate evidence. Call get_conversion_rates(dimension='overall') "
@@ -316,7 +320,7 @@ def calendar_context(trace, calendar, metric=None):
         sources = set(headline.get("headline_sources", {"all": headline["evidence_id"]}).values())
         for source in sources:
             query = next((q for q in trace if q.get("evidence_id") == source), {})
-            if query.get("tool") in ("get_return_rates", "get_conversion_rates"):
+            if query.get("tool") in ("get_return_rates", "get_conversion_rates", "get_shipping_times"):
                 scopes.append(query["scope_country"])
                 continue
             if query.get("tool") == "get_revenue" and "scope_country" in query:
@@ -390,6 +394,40 @@ def return_evidence_errors(prediction, trace):
             errors.append(f"The category rate increase is more concentrated than the selected country effect. "
                           f"Use category_return_spike with category={category['dominant_member']!r}, using the existing results; a country projection does not replace it.")
     return errors
+
+
+def shipping_evidence_errors(question, prediction, trace, dictionary):
+    """Validate item-grain shipping evidence and observed center attribution, without gold."""
+    if prediction.get("metric") != "avg_ship_days":
+        return []
+    views = {q.get("dimension"): q for q in trace if q.get("tool") == "get_shipping_times" and q.get("ok") and q.get("rows")}
+    missing = [f"get_shipping_times(dimension='{dimension}')" for dimension in ("overall", "distribution_center") if dimension not in views]
+    if missing:
+        return ["Missing shipping-time evidence. Call " + "; ".join(missing) + " in the original population."]
+    errors = []
+    target = question_target(question, dictionary)
+    if any(q.get("scope_country") != target["country"] for q in views.values()):
+        errors.append("Shipping-time evidence must keep the original overall country scope, including all countries for a site-wide question.")
+    if any(row.get("baseline_observed_weeks") != 8 for q in views.values() for row in q["rows"]):
+        errors.append("Shipping-time evidence requires eight observed prior weekly values, excluding the current week.")
+    overall, centers = views["overall"]["rows"][0], views["distribution_center"]
+    for period in ("current", "comparison", "baseline"):
+        for field in ("numerator", "denominator"):
+            key = f"{period}_{field}"
+            if not math.isclose(sum(row[key] for row in centers["rows"]), overall[key], rel_tol=1e-6, abs_tol=1e-6):
+                errors.append("Distribution-center shipped-item counts and total shipping days must reconcile with the overall population.")
+    if prediction.get("anomaly_exists") is True:
+        driver = prediction.get("main_driver") or {}
+        if driver.get("dimension") != "distribution_center" or driver.get("value") != centers.get("dominant_member"):
+            errors.append(f"Shipping-time rate/mix effects select distribution_center={centers.get('dominant_member')!r}; use the observed name, not Unknown or a revenue channel.")
+        member = next((row for row in centers["rows"] if row["distribution_center"] == driver.get("value")), None)
+        if member and member["baseline_8p_mean"] and member["current_value"] is not None:
+            increase = member["current_value"] / member["baseline_8p_mean"] - 1 > dictionary["anomaly_definition"]["threshold"]
+            if increase and member["rate_effect"] > abs(member["mix_effect"]) and prediction.get("root_cause_type") != "fulfillment_delay_dc":
+                errors.append("The observed center's own shipping-time increase dominates its mix effect; use fulfillment_delay_dc with the observed center.")
+            if not increase and prediction.get("root_cause_type") == "fulfillment_delay_dc":
+                errors.append("The selected center does not show an own shipping-time increase beyond the threshold; revise the mechanism/member using existing results.")
+    return list(dict.fromkeys(errors))
 
 
 def conversion_evidence_errors(prediction, trace):
@@ -495,6 +533,12 @@ def report_view(prediction, trace):
                 changes.update({"session volume": sessions["sessions_change_vs_baseline"],
                                 "own conversion rate": sessions["conversion_rate_change_vs_baseline"]})
             return {**prediction, "conclusion": facts(driver["value"], changes)}
+    if prediction.get("metric") == "avg_ship_days" and driver.get("dimension") == "distribution_center":
+        member = next((row for q in reversed(trace) if q.get("tool") == "get_shipping_times" and q.get("ok")
+                       for row in q.get("rows", []) if row.get("distribution_center") == driver.get("value")), None)
+        if member and member["current_value"] is not None and member["baseline_8p_mean"] is not None:
+            movement = "above" if member["current_value"] > member["baseline_8p_mean"] else "below" if member["current_value"] < member["baseline_8p_mean"] else "at"
+            return {**prediction, "conclusion": f"{driver['value']}'s own average shipping time was {movement} its eight-week baseline."}
     if prediction.get("metric") == "return_rate":
         query = next((q for q in reversed(trace) if q.get("tool") == "get_return_rates"
                       and q.get("dimension") == driver.get("dimension") and q.get("ok")), None)
@@ -544,6 +588,7 @@ def check_report(question, status, prediction, trace, calendar, dictionary, repo
     errors += return_evidence_errors(prediction, trace)
     errors += conversion_evidence_errors(view, trace)
     errors += revenue_evidence_errors(question, prediction, trace, dictionary)
+    errors += shipping_evidence_errors(question, prediction, trace, dictionary)
     context = calendar_context(trace, calendar, prediction.get("metric"))
     target = question_target(question, dictionary)
     if target["metric"] and target["metric"] != prediction.get("metric"):
@@ -558,6 +603,8 @@ def check_report(question, status, prediction, trace, calendar, dictionary, repo
             and q.get("scope_country") != target["country"] for q in trace):
         errors.append("Conversion-rate breakdown scope differs from the original question population.")
     statements = []
+    if target["metric"] == "avg_ship_days":
+        statements.append("Shipping time uses shipped order items: seconds from item creation to item shipment / 86400, in days. Baselines average the eight complete prior weekly values; center counts and total shipping days are checked against the original overall population.")
     if target["department"]:
         statements.append(f"Original question population: product department {target['department']}; {target['country'] or 'all countries'}.")
         if any(q.get("tool") == "get_category_revenue" and q.get("ok") and q.get("rows") for q in trace):
@@ -679,6 +726,16 @@ def report_facts(prediction, trace, calendar, dictionary):
                 facts.append({"scope": f"Category {row['category']}", "metric": measure, "unit": unit,
                               **{period: row[f"{period}_{measure}"] for period in ("current", "comparison", "baseline")},
                               "evidence_id": categories["evidence_id"]})
+    if metric == "avg_ship_days":
+        for dimension in ("overall", "distribution_center"):
+            query = next((q for q in reversed(queries) if q.get("tool") == "get_shipping_times" and q.get("dimension") == dimension), None)
+            for row in query["rows"] if query else []:
+                scope = "Overall question population" if dimension == "overall" else f"Distribution center {row['distribution_center']}"
+                if dimension != "overall":
+                    facts.append({"scope": scope, "metric": "avg_ship_days", "unit": "days", "current": row["current_value"],
+                                  "comparison": row["comparison_value"], "baseline": row["baseline_8p_mean"], "evidence_id": query["evidence_id"]})
+                facts.append({"scope": scope, "metric": "shipped_items", "unit": "count",
+                              **{period: row[f"{period}_denominator"] for period in ("current", "comparison", "baseline")}, "evidence_id": query["evidence_id"]})
     if metric == "return_rate":
         for dimension, label in (("overall", "Overall question population"), ("category", "Category"), ("country", "Country")):
             query = next((q for q in reversed(queries) if q.get("tool") == "get_return_rates"

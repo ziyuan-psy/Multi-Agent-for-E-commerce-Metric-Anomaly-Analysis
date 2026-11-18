@@ -1,0 +1,40 @@
+{
+  "cases": [
+    "C31"
+  ],
+  "finished": 1,
+  "completed": 1,
+  "fully_passed": 1,
+  "totals": {
+    "tool_calls": 3,
+    "model_calls": 5,
+    "input_tokens": 51924,
+    "output_tokens": 1605,
+    "total_tokens": 53529,
+    "seconds": 18.05
+  },
+  "batch_seconds": 32.82,
+  "usage_may_be_incomplete_cases": [],
+  "rows": [
+    {
+      "case_id": "C31",
+      "run": "runs\\batch\\shipping_scope_20261117_01\\C31",
+      "process_returncode": 0,
+      "runtime_status": "completed",
+      "runtime_checks": [],
+      "gold_fields_passed": 9,
+      "gold_fields_total": 9,
+      "report_passed": true,
+      "passed": true,
+      "errors": [],
+      "usage_may_be_incomplete": false,
+      "tool_calls": 3,
+      "model_calls": 5,
+      "input_tokens": 51924,
+      "output_tokens": 1605,
+      "total_tokens": 53529,
+      "seconds": 18.05,
+      "process_seconds": 32.64
+    }
+  ]
+}

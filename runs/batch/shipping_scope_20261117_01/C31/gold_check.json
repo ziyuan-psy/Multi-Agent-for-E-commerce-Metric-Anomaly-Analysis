@@ -1,0 +1,103 @@
+{
+  "folder": "runs\\batch\\shipping_scope_20261117_01\\C31",
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "avg_ship_days",
+      "gold": "avg_ship_days",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 1.5006404684774588,
+      "gold": 1.50064,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 1.5015285884272114,
+      "gold": 1.501529,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 1.819956625852632,
+      "gold": 1.819957,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "fulfillment_delay_dc",
+      "gold": "fulfillment_delay_dc",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "distribution_center",
+      "gold": "distribution_center",
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "Houston TX",
+      "gold": "Houston TX",
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "not_applicable",
+      "gold": null,
+      "passed": true,
+      "comparison_note": "Gold hypothesis_check=null means no user hypothesis; accept only not_applicable with empty hypothesis text."
+    }
+  ],
+  "stats": {
+    "model_calls": 5,
+    "input_tokens": 51924,
+    "output_tokens": 1605,
+    "total_tokens": 53529,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 18.05
+  },
+  "prediction": {
+    "conclusion": "The increase in average shipping time is driven by a center-specific fulfillment delay, with Houston TX showing the strongest signal. This center’s shipping duration is longer than its eight-week baseline, while other centers remain near their baselines. This points to a center-level operational delay rather than a broad traffic or channel issue.",
+    "metric": "avg_ship_days",
+    "root_cause_type": "fulfillment_delay_dc",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "distribution_center",
+      "value": "Houston TX"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 1.819956625852632,
+    "comparison_period_value": 1.5015285884272114,
+    "baseline_8p_mean": 1.5006404684774588
+  },
+  "sql_successes": 2,
+  "sql_errors": 0,
+  "case_id": "C31",
+  "snapshot_id": "snapshot_31",
+  "split": "train",
+  "acceptance_passed": true,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

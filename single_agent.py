@@ -20,7 +20,7 @@ from dotenv import dotenv_values
 import yaml
 
 from agent_tools import BudgetExceeded, MAX_TOOL_CALLS, QueryTools
-from reporting import bind_headline_values, category_price_feedback, check_report, conversion_evidence_errors, explanation_errors, explicit_hypothesis, named_channel_hypothesis, orders_stable_question, question_target, render_report, report_facts, report_view, return_evidence_errors, revenue_evidence_errors, traffic_loss_question
+from reporting import bind_headline_values, category_price_feedback, check_report, conversion_evidence_errors, explanation_errors, explicit_hypothesis, named_channel_hypothesis, orders_stable_question, question_target, render_report, report_facts, report_view, return_evidence_errors, revenue_evidence_errors, shipping_evidence_errors, traffic_loss_question
 
 ROOT = Path(__file__).resolve().parent
 MODEL = "@30875-fall26-openai/gpt-5-nano"
@@ -211,6 +211,7 @@ def check_prediction(prediction, trace, question=""):
     errors += conversion_evidence_errors(view, trace)
     errors += return_evidence_errors(prediction, trace)
     dictionary = yaml.safe_load((ROOT / "config/metric_dictionary.yaml").read_text(encoding="utf-8"))
+    errors += shipping_evidence_errors(question, prediction, trace, dictionary)
     errors += revenue_evidence_errors(question, prediction, trace, dictionary)
     if not isinstance(prediction["metric"], str) or prediction["metric"] not in dictionary["metrics"]:
         errors.append("metric must be an exact metric dictionary key, not a display label.")
@@ -390,7 +391,11 @@ def missing_query_actions(prediction, trace, question=""):
 
     requests = []
     metric = prediction.get("metric")
-    if metric == "conversion_rate":
+    if metric == "avg_ship_days":
+        for dimension in ("overall", "distribution_center"):
+            if not has("get_shipping_times", dimension):
+                requests.append(f"get_shipping_times(dimension='{dimension}')")
+    elif metric == "conversion_rate":
         for dimension in ("overall", "session_source"):
             if not has("get_conversion_rates", dimension):
                 requests.append(f"get_conversion_rates(dimension='{dimension}')")
@@ -576,6 +581,13 @@ async def investigate(case_id, database, output):
                  "source's share of sessions, with that denominator explicit. Do not call it a share of conversions "
                  "or confuse it with the source's own conversion rate. Use only the literal session_source name "
                  "directly in prose, without role labels or rank adjectives. Keep contribution/ranking statements in code.")
+    if target["metric"] == "avg_ship_days":
+        task += (" This is an AVERAGE SHIPPING DAYS task. Call get_shipping_times for overall and distribution_center views. "
+                 "Code binds the original population, including all countries for a site-wide question. "
+                 "It uses order_items.created_at to order_items.shipped_at, second differences divided by 86400, "
+                 "and eight complete prior weekly means. Do not use orders.shipped_at, calendar-day differences, revenue or sessions. "
+                 "Use distribution_center names and observed rate/mix effects to select the member; never return Unknown. "
+                 "An own shipping-time increase at a center supports fulfillment_delay_dc. Code fills numbers, units and the center fact sentence.")
     if not database.is_file():
         raise FileNotFoundError(f"Snapshot database not found: {database}")
     context = "\n\n".join((ROOT / "config" / name).read_text(encoding="utf-8")
@@ -619,7 +631,20 @@ async def investigate(case_id, database, output):
         """
         return conversion_model_result(tools.get_conversion_rates(dimension, target["country"] or ""))
 
-    if target["metric"] == "return_rate":
+    def get_shipping_times(dimension: str = "overall") -> dict:
+        """Query shipping days in the original fixed population.
+
+        Args:
+            dimension: overall or distribution_center. Query both, starting with overall.
+
+        Code uses shipped item timestamps in seconds / 86400, with current,
+        comparison and eight prior weekly means. No country argument is needed.
+        """
+        return tools.get_shipping_times(dimension, target["country"] or "")
+
+    if target["metric"] == "avg_ship_days":
+        analysis_tools = [tools.get_schema, get_shipping_times, tools.run_sql]
+    elif target["metric"] == "return_rate":
         analysis_tools = [tools.get_schema, get_return_rates, tools.run_sql]
     elif target["metric"] == "conversion_rate":
         analysis_tools = [tools.get_schema, get_conversion_rates, tools.run_sql]

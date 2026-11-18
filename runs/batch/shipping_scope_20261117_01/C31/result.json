@@ -1,0 +1,72 @@
+{
+  "case_id": "C31",
+  "snapshot_id": "snapshot_31",
+  "question": "Why did the average order shipping time increase this week?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "model_calls": 5,
+    "input_tokens": 51924,
+    "output_tokens": 1605,
+    "total_tokens": 53529,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 18.05
+  },
+  "question_target": {
+    "metric": "avg_ship_days",
+    "country": null,
+    "department": null
+  },
+  "prediction": {
+    "conclusion": "The increase in average shipping time is driven by a center-specific fulfillment delay, with Houston TX showing the strongest signal. This center’s shipping duration is longer than its eight-week baseline, while other centers remain near their baselines. This points to a center-level operational delay rather than a broad traffic or channel issue.",
+    "metric": "avg_ship_days",
+    "root_cause_type": "fulfillment_delay_dc",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "distribution_center",
+      "value": "Houston TX"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 1.819956625852632,
+    "comparison_period_value": 1.5015285884272114,
+    "baseline_8p_mean": 1.5006404684774588
+  },
+  "model_prediction": {
+    "conclusion": "The increase in average shipping time is driven by a center-specific fulfillment delay, with Houston TX showing the strongest signal. This center’s shipping duration is longer than its eight-week baseline, while other centers remain near their baselines. This points to a center-level operational delay rather than a broad traffic or channel issue.",
+    "metric": "avg_ship_days",
+    "root_cause_type": "fulfillment_delay_dc",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "distribution_center",
+      "value": "Houston TX"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    }
+  },
+  "final_text": "{\"conclusion\":\"The increase in average shipping time is driven by a center-specific fulfillment delay, with Houston TX showing the strongest signal. This center’s shipping duration is longer than its eight-week baseline, while other centers remain near their baselines. This points to a center-level operational delay rather than a broad traffic or channel issue.\",\"metric\":\"avg_ship_days\",\"root_cause_type\":\"fulfillment_delay_dc\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"distribution_center\",\"value\":\"Houston TX\"},\"hypothesis_check\":{\"hypothesis\":\"\",\"evidence\":\"\",\"verdict\":\"not_applicable\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": true,
+  "report_prose": {
+    "conclusion": "Houston TX's own average shipping time was above its eight-week baseline.",
+    "hypothesis_evidence": "",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prose_checks": []
+}

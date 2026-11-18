@@ -1,0 +1,74 @@
+{
+  "case_id": "C41",
+  "snapshot_id": "snapshot_41",
+  "question": "Why did the site-wide conversion rate drop this week? Did one channel's conversion get worse?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "model_calls": 4,
+    "input_tokens": 37161,
+    "output_tokens": 875,
+    "total_tokens": 38036,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 15.43
+  },
+  "question_target": {
+    "metric": "conversion_rate",
+    "country": null,
+    "department": null
+  },
+  "prediction": {
+    "conclusion": "The site-wide conversion rate declined this week primarily due to a change in traffic mix. The session_source YouTube increased its share of sessions this week, and while its own conversion rate stayed roughly the same, the overall rate was pulled down by the heavier weighting of a source with a slightly lower historical conversion rate. There isn’t evidence that YouTube’s own conversion deteriorated; the observed decline is driven by mix, not by a drop in the channel’s own performance.",
+    "metric": "conversion_rate",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "session_source",
+      "value": "YouTube"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did the YouTube channel's conversion get worse this week?",
+      "evidence": "The YouTube conversion rate is effectively flat versus its eight-week baseline; the overall drop aligns with an expanded YouTube share rather than a deterioration in its own performance.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 0.23848987108655617,
+    "comparison_period_value": 0.28371473005998665,
+    "baseline_8p_mean": 0.28340170012926147
+  },
+  "model_prediction": {
+    "conclusion": "The site-wide conversion rate declined this week primarily due to a change in traffic mix. The session_source YouTube increased its share of sessions this week, and while its own conversion rate stayed roughly the same, the overall rate was pulled down by the heavier weighting of a source with a slightly lower historical conversion rate. There isn’t evidence that YouTube’s own conversion deteriorated; the observed decline is driven by mix, not by a drop in the channel’s own performance.",
+    "metric": "conversion_rate",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "session_source",
+      "value": "YouTube"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did the YouTube channel's conversion get worse this week?",
+      "evidence": "The YouTube conversion rate is effectively flat versus its eight-week baseline; the overall drop aligns with an expanded YouTube share rather than a deterioration in its own performance.",
+      "verdict": "rejected"
+    }
+  },
+  "final_text": "{\"conclusion\":\"The site-wide conversion rate declined this week primarily due to a change in traffic mix. The session_source YouTube increased its share of sessions this week, and while its own conversion rate stayed roughly the same, the overall rate was pulled down by the heavier weighting of a source with a slightly lower historical conversion rate. There isn’t evidence that YouTube’s own conversion deteriorated; the observed decline is driven by mix, not by a drop in the channel’s own performance.\", \"metric\":\"conversion_rate\", \"root_cause_type\":\"mix_shift\", \"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\", \"anomaly_exists\":true, \"main_driver\":{\"dimension\":\"session_source\",\"value\":\"YouTube\"}, \"hypothesis_check\":{\"hypothesis\":\"Did the YouTube channel's conversion get worse this week?\", \"evidence\":\"The YouTube conversion rate is effectively flat versus its eight-week baseline; the overall drop aligns with an expanded YouTube share rather than a deterioration in its own performance.\", \"verdict\":\"rejected\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": true,
+  "report_prose": {
+    "conclusion": "YouTube's own conversion rate remained near its eight-week baseline. YouTube increased its share of sessions compared with its eight-week baseline.",
+    "hypothesis_evidence": "No queried session source showed an own-conversion-rate decline beyond the anomaly threshold.",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prose_checks": [
+    "Session share wording must match query evidence: explicitly use source sessions / all sessions. Do not substitute source purchase sessions / all purchase sessions; these use different denominators. Leave converted-session share statements to the code-generated facts."
+  ]
+}

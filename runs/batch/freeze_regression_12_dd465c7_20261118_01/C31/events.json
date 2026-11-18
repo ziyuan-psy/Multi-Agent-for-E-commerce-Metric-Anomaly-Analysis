@@ -1,0 +1,7 @@
+[
+  {
+    "author": "investigator",
+    "text": "{\"conclusion\":\"The weekly increase in average order shipping time is driven by a real anomaly that is concentrated in fulfillment at Houston TX, where the observed rate of longer shipping times rose compared with the eight-week baseline. The overall rise is not caused by a shift in channel mix, as the rate increase at Houston TX accounts for most of the change, with other centers remaining near their baselines. The evidence points to a fulfillment-delay issue at the Houston center rather than a broad traffic or channel-mix problem.\",\"metric\":\"avg_ship_days\",\"root_cause_type\":\"fulfillment_delay_dc\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"distribution_center\",\"value\":\"Houston TX\"},\"hypothesis_check\":{\"hypothesis\":\"\",\"evidence\":\"\",\"verdict\":\"not_applicable\"}}",
+    "final": true
+  }
+]

@@ -1,0 +1,66 @@
+{
+  "case_id": "C46",
+  "snapshot_id": "snapshot_46",
+  "question": "Why did US revenue decline compared with last week? Is something wrong with the Facebook channel?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "model_calls": 5,
+    "input_tokens": 50845,
+    "output_tokens": 1800,
+    "total_tokens": 52645,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 23.24
+  },
+  "question_target": {
+    "metric": "revenue",
+    "country": "United States",
+    "department": null
+  },
+  "prediction": {
+    "conclusion": "Facebook shows a small drop in its own performance versus its eight-week baseline, and the broader US revenue change is not explained by a dramatic Facebook-driven shift. The observed Facebook counts and conversion are relatively stable with a mild pullback that is not large enough to be the sole cause of the weekly revenue decline.",
+    "metric": "revenue",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "Is something wrong with the Facebook channel?",
+      "evidence": "Facebook revenue declined versus its own baseline, but the magnitude is small and the channel's conversion and session levels are broadly in line with its own historical pattern. The period_summary shows a light reduction in sessions and only a modest change in conversion rate for Facebook, indicating no sharp deterioration.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 41206.31000000005,
+    "comparison_period_value": 42195.440000000046,
+    "baseline_8p_mean": 41619.68625000006
+  },
+  "model_prediction": {
+    "conclusion": "Facebook shows a small drop in its own performance versus its eight-week baseline, and the broader US revenue change is not explained by a dramatic Facebook-driven shift. The observed Facebook counts and conversion are relatively stable with a mild pullback that is not large enough to be the sole cause of the weekly revenue decline.",
+    "metric": "revenue",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "Is something wrong with the Facebook channel?",
+      "evidence": "Facebook revenue declined versus its own baseline, but the magnitude is small and the channel's conversion and session levels are broadly in line with its own historical pattern. The period_summary shows a light reduction in sessions and only a modest change in conversion rate for Facebook, indicating no sharp deterioration.",
+      "verdict": "rejected"
+    }
+  },
+  "final_text": "{\n  \"conclusion\": \"Facebook shows a small drop in its own performance versus its eight-week baseline, and the broader US revenue change is not explained by a dramatic Facebook-driven shift. The observed Facebook counts and conversion are relatively stable with a mild pullback that is not large enough to be the sole cause of the weekly revenue decline.\",\n  \"metric\": \"revenue\",\n  \"root_cause_type\": \"no_anomaly\",\n  \"uncertainty\": \"The observed data support this pattern; the underlying operational trigger is not established.\",\n  \"anomaly_exists\": false,\n  \"main_driver\": null,\n  \"hypothesis_check\": {\n    \"hypothesis\": \"Is something wrong with the Facebook channel?\",\n    \"evidence\": \"Facebook revenue declined versus its own baseline, but the magnitude is small and the channel's conversion and session levels are broadly in line with its own historical pattern. The period_summary shows a light reduction in sessions and only a modest change in conversion rate for Facebook, indicating no sharp deterioration.\",\n    \"verdict\": \"rejected\"\n  }\n}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": true,
+  "report_prose": {
+    "conclusion": "Facebook shows a small drop in its own performance versus its eight-week baseline, and the broader US revenue change is not explained by a dramatic Facebook-driven shift. The observed Facebook counts and conversion are relatively stable with a mild pullback that is not large enough to be the sole cause of the weekly revenue decline.",
+    "hypothesis_evidence": "Facebook's revenue remained near its eight-week baseline. Facebook's session volume remained near its eight-week baseline. Facebook's own conversion rate remained near its eight-week baseline.",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prose_checks": []
+}

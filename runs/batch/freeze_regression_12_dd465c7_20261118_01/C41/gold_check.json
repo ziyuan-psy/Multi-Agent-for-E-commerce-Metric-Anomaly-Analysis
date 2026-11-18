@@ -1,0 +1,102 @@
+{
+  "folder": "runs\\batch\\freeze_regression_12_dd465c7_20261118_01\\C41",
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "conversion_rate",
+      "gold": "conversion_rate",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 0.28340170012926147,
+      "gold": 0.283402,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 0.28371473005998665,
+      "gold": 0.283715,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 0.23848987108655617,
+      "gold": 0.23849,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "mix_shift",
+      "gold": "mix_shift",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "session_source",
+      "gold": "session_source",
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "YouTube",
+      "gold": "YouTube",
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "rejected",
+      "gold": "rejected",
+      "passed": true
+    }
+  ],
+  "stats": {
+    "model_calls": 4,
+    "input_tokens": 37161,
+    "output_tokens": 875,
+    "total_tokens": 38036,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 15.43
+  },
+  "prediction": {
+    "conclusion": "The site-wide conversion rate declined this week primarily due to a change in traffic mix. The session_source YouTube increased its share of sessions this week, and while its own conversion rate stayed roughly the same, the overall rate was pulled down by the heavier weighting of a source with a slightly lower historical conversion rate. There isn’t evidence that YouTube’s own conversion deteriorated; the observed decline is driven by mix, not by a drop in the channel’s own performance.",
+    "metric": "conversion_rate",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "session_source",
+      "value": "YouTube"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did the YouTube channel's conversion get worse this week?",
+      "evidence": "The YouTube conversion rate is effectively flat versus its eight-week baseline; the overall drop aligns with an expanded YouTube share rather than a deterioration in its own performance.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 0.23848987108655617,
+    "comparison_period_value": 0.28371473005998665,
+    "baseline_8p_mean": 0.28340170012926147
+  },
+  "sql_successes": 2,
+  "sql_errors": 0,
+  "case_id": "C41",
+  "snapshot_id": "snapshot_41",
+  "split": "train",
+  "acceptance_passed": true,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

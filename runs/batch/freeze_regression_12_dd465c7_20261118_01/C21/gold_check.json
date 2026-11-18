@@ -1,0 +1,103 @@
+{
+  "folder": "runs\\batch\\freeze_regression_12_dd465c7_20261118_01\\C21",
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 7656.364999999997,
+      "gold": 7656.365,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 7755.0599999999995,
+      "gold": 7755.06,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 6154.989999999999,
+      "gold": 6154.99,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "aov_drop_basket_size",
+      "gold": "aov_drop_basket_size",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "revenue_decomposition",
+      "gold": "revenue_decomposition",
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "units_per_order",
+      "gold": "units_per_order",
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "not_applicable",
+      "gold": null,
+      "passed": true,
+      "comparison_note": "Gold hypothesis_check=null means no user hypothesis; accept only not_applicable with empty hypothesis text."
+    }
+  ],
+  "stats": {
+    "model_calls": 7,
+    "input_tokens": 80903,
+    "output_tokens": 2428,
+    "total_tokens": 83331,
+    "usage_available": true,
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "seconds": 29.47
+  },
+  "prediction": {
+    "conclusion": "Germany’s revenue fell this week because basket size declined on average, while the number of orders stayed roughly in line with the baseline. In other words, smaller per-order value drove the revenue drop rather than a drop in order volume.",
+    "metric": "revenue",
+    "root_cause_type": "aov_drop_basket_size",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "revenue_decomposition",
+      "value": "units_per_order"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 6154.989999999999,
+    "comparison_period_value": 7755.0599999999995,
+    "baseline_8p_mean": 7656.364999999997
+  },
+  "sql_successes": 3,
+  "sql_errors": 0,
+  "case_id": "C21",
+  "snapshot_id": "snapshot_21",
+  "split": "train",
+  "acceptance_passed": true,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

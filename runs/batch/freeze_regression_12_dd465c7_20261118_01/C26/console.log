@@ -1,0 +1,8 @@
+[tool] get_schema
+[tool] get_revenue
+[tool] get_sessions
+[check] Revision requested from the same investigator.
+[tool] get_revenue_decomposition
+[tool] get_category_revenue
+[check] Revision requested from the same investigator.
+{"status": "completed", "model_calls": 8, "input_tokens": 108926, "output_tokens": 2413, "total_tokens": 111339, "usage_available": true, "tool_calls": 5, "max_tool_calls": 15, "seconds": 33.84, "output": "D:\\OneDrive\\文档\\A UTAustin\\26 fall\\agentic\\DA_group project 2\\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\\runs\\batch\\freeze_regression_12_dd465c7_20261118_01\\C26"}

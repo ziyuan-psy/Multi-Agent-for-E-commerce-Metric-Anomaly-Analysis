@@ -1,0 +1,72 @@
+{
+  "case_id": "C31",
+  "snapshot_id": "snapshot_31",
+  "question": "Why did the average order shipping time increase this week?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "model_calls": 4,
+    "input_tokens": 38178,
+    "output_tokens": 1983,
+    "total_tokens": 40161,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 35.79
+  },
+  "question_target": {
+    "metric": "avg_ship_days",
+    "country": null,
+    "department": null
+  },
+  "prediction": {
+    "conclusion": "The weekly increase in average order shipping time is driven by a real anomaly that is concentrated in fulfillment at Houston TX, where the observed rate of longer shipping times rose compared with the eight-week baseline. The overall rise is not caused by a shift in channel mix, as the rate increase at Houston TX accounts for most of the change, with other centers remaining near their baselines. The evidence points to a fulfillment-delay issue at the Houston center rather than a broad traffic or channel-mix problem.",
+    "metric": "avg_ship_days",
+    "root_cause_type": "fulfillment_delay_dc",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "distribution_center",
+      "value": "Houston TX"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 1.819956625852632,
+    "comparison_period_value": 1.5015285884272114,
+    "baseline_8p_mean": 1.5006404684774588
+  },
+  "model_prediction": {
+    "conclusion": "The weekly increase in average order shipping time is driven by a real anomaly that is concentrated in fulfillment at Houston TX, where the observed rate of longer shipping times rose compared with the eight-week baseline. The overall rise is not caused by a shift in channel mix, as the rate increase at Houston TX accounts for most of the change, with other centers remaining near their baselines. The evidence points to a fulfillment-delay issue at the Houston center rather than a broad traffic or channel-mix problem.",
+    "metric": "avg_ship_days",
+    "root_cause_type": "fulfillment_delay_dc",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "distribution_center",
+      "value": "Houston TX"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    }
+  },
+  "final_text": "{\"conclusion\":\"The weekly increase in average order shipping time is driven by a real anomaly that is concentrated in fulfillment at Houston TX, where the observed rate of longer shipping times rose compared with the eight-week baseline. The overall rise is not caused by a shift in channel mix, as the rate increase at Houston TX accounts for most of the change, with other centers remaining near their baselines. The evidence points to a fulfillment-delay issue at the Houston center rather than a broad traffic or channel-mix problem.\",\"metric\":\"avg_ship_days\",\"root_cause_type\":\"fulfillment_delay_dc\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"distribution_center\",\"value\":\"Houston TX\"},\"hypothesis_check\":{\"hypothesis\":\"\",\"evidence\":\"\",\"verdict\":\"not_applicable\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": true,
+  "report_prose": {
+    "conclusion": "Houston TX's own average shipping time was above its eight-week baseline.",
+    "hypothesis_evidence": "",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prose_checks": []
+}

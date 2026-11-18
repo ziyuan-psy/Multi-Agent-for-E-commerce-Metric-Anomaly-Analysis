@@ -1,0 +1,103 @@
+{
+  "folder": "runs\\batch\\freeze_regression_12_dd465c7_20261118_01\\C31",
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "avg_ship_days",
+      "gold": "avg_ship_days",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 1.5006404684774588,
+      "gold": 1.50064,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 1.5015285884272114,
+      "gold": 1.501529,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 1.819956625852632,
+      "gold": 1.819957,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "fulfillment_delay_dc",
+      "gold": "fulfillment_delay_dc",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "distribution_center",
+      "gold": "distribution_center",
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "Houston TX",
+      "gold": "Houston TX",
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "not_applicable",
+      "gold": null,
+      "passed": true,
+      "comparison_note": "Gold hypothesis_check=null means no user hypothesis; accept only not_applicable with empty hypothesis text."
+    }
+  ],
+  "stats": {
+    "model_calls": 4,
+    "input_tokens": 38178,
+    "output_tokens": 1983,
+    "total_tokens": 40161,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 35.79
+  },
+  "prediction": {
+    "conclusion": "The weekly increase in average order shipping time is driven by a real anomaly that is concentrated in fulfillment at Houston TX, where the observed rate of longer shipping times rose compared with the eight-week baseline. The overall rise is not caused by a shift in channel mix, as the rate increase at Houston TX accounts for most of the change, with other centers remaining near their baselines. The evidence points to a fulfillment-delay issue at the Houston center rather than a broad traffic or channel-mix problem.",
+    "metric": "avg_ship_days",
+    "root_cause_type": "fulfillment_delay_dc",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "distribution_center",
+      "value": "Houston TX"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 1.819956625852632,
+    "comparison_period_value": 1.5015285884272114,
+    "baseline_8p_mean": 1.5006404684774588
+  },
+  "sql_successes": 2,
+  "sql_errors": 0,
+  "case_id": "C31",
+  "snapshot_id": "snapshot_31",
+  "split": "train",
+  "acceptance_passed": true,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

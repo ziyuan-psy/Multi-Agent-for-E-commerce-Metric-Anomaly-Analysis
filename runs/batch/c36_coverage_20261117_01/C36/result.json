@@ -1,0 +1,53 @@
+{
+  "case_id": "C36",
+  "snapshot_id": "snapshot_36",
+  "question": "Why did the order cancellation rate rise this week?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "failed_checks",
+  "checks": [
+    "Invalid final JSON: Missing overall headline evidence: query current_value/current_revenue, comparison_value/comparison_revenue and baseline_8p_mean before explaining the result."
+  ],
+  "stats": {
+    "model_calls": 5,
+    "input_tokens": 53609,
+    "output_tokens": 2442,
+    "total_tokens": 56051,
+    "usage_available": true,
+    "tool_calls": 2,
+    "max_tool_calls": 15,
+    "seconds": 19.3
+  },
+  "question_target": {
+    "metric": "cancel_rate",
+    "country": null,
+    "department": null
+  },
+  "prediction": null,
+  "model_prediction": {
+    "conclusion": "I’m unable to retrieve the necessary data right now to determine why the order cancellation rate rose this week. Without the current headline values and eight-week baseline for cancel_rate, I can’t substantiate a mechanism or cite supporting evidence. Once access to the data tools is restored, I will re-run the validated queries and provide a structured explanation anchored to the exact headline numbers and any supporting session-based evidence.",
+    "metric": "cancel_rate",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "No further mechanism is supported by the available query results.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    }
+  },
+  "final_text": "{\"conclusion\":\"I’m unable to retrieve the necessary data right now to determine why the order cancellation rate rose this week. Without the current headline values and eight-week baseline for cancel_rate, I can’t substantiate a mechanism or cite supporting evidence. Once access to the data tools is restored, I will re-run the validated queries and provide a structured explanation anchored to the exact headline numbers and any supporting session-based evidence.\",\"metric\":\"cancel_rate\",\"root_cause_type\":\"no_anomaly\",\"uncertainty\":\"No further mechanism is supported by the available query results.\",\"anomaly_exists\":false,\"main_driver\":null,\"hypothesis_check\":{\"hypothesis\":\"\",\"evidence\":\"\",\"verdict\":\"not_applicable\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": false,
+  "report_prose": {
+    "conclusion": "",
+    "hypothesis_evidence": "",
+    "uncertainty": ""
+  },
+  "model_prose_checks": []
+}

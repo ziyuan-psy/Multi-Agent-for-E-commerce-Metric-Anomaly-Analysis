@@ -1,0 +1,68 @@
+{
+  "case_id": "C51",
+  "snapshot_id": "snapshot_51",
+  "question": "Why did China's order count fall so much compared with last week?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "model_calls": 4,
+    "input_tokens": 35252,
+    "output_tokens": 1073,
+    "total_tokens": 36325,
+    "usage_available": true,
+    "tool_calls": 2,
+    "max_tool_calls": 15,
+    "seconds": 15.33
+  },
+  "question_target": {
+    "metric": "orders",
+    "country": "China",
+    "department": null
+  },
+  "prediction": {
+    "conclusion": "The drop in China's order count compared with last week is explained by a calendar-related comparison context rather than a true baseline anomaly. The week's performance remains within the normal eight-week fluctuation when viewed against the calendar-aligned comparison window.",
+    "metric": "orders",
+    "root_cause_type": "no_anomaly_calendar_effect",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 728,
+    "comparison_period_value": 797,
+    "baseline_8p_mean": 738.375
+  },
+  "model_prediction": {
+    "conclusion": "The drop in China's order count compared with last week is explained by a calendar-related comparison context rather than a true baseline anomaly. The week's performance remains within the normal eight-week fluctuation when viewed against the calendar-aligned comparison window.",
+    "metric": "orders",
+    "root_cause_type": "no_anomaly_calendar_effect",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    }
+  },
+  "final_text": "{\"conclusion\":\"The drop in China's order count compared with last week is explained by a calendar-related comparison context rather than a true baseline anomaly. The week's performance remains within the normal eight-week fluctuation when viewed against the calendar-aligned comparison window.\",\"metric\":\"orders\",\"root_cause_type\":\"no_anomaly_calendar_effect\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\"anomaly_exists\":false,\"main_driver\":null,\"hypothesis_check\":{\"hypothesis\":\"\",\"evidence\":\"\",\"verdict\":\"not_applicable\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": true,
+  "report_prose": {
+    "conclusion": "China's non-cancelled order count was within the normal range relative to its eight-week baseline. Its count was below the comparison week.",
+    "hypothesis_evidence": "",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prose_checks": [
+    "Leave calendar statements to the code-generated country/time check; remove them from model prose."
+  ]
+}

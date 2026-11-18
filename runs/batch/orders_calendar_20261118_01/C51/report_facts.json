@@ -1,0 +1,16 @@
+[
+  {
+    "scope": "Overall question population",
+    "metric": "orders",
+    "unit": "count",
+    "current": 728,
+    "comparison": 797,
+    "baseline": 738.375,
+    "evidence_id": "Q2",
+    "source_evidence": {
+      "current_period_value": "Q2",
+      "comparison_period_value": "Q2",
+      "baseline_8p_mean": "Q2"
+    }
+  }
+]

@@ -1,0 +1,131 @@
+{
+  "base_commit": "1365258b375622e2f1fb6d3f2be94a94ff7f80a3",
+  "code_changes_uncommitted": true,
+  "existing_C36_work_preserved": true,
+  "case_id": "C51",
+  "snapshot_id": "snapshot_51",
+  "full_executions": 1,
+  "automatic_reruns": 0,
+  "runtime_settings": {
+    "model": "@30875-fall26-openai/gpt-5-nano",
+    "reasoning_effort": "low",
+    "total_timeout_seconds": 600,
+    "request_timeout_seconds": 120,
+    "num_retries": 0,
+    "max_tool_calls": 15,
+    "max_model_calls": 18,
+    "observed_token_guard": 120000,
+    "same_agent_max_feedback_revisions": 2,
+    "request_error_logging": true,
+    "read_only_duckdb": true
+  },
+  "source_sha256": {
+    "single_agent.py": "064e6975740ddaaadae48b640d22c9cb28bbc1cda87e89337d40cdddd39b4b7b",
+    "agent_tools.py": "5994cf0516e44567453361897d66d0168518b81b2c1fe82a7b8473e2d955c63f",
+    "reporting.py": "4ca66b895d475a68ac69dac0833fcfde4db354f801880e8cdde817be75be4593",
+    "request_logging.py": "7bb3d6c2cff85b8497e01d81feea1b85e76c6f23aa1a5a241b7dec351c163665",
+    "scripts/run_batch.py": "8bfde861df9608ce06fff1c046a47e13c177d1de3f4232f00cd9270c51ae84dd",
+    "scripts/evaluate_case.py": "1c8beb03494205c16eb81f410675b71a6e8064eb6fb5cb7e13e881962a6d755a",
+    "scripts/compare_c06_effort.py": "3335adcc0d854b5b3867832e23552a43ad5614875b1e60f745198c50b96fd252",
+    "scripts/check_report.py": "0ff6fc52bfc4ec4034019ef0a26edb61a081deba7a2b63c882ae0967ac10e6fe",
+    "config/metric_dictionary.yaml": "a0178e70cf76e5124440de0bd2d8574be2aa49551a1744e1cd2819e13097e08d",
+    "config/business_calendar.yaml": "273dd14d2e9d2bc4af0283c0d1d7520c16664bf93949f216d3d0d55ee6e0aa80"
+  },
+  "source_unchanged_during_run": true,
+  "unchanged_runtime_config_and_evaluators": {
+    "request_logging.py": true,
+    "scripts/run_batch.py": true,
+    "scripts/evaluate_case.py": true,
+    "scripts/compare_c06_effort.py": true,
+    "scripts/check_report.py": true,
+    "config/metric_dictionary.yaml": true,
+    "config/business_calendar.yaml": true
+  },
+  "previous_C51_and_C36_artifacts_unchanged": true,
+  "database_unchanged": true,
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "gold_score": "9/9",
+  "gold_acceptance_passed": true,
+  "report_consistency_passed": true,
+  "full_acceptance_passed": true,
+  "stats": {
+    "model_calls": 4,
+    "input_tokens": 35252,
+    "output_tokens": 1073,
+    "total_tokens": 36325,
+    "usage_available": true,
+    "tool_calls": 2,
+    "max_tool_calls": 15,
+    "seconds": 15.33
+  },
+  "process_seconds": 31.47,
+  "batch_seconds": 31.67,
+  "process_returncode": 0,
+  "batch_returncode": 0,
+  "request_starts": 4,
+  "request_ends": 4,
+  "request_ids_present": true,
+  "all_requests_successful": true,
+  "request_durations_seconds": [
+    4.493,
+    1.252,
+    3.341,
+    4.044
+  ],
+  "request_usage_matches_result": true,
+  "query_tools": [
+    "get_schema",
+    "get_orders"
+  ],
+  "sql_errors": 0,
+  "scope_country": "China",
+  "weekly_count_rows": 9,
+  "headline_check": {
+    "metric": "orders",
+    "change_vs_eight_week_mean": -0.01405112578296941,
+    "threshold": 0.05,
+    "anomaly_exists": false
+  },
+  "matched_calendar": [
+    {
+      "name": "China Double-11 pre-sale",
+      "country": "China",
+      "start": "2026-10-26",
+      "end": "2026-11-01",
+      "overlapping_periods": [
+        "comparison_period",
+        "baseline"
+      ]
+    }
+  ],
+  "same_agent_feedback_revisions_executed": 1,
+  "initial_cause": "no_anomaly",
+  "final_cause": "no_anomaly_calendar_effect",
+  "model_structured_decisions_preserved": true,
+  "raw_model_text_preserved": true,
+  "code_generated_conclusion": "China's non-cancelled order count was within the normal range relative to its eight-week baseline. Its count was below the comparison week.",
+  "unit_tests_passed": 104,
+  "integrity_checks_passed_on_reused_database": 23,
+  "secret_matches_in_artifacts": 0,
+  "coverage_note": "The orders query succeeded before the first draft; missing-query routing was verified offline. A single text/label feedback revision with tools disabled corrected the calendar context, without changing the model judgment in code. One train-case acceptance is not a held-out or stability evaluation.",
+  "artifact_sha256": {
+    "runs\\batch\\orders_calendar_20261118_01\\manifest.json": "634de35a26d4d306f66e888b1899733bfe0b84c8e13994fbba5a0665a8b6cf3f",
+    "runs\\batch\\orders_calendar_20261118_01\\summary.json": "b23e808394c10dd37e065d372b7373bf2b51ed0f921e49cca15de7d2b57676d2",
+    "runs\\batch\\orders_calendar_20261118_01\\summary.md": "6fdce32937aa1e22df4e0a32bacffd6499df978691fdfab462718c5db014d6c5",
+    "runs\\batch\\orders_calendar_20261118_01\\C51\\batch_case.json": "4b213997973939f7a78ae76fdb1b2674b480a6e1c7f612787ba9168c0cdea071",
+    "runs\\batch\\orders_calendar_20261118_01\\C51\\console.log": "1d0e6d7eba3852d8cb6bb2086eba79aa577a691d0696a53595c903708004d37e",
+    "runs\\batch\\orders_calendar_20261118_01\\C51\\evaluation.md": "6c39f19a4e1edd88651ddd3f2bd5c766cd8f672f094bc5dd29123ddafe641399",
+    "runs\\batch\\orders_calendar_20261118_01\\C51\\events.json": "87800cfd4135ea8735ae8bb337cc52c684d4699090c1f6e5b2d961556d066017",
+    "runs\\batch\\orders_calendar_20261118_01\\C51\\gold_check.json": "3770edd4116cc958e6baeb1b4e451d5bee45882861cac7bf2dfc196e87e2b8e8",
+    "runs\\batch\\orders_calendar_20261118_01\\C51\\queries.json": "ebcf2a37dce642e3c24e0ed6eaa18c37b2737feda98cd404bd25dac517ccb089",
+    "runs\\batch\\orders_calendar_20261118_01\\C51\\report.md": "f3230b8fb60300196ae760bb978a0899f0d25093c10d5ce5e08036d97e8a5286",
+    "runs\\batch\\orders_calendar_20261118_01\\C51\\report_check.json": "33df59b6705a83893b92da073bf20d8e47318908d776ef2cc4f1d68e7fc9aa81",
+    "runs\\batch\\orders_calendar_20261118_01\\C51\\report_check.md": "2639115d4f15747e1b621eb3ab8bdae57adfbdfe42c061a6b34c5c95113e5adb",
+    "runs\\batch\\orders_calendar_20261118_01\\C51\\report_facts.json": "bb267bf79cfcff84c2e75e74bf0f3f42096907dc8fd1d81983df487227472c44",
+    "runs\\batch\\orders_calendar_20261118_01\\C51\\requests.jsonl": "ea34787bdc6669da631be918a4ff7ea7afa9b09d55ef2af3d14e90470255944e",
+    "runs\\batch\\orders_calendar_20261118_01\\C51\\result.json": "f9efff6e092a83163f24c33d9aee1a86bfea5c9594ab1a843ca099bb5f00656c",
+    "runs\\batch\\orders_calendar_20261118_01_console.log": "569cd0632a2189de497c68c5a4a7b6eabcd650857e212b2d4a554837c2837d91",
+    "runs\\batch\\orders_calendar_20261118_01_tests.log": "43e2a5520a3fe28918e2217c012a522b8f7aae4c560fbbdf2860058857e3bb99"
+  }
+}

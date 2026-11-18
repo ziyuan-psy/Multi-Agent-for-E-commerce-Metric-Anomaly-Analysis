@@ -1,0 +1,7 @@
+[
+  {
+    "author": "investigator",
+    "text": "{\"conclusion\":\"The rise in the cancellation rate is explained by a country-level spike, dominated by South Korea, where the cancellation rate rose more than eight weeks’ baseline and contributed the most to the overall change. The mechanism appears to be a true country spike rather than a broad traffic mix shift, with the rate movement driven chiefly by that country’s own higher cancel rate rather than a broad shift in denominator weights.\",\"metric\":\"cancel_rate\",\"root_cause_type\":\"country_cancel_spike\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"country\",\"value\":\"South Korea\"},\"hypothesis_check\":{\"hypothesis\":\"\",\"evidence\":\"\",\"verdict\":\"not_applicable\"}}",
+    "final": true
+  }
+]

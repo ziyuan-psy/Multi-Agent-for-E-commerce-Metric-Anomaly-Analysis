@@ -258,11 +258,63 @@ FROM prices ORDER BY revenue_delta, category"""
         """
         return self._get_rates("avg_ship_days", dimension, country)
 
+    def get_orders(self, country: str = "") -> dict:
+        """Query non-cancelled orders in the original country, or site-wide when empty.
+
+        Returns nine weekly counts with current/comparison/eight-prior-week headline
+        values. The dictionary fixes order grain, status and creation timestamps.
+        One read-only query consumes one tool call; week-over-week is descriptive.
+        """
+        info = self._schema_info()
+        dictionary = yaml.safe_load((Path(__file__).parent / "config/metric_dictionary.yaml").read_text(encoding="utf-8"))
+        definition = dictionary["metrics"]["orders"]
+        grain, periods = info["grains"][definition["grain"]], info["periods"]
+        country = info["glossary"]["countries"]["aliases"].get(country, country)
+        start = date.fromisoformat(periods["baseline"]["start"])
+        weeks = ", ".join(f"(DATE '{start + timedelta(weeks=i)}')" for i in range(9))
+        query = f"""WITH weekly AS (
+  SELECT DATE_TRUNC('week', {grain['time_column']}) AS week_start,
+    {definition['numerator']} AS orders
+  FROM {grain['from']}
+  WHERE {grain['time_column']} >= TIMESTAMP '{periods['baseline']['start']}'
+    AND {grain['time_column']} < TIMESTAMP '{periods['current_period']['end_exclusive']}'
+    {'AND u.country = ?' if country else ''}
+  GROUP BY 1
+), weeks(week_start) AS (VALUES {weeks}), grid AS (
+  SELECT w.week_start, COALESCE(x.orders, 0) AS orders FROM weeks w LEFT JOIN weekly x USING (week_start)
+)
+SELECT week_start, orders,
+  MAX(orders) FILTER (WHERE week_start = DATE '{periods['current_period']['start']}') OVER () AS current_value,
+  MAX(orders) FILTER (WHERE week_start = DATE '{periods['comparison_period']['start']}') OVER () AS comparison_value,
+  AVG(orders) FILTER (WHERE week_start < DATE '{periods['current_period']['start']}') OVER () AS baseline_8p_mean
+FROM grid ORDER BY week_start"""
+        result = self._execute_sql(query, "get_orders", [country] if country else [])
+        metadata = {"metric": "orders", "scope_country": country or None, "dimension": "overall"}
+        if result["ok"] and result["rows"] and result["rows"][0]["baseline_8p_mean"] > 0:
+            row = result["rows"][0]
+            change = row["current_value"] / row["baseline_8p_mean"] - 1
+            threshold = dictionary["anomaly_definition"]["threshold"]
+            metadata["headline_check"] = {"metric": "orders", "change_vs_eight_week_mean": change,
+                                          "threshold": threshold, "anomaly_exists": abs(change) > threshold}
+        result.update(metadata)
+        self.trace[-1].update(metadata)
+        return result
+
+    def get_cancel_rates(self, dimension: str = "overall", country: str = "") -> dict:
+        """Query order cancellation rates overall or by country.
+
+        Counts Cancelled orders / all orders, bucketed by orders.created_at.
+        Baselines average eight complete prior weekly rates. Empty country covers
+        the whole site. Each read-only query consumes one tool call.
+        """
+        return self._get_rates("cancel_rate", dimension, country)
+
     def _get_rates(self, metric, dimension, country):
         conversion = metric == "conversion_rate"
         shipping = metric == "avg_ship_days"
-        tool = "get_shipping_times" if shipping else "get_conversion_rates" if conversion else "get_return_rates"
-        dimensions = ("overall", "distribution_center") if shipping else ("overall", "session_source") if conversion else ("overall", "category", "country")
+        cancellation = metric == "cancel_rate"
+        tool = "get_cancel_rates" if cancellation else "get_shipping_times" if shipping else "get_conversion_rates" if conversion else "get_return_rates"
+        dimensions = ("overall", "country") if cancellation else ("overall", "distribution_center") if shipping else ("overall", "session_source") if conversion else ("overall", "category", "country")
         if dimension not in dimensions:
             self._reserve()
             record = {"tool": tool, "evidence_id": f"Q{self.calls}", "ok": False,
@@ -287,12 +339,13 @@ FROM prices ORDER BY revenue_delta, category"""
         if conversion:
             source = info["grains"]["session"]["from"]
             time_column, numerator, denominator = "s.session_start", "SUM(s.has_purchase)", "COUNT(*)"
-        if shipping:
+        if shipping or cancellation:
             definition = yaml.safe_load((Path(__file__).parent / "config/metric_dictionary.yaml").read_text(encoding="utf-8"))["metrics"][metric]
-            source = info["grains"]["order_item"]["from"]
+            grain = info["grains"][definition["grain"]]
+            source, time_column = grain["from"], grain["time_column"]
             numerator, denominator = definition["numerator"], definition["denominator"]
         coverage = (f", COUNT(*) FILTER (WHERE week_start < DATE '{periods['current_period']['start']}' AND denominator > 0) AS baseline_observed_weeks"
-                    if shipping else "")
+                    if shipping or cancellation else "")
         query = f"""WITH weekly AS (
   SELECT DATE_TRUNC('week', {time_column}) AS week_start, {member} AS member,
          {numerator} AS numerator, {denominator} AS denominator
@@ -328,7 +381,7 @@ FROM prices ORDER BY revenue_delta, category"""
 )
 SELECT member AS {column}, current_numerator, current_denominator,
   comparison_numerator, comparison_denominator, baseline_numerator, baseline_denominator,
-  current_value, comparison_value, baseline_8p_mean{', baseline_observed_weeks' if shipping else ''}, current_weight, comparison_weight, baseline_weight,
+  current_value, comparison_value, baseline_8p_mean{', baseline_observed_weeks' if shipping or cancellation else ''}, current_weight, comparison_weight, baseline_weight,
   current_weight * (current_value - baseline_8p_mean) AS rate_effect,
   (current_weight - baseline_weight) * (baseline_8p_mean - SUM(baseline_weight * baseline_8p_mean) OVER ()) AS mix_effect
 FROM rates ORDER BY member"""

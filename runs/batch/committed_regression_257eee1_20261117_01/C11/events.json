@@ -1,0 +1,7 @@
+[
+  {
+    "author": "investigator",
+    "text": "{\"conclusion\":\"The US revenue drop is primarily driven by a sharp decline in revenue from the Search channel, which explains the large negative delta versus the eight-week baseline. Other channels show smaller movements and do not compensate for the Search shortfall, so the overall anomaly persists despite modest gains elsewhere.\", \"metric\":\"revenue\", \"root_cause_type\":\"channel_traffic_drop\", \"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\", \"anomaly_exists\":true, \"main_driver\":{\"dimension\":\"traffic_source\",\"value\":\"Search\"}, \"hypothesis_check\":{\"hypothesis\":\"\",\"evidence\":\"\",\"verdict\":\"not_applicable\"}}",
+    "final": true
+  }
+]

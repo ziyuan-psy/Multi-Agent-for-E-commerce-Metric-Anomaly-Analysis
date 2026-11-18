@@ -20,7 +20,7 @@ from dotenv import dotenv_values
 import yaml
 
 from agent_tools import BudgetExceeded, MAX_TOOL_CALLS, QueryTools
-from reporting import bind_headline_values, check_report, conversion_evidence_errors, explanation_errors, explicit_hypothesis, named_channel_hypothesis, question_target, render_report, report_facts, report_view, return_evidence_errors, revenue_evidence_errors, traffic_loss_question
+from reporting import bind_headline_values, check_report, conversion_evidence_errors, explanation_errors, explicit_hypothesis, named_channel_hypothesis, orders_stable_question, question_target, render_report, report_facts, report_view, return_evidence_errors, revenue_evidence_errors, traffic_loss_question
 
 ROOT = Path(__file__).resolve().parent
 MODEL = "@30875-fall26-openai/gpt-5-nano"
@@ -101,6 +101,8 @@ component explanations use main_driver.dimension="revenue_decomposition".
 An orders change does not establish the underlying mechanism: channel traffic
 and browser conversion changes can both change orders. Preserve a channel or
 browser driver supported by session evidence; decomposition does not replace it.
+When the original question says the order count stayed stable while revenue
+changed, query this decomposition before selecting the mechanism.
 The channel with a revenue shortfall is not automatically a traffic problem.
 Rank by revenue_delta = current_revenue - baseline_revenue, never by
 current revenue size. For an increase choose the largest positive revenue_delta;
@@ -315,6 +317,10 @@ def check_prediction(prediction, trace, question=""):
             if ((prediction["root_cause_type"] == "channel_traffic_drop" and change >= -0.05)
                     or (prediction["root_cause_type"] == "channel_traffic_spike" and change <= 0.05)):
                 direction = channel_traffic_feedback(prediction, trace, dictionary)
+                if not direction and orders_stable_question(question):
+                    direction = ("Session evidence does not support the claimed traffic change. The original question says orders stayed stable: "
+                                 "use get_revenue_decomposition(country) evidence for orders, units_per_order and avg_unit_price. "
+                                 "Revise root_cause_type and main_driver from the observed factors; a channel revenue shortfall alone is not a traffic mechanism.")
                 errors.append(direction or "Session evidence does not support the claimed traffic change versus its eight-week mean. "
                               "Call get_sessions(country, dimension='browser') if not already available. "
                               "Revise root_cause_type, main_driver.dimension and main_driver.value, not just the prose. "
@@ -401,6 +407,8 @@ def missing_query_actions(prediction, trace, question=""):
         hypothesis = named_channel_hypothesis(question, trace, dictionary)
         if hypothesis and hypothesis.get("required_query"):
             requests.append(hypothesis["required_query"])
+        if orders_stable_question(question) and not has("get_revenue_decomposition"):
+            requests.append("get_revenue_decomposition(country)")
         if prediction.get("anomaly_exists") is True:
             cause = prediction.get("root_cause_type")
             dimensions = set()

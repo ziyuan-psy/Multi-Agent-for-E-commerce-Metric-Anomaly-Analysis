@@ -23,15 +23,25 @@ def traffic_loss_question(question):
     return bool(re.search(r"\b(?:lose|lost|drop\w*|declin\w*|decreas\w*)\s+(?:in\s+)?traffic\b|\btraffic\s+(?:loss|drop\w*|declin\w*|decreas\w*)\b", question, re.I))
 
 
+def orders_stable_question(question):
+    return bool(re.search(r"\borders?(?:\s+(?:count|volume))?\s+"
+                          r"(?:(?:looks?|seems?|remains?|stays?|is|are|was|were)\s+)*"
+                          r"(?:(?:about|roughly|approximately|essentially)\s+)?(?:the\s+)?(?:same|stable|steady|unchanged)\b", question, re.I))
+
+
 def named_channel_hypothesis(question, trace, dictionary):
     """Test a named revenue-channel concern against its own observed baseline."""
     hypothesis = explicit_hypothesis(question)
     mapping = dictionary["glossary"]["channels"]["mapping"]
-    names = [name for name, source in mapping.items() if any(
-        re.search(r"(?<!\w)" + re.escape(label) + r"(?!\w)", hypothesis, re.I) for label in (name, source))]
+    labels = {label: name for name, source in mapping.items() for label in (name, source)}
+    labels.update({alias: columns["users.traffic_source"] for alias, columns in
+                   dictionary["glossary"]["channels"].get("aliases", {}).items() if columns.get("users.traffic_source") in mapping})
+    names = sorted({name for label, name in labels.items()
+                    if re.search(r"(?<!\w)" + re.escape(label) + r"(?!\w)", hypothesis, re.I)})
     growth = bool(re.search(r"\btraffic\b.*\b(grow\w*|increas\w*|rose|rise\w*)\b", hypothesis, re.I))
     problem = bool(re.search(r"\b(wrong|problems?|issues?|broken|fail\w*|outage)\b", hypothesis, re.I))
-    if len(names) != 1 or not (growth or problem):
+    decline = bool(re.search(r"\b(drop\w*|declin\w*|decreas\w*|fell|fallen|lower)\b", hypothesis, re.I))
+    if len(names) != 1 or not (growth or problem or decline):
         return None
     name, source = names[0], mapping[names[0]]
     sessions = next((row for q in reversed(trace) if q.get("tool") == "get_sessions" and q.get("ok")
@@ -46,7 +56,13 @@ def named_channel_hypothesis(question, trace, dictionary):
                "conversion": sessions["conversion_rate_change_vs_baseline"],
                "revenue": revenue["current_revenue"] / revenue["baseline_revenue"] - 1}
     threshold = dictionary["anomaly_definition"]["threshold"]
-    supported = changes["sessions"] > threshold if growth else any(value < -threshold for value in changes.values())
+    if growth:
+        supported = changes["sessions"] > threshold
+    elif decline and not problem:
+        measure = "sessions" if re.search(r"\b(traffic|sessions|visits)\b", hypothesis, re.I) else "revenue"
+        supported = changes[measure] < -threshold
+    else:
+        supported = any(value < -threshold for value in changes.values())
     return {"channel": name, "changes": changes, "verdict": "supported" if supported else "rejected"}
 
 
@@ -54,6 +70,11 @@ def revenue_evidence_errors(question, prediction, trace, dictionary):
     if prediction.get("metric") != "revenue":
         return []
     errors = []
+    if orders_stable_question(question) and not any(q.get("tool") == "get_revenue_decomposition"
+            and q.get("ok") and q.get("rows") for q in trace):
+        errors.append("The original question contrasts revenue with a stable order count. Missing revenue-component evidence: "
+                      "call get_revenue_decomposition(country) for the original population before selecting the mechanism. "
+                      "Use orders, units_per_order and avg_unit_price as evidence; do not assign a cause merely from a channel projection.")
     driver = prediction.get("main_driver") or {}
     if driver.get("dimension") == "session_source":
         errors.append("Revenue channel attribution uses main_driver.dimension='traffic_source' and the observed revenue label "
@@ -347,36 +368,39 @@ def conversion_evidence_errors(prediction, trace):
 def report_view(prediction, trace):
     """Presentation-only copy: queried source facts, with model decisions untouched."""
     driver = prediction.get("main_driver") or {}
+    if prediction.get("metric") == "revenue":
+        dictionary = yaml.safe_load((Path(__file__).resolve().parent / "config/metric_dictionary.yaml").read_text(encoding="utf-8"))
+
+        def facts(name, changes):
+            threshold = dictionary["anomaly_definition"]["threshold"]
+            return " ".join(f"{name}'s {label} " +
+                            ("remained near" if abs(change) <= threshold else "was above" if change > 0 else "was below") +
+                            " its eight-week baseline." for label, change in changes.items())
+
+        hypothesis = prediction.get("hypothesis_check", {})
+        evidence = hypothesis.get("evidence", "")
+        expected = named_channel_hypothesis(hypothesis.get("hypothesis", ""), trace, dictionary)
+        if expected and expected.get("changes"):
+            evidence = facts(expected["channel"], {"revenue": expected["changes"]["revenue"],
+                             "session volume": expected["changes"]["sessions"],
+                             "own conversion rate": expected["changes"]["conversion"]})
+        elif hypothesis.get("verdict") == "not_applicable":
+            evidence = ""
+        if evidence != hypothesis.get("evidence", ""):
+            prediction = {**prediction, "hypothesis_check": {**hypothesis, "evidence": evidence}}
     if prediction.get("metric") == "revenue" and driver.get("dimension") == "traffic_source":
         member = next((row for q in reversed(trace) if q.get("tool") == "get_revenue" and q.get("ok")
                        for row in q.get("rows", []) if row.get("traffic_source") == driver.get("value")), None)
         if member and member["baseline_revenue"] > 0:
-            dictionary = yaml.safe_load((Path(__file__).resolve().parent / "config/metric_dictionary.yaml").read_text(encoding="utf-8"))
             source = dictionary["glossary"]["channels"]["mapping"].get(driver["value"])
             sessions = next((row for q in reversed(trace) if q.get("tool") == "get_sessions" and q.get("ok")
                              for row in q.get("period_summary", []) if row.get("session_source") == source), None)
-
-            def facts(name, changes):
-                threshold = dictionary["anomaly_definition"]["threshold"]
-                return " ".join(f"{name}'s {label} " +
-                                ("remained near" if abs(change) <= threshold else "was above" if change > 0 else "was below") +
-                                " its eight-week baseline." for label, change in changes.items())
 
             changes = {"revenue": member["current_revenue"] / member["baseline_revenue"] - 1}
             if sessions:
                 changes.update({"session volume": sessions["sessions_change_vs_baseline"],
                                 "own conversion rate": sessions["conversion_rate_change_vs_baseline"]})
-            hypothesis = prediction.get("hypothesis_check", {})
-            evidence = hypothesis.get("evidence", "")
-            expected = named_channel_hypothesis(hypothesis.get("hypothesis", ""), trace, dictionary)
-            if expected and expected.get("changes"):
-                evidence = facts(expected["channel"], {"revenue": expected["changes"]["revenue"],
-                                 "session volume": expected["changes"]["sessions"],
-                                 "own conversion rate": expected["changes"]["conversion"]})
-            elif hypothesis.get("verdict") == "not_applicable":
-                evidence = ""
-            return {**prediction, "conclusion": facts(driver["value"], changes),
-                    "hypothesis_check": {**hypothesis, "evidence": evidence}}
+            return {**prediction, "conclusion": facts(driver["value"], changes)}
     if prediction.get("metric") == "return_rate":
         query = next((q for q in reversed(trace) if q.get("tool") == "get_return_rates"
                       and q.get("dimension") == driver.get("dimension") and q.get("ok")), None)

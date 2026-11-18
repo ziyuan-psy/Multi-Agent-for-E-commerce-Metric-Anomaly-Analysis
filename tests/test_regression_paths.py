@@ -6,7 +6,7 @@ import unittest
 
 import yaml
 
-from reporting import check_report, explanation_errors, named_channel_hypothesis, render_report, report_facts, report_view, revenue_evidence_errors
+from reporting import check_report, explanation_errors, named_channel_hypothesis, orders_stable_question, render_report, report_facts, report_view, revenue_evidence_errors
 from single_agent import channel_traffic_feedback, check_prediction, missing_query_actions, output_format, revision_tool_mode
 
 
@@ -197,6 +197,63 @@ class RegressionPathTests(unittest.TestCase):
         self.assertEqual(named_channel_hypothesis(question, trace, self.dictionary)["verdict"], "rejected")
         prediction["hypothesis_check"]["hypothesis"] = "Email caused the revenue increase."
         self.assertTrue(any("original hypothesis exactly" in e for e in revenue_evidence_errors(question, prediction, trace, self.dictionary)))
+
+    def test_order_stability_requests_decomposition_before_model_selects_its_dimension(self):
+        _, prediction, trace = self.revenue_report_fixture()
+        question = "Why did revenue fall even though the order count looks about the same?"
+        prediction.update(root_cause_type="mix_shift", main_driver={"dimension": "traffic_source", "value": "Search"},
+                          hypothesis_check={"hypothesis": "", "verdict": "not_applicable", "evidence": ""})
+        original = copy.deepcopy(prediction)
+        self.assertTrue(orders_stable_question(question))
+        required = missing_query_actions(prediction, trace, question)
+        self.assertEqual(required, ["get_revenue_decomposition(country)"])
+        self.assertEqual(revision_tool_mode(required, 3), "ANY")
+        self.assertTrue(any("Missing revenue-component" in e for e in check_prediction(prediction, trace, question)))
+        self.assertTrue(any("Missing revenue-component" in e for e in check_report(question, "draft", prediction, trace, self.calendar, self.dictionary)["errors"]))
+        trace.append({"tool": "get_revenue_decomposition", "ok": True, "rows": [{"orders": 10}]})
+        self.assertEqual(missing_query_actions(prediction, trace, question), [])
+        self.assertEqual(prediction, original)
+        self.assertFalse(orders_stable_question("Why did revenue fall while orders fell and sessions stayed stable?"))
+        self.assertNotIn("get_revenue_decomposition(country)", missing_query_actions(prediction, trace[:-1], "Why did revenue fall?"))
+
+    def test_google_alias_and_decline_hypothesis_generate_own_channel_facts(self):
+        _, prediction, trace = self.revenue_report_fixture()
+        question = "US revenue rose. Was it caused by a drop in the Google channel?"
+        prediction["hypothesis_check"]["hypothesis"] = question.split(". ")[-1]
+        original = copy.deepcopy(prediction)
+        expected = named_channel_hypothesis(question, trace, self.dictionary)
+        self.assertEqual((expected["channel"], expected["verdict"]), ("Search", "rejected"))
+        view = report_view(prediction, trace)
+        self.assertIn("Search's revenue remained near", view["hypothesis_check"]["evidence"])
+        self.assertNotIn("Email", view["hypothesis_check"]["evidence"])
+        self.assertEqual(check_prediction(prediction, trace, question), [])
+        self.assertEqual(prediction, original)
+        trace[0]["rows"][1]["current_revenue"] = 600
+        self.assertEqual(named_channel_hypothesis(question, trace, self.dictionary)["verdict"], "supported")
+        traffic_question = "Did Google traffic decline?"
+        self.assertEqual(named_channel_hypothesis(traffic_question, trace, self.dictionary)["verdict"], "rejected")
+        trace[-1]["period_summary"][1]["sessions_change_vs_baseline"] = -.2
+        self.assertEqual(named_channel_hypothesis(traffic_question, trace, self.dictionary)["verdict"], "supported")
+
+    def test_hypothesis_facts_do_not_require_an_anomaly_driver_or_override_verdict(self):
+        question = "US revenue changed. Is something wrong with Email?"
+        prediction, trace = self.hypothesis_fixture(question, "rejected")
+        prediction.update(conclusion="Overall revenue remained near its baseline.", uncertainty="")
+        prediction["hypothesis_check"]["evidence"] = "Email's contribution dominates all channels."
+        original = copy.deepcopy(prediction)
+        view = report_view(prediction, trace)
+        self.assertIn("Email's session volume remained near", view["hypothesis_check"]["evidence"])
+        self.assertEqual(explanation_errors(view), [])
+        self.assertIsNone(view["main_driver"])
+        self.assertFalse(view["anomaly_exists"])
+        self.assertEqual(view["root_cause_type"], "no_anomaly")
+        for key in ("hypothesis", "verdict"):
+            self.assertEqual(view["hypothesis_check"][key], original["hypothesis_check"][key])
+        self.assertEqual(prediction, original)
+        prediction["hypothesis_check"]["verdict"] = "supported"
+        self.assertEqual(report_view(prediction, trace)["hypothesis_check"]["verdict"], "supported")
+        self.assertTrue(any("must be 'rejected'" in e for e in revenue_evidence_errors(question, prediction, trace, self.dictionary)))
+        self.assertEqual(report_view(prediction, trace[:1])["hypothesis_check"]["evidence"], prediction["hypothesis_check"]["evidence"])
 
 
 if __name__ == "__main__":

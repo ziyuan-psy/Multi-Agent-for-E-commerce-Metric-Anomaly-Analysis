@@ -1,0 +1,71 @@
+{
+  "case_id": "C07",
+  "snapshot_id": "snapshot_07",
+  "question": "US revenue is up this week. Did Google search traffic grow?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "model_calls": 6,
+    "input_tokens": 62035,
+    "output_tokens": 1986,
+    "total_tokens": 64021,
+    "usage_available": true,
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "seconds": 21.22
+  },
+  "question_target": {
+    "metric": "revenue",
+    "country": "United States"
+  },
+  "prediction": {
+    "conclusion": "The revenue uptick this week is explained by a spike in the Email channel, not by growth in Google search traffic. The Email channel shows a strong uplift versus its own eight-week baseline, while Google Search shows no growth relative to its baseline. The overall pattern indicates the revenue increase is driven by an internal mix shift toward Email rather than a Google search surge. ",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_spike",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Email"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did Google search traffic grow?",
+      "evidence": "Qualitative review of the session evidence shows Google Search did not exhibit growth relative to its own baseline; the Email channel shows the primary uplift and aligns with the observed revenue increase.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 46074.17000000004,
+    "comparison_period_value": 42195.440000000046,
+    "baseline_8p_mean": 41619.68625000006
+  },
+  "model_prediction": {
+    "conclusion": "The revenue uptick this week is explained by a spike in the Email channel, not by growth in Google search traffic. The Email channel shows a strong uplift versus its own eight-week baseline, while Google Search shows no growth relative to its baseline. The overall pattern indicates the revenue increase is driven by an internal mix shift toward Email rather than a Google search surge. ",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_spike",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Email"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did Google search traffic grow?",
+      "evidence": "Qualitative review of the session evidence shows Google Search did not exhibit growth relative to its own baseline; the Email channel shows the primary uplift and aligns with the observed revenue increase.",
+      "verdict": "rejected"
+    }
+  },
+  "final_text": "{\"conclusion\":\"The revenue uptick this week is explained by a spike in the Email channel, not by growth in Google search traffic. The Email channel shows a strong uplift versus its own eight-week baseline, while Google Search shows no growth relative to its baseline. The overall pattern indicates the revenue increase is driven by an internal mix shift toward Email rather than a Google search surge. \",\"metric\":\"revenue\",\"root_cause_type\":\"channel_traffic_spike\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"traffic_source\",\"value\":\"Email\"},\"hypothesis_check\":{\"hypothesis\":\"Did Google search traffic grow?\",\"evidence\":\"Qualitative review of the session evidence shows Google Search did not exhibit growth relative to its own baseline; the Email channel shows the primary uplift and aligns with the observed revenue increase.\",\"verdict\":\"rejected\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": true,
+  "report_prose": {
+    "conclusion": "Email's revenue was above its eight-week baseline. Email's session volume was above its eight-week baseline. Email's own conversion rate remained near its eight-week baseline.",
+    "hypothesis_evidence": "Search's revenue remained near its eight-week baseline. Search's session volume remained near its eight-week baseline. Search's own conversion rate remained near its eight-week baseline.",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prose_checks": []
+}

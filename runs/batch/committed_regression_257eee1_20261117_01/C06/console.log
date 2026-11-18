@@ -1,0 +1,7 @@
+[tool] get_schema
+[tool] get_revenue
+[tool] get_sessions
+[check] Revision requested from the same investigator.
+[check] Revision requested from the same investigator.
+{"status": "failed_checks", "model_calls": 6, "input_tokens": 67817, "output_tokens": 2439, "total_tokens": 70256, "usage_available": true, "tool_calls": 3, "max_tool_calls": 15, "seconds": 25.38, "output": "D:\\OneDrive\\文档\\A UTAustin\\26 fall\\agentic\\DA_group project 2\\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\\runs\\batch\\committed_regression_257eee1_20261117_01\\C06"}
+Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.

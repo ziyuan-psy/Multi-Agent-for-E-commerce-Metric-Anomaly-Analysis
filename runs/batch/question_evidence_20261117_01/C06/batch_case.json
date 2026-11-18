@@ -1,0 +1,20 @@
+{
+  "case_id": "C06",
+  "run": "runs\\batch\\question_evidence_20261117_01\\C06",
+  "process_returncode": 0,
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "report_passed": true,
+  "passed": true,
+  "errors": [],
+  "usage_may_be_incomplete": false,
+  "tool_calls": 3,
+  "model_calls": 5,
+  "input_tokens": 50647,
+  "output_tokens": 1629,
+  "total_tokens": 52276,
+  "seconds": 28.78,
+  "process_seconds": 42.91
+}

@@ -1,0 +1,6 @@
+[tool] get_schema
+[tool] run_sql
+[tool] get_revenue
+[tool] get_sessions
+[check] Revision requested from the same investigator.
+{"status": "completed", "model_calls": 6, "input_tokens": 62035, "output_tokens": 1986, "total_tokens": 64021, "usage_available": true, "tool_calls": 4, "max_tool_calls": 15, "seconds": 21.22, "output": "D:\\OneDrive\\文档\\A UTAustin\\26 fall\\agentic\\DA_group project 2\\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\\runs\\batch\\committed_regression_257eee1_20261117_01\\C07"}

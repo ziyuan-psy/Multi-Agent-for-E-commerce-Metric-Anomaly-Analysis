@@ -204,6 +204,20 @@ copy's conclusion/evidence change; the original model text, hypothesis, verdict
 and other structured decisions remain intact. Wrong decisions and missing queries
 still fail the existing checks; this adds no model call or query.
 
+Named-channel hypothesis facts are now generated independently of the main driver,
+including `no_anomaly` with `main_driver=null`. Channel resolution reuses the
+dictionary aliases (`google` -> `Search` / `Adwords`) and recognizes decline
+questions as well as growth/problem questions. Explicit traffic declines use
+session volume; a channel revenue-decline question uses that channel's revenue.
+The same own-baseline threshold checks still validate the model's verdict.
+
+When the original revenue question explicitly says orders stayed stable, missing
+query routing requires the existing revenue decomposition tool even if the draft
+selected a channel dimension. Runtime and report checks both require that evidence.
+Feedback then points to the observed orders/units-per-order/unit-price factors;
+code does not assign the mechanism or override an evidenced channel/browser cause.
+These remain targeted English question patterns, without case-ID rules.
+
 Revenue channel drivers use `traffic_source` with the revenue label (`Search`),
 while `session_source=Adwords` is supporting session evidence. The revenue output
 schema excludes `session_source`, retains browser/component dimensions, and fixes
@@ -394,6 +408,26 @@ and no full-run retry or post-run code repair. Only `single_agent.py` changed
 among execution sources since the previous C07 run; low, 600 seconds and logging
 remain unchanged. See
 [verification](runs/batch/channel_direction_feedback_20261117_01/verification_zh.md).
+
+With question-led decomposition routing, dictionary-alias decline hypotheses and
+driver-independent hypothesis facts, C06/C21/C46 were each executed once in a
+new serial batch. All three returned original `completed`, `checks=[]`, gold 9/9
+and passing report consistency. C21 queried revenue decomposition before its
+first draft; one existing feedback revision corrected the component cause to
+`aov_drop_basket_size / revenue_decomposition / units_per_order`. The missing-query
+fallback itself is covered by the saved-failure diagnostic and offline tests.
+
+C06's displayed hypothesis facts use Search/Adwords separately from the Facebook
+revenue driver. C46 displays Facebook hypothesis facts while retaining
+`no_anomaly / main_driver=null`. Both raw model texts still contain contribution
+wording, which remains available for audit; no structural decision was overwritten.
+The batch used 10 tools, 16 model requests and 177,572 reported tokens (172,083
+input; 5,489 output), with 82.97 seconds Agent time and 119.15 seconds batch wall
+time. All 83 offline tests passed. Low, 600 seconds, logging and the existing
+revision cap are unchanged. There were no HTTP errors, timeouts, query errors or
+full-run retries. This is a three-case check, not a new eight-case acceptance or
+stability estimate. See
+[verification](runs/batch/question_evidence_20261117_01/verification_zh.md).
 
 ## Limits and checks
 

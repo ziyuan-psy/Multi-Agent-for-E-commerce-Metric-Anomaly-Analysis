@@ -1,0 +1,151 @@
+[
+  {
+    "scope": "Department Men (all countries)",
+    "metric": "revenue",
+    "unit": "money",
+    "current": 88585.87999999983,
+    "comparison": 98638.65999999979,
+    "baseline": 97027.50374999981,
+    "evidence_id": "Q2",
+    "source_evidence": {
+      "current_period_value": "Q2",
+      "comparison_period_value": "Q2",
+      "baseline_8p_mean": "Q2"
+    }
+  },
+  {
+    "scope": "Channel Facebook",
+    "metric": "revenue",
+    "unit": "money",
+    "current": 9935.969999999994,
+    "comparison": 11554.15,
+    "baseline": 10166.658749999995,
+    "evidence_id": "Q2"
+  },
+  {
+    "scope": "Channel Facebook",
+    "metric": "contribution_to_baseline_change",
+    "unit": "%",
+    "current": 0.027327532810260863,
+    "comparison": null,
+    "baseline": null,
+    "evidence_id": "Q2"
+  },
+  {
+    "scope": "Channel Display",
+    "metric": "revenue",
+    "unit": "money",
+    "current": 4789.469999999997,
+    "comparison": 4775.079999999998,
+    "baseline": 5293.861249999997,
+    "evidence_id": "Q2"
+  },
+  {
+    "scope": "Channel Display",
+    "metric": "contribution_to_baseline_change",
+    "unit": "%",
+    "current": 0.05975050119948821,
+    "comparison": null,
+    "baseline": null,
+    "evidence_id": "Q2"
+  },
+  {
+    "scope": "Channel Email",
+    "metric": "revenue",
+    "unit": "money",
+    "current": 6830.269999999995,
+    "comparison": 8427.829999999993,
+    "baseline": 8052.188749999994,
+    "evidence_id": "Q2"
+  },
+  {
+    "scope": "Channel Email",
+    "metric": "contribution_to_baseline_change",
+    "unit": "%",
+    "current": 0.14474925514182094,
+    "comparison": null,
+    "baseline": null,
+    "evidence_id": "Q2"
+  },
+  {
+    "scope": "Channel Organic",
+    "metric": "revenue",
+    "unit": "money",
+    "current": 13116.809999999992,
+    "comparison": 14500.139999999994,
+    "baseline": 15091.142499999996,
+    "evidence_id": "Q2"
+  },
+  {
+    "scope": "Channel Organic",
+    "metric": "contribution_to_baseline_change",
+    "unit": "%",
+    "current": 0.23388065595792684,
+    "comparison": null,
+    "baseline": null,
+    "evidence_id": "Q2"
+  },
+  {
+    "scope": "Channel Search",
+    "metric": "revenue",
+    "unit": "money",
+    "current": 53913.35999999986,
+    "comparison": 59381.45999999981,
+    "baseline": 58423.652499999815,
+    "evidence_id": "Q2"
+  },
+  {
+    "scope": "Channel Search",
+    "metric": "contribution_to_baseline_change",
+    "unit": "%",
+    "current": 0.5342920548905031,
+    "comparison": null,
+    "baseline": null,
+    "evidence_id": "Q2"
+  },
+  {
+    "scope": "Revenue decomposition",
+    "metric": "orders",
+    "unit": "count",
+    "current": 1081,
+    "comparison": 1120,
+    "baseline": 1081.25,
+    "evidence_id": "Q3"
+  },
+  {
+    "scope": "Revenue decomposition",
+    "metric": "units",
+    "unit": "count",
+    "current": 1566,
+    "comparison": 1593,
+    "baseline": 1563.0,
+    "evidence_id": "Q3"
+  },
+  {
+    "scope": "Revenue decomposition",
+    "metric": "units_per_order",
+    "unit": "decimal",
+    "current": 1.4486586493987048,
+    "comparison": 1.4223214285714285,
+    "baseline": 1.4456891052703171,
+    "evidence_id": "Q3"
+  },
+  {
+    "scope": "Revenue decomposition",
+    "metric": "avg_unit_price",
+    "unit": "money",
+    "current": 56.56825031928478,
+    "comparison": 61.92006277463911,
+    "baseline": 62.077985499408584,
+    "evidence_id": "Q3"
+  },
+  {
+    "scope": "Revenue decomposition",
+    "metric": "aov",
+    "unit": "money",
+    "current": 81.94808510638295,
+    "comparison": 88.07023214285724,
+    "baseline": 89.74730748435755,
+    "evidence_id": "Q3"
+  }
+]

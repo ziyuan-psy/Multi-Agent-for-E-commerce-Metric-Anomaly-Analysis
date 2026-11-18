@@ -1,0 +1,35 @@
+{
+  "purpose": "Fresh C06 run with code-executed session template and code-filled numerical report.",
+  "changes": [
+    "get_sessions binds country and executes the verified session SQL; arbitrary event SQL requires this tool",
+    "Code binds overall headline numbers and constructs typed report facts directly from query evidence",
+    "Model supplies qualitative explanations and categorical decisions; numeric prose is rejected"
+  ],
+  "settings_preserved_verified": true,
+  "source_sha256": {
+    "single_agent.py": "062d6f6de41e20b8c7a8029f5a29fec58f6e82b917ede5dd2f55e02aae0a6a9f",
+    "agent_tools.py": "cbfb49379bdaa00eea6feb7ee324e424241fdd57aedbb406edbfc792de579a5a",
+    "reporting.py": "6c58d4808b6d9aa40b875d3c0fa5068c65e28603f52a599de5e3ec3112ae17ba",
+    "request_logging.py": "7bb3d6c2cff85b8497e01d81feea1b85e76c6f23aa1a5a241b7dec351c163665",
+    "config/metric_dictionary.yaml": "e6b8be4112fc87fd6e3cc6356972ad149cbc5af99f9dfc044ae3980ee3205b49",
+    "config/business_calendar.yaml": "273dd14d2e9d2bc4af0283c0d1d7520c16664bf93949f216d3d0d55ee6e0aa80",
+    "tests/test_single_agent.py": "3662be600d12f6fc758fff04346d1f4bfc5edc08337fe58b4d16b1c6dee16144",
+    "tests/test_reporting.py": "b25f909cfa25650f8e4ae55127c9e7445749bd502fb51b67dd4305ec7bca93a8",
+    "scripts/compare_c06_effort.py": "e3cc640d0cf6050d51151c89252e27638973370e4cf4ac2ceda0ac841ba36e7d"
+  },
+  "settings": {
+    "reasoning_effort": "low",
+    "max_completion_tokens": 16384,
+    "timeout": 120,
+    "num_retries": 0,
+    "parallel_tool_calls": false
+  },
+  "limits": {
+    "tool_calls": 15,
+    "model_calls": 18,
+    "observed_tokens": 120000,
+    "total_seconds": 600
+  },
+  "offline_tests_passed": 22,
+  "evaluation_note": "Three numeric gold fields are now code-bound query totals, not model-generated numeric predictions."
+}

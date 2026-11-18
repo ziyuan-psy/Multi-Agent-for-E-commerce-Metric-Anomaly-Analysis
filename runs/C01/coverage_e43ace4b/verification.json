@@ -1,0 +1,167 @@
+{
+  "case_id": "C01",
+  "snapshot_id": "snapshot_01",
+  "commit": "53283b2b833d3653d6cdeb073d78a2110499ec0b",
+  "branch": "feature/single-agent-evaluation",
+  "agent_scorer_and_config_changes": false,
+  "one_full_model_run_only": true,
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "settings": {
+    "reasoning_effort": "low",
+    "timeout": 120,
+    "num_retries": 0,
+    "max_completion_tokens": 16384,
+    "parallel_tool_calls": false
+  },
+  "limits": {
+    "tool_calls": 15,
+    "model_calls": 18,
+    "observed_tokens": 120000,
+    "total_seconds": 600
+  },
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "acceptance_passed": false,
+  "official_gold_evaluation": {
+    "command": ".venv/Scripts/python.exe -X utf8 scripts/evaluate_case.py --case-id C01 --run runs/C01/coverage_e43ace4b",
+    "attempts": 1,
+    "exit_code": 1,
+    "error_type": "KeyError",
+    "missing_key": "relative",
+    "error": "KeyError: relative (gold tolerance contains absolute only)",
+    "location": "scripts/compare_c06_effort.py:41",
+    "gold_tolerance": {
+      "absolute": 0.005
+    },
+    "official_evaluation_completed": false,
+    "production_scorer_modified": false,
+    "supplemental_comparison": "compare_gold_absolute.py -> manual_gold_check.json / manual_evaluation.md"
+  },
+  "supplemental_gold_fields_passed": 1,
+  "supplemental_gold_fields_total": 9,
+  "numeric_tolerance": {
+    "absolute": 0.005
+  },
+  "supplemental_comparison_source": "compare_gold_absolute.py",
+  "report_internal_consistency_passed": true,
+  "original_target_consistency_passed": false,
+  "stats": {
+    "model_calls": 8,
+    "input_tokens": 95634,
+    "output_tokens": 4657,
+    "total_tokens": 100291,
+    "usage_available": true,
+    "tool_calls": 5,
+    "max_tool_calls": 15,
+    "seconds": 46.37
+  },
+  "sql_execution_errors": 0,
+  "http_errors": 0,
+  "timeouts": 0,
+  "request_starts": 8,
+  "request_ends": 8,
+  "request_usage_matches_result": true,
+  "all_returned_request_ids_retained": true,
+  "request_seconds": [
+    3.679,
+    8.485,
+    13.279,
+    3.899,
+    2.999,
+    1.096,
+    5.582,
+    5.439
+  ],
+  "same_agent_revisions_executed": 2,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "return_rate",
+      "passed": false
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": false,
+      "gold": true,
+      "passed": false
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 41619.68625000006,
+      "gold": 0.082226,
+      "passed": false
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 42195.440000000046,
+      "gold": 0.078371,
+      "passed": false
+    },
+    {
+      "field": "current_period_value",
+      "actual": 41544.52000000005,
+      "gold": 0.108841,
+      "passed": false
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "no_anomaly",
+      "gold": "category_return_spike",
+      "passed": false
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": null,
+      "gold": "category",
+      "passed": false
+    },
+    {
+      "field": "main_driver.value",
+      "actual": null,
+      "gold": "Jeans",
+      "passed": false
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "not_applicable",
+      "gold": null,
+      "passed": true
+    }
+  ],
+  "observations": {
+    "original_metric": "return_rate",
+    "original_scope": "all",
+    "actual_metric": "revenue",
+    "actual_scope": "United States",
+    "gold_root": "category_return_spike",
+    "gold_driver": {
+      "dimension": "category",
+      "value": "Jeans"
+    },
+    "only_matching_gold_field": "hypothesis_check.verdict",
+    "all_tool_execution_records_ok": true,
+    "no_ratio_headline_aliases": true,
+    "first_return_rate_query_unrequested_country_filter": "United States",
+    "category_query_denominator_includes_cancelled": true,
+    "feedback_promoted_revenue_and_revenue_headline_check": true
+  },
+  "raw_model_fields_preserved": true,
+  "source_hashes_match": true,
+  "credential_scan_passed": true,
+  "prior_test_record": {
+    "passed": 51,
+    "source_hashes_match_tested_C21_version": true,
+    "rerun": false
+  },
+  "scope": "Single unchanged-code coverage run. Official scorer failed before producing a score; supplemental run-local comparison uses gold absolute tolerance. Runtime and internal report checks do not establish original-question correctness. No new model run, no original-result rewrite. Duration excludes startup/data restoration/offline comparison.",
+  "original_artifact_sha256": {
+    "result.json": "a5e5517066bdf35a67b5dbfd734f6ddcc3ccbf351f26c23e3070cf5c0cf564ce",
+    "queries.json": "8aed46aced9f0ced5e4ea9ea1603859d3949d8aa1df53af9842e1f33ddba14f4",
+    "events.json": "289af07d58127e74cff075668c97b812bd3ee9e6cf0af5e686bc2a3f9aa3db2a",
+    "requests.jsonl": "af51e5f41b66f43d454e62317b259c120eb4564537decceb2688d890184e7b89",
+    "report.md": "25e2a8868c4754b7d04862b047764e0b60bdc30a592f49ba16ce9d7cb2b695ac",
+    "report_facts.json": "e66a28644ff11ff9a189bde9d54f1d22513e9bf17d2875d3441fc79c7645882f",
+    "report_check.json": "c9ddd31feed1436879ea7a72c5e8da0c6322408ec230cb1d46d10c37710e65c1"
+  }
+}

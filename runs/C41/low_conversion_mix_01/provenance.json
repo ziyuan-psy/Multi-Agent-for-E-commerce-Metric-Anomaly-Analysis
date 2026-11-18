@@ -1,0 +1,79 @@
+{
+  "case_id": "C41",
+  "snapshot_id": "snapshot_41",
+  "created_at_utc": "2026-11-17T04:33:59.994245+00:00",
+  "commit": "43417f024ea6deedecd2808886e6ef9a4cba4445",
+  "branch": "feature/single-agent-evaluation",
+  "source_sha256": {
+    "single_agent.py": "ef2184642f318a9e5e7cabe7a40fadb3a6bd7b63d018b0d41821889b2aad5dab",
+    "agent_tools.py": "ec5b654437f54051fa86e20fa940f8dbb149a7221ffb15f391383f885b6b2e54",
+    "reporting.py": "f963fdd4c550a6c871f626d3f9b18246e6daacfa6595f6d83cda2ce45cf8af3f",
+    "request_logging.py": "7bb3d6c2cff85b8497e01d81feea1b85e76c6f23aa1a5a241b7dec351c163665",
+    "config/metric_dictionary.yaml": "a0178e70cf76e5124440de0bd2d8574be2aa49551a1744e1cd2819e13097e08d",
+    "config/business_calendar.yaml": "273dd14d2e9d2bc4af0283c0d1d7520c16664bf93949f216d3d0d55ee6e0aa80",
+    "scripts/evaluate_case.py": "1c8beb03494205c16eb81f410675b71a6e8064eb6fb5cb7e13e881962a6d755a",
+    "scripts/compare_c06_effort.py": "e9ba63cfd95d04c8d5f1d9e50e3423d9e09a99d125ab3a7e220e700bd7fdbcb5",
+    "scripts/check_report.py": "0ff6fc52bfc4ec4034019ef0a26edb61a081deba7a2b63c882ae0967ac10e6fe",
+    "tests/test_single_agent.py": "9e91beaedf3214b95ec26519139aacccc4f99676be71a7a8f8e6576cb0e08517",
+    "tests/test_reporting.py": "8bf7a80d1d7715aefff2f83f50d60f25cbdd540a096e5ffbfa6d352548a3c0aa",
+    "tests/test_evaluate_case.py": "22b5d7b73be0baebfd93a9024f4c00a0eda1d4ae9aa1343b9e5ace2ad53678ac",
+    "tests/test_request_logging.py": "94b502246d6a242eabe4519d379b75f619615dc6423e1bf9ee60b1fc90b9a92a",
+    "tests/test_conversion.py": "d3a246e7b139f6c05cd12237bf4c8a5c345cd9db0d9dd34a51e2fdf0c9bd377c"
+  },
+  "code_changes": true,
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "settings": {
+    "reasoning_effort": "low",
+    "timeout": 120,
+    "num_retries": 0,
+    "max_completion_tokens": 16384,
+    "parallel_tool_calls": false
+  },
+  "limits": {
+    "tool_calls": 15,
+    "model_calls": 18,
+    "observed_tokens": 120000,
+    "total_seconds": 600
+  },
+  "database": "snap41.duckdb",
+  "loaded_table_row_counts": {
+    "distribution_centers": 10,
+    "events": 605506,
+    "inventory_items": 65735,
+    "order_items": 57237,
+    "orders": 39460,
+    "products": 576,
+    "users": 20611
+  },
+  "startup_preflight": {
+    "original_read_only_config_opened": true,
+    "tables": 7,
+    "model_calls": 0,
+    "tool_calls": 0
+  },
+  "request_logging_unchanged": true,
+  "scope": "One full C41 execution with original metric/scope binding and fixed overall/channel conversion queries. No gold/injection configuration enters the solver. Preserve original runtime artifacts.",
+  "previous_run": "runs/C41/coverage_f091fed6",
+  "prior_run_artifact_sha256": {
+    "console.log": "201003d63f48dbabd41e62eac25e6b94deb4bd8881448e23a33b8b324570120b",
+    "evaluation.md": "f5749f17cc5a8435971cff62b9a45f412d7a0bc6cf17df95a8b1672ceba51dfe",
+    "events.json": "22d9d920f175ec78bb19256a9de1ce6eb02cc242b6a77cc7ce395f804c1c7a49",
+    "gold_check.json": "3563d440d8e91a5d806b52218601186164949237c599b3823aee029243805a3a",
+    "provenance.json": "2c80fdba09ed2fec8f832d6b15dc181777176a3491ac03e6e72613b145e7b1a9",
+    "queries.json": "f5727aac10463493b52fe7066471e5c912cf9059d7fe708912b1bf2a1cc8bffc",
+    "report.md": "d6ae2122e353715f3a112f8341c0e4104a52ce13dfc72ebeba180051c9be5c65",
+    "report_check.json": "ae3be6e49d1bd12b61010bac3e914f2c2f8f3d1ebdd35c180abd282d394e68b3",
+    "report_check.md": "8ff7c71543fc63b7bd08b0688b20d9716addb4e382b6494871f078680e0055de",
+    "report_facts.json": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+    "requests.jsonl": "42e45bc650d6fb22ad886fc113098c25fa804a04cf7df504ee6148f498df6a20",
+    "result.json": "1f9ba4b3f94c4e33286e42bd9034aff93b18db31108db397aeb2b8ed86a57884",
+    "verification.json": "be6b7ae9dd720fcc348acffaf0e90dc1d4facf9fa5ba1148bc263b1d7481a290",
+    "verification_zh.md": "340857730882e221061c711a9ad39c4fcdc6acb7a382af340acbd5dffcf5efce"
+  },
+  "offline_tests": {
+    "command": ".venv/Scripts/python.exe -X utf8 -m unittest discover -s tests -v",
+    "passed": 59,
+    "seconds": 25.92,
+    "model_calls": 0
+  }
+}

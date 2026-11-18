@@ -1,0 +1,20 @@
+{
+  "case_id": "C06",
+  "run": "runs\\batch\\auxiliary_decomposition_20261117_01\\C06",
+  "process_returncode": 0,
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "report_passed": true,
+  "passed": true,
+  "errors": [],
+  "usage_may_be_incomplete": false,
+  "tool_calls": 3,
+  "model_calls": 5,
+  "input_tokens": 51002,
+  "output_tokens": 1611,
+  "total_tokens": 52613,
+  "seconds": 17.0,
+  "process_seconds": 35.23
+}

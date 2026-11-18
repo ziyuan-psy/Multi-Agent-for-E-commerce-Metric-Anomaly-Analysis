@@ -1,0 +1,75 @@
+{
+  "case_id": "C44",
+  "snapshot_id": "snapshot_44",
+  "question": "Why did Brazil's conversion rate decline this week?",
+  "split": "train",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "model_calls": 4,
+    "input_tokens": 37217,
+    "output_tokens": 930,
+    "total_tokens": 38147,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 12.2
+  },
+  "question_target": {
+    "metric": "conversion_rate",
+    "country": "Brasil",
+    "department": null
+  },
+  "prediction": {
+    "conclusion": "The Brazil conversion rate decline this week is explained by a mix_shift: the share of sessions coming from session_source YouTube rose notably, while its rate remained roughly stable, contributing to a lower overall conversion rate despite other sources staying stable. The YouTube driver is identified as the observed change in the mix that pulled the overall rate down.",
+    "metric": "conversion_rate",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "session_source",
+      "value": "YouTube"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 0.2223918575063613,
+    "comparison_period_value": 0.27031019202363366,
+    "baseline_8p_mean": 0.2698391507700933
+  },
+  "model_prediction": {
+    "conclusion": "The Brazil conversion rate decline this week is explained by a mix_shift: the share of sessions coming from session_source YouTube rose notably, while its rate remained roughly stable, contributing to a lower overall conversion rate despite other sources staying stable. The YouTube driver is identified as the observed change in the mix that pulled the overall rate down.",
+    "metric": "conversion_rate",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "session_source",
+      "value": "YouTube"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    }
+  },
+  "final_text": "{\"conclusion\":\"The Brazil conversion rate decline this week is explained by a mix_shift: the share of sessions coming from session_source YouTube rose notably, while its rate remained roughly stable, contributing to a lower overall conversion rate despite other sources staying stable. The YouTube driver is identified as the observed change in the mix that pulled the overall rate down.\", \"metric\":\"conversion_rate\", \"root_cause_type\":\"mix_shift\", \"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\", \"anomaly_exists\":true, \"main_driver\":{\"dimension\":\"session_source\",\"value\":\"YouTube\"}, \"hypothesis_check\":{\"hypothesis\":\"\",\"evidence\":\"\",\"verdict\":\"not_applicable\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": true,
+  "report_prose": {
+    "conclusion": "YouTube's own conversion rate remained near its eight-week baseline. YouTube increased its share of sessions compared with its eight-week baseline.",
+    "hypothesis_evidence": "",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prose_checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Use the concrete name 'YouTube' as the subject. Delete role labels and rank adjectives before or after that name. Keep its queried session-share direction and own conversion behavior; do not change the categorical answer."
+  ]
+}

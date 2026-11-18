@@ -1,0 +1,47 @@
+{
+  "case_id": "C36",
+  "snapshot_id": "snapshot_36",
+  "split": "train",
+  "question": "Why did the order cancellation rate rise this week?",
+  "method": "sql_playbook",
+  "model": null,
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "model_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "usage_available": true,
+    "seconds": 0.35
+  },
+  "question_target": {
+    "metric": "cancel_rate",
+    "country": null,
+    "department": null
+  },
+  "prediction": {
+    "method": "sql_playbook",
+    "metric": "cancel_rate",
+    "anomaly_exists": true,
+    "current_period_value": 0.14047231270358307,
+    "comparison_period_value": 0.11981205951448708,
+    "baseline_8p_mean": 0.11990495938878164,
+    "root_cause_type": "country_cancel_spike",
+    "main_driver": {
+      "dimension": "country",
+      "value": "South Korea"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "verdict": "not_applicable",
+      "evidence": ""
+    },
+    "conclusion": "The fixed SQL rules found a change outside the expected baseline range.",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prediction": null,
+  "report_consistency_passed": true
+}

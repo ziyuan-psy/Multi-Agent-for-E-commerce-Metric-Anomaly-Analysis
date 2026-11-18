@@ -1,0 +1,128 @@
+{
+  "base_commit": "174235321772e60257dcad9446eed05db8c81433",
+  "code_changes_uncommitted": true,
+  "case_id": "C26",
+  "full_executions": 1,
+  "automatic_reruns": 0,
+  "runtime_settings": {
+    "model": "@30875-fall26-openai/gpt-5-nano",
+    "reasoning_effort": "low",
+    "total_timeout_seconds": 600,
+    "request_timeout_seconds": 120,
+    "num_retries": 0,
+    "max_tool_calls": 15,
+    "max_model_calls": 18,
+    "observed_token_budget": 120000,
+    "same_agent_max_feedback_revisions": 2,
+    "request_error_logging": true,
+    "read_only_duckdb": true
+  },
+  "source_unchanged_during_run": true,
+  "source_sha256": {
+    "single_agent.py": "545718c11b225ad6ee93dfd23f3f29a9465155c13a833d1bf2921f0e97d9d003",
+    "agent_tools.py": "2547009aa4fb9cc5fa6311e4d6dcfe1c4c66099631eb6556708e42e790bd8155",
+    "reporting.py": "c6efa09fd90a80bf68777499a4f78714f77a0e89b3e2a88db03ee70909eaff4f",
+    "request_logging.py": "7bb3d6c2cff85b8497e01d81feea1b85e76c6f23aa1a5a241b7dec351c163665",
+    "scripts/run_batch.py": "8bfde861df9608ce06fff1c046a47e13c177d1de3f4232f00cd9270c51ae84dd",
+    "scripts/evaluate_case.py": "1c8beb03494205c16eb81f410675b71a6e8064eb6fb5cb7e13e881962a6d755a",
+    "scripts/compare_c06_effort.py": "3335adcc0d854b5b3867832e23552a43ad5614875b1e60f745198c50b96fd252",
+    "scripts/check_report.py": "0ff6fc52bfc4ec4034019ef0a26edb61a081deba7a2b63c882ae0967ac10e6fe",
+    "config/metric_dictionary.yaml": "a0178e70cf76e5124440de0bd2d8574be2aa49551a1744e1cd2819e13097e08d",
+    "config/business_calendar.yaml": "273dd14d2e9d2bc4af0283c0d1d7520c16664bf93949f216d3d0d55ee6e0aa80"
+  },
+  "unchanged_files_from_base": {
+    "request_logging.py": true,
+    "scripts/run_batch.py": true,
+    "scripts/evaluate_case.py": true,
+    "scripts/compare_c06_effort.py": true,
+    "scripts/check_report.py": true,
+    "config/metric_dictionary.yaml": true,
+    "config/business_calendar.yaml": true
+  },
+  "target": {
+    "metric": "revenue",
+    "country": null,
+    "department": "Men"
+  },
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "gold_score": "7/9",
+  "gold_acceptance_passed": false,
+  "failed_gold_fields": [
+    {
+      "field": "main_driver.dimension",
+      "actual": "revenue_decomposition",
+      "gold": "category",
+      "passed": false
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "avg_unit_price",
+      "gold": "Outerwear & Coats",
+      "passed": false
+    }
+  ],
+  "report_consistency_passed": true,
+  "full_acceptance_passed": false,
+  "stats": {
+    "model_calls": 5,
+    "input_tokens": 48805,
+    "output_tokens": 2062,
+    "total_tokens": 50867,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 19.4
+  },
+  "process_seconds": 32.9,
+  "batch_seconds": 33.12,
+  "process_returncode": 0,
+  "batch_returncode": 1,
+  "request_starts": 5,
+  "request_ends": 5,
+  "all_request_ids_present": true,
+  "all_requests_successful": true,
+  "request_duration_seconds": [
+    4.118,
+    1.811,
+    3.854,
+    1.365,
+    6.798
+  ],
+  "request_usage_matches_result": true,
+  "same_agent_feedback_revisions": 1,
+  "query_tools": [
+    "get_schema",
+    "get_revenue",
+    "get_revenue_decomposition"
+  ],
+  "sql_errors": 0,
+  "department_evidence_checked": true,
+  "integrity_checks_passed": 23,
+  "unit_tests_passed": 86,
+  "secret_matches_in_artifacts": 0,
+  "limitation": "Men scope, headline values and price_drop mechanism passed. The model selected avg_unit_price as a revenue identity component and did not query category-level price/revenue evidence; gold requires category=Outerwear & Coats. Report consistency is not a completeness test for category localization.",
+  "artifact_sha256": {
+    "runs\\batch\\department_scope_20261117_01\\manifest.json": "f6398d670a3d7fe7ced18f5a614afbb0720d41218f9bda85b578ce0229345a18",
+    "runs\\batch\\department_scope_20261117_01\\summary.json": "11718d051cb52227a64c94e982b5f275aba61bd89583caef94f397d4ff3dc3e9",
+    "runs\\batch\\department_scope_20261117_01\\summary.md": "f34c4c2d20b0bedb37fdde5b1c290149f3b776158599132da584b3d1f8746458",
+    "runs\\batch\\department_scope_20261117_01\\C26\\batch_case.json": "ca4b0b53f3df2aceca310201f9590d17a32ec56594832537b0b14bb9e883fa45",
+    "runs\\batch\\department_scope_20261117_01\\C26\\console.log": "8172370ded1276ebec1af7f28607486a7581977a104f2481dddc8dbab0bd837c",
+    "runs\\batch\\department_scope_20261117_01\\C26\\evaluation.md": "5ff72e36ec3172b4dcaa8e3d747fef403887c312f083901169da91695d86708a",
+    "runs\\batch\\department_scope_20261117_01\\C26\\events.json": "cb5aa24a17121b32cf9ba96e485e56b764b373fb064ab98ab15dce5ccf208fe1",
+    "runs\\batch\\department_scope_20261117_01\\C26\\gold_check.json": "6f5b1e3775fb3a52a660b33f1e2fbb39795c450ba5bf1e64fb9a63876a54cd59",
+    "runs\\batch\\department_scope_20261117_01\\C26\\queries.json": "f8f363506ac5f36d79de4aeab2d2a34cb19e3c20a133a208605fd8cfa3577ac2",
+    "runs\\batch\\department_scope_20261117_01\\C26\\report.md": "58f14b871ddc2d4711e04619da2913a25f488cbf6d40ffeb1af54a2ce722b82c",
+    "runs\\batch\\department_scope_20261117_01\\C26\\report_check.json": "8bc6ba6efd238d58610370e87e3b543ac61e7a5fcc8a5c3a33e2e5eab691a4fc",
+    "runs\\batch\\department_scope_20261117_01\\C26\\report_check.md": "ddc3d743ddd7b950a3b4b599a4e73ed3e6cf7e2657e2f7a16c134b9c4bd6e909",
+    "runs\\batch\\department_scope_20261117_01\\C26\\report_facts.json": "a2179408f54d6167c1e6fe092d92baa95340a35c7b9b0057ae11b5e5bc9de96f",
+    "runs\\batch\\department_scope_20261117_01\\C26\\requests.jsonl": "e9e379ef8b4d799911eef78bc22cab651f5e7aedb4276abbb3a00aef0b518811",
+    "runs\\batch\\department_scope_20261117_01\\C26\\result.json": "da2e7a8688fb14e07918e25f66e175f4b0ad2ac321ab9b48fa0bf84c80121105",
+    "runs\\batch\\department_scope_20261117_01_console.log": "773c4fdb04aa979be82370dba8af272577cef6090ad08f39a57b8dd4c59291f0",
+    "runs\\batch\\department_scope_20261117_01_data.log": "3df3f0c54fccec74b6e9215eb9cd805d158a330c8c2209660e6fc7a8b6a7d513",
+    "runs\\batch\\department_scope_20261117_01_database.log": "9c4a4a69c75837cba44de12dfb067feed897435eb68c9279af2e15143617dab3",
+    "runs\\batch\\department_scope_20261117_01_integrity.json": "577d7f5e4e30372b3695cf838133b0196b39e7ab667c27a49fc3fa9f5dfb84db",
+    "runs\\batch\\department_scope_20261117_01_tests.log": "1c600d3928cb72091f46ed769ce46b4cc03a2bec0bea2b98a6c886235be66acd",
+    "runs\\batch\\department_scope_20261117_01_tests_final.log": "64b455c27b2c96fbec3330d4cf954f7c30a5e2f5343536d5bef6be32756f42b3"
+  }
+}

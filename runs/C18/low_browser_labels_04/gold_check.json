@@ -1,0 +1,103 @@
+{
+  "folder": "runs\\C18\\low_browser_labels_04",
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "anomaly_exists must use the 5% change versus the eight-week baseline."
+  ],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [
+    "anomaly_exists must use the 5% change versus the eight-week baseline."
+  ],
+  "gold_fields_passed": 5,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": false,
+      "gold": true,
+      "passed": false
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 41619.68625000006,
+      "gold": 41619.68625,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 42195.440000000046,
+      "gold": 42195.44,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 37457.83000000002,
+      "gold": 37457.83,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "no_anomaly",
+      "gold": "funnel_conversion_drop",
+      "passed": false
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": null,
+      "gold": "browser",
+      "passed": false
+    },
+    {
+      "field": "main_driver.value",
+      "actual": null,
+      "gold": "Chrome",
+      "passed": false
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "rejected",
+      "gold": "rejected",
+      "passed": true
+    }
+  ],
+  "stats": {
+    "model_calls": 7,
+    "input_tokens": 76115,
+    "output_tokens": 4850,
+    "total_tokens": 80965,
+    "usage_available": true,
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "seconds": 56.22
+  },
+  "prediction": {
+    "conclusion": "US revenue declined relative to the eight‑week baseline, but there is no evidence of a broad traffic drop. The observed weakness appears tied more to changes in how visitors convert than to a sustained loss of visits across the country.",
+    "metric": "revenue",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "Uncertainty remains around how much of the revenue decline is explained by conversion changes within channels versus small shifts in traffic volume by browser; a deeper channel-by-browser conversion analysis would help quantify the balance.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "Did we lose traffic?",
+      "evidence": "Session evidence by browser shows visits broadly tracking the eightweek baseline with only modest deviations in several browsers. Conversions, however, show notable variation across browsers, indicating that the revenue downturn is more closely related to changes in conversion performance rather than a wholesale decrease in site visits.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 37457.83000000002,
+    "comparison_period_value": 42195.440000000046,
+    "baseline_8p_mean": 41619.68625000006
+  },
+  "sql_successes": 3,
+  "sql_errors": 0,
+  "case_id": "C18",
+  "snapshot_id": "snapshot_18",
+  "split": "train",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

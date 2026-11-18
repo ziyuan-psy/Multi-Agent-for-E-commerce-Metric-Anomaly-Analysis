@@ -1,0 +1,22 @@
+{
+  "case_id": "C41",
+  "run": "runs\\batch\\return_country_conversion_shares_20261117_01\\C41",
+  "process_returncode": 1,
+  "runtime_status": "stopped",
+  "runtime_checks": [
+    "BudgetExceeded: Model-call or observed-token budget reached."
+  ],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "report_passed": false,
+  "passed": false,
+  "errors": [],
+  "usage_may_be_incomplete": false,
+  "tool_calls": 8,
+  "model_calls": 10,
+  "input_tokens": 123487,
+  "output_tokens": 1783,
+  "total_tokens": 125270,
+  "seconds": 24.98,
+  "process_seconds": 39.32
+}

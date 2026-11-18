@@ -1,0 +1,22 @@
+{
+  "case_id": "C18",
+  "run": "runs\\batch\\committed_regression_20261117_01\\C18",
+  "process_returncode": 1,
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "report_passed": false,
+  "passed": false,
+  "errors": [],
+  "usage_may_be_incomplete": false,
+  "tool_calls": 4,
+  "model_calls": 7,
+  "input_tokens": 83189,
+  "output_tokens": 3036,
+  "total_tokens": 86225,
+  "seconds": 44.01,
+  "process_seconds": 77.43
+}

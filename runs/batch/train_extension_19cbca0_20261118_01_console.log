@@ -1,0 +1,62 @@
+[comparison] Starting C04 / sql_playbook; one execution.
+[batch] Starting C04 (one execution).
+[batch] C04: status=stopped, gold=None/9, report=False, passed=False.
+[batch] Finished 1 cases; 0 fully passed. Summary: D:\OneDrive\文档\A UTAustin\26 fall\agentic\DA_group project 2\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\runs\batch\train_extension_19cbca0_20261118_01\C04_sql_playbook\summary.md
+[comparison] Finished C04 / sql_playbook: actual=stopped; gold=None/9; report=False; full_pass=False
+[comparison] Starting C04 / single_agent; one execution.
+[batch] Starting C04 (one execution).
+[batch] C04: status=completed, gold=9/9, report=True, passed=True.
+[batch] Finished 1 cases; 1 fully passed. Summary: D:\OneDrive\文档\A UTAustin\26 fall\agentic\DA_group project 2\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\runs\batch\train_extension_19cbca0_20261118_01\C04_single_agent\summary.md
+[comparison] Finished C04 / single_agent: actual=completed; gold=9/9; report=True; full_pass=True
+[comparison] Starting C10 / sql_playbook; one execution.
+[batch] Starting C10 (one execution).
+[batch] C10: status=completed, gold=9/9, report=True, passed=True.
+[batch] Finished 1 cases; 1 fully passed. Summary: D:\OneDrive\文档\A UTAustin\26 fall\agentic\DA_group project 2\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\runs\batch\train_extension_19cbca0_20261118_01\C10_sql_playbook\summary.md
+[comparison] Finished C10 / sql_playbook: actual=completed; gold=9/9; report=True; full_pass=True
+[comparison] Starting C10 / single_agent; one execution.
+[batch] Starting C10 (one execution).
+[batch] C10: status=completed, gold=9/9, report=True, passed=True.
+[batch] Finished 1 cases; 1 fully passed. Summary: D:\OneDrive\文档\A UTAustin\26 fall\agentic\DA_group project 2\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\runs\batch\train_extension_19cbca0_20261118_01\C10_single_agent\summary.md
+[comparison] Finished C10 / single_agent: actual=completed; gold=9/9; report=True; full_pass=True
+[comparison] Starting C14 / sql_playbook; one execution.
+[batch] Starting C14 (one execution).
+[batch] C14: status=completed, gold=9/9, report=True, passed=True.
+[batch] Finished 1 cases; 1 fully passed. Summary: D:\OneDrive\文档\A UTAustin\26 fall\agentic\DA_group project 2\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\runs\batch\train_extension_19cbca0_20261118_01\C14_sql_playbook\summary.md
+[comparison] Finished C14 / sql_playbook: actual=completed; gold=9/9; report=True; full_pass=True
+[comparison] Starting C14 / single_agent; one execution.
+[batch] Starting C14 (one execution).
+[batch] C14: status=completed, gold=9/9, report=True, passed=True.
+[batch] Finished 1 cases; 1 fully passed. Summary: D:\OneDrive\文档\A UTAustin\26 fall\agentic\DA_group project 2\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\runs\batch\train_extension_19cbca0_20261118_01\C14_single_agent\summary.md
+[comparison] Finished C14 / single_agent: actual=completed; gold=9/9; report=True; full_pass=True
+[comparison] Starting C23 / sql_playbook; one execution.
+[batch] Starting C23 (one execution).
+[batch] C23: status=completed, gold=9/9, report=True, passed=True.
+[batch] Finished 1 cases; 1 fully passed. Summary: D:\OneDrive\文档\A UTAustin\26 fall\agentic\DA_group project 2\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\runs\batch\train_extension_19cbca0_20261118_01\C23_sql_playbook\summary.md
+[comparison] Finished C23 / sql_playbook: actual=completed; gold=9/9; report=True; full_pass=True
+[comparison] Starting C23 / single_agent; one execution.
+[batch] Starting C23 (one execution).
+[batch] C23: status=failed_checks, gold=6/9, report=False, passed=False.
+[batch] Finished 1 cases; 0 fully passed. Summary: D:\OneDrive\文档\A UTAustin\26 fall\agentic\DA_group project 2\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\runs\batch\train_extension_19cbca0_20261118_01\C23_single_agent\summary.md
+[comparison] Finished C23 / single_agent: actual=failed_checks; gold=6/9; report=False; full_pass=False
+[comparison] Starting C30 / sql_playbook; one execution.
+[batch] Starting C30 (one execution).
+[batch] C30: status=completed, gold=9/9, report=True, passed=True.
+[batch] Finished 1 cases; 1 fully passed. Summary: D:\OneDrive\文档\A UTAustin\26 fall\agentic\DA_group project 2\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\runs\batch\train_extension_19cbca0_20261118_01\C30_sql_playbook\summary.md
+[comparison] Finished C30 / sql_playbook: actual=completed; gold=9/9; report=True; full_pass=True
+[comparison] Starting C30 / single_agent; one execution.
+[batch] Starting C30 (one execution).
+[batch] C30: status=completed, gold=9/9, report=True, passed=True.
+[batch] Finished 1 cases; 1 fully passed. Summary: D:\OneDrive\文档\A UTAustin\26 fall\agentic\DA_group project 2\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\runs\batch\train_extension_19cbca0_20261118_01\C30_single_agent\summary.md
+[comparison] Finished C30 / single_agent: actual=completed; gold=9/9; report=True; full_pass=True
+[comparison] Starting C44 / sql_playbook; one execution.
+[batch] Starting C44 (one execution).
+[batch] C44: status=completed, gold=9/9, report=True, passed=True.
+[batch] Finished 1 cases; 1 fully passed. Summary: D:\OneDrive\文档\A UTAustin\26 fall\agentic\DA_group project 2\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\runs\batch\train_extension_19cbca0_20261118_01\C44_sql_playbook\summary.md
+[comparison] Finished C44 / sql_playbook: actual=completed; gold=9/9; report=True; full_pass=True
+[comparison] Starting C44 / single_agent; one execution.
+[batch] Starting C44 (one execution).
+[batch] C44: status=completed, gold=9/9, report=True, passed=True.
+[batch] Finished 1 cases; 1 fully passed. Summary: D:\OneDrive\文档\A UTAustin\26 fall\agentic\DA_group project 2\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\runs\batch\train_extension_19cbca0_20261118_01\C44_single_agent\summary.md
+[comparison] Finished C44 / single_agent: actual=completed; gold=9/9; report=True; full_pass=True
+[comparison] All twelve requested executions finished. Source unchanged. No automatic repair or rerun.
+{"sql_playbook": {"finished": 6, "completed": 5, "fully_passed": 5, "usage_may_be_incomplete_cases": [], "tool_calls": 33, "model_calls": 0, "input_tokens": 0, "output_tokens": 0, "total_tokens": 0, "seconds": 4.12, "process_seconds": 22.91}, "single_agent": {"finished": 6, "completed": 5, "fully_passed": 5, "usage_may_be_incomplete_cases": [], "tool_calls": 22, "model_calls": 34, "input_tokens": 374788, "output_tokens": 11091, "total_tokens": 385879, "seconds": 122.49, "process_seconds": 246.97}}

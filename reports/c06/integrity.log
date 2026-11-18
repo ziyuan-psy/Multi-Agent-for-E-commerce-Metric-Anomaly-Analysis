@@ -1,0 +1,30 @@
+snapshot                1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22 23
+base                   ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+snapshot_06            ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+
+checks:
+   1. order_items.order_id -> orders
+   2. order_items.user_id -> users
+   3. order_items.product_id -> products
+   4. order_items.inventory_item_id -> inventory_items
+   5. inventory_item used once
+   6. orders.user_id -> users
+   7. events.user_id -> users
+   8. products.dc -> distribution_centers
+   9. orders.num_of_item = #items
+  10. orders without items
+  11. item status = order status
+  12. item created_at = order created_at
+  13. gender matches department
+  14. timestamps ordered
+  15. status vs timestamps
+  16. sold inventory only for non-cancelled items
+  17. users created before first event
+  18. orders inside data window
+  19. sessions inside data window
+  20. one purchase event per order (count match)
+  21. purchase sessions have a cart event
+  22. unique ids
+  23. session single user/browser/source
+
+violations: 0

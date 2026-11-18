@@ -1,0 +1,79 @@
+[
+  {
+    "tool": "get_schema",
+    "ok": true
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q2",
+    "query": "SELECT\n  SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN users u ON u.id = o.user_id\nWHERE u.country = 'Brasil'\n  AND oi.created_at >= TIMESTAMP '2026-11-02 00:00:00' AND oi.created_at <= TIMESTAMP '2026-11-08 23:59:59'",
+    "ok": true,
+    "rows": [
+      {
+        "revenue": 32069.52000000012
+      }
+    ],
+    "truncated": false
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q3",
+    "query": "-- previous week Brazil revenue\nSELECT\n  SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN users u ON u.id = o.user_id\nWHERE u.country = 'Brasil'\n  AND oi.created_at >= TIMESTAMP '2026-10-26 00:00:00' AND oi.created_at <= TIMESTAMP '2026-11-01 23:59:59'",
+    "ok": true,
+    "rows": [
+      {
+        "revenue": 27319.890000000065
+      }
+    ],
+    "truncated": false
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q4",
+    "query": "-- baseline 8 weeks avg for 2026-W38 to 2026-W44 excluding current week 2026-W45 Brazil revenue\nSELECT AVG(revenue) as baseline_8p_mean\nFROM (SELECT\n         SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue\n      FROM order_items oi\n      JOIN orders o ON o.order_id = oi.order_id\n      JOIN users u ON u.id = o.user_id\n      WHERE u.country = 'Brasil'\n        AND oi.created_at >= TIMESTAMP '2026-08-24 00:00:00' AND oi.created_at <= TIMESTAMP '2026-11-01 23:59:59'\n      GROUP BY CAST(date_trunc('week', oi.created_at) AS DATE)) w\nLIMIT 8",
+    "ok": true,
+    "rows": [
+      {
+        "baseline_8p_mean": 26910.53500000007
+      }
+    ],
+    "truncated": false
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q5",
+    "query": "SELECT\n  SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue_cur,\n  (SELECT AVG(revenue) FROM (\n        SELECT SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue\n        FROM order_items oi\n        JOIN orders o ON o.order_id = oi.order_id\n        JOIN users u ON u.id = o.user_id\n        WHERE u.country = 'Brasil'\n          AND oi.created_at >= TIMESTAMP '2026-11-02 00:00:00' AND oi.created_at <= TIMESTAMP '2026-11-08 23:59:59'\n        GROUP BY CAST(date_trunc('week', oi.created_at) AS DATE)\n      ) t) AS comparison_week_rev\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN users u ON u.id = o.user_id\nWHERE u.country = 'Brasil'\n  AND oi.created_at >= TIMESTAMP '2026-11-02 00:00:00' AND oi.created_at <= TIMESTAMP '2026-11-08 23:59:59'",
+    "ok": true,
+    "rows": [
+      {
+        "revenue_cur": 32069.52000000012,
+        "comparison_week_rev": 32069.52000000012
+      }
+    ],
+    "truncated": false
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q6",
+    "query": "SELECT SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS current_week_revenue\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN users u ON u.id = o.user_id\nWHERE u.country = 'Brasil'\n  AND oi.created_at >= TIMESTAMP '2026-11-02 00:00:00' AND oi.created_at <= TIMESTAMP '2026-11-08 23:59:59'",
+    "ok": true,
+    "rows": [
+      {
+        "current_week_revenue": 32069.52000000012
+      }
+    ],
+    "truncated": false
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q7",
+    "query": "SELECT SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS previous_week_revenue\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN users u ON u.id = o.user_id\nWHERE u.country = 'Brasil'\n  AND oi.created_at >= TIMESTAMP '2026-10-26 00:00:00' AND oi.created_at <= TIMESTAMP '2026-11-01 23:59:59'",
+    "ok": true,
+    "rows": [
+      {
+        "previous_week_revenue": 27319.890000000065
+      }
+    ],
+    "truncated": false
+  }
+]

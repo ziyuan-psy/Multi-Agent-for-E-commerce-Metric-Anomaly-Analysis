@@ -1,0 +1,107 @@
+{
+  "folder": "runs\\batch\\category_counterevidence_20261117_01\\C26",
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 97027.50374999981,
+      "gold": 97027.50375,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 98638.65999999979,
+      "gold": 98638.66,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 88585.87999999983,
+      "gold": 88585.88,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "price_drop",
+      "gold": "price_drop",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "category",
+      "gold": "category",
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "Outerwear & Coats",
+      "gold": "Outerwear & Coats",
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "not_applicable",
+      "gold": null,
+      "passed": true,
+      "comparison_note": "Gold hypothesis_check=null means no user hypothesis; accept only not_applicable with empty hypothesis text."
+    }
+  ],
+  "stats": {
+    "model_calls": 9,
+    "input_tokens": 129038,
+    "output_tokens": 2396,
+    "total_tokens": 131434,
+    "usage_available": true,
+    "tool_calls": 6,
+    "max_tool_calls": 15,
+    "seconds": 27.12
+  },
+  "prediction": {
+    "conclusion": "The revenue decline for menswear appears to be driven by a price-related pullback in the largest contributing category, with that category showing lower price realization compared with the prior baseline. Other categories show mixed behavior, but the dominant category’s weaker pricing seems to be the main lever affecting overall revenue.",
+    "metric": "revenue",
+    "root_cause_type": "price_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "category",
+      "value": "Outerwear & Coats"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 88585.87999999983,
+    "comparison_period_value": 98638.65999999979,
+    "baseline_8p_mean": 97027.50374999981
+  },
+  "sql_successes": 4,
+  "sql_errors": 0,
+  "case_id": "C26",
+  "snapshot_id": "snapshot_26",
+  "split": "train",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

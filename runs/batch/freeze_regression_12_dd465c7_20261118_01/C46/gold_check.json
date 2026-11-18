@@ -1,0 +1,99 @@
+{
+  "folder": "runs\\batch\\freeze_regression_12_dd465c7_20261118_01\\C46",
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": false,
+      "gold": false,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 41619.68625000006,
+      "gold": 41619.68625,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 42195.440000000046,
+      "gold": 42195.44,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 41206.31000000005,
+      "gold": 41206.31,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "no_anomaly",
+      "gold": "no_anomaly",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": null,
+      "gold": null,
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": null,
+      "gold": null,
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "rejected",
+      "gold": "rejected",
+      "passed": true
+    }
+  ],
+  "stats": {
+    "model_calls": 5,
+    "input_tokens": 50845,
+    "output_tokens": 1800,
+    "total_tokens": 52645,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 23.24
+  },
+  "prediction": {
+    "conclusion": "Facebook shows a small drop in its own performance versus its eight-week baseline, and the broader US revenue change is not explained by a dramatic Facebook-driven shift. The observed Facebook counts and conversion are relatively stable with a mild pullback that is not large enough to be the sole cause of the weekly revenue decline.",
+    "metric": "revenue",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "Is something wrong with the Facebook channel?",
+      "evidence": "Facebook revenue declined versus its own baseline, but the magnitude is small and the channel's conversion and session levels are broadly in line with its own historical pattern. The period_summary shows a light reduction in sessions and only a modest change in conversion rate for Facebook, indicating no sharp deterioration.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 41206.31000000005,
+    "comparison_period_value": 42195.440000000046,
+    "baseline_8p_mean": 41619.68625000006
+  },
+  "sql_successes": 2,
+  "sql_errors": 0,
+  "case_id": "C46",
+  "snapshot_id": "snapshot_46",
+  "split": "train",
+  "acceptance_passed": true,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

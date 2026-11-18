@@ -1,0 +1,20 @@
+{
+  "case_id": "C26",
+  "run": "runs\\batch\\department_scope_20261117_01\\C26",
+  "process_returncode": 0,
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "gold_fields_passed": 7,
+  "gold_fields_total": 9,
+  "report_passed": true,
+  "passed": false,
+  "errors": [],
+  "usage_may_be_incomplete": false,
+  "tool_calls": 3,
+  "model_calls": 5,
+  "input_tokens": 48805,
+  "output_tokens": 2062,
+  "total_tokens": 50867,
+  "seconds": 19.4,
+  "process_seconds": 32.9
+}

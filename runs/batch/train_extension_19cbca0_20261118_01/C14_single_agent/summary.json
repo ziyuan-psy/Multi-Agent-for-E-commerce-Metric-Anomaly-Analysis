@@ -1,0 +1,44 @@
+{
+  "method": "single_agent",
+  "split": "train",
+  "cases": [
+    "C14"
+  ],
+  "finished": 1,
+  "completed": 1,
+  "fully_passed": 1,
+  "totals": {
+    "tool_calls": 3,
+    "model_calls": 5,
+    "input_tokens": 50826,
+    "output_tokens": 1499,
+    "total_tokens": 52325,
+    "seconds": 18.32
+  },
+  "batch_seconds": 44.05,
+  "usage_may_be_incomplete_cases": [],
+  "rows": [
+    {
+      "case_id": "C14",
+      "split": "train",
+      "method": "single_agent",
+      "run": "runs\\batch\\train_extension_19cbca0_20261118_01\\C14_single_agent\\C14",
+      "process_returncode": 0,
+      "runtime_status": "completed",
+      "runtime_checks": [],
+      "gold_fields_passed": 9,
+      "gold_fields_total": 9,
+      "report_passed": true,
+      "passed": true,
+      "errors": [],
+      "usage_may_be_incomplete": false,
+      "tool_calls": 3,
+      "model_calls": 5,
+      "input_tokens": 50826,
+      "output_tokens": 1499,
+      "total_tokens": 52325,
+      "seconds": 18.32,
+      "process_seconds": 43.65
+    }
+  ]
+}

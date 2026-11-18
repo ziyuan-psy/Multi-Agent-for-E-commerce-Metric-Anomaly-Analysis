@@ -1,0 +1,186 @@
+[
+  {
+    "tool": "get_schema",
+    "ok": true
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q2",
+    "query": "WITH weekly AS (\n  SELECT DATE_TRUNC('week', oi.created_at) AS week_start, u.traffic_source,\n         SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue\n  FROM order_items oi JOIN users u ON u.id = oi.user_id\n  WHERE u.country = 'Brasil'\n    AND oi.created_at >= TIMESTAMP '2026-09-07'\n    AND oi.created_at < TIMESTAMP '2026-11-09'\n  GROUP BY 1, 2\n), channels AS (\n  SELECT traffic_source,\n         COALESCE(SUM(revenue) FILTER (WHERE week_start = TIMESTAMP '2026-11-02'), 0) AS current_revenue,\n         COALESCE(SUM(revenue) FILTER (WHERE week_start = TIMESTAMP '2026-10-26'), 0) AS comparison_revenue,\n         COALESCE(SUM(revenue) FILTER (WHERE week_start < TIMESTAMP '2026-11-02'), 0)\n           / 8.0 AS baseline_revenue\n  FROM weekly GROUP BY traffic_source\n)\nSELECT traffic_source, current_revenue, comparison_revenue, baseline_revenue,\n       current_revenue - baseline_revenue AS revenue_delta,\n       (current_revenue - baseline_revenue)\n         / NULLIF(SUM(current_revenue - baseline_revenue) OVER (), 0) AS contribution_share,\n       SUM(current_revenue) OVER () AS current_value,\n       SUM(comparison_revenue) OVER () AS comparison_value,\n       SUM(baseline_revenue) OVER () AS baseline_8p_mean\nFROM channels ORDER BY revenue_delta DESC",
+    "ok": true,
+    "rows": [
+      {
+        "traffic_source": "Facebook",
+        "current_revenue": 11740.22999999999,
+        "comparison_revenue": 6875.809999999992,
+        "baseline_revenue": 6689.703749999993,
+        "revenue_delta": 5050.526249999997,
+        "contribution_share": 0.9972184453355398,
+        "current_value": 32069.519999999982,
+        "comparison_value": 27319.889999999985,
+        "baseline_8p_mean": 27004.906249999978
+      },
+      {
+        "traffic_source": "Search",
+        "current_revenue": 12340.429999999991,
+        "comparison_revenue": 12428.519999999993,
+        "baseline_revenue": 12224.201249999991,
+        "revenue_delta": 116.22875000000022,
+        "contribution_share": 0.022949183439704608,
+        "current_value": 32069.519999999982,
+        "comparison_value": 27319.889999999985,
+        "baseline_8p_mean": 27004.906249999978
+      },
+      {
+        "traffic_source": "Display",
+        "current_revenue": 1880.9500000000003,
+        "comparison_revenue": 1853.45,
+        "baseline_revenue": 1880.4637500000001,
+        "revenue_delta": 0.4862500000001546,
+        "contribution_share": 9.60092958718036e-05,
+        "current_value": 32069.519999999982,
+        "comparison_value": 27319.889999999985,
+        "baseline_8p_mean": 27004.906249999978
+      },
+      {
+        "traffic_source": "Email",
+        "current_revenue": 2390.7699999999995,
+        "comparison_revenue": 2445.7599999999993,
+        "baseline_revenue": 2428.7912499999998,
+        "revenue_delta": -38.02125000000024,
+        "contribution_share": -0.007507235867690847,
+        "current_value": 32069.519999999982,
+        "comparison_value": 27319.889999999985,
+        "baseline_8p_mean": 27004.906249999978
+      },
+      {
+        "traffic_source": "Organic",
+        "current_revenue": 3717.1399999999985,
+        "comparison_revenue": 3716.3499999999985,
+        "baseline_revenue": 3781.746249999998,
+        "revenue_delta": -64.60624999999936,
+        "contribution_share": -0.01275640220342556,
+        "current_value": 32069.519999999982,
+        "comparison_value": 27319.889999999985,
+        "baseline_8p_mean": 27004.906249999978
+      }
+    ],
+    "truncated": false
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q3",
+    "query": "WITH session_prep AS (\n  SELECT session_id,\n         MIN(created_at) AS session_start,\n         ANY_VALUE(user_id) AS user_id,\n         ANY_VALUE(browser) AS browser,\n         ANY_VALUE(traffic_source) AS session_source,\n         MAX(CASE WHEN event_type = 'cart' THEN 1 ELSE 0 END) AS has_cart,\n         MAX(CASE WHEN event_type = 'purchase' THEN 1 ELSE 0 END) AS has_purchase\n  FROM events\n  GROUP BY session_id\n)\nSELECT DATE_TRUNC('week', session_start) AS week_start,\n       session_source, COUNT(*) AS sessions,\n       SUM(has_purchase) AS purchase_sessions,\n       SUM(has_purchase) * 1.0 / NULLIF(COUNT(*), 0) AS conversion_rate\nFROM session_prep sp\nJOIN users u ON u.id = sp.user_id\nWHERE u.country = 'Brasil'\n  AND session_start >= TIMESTAMP '2026-09-07'\n  AND session_start < TIMESTAMP '2026-11-09'\n  AND session_source = 'Facebook'\nGROUP BY 1,2\nORDER BY 1;",
+    "ok": true,
+    "rows": [
+      {
+        "week_start": "2026-09-07T00:00:00",
+        "session_source": "Facebook",
+        "sessions": 360,
+        "purchase_sessions": 90,
+        "conversion_rate": 0.25
+      },
+      {
+        "week_start": "2026-09-14T00:00:00",
+        "session_source": "Facebook",
+        "sessions": 352,
+        "purchase_sessions": 88,
+        "conversion_rate": 0.25
+      },
+      {
+        "week_start": "2026-09-21T00:00:00",
+        "session_source": "Facebook",
+        "sessions": 356,
+        "purchase_sessions": 89,
+        "conversion_rate": 0.25
+      },
+      {
+        "week_start": "2026-09-28T00:00:00",
+        "session_source": "Facebook",
+        "sessions": 364,
+        "purchase_sessions": 91,
+        "conversion_rate": 0.25
+      },
+      {
+        "week_start": "2026-10-05T00:00:00",
+        "session_source": "Facebook",
+        "sessions": 356,
+        "purchase_sessions": 89,
+        "conversion_rate": 0.25
+      },
+      {
+        "week_start": "2026-10-12T00:00:00",
+        "session_source": "Facebook",
+        "sessions": 356,
+        "purchase_sessions": 89,
+        "conversion_rate": 0.25
+      },
+      {
+        "week_start": "2026-10-19T00:00:00",
+        "session_source": "Facebook",
+        "sessions": 356,
+        "purchase_sessions": 89,
+        "conversion_rate": 0.25
+      },
+      {
+        "week_start": "2026-10-26T00:00:00",
+        "session_source": "Facebook",
+        "sessions": 364,
+        "purchase_sessions": 91,
+        "conversion_rate": 0.25
+      },
+      {
+        "week_start": "2026-11-02T00:00:00",
+        "session_source": "Facebook",
+        "sessions": 612,
+        "purchase_sessions": 153,
+        "conversion_rate": 0.25
+      }
+    ],
+    "truncated": false
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q4",
+    "query": "WITH weekly AS (\n  SELECT DATE_TRUNC('week', oi.created_at) AS week_start, u.traffic_source,\n         SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue\n  FROM order_items oi JOIN users u ON u.id = oi.user_id\n  WHERE u.country = 'Brasil'\n    AND oi.created_at >= TIMESTAMP '2026-09-07'\n    AND oi.created_at < TIMESTAMP '2026-11-09'\n  GROUP BY 1, 2\n), channels AS (\n  SELECT traffic_source,\n         COALESCE(SUM(revenue) FILTER (WHERE week_start = TIMESTAMP '2026-11-02'), 0) AS current_revenue,\n         COALESCE(SUM(revenue) FILTER (WHERE week_start = TIMESTAMP '2026-10-26'), 0) AS comparison_revenue,\n         COALESCE(SUM(revenue) FILTER (WHERE week_start < TIMESTAMP '2026-11-02'), 0)\n           / 8.0 AS baseline_revenue\n  FROM weekly GROUP BY traffic_source\n)\nSELECT traffic_source,\n       current_revenue AS current_period_value,\n       comparison_revenue AS comparison_period_value,\n       baseline_revenue AS baseline_8p_mean,\n       (current_revenue - baseline_revenue) AS revenue_delta\nFROM channels\nORDER BY revenue_delta DESC",
+    "ok": true,
+    "rows": [
+      {
+        "traffic_source": "Facebook",
+        "current_period_value": 11740.22999999999,
+        "comparison_period_value": 6875.809999999992,
+        "baseline_8p_mean": 6689.703749999993,
+        "revenue_delta": 5050.526249999997
+      },
+      {
+        "traffic_source": "Search",
+        "current_period_value": 12340.429999999991,
+        "comparison_period_value": 12428.519999999993,
+        "baseline_8p_mean": 12224.201249999991,
+        "revenue_delta": 116.22875000000022
+      },
+      {
+        "traffic_source": "Display",
+        "current_period_value": 1880.9500000000003,
+        "comparison_period_value": 1853.45,
+        "baseline_8p_mean": 1880.4637500000001,
+        "revenue_delta": 0.4862500000001546
+      },
+      {
+        "traffic_source": "Email",
+        "current_period_value": 2390.7699999999995,
+        "comparison_period_value": 2445.7599999999993,
+        "baseline_8p_mean": 2428.7912499999998,
+        "revenue_delta": -38.02125000000024
+      },
+      {
+        "traffic_source": "Organic",
+        "current_period_value": 3717.1399999999985,
+        "comparison_period_value": 3716.3499999999985,
+        "baseline_8p_mean": 3781.746249999998,
+        "revenue_delta": -64.60624999999936
+      }
+    ],
+    "truncated": false
+  }
+]

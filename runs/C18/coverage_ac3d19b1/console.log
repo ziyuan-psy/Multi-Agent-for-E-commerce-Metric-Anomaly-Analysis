@@ -1,0 +1,13 @@
+[tool] get_schema
+[tool] run_sql
+[tool] run_sql
+[tool] run_sql
+[tool] get_sessions
+[check] Revision requested from the same investigator.
+[tool] get_sessions
+[check] Revision requested from the same investigator.
+[tool] get_sessions
+{"status": "failed_checks", "model_calls": 10, "input_tokens": 112892, "output_tokens": 5410, "total_tokens": 118302, "usage_available": true, "tool_calls": 7, "max_tool_calls": 15, "seconds": 44.36, "output": "D:\\OneDrive\\文档\\A UTAustin\\26 fall\\agentic\\DA_group project 2\\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\\runs\\C18\\coverage_ac3d19b1"}
+Leave calendar statements to the code-generated country/time check; remove them from model prose.
+Channel contribution evidence must reconcile with headline totals and current-minus-baseline deltas.
+Channel contribution evidence does not reconcile with the overall current/comparison/baseline totals.

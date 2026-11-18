@@ -1,0 +1,98 @@
+{
+  "folder": "runs\\C06\\low_attribution_fix_retry_mwjhzfa9",
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Channel contribution evidence must reconcile with headline totals and current-minus-baseline deltas."
+  ],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 27004.90625,
+      "gold": 27004.90625,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 27319.89,
+      "gold": 27319.89,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 32069.52,
+      "gold": 32069.52,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "channel_traffic_spike",
+      "gold": "channel_traffic_spike",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "traffic_source",
+      "gold": "traffic_source",
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "Facebook",
+      "gold": "Facebook",
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "rejected",
+      "gold": "rejected",
+      "passed": true
+    }
+  ],
+  "stats": {
+    "model_calls": 9,
+    "input_tokens": 76234,
+    "output_tokens": 7421,
+    "total_tokens": 83655,
+    "usage_available": true,
+    "tool_calls": 6,
+    "max_tool_calls": 15,
+    "seconds": 69.61
+  },
+  "prediction": {
+    "conclusion": "Facebook sessions and conversions in Brazil rose sufficiently to explain the revenue increase. Facebook shows a strong positive delta in revenue and now also demonstrates solid, consistent week-over-week session activity and conversion in the two recent weeks analyzed, supporting Facebook as the main driver rather than a drop in Google.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_spike",
+    "uncertainty": "We anchored the session-level evidence to the two recent weeks for Facebook. A full 8-week session/conversion breakdown per channel would further tighten the attribution, but the current week-over-week session/conversion data for Facebook aligns with the revenue uplift.",
+    "anomaly_exists": true,
+    "current_period_value": 32069.52,
+    "comparison_period_value": 27319.89,
+    "baseline_8p_mean": 27004.90625,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Facebook"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Brazil's revenue rise was caused by a drop in the Google channel.",
+      "evidence": "Two-week Facebook evidence: week 2026-10-26 Facebook sessions=364, purchases=91, conversion=0.25; week 2026-11-02 Facebook sessions=612, purchases=153, conversion=0.25. These Facebook numbers show a strong positive activity in Brazil aligned with revenue rise, not a Google drop.",
+      "verdict": "rejected"
+    }
+  },
+  "sql_successes": 4,
+  "sql_errors": 1
+}

@@ -1,0 +1,57 @@
+{
+  "case_id": "C46",
+  "snapshot_id": "snapshot_46",
+  "question": "Why did US revenue decline compared with last week? Is something wrong with the Facebook channel?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "failed_checks",
+  "checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose."
+  ],
+  "stats": {
+    "model_calls": 6,
+    "input_tokens": 46485,
+    "output_tokens": 3753,
+    "total_tokens": 50238,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 41.68
+  },
+  "prediction": {
+    "conclusion": "US revenue declined modestly relative to last week, consistent with ordinary weekly fluctuation rather than a systemic problem, and the Facebook channel is not the sole or primary driver of the change.",
+    "metric": "revenue",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "Eight-week baseline remains a stable reference; current week is near that mean with only a small deviation. The Facebook channel moved downward slightly but does not dominate the week’s total revenue movement; multiple channels show mixed changes that together shape the week.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "Facebook channel has a problem causing US revenue to decline",
+      "evidence": "Facebook revenue shows a small week-over-week decrease, but the change is not large and Facebook does not constitute the largest portion of total US revenue. Other channels exhibit varying shifts, and no single channel explains the entire decline, indicating ordinary weekly fluctuation rather than a Facebook-specific issue.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 41206.31000000001,
+    "comparison_period_value": 42195.43999999998,
+    "baseline_8p_mean": 41619.68625000002
+  },
+  "model_prediction": {
+    "conclusion": "US revenue declined modestly relative to last week, consistent with ordinary weekly fluctuation rather than a systemic problem, and the Facebook channel is not the sole or primary driver of the change.",
+    "metric": "revenue",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "Eight-week baseline remains a stable reference; current week is near that mean with only a small deviation. The Facebook channel moved downward slightly but does not dominate the week’s total revenue movement; multiple channels show mixed changes that together shape the week.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "Facebook channel has a problem causing US revenue to decline",
+      "evidence": "Facebook revenue shows a small week-over-week decrease, but the change is not large and Facebook does not constitute the largest portion of total US revenue. Other channels exhibit varying shifts, and no single channel explains the entire decline, indicating ordinary weekly fluctuation rather than a Facebook-specific issue.",
+      "verdict": "rejected"
+    }
+  },
+  "final_text": "{\"conclusion\":\"US revenue declined modestly relative to last week, consistent with ordinary weekly fluctuation rather than a systemic problem, and the Facebook channel is not the sole or primary driver of the change.\",\"metric\":\"revenue\",\"root_cause_type\":\"no_anomaly\",\"uncertainty\":\"Eight-week baseline remains a stable reference; current week is near that mean with only a small deviation. The Facebook channel moved downward slightly but does not dominate the week’s total revenue movement; multiple channels show mixed changes that together shape the week.\",\"anomaly_exists\":false,\"main_driver\":null,\"hypothesis_check\":{\"hypothesis\":\"Facebook channel has a problem causing US revenue to decline\",\"evidence\":\"Facebook revenue shows a small week-over-week decrease, but the change is not large and Facebook does not constitute the largest portion of total US revenue. Other channels exhibit varying shifts, and no single channel explains the entire decline, indicating ordinary weekly fluctuation rather than a Facebook-specific issue.\",\"verdict\":\"rejected\"} }",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": false
+}

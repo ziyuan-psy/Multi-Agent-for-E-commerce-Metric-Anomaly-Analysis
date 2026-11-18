@@ -1,0 +1,85 @@
+{
+  "case_id": "C21",
+  "snapshot_id": "snapshot_21",
+  "created_at_utc": "2026-11-17T00:50:37.386970+00:00",
+  "commit": "f31d81c6cb5b6ad7d515f30f3a30987cee8e9fe9",
+  "branch": "feature/single-agent-evaluation",
+  "source_sha256": {
+    "single_agent.py": "e967116859dfb57260bb4abc90943b84ac19382991f7717e2999ae13086fecc6",
+    "agent_tools.py": "ab48b6e0708b2e2d2e848a7a907cde2c6fa18e7fd96eb4600b79c3b0b70556de",
+    "reporting.py": "75c7f33e083a7935afd91356e4cbdf90706e580c71c969cca050822b98d6ebc8",
+    "request_logging.py": "7bb3d6c2cff85b8497e01d81feea1b85e76c6f23aa1a5a241b7dec351c163665",
+    "config/metric_dictionary.yaml": "a0178e70cf76e5124440de0bd2d8574be2aa49551a1744e1cd2819e13097e08d",
+    "config/business_calendar.yaml": "273dd14d2e9d2bc4af0283c0d1d7520c16664bf93949f216d3d0d55ee6e0aa80",
+    "scripts/evaluate_case.py": "1c8beb03494205c16eb81f410675b71a6e8064eb6fb5cb7e13e881962a6d755a",
+    "scripts/compare_c06_effort.py": "f1d1fc930dac15f8e6051b2626ab926ffc6b699d3d5d3e7fb4f1831425084891",
+    "scripts/check_report.py": "0ff6fc52bfc4ec4034019ef0a26edb61a081deba7a2b63c882ae0967ac10e6fe",
+    "tests/test_single_agent.py": "562e3ee79c229765efb2d1f824969e9b30ed749013d5e06be1cbcd2eceff6021",
+    "tests/test_reporting.py": "c7cfb302905ab3a24bdf25bec935c6ec8dd8c9a6dcc1b587e8c20d727ced5e45",
+    "tests/test_evaluate_case.py": "15f88c1c634e2623413052a1e7a8aee16f55e0f3350d89ac33c89da442cdc04d",
+    "tests/test_request_logging.py": "94b502246d6a242eabe4519d379b75f619615dc6423e1bf9ee60b1fc90b9a92a"
+  },
+  "code_changes": true,
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "settings": {
+    "reasoning_effort": "low",
+    "timeout": 120,
+    "num_retries": 0,
+    "max_completion_tokens": 16384,
+    "parallel_tool_calls": false
+  },
+  "limits": {
+    "tool_calls": 15,
+    "model_calls": 18,
+    "observed_tokens": 120000,
+    "total_seconds": 600
+  },
+  "database": "snap21.duckdb",
+  "loaded_table_row_counts": {
+    "distribution_centers": 10,
+    "events": 592357,
+    "inventory_items": 65153,
+    "order_items": 56619,
+    "orders": 39067,
+    "products": 576,
+    "users": 20611
+  },
+  "startup_preflight": {
+    "read_only_tables": 7,
+    "offline_sql_smoke_tool_calls": 1,
+    "model_calls": 0,
+    "nine_week_rows": 9,
+    "factor_changes": {
+      "orders": 0.009708737864077666,
+      "units_per_order": -0.2130405756249537,
+      "avg_unit_price": 0.011710522736020135
+    },
+    "dominant_component": "units_per_order"
+  },
+  "request_logging_unchanged": true,
+  "scope": "Fresh full C21 after minimal revenue decomposition/general-why hypothesis changes. Require original completed, gold 9/9 and independent report pass. No gold supplied to solving Agent; original failed run preserved.",
+  "comparison_base": "runs/C21/coverage_3afaab96",
+  "changes": [
+    "Add revenue_decomposition to dictionary/native schema; bind-country read-only revenue identity tool for weekly orders, units, price and eight-week references.",
+    "Require revenue decomposition before anomalous-revenue diagnosis and verify the chosen observed component.",
+    "Constrain clear single general-why questions without explicit causal language to empty hypothesis/evidence and not_applicable; retain explicit concerns.",
+    "Code-generated decomposition facts and independent revenue-identity/report reconciliation."
+  ],
+  "previous_run_artifact_sha256": {
+    "console.log": "773402ef7b8ca500f5e3847464e5cb61cc3a8a06f4e4a0858da812ee978400bc",
+    "evaluation.md": "e284a0f97d6592ad098919a1b344b0f6bc5f6b57dec8e5406ba3ac0162c0415f",
+    "events.json": "e78deae46ea2553e2351d03e079509659f500440fc9ad52b6ec1178896ff4322",
+    "gold_check.json": "0670b800e3ef2dbd99e01e9bdf09bec98f155e66c484eb7f5518a56cbb8c7ad4",
+    "provenance.json": "da292889e6538e08c3439cf0808783c6571f19aa803083d9c9ea4bf241911d6f",
+    "queries.json": "106dccfe45daa43d290ed67d9596223c303b8bdd853bae07850affe0c442f632",
+    "report.md": "5a7d79b97369935ad8aab5834156479d38bf455a009c9ad43552a2cda44bce67",
+    "report_check.json": "6e142e7373b357d7fa8c5b1427a02c45bde5a3780d955bfab8feaf7f94161f96",
+    "report_check.md": "e0ccd3589547cbcbcb1f7da1ff658dd857ebc64adcee9a180d85a958a486e68f",
+    "report_facts.json": "b846dd61080f4cfcf21c46150bf9487e1b8132963161ea6f74d76d7d579fc7ea",
+    "requests.jsonl": "b89e1bd0a1537cac5cecc1b7104d10082077076176b5c66addfd04dde7a27e8b",
+    "result.json": "cc70fa216fd37a5cca263bf5b9186f72fea45eb12288b2a57c03b1a4f9d82a09",
+    "verification.json": "1bb695cfdc6c7063193e9a7b3ec50474f0b63730c127f9021c144d66bae6b7ac",
+    "verification_zh.md": "c6f25e6b5d098bae7d774359586e93c36a325c7b0d9522e0bb34114d24c31c70"
+  },
+  "offline_tests_passed": 51
+}

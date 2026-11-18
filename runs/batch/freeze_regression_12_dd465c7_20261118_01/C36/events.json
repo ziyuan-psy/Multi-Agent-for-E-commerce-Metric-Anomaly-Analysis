@@ -1,0 +1,7 @@
+[
+  {
+    "author": "investigator",
+    "text": "{\"conclusion\":\"The cancellation-rate increase this week is concentrated in a single country, South Korea, where the current week’s cancellation rate rose markedly compared with its eight‑week baseline. The evidence points to a country-level spike rather than a broad site-wide drift, with the rate change dominated by the South Korea figures and minimal contribution from shifts in denominator weights. This suggests a country_cancel_spike mechanism rather than a universal traffic or calendar effect.\",\r\n \"metric\":\"cancel_rate\",\r\n \"root_cause_type\":\"country_cancel_spike\",\r\n \"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\r\n \"anomaly_exists\":true,\r\n \"main_driver\":{\"dimension\":\"country\",\"value\":\"South Korea\"},\r\n \"hypothesis_check\":{\"hypothesis\":\"\",\"evidence\":\"\",\"verdict\":\"not_applicable\"}}",
+    "final": true
+  }
+]

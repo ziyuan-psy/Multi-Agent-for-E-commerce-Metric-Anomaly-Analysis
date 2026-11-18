@@ -1,0 +1,22 @@
+{
+  "scope": "Developer-only post-run SQL check; not an Agent query or extra model call; original records unchanged.",
+  "original_evidence_id": "Q2",
+  "original_sql": "WITH current AS (\n  SELECT u.country AS country, u.traffic_source AS traffic_source, SUM(oi.sale_price) AS revenue\n  FROM order_items oi\n  JOIN orders o ON o.order_id = oi.order_id\n  JOIN users u ON u.id = o.user_id\n  WHERE u.country = 'Brasil'\n    AND oi.status <> 'Cancelled'\n    AND oi.created_at >= TIMESTAMP '2026-11-02 00:00:00' AND oi.created_at < TIMESTAMP '2026-11-09 00:00:00'\n  GROUP BY 1,2\n),\nlastweek AS (\n  SELECT SUM(oi.sale_price) AS revenue\n  FROM order_items oi\n  JOIN orders o ON o.order_id = oi.order_id\n  JOIN users u ON u.id = o.user_id\n  WHERE u.country = 'Brasil'\n    AND oi.status <> 'Cancelled'\n    AND oi.created_at >= TIMESTAMP '2026-10-26 00:00:00' AND oi.created_at < TIMESTAMP '2026-11-02 00:00:00'\n)\nSELECT\n  (SELECT SUM(revenue) FROM current) AS current_period_value,\n  (SELECT revenue FROM lastweek) AS comparison_period_value,\n  (SELECT AVG(revenue) FROM (\n     SELECT SUM(oi.sale_price) AS revenue\n     FROM order_items oi\n     JOIN orders o ON o.order_id = oi.order_id\n     JOIN users u ON u.id = o.user_id\n     WHERE u.country = 'Brasil' AND oi.status <> 'Cancelled'\n       AND oi.created_at >= TIMESTAMP '2026-09-07 00:00:00' AND oi.created_at < TIMESTAMP '2026-11-01 00:00:00'\n     GROUP BY date_trunc('week', oi.created_at)\n  )) AS baseline_8p_mean\n",
+  "original_rows": [
+    {
+      "current_period_value": 32069.519999999982,
+      "comparison_period_value": 27319.890000000065,
+      "baseline_8p_mean": 26657.488750000062
+    }
+  ],
+  "only_change": "Exclusive baseline end timestamp 2026-11-01 00:00:00 -> 2026-11-02 00:00:00",
+  "corrected_sql": "WITH current AS (\n  SELECT u.country AS country, u.traffic_source AS traffic_source, SUM(oi.sale_price) AS revenue\n  FROM order_items oi\n  JOIN orders o ON o.order_id = oi.order_id\n  JOIN users u ON u.id = o.user_id\n  WHERE u.country = 'Brasil'\n    AND oi.status <> 'Cancelled'\n    AND oi.created_at >= TIMESTAMP '2026-11-02 00:00:00' AND oi.created_at < TIMESTAMP '2026-11-09 00:00:00'\n  GROUP BY 1,2\n),\nlastweek AS (\n  SELECT SUM(oi.sale_price) AS revenue\n  FROM order_items oi\n  JOIN orders o ON o.order_id = oi.order_id\n  JOIN users u ON u.id = o.user_id\n  WHERE u.country = 'Brasil'\n    AND oi.status <> 'Cancelled'\n    AND oi.created_at >= TIMESTAMP '2026-10-26 00:00:00' AND oi.created_at < TIMESTAMP '2026-11-02 00:00:00'\n)\nSELECT\n  (SELECT SUM(revenue) FROM current) AS current_period_value,\n  (SELECT revenue FROM lastweek) AS comparison_period_value,\n  (SELECT AVG(revenue) FROM (\n     SELECT SUM(oi.sale_price) AS revenue\n     FROM order_items oi\n     JOIN orders o ON o.order_id = oi.order_id\n     JOIN users u ON u.id = o.user_id\n     WHERE u.country = 'Brasil' AND oi.status <> 'Cancelled'\n       AND oi.created_at >= TIMESTAMP '2026-09-07 00:00:00' AND oi.created_at < TIMESTAMP '2026-11-02 00:00:00'\n     GROUP BY date_trunc('week', oi.created_at)\n  )) AS baseline_8p_mean\n",
+  "corrected_rows": [
+    {
+      "current_period_value": 32069.519999999982,
+      "comparison_period_value": 27319.890000000065,
+      "baseline_8p_mean": 27004.906250000065
+    }
+  ],
+  "gold_baseline_8p_mean": 27004.90625
+}

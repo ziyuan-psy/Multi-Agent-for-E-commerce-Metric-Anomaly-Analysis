@@ -1,0 +1,42 @@
+{
+  "cases": [
+    "C41"
+  ],
+  "finished": 1,
+  "completed": 0,
+  "fully_passed": 0,
+  "totals": {
+    "tool_calls": 3,
+    "model_calls": 6,
+    "input_tokens": 62960,
+    "output_tokens": 1789,
+    "total_tokens": 64749,
+    "seconds": 48.69
+  },
+  "batch_seconds": 62.98,
+  "usage_may_be_incomplete_cases": [],
+  "rows": [
+    {
+      "case_id": "C41",
+      "run": "runs\\batch\\session_share_validation_20261117_01\\C41",
+      "process_returncode": 1,
+      "runtime_status": "failed_checks",
+      "runtime_checks": [
+        "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion, hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+      ],
+      "gold_fields_passed": 9,
+      "gold_fields_total": 9,
+      "report_passed": false,
+      "passed": false,
+      "errors": [],
+      "usage_may_be_incomplete": false,
+      "tool_calls": 3,
+      "model_calls": 6,
+      "input_tokens": 62960,
+      "output_tokens": 1789,
+      "total_tokens": 64749,
+      "seconds": 48.69,
+      "process_seconds": 62.82
+    }
+  ]
+}

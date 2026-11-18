@@ -1,0 +1,101 @@
+{
+  "folder": "runs\\batch\\sql_playbook_train_20261118_01\\C51",
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "orders",
+      "gold": "orders",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": false,
+      "gold": false,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 738.375,
+      "gold": 738.375,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 797,
+      "gold": 797,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 728,
+      "gold": 728,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "no_anomaly_calendar_effect",
+      "gold": "no_anomaly_calendar_effect",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": null,
+      "gold": null,
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": null,
+      "gold": null,
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "not_applicable",
+      "gold": null,
+      "passed": true,
+      "comparison_note": "Gold hypothesis_check=null means no user hypothesis; accept only not_applicable with empty hypothesis text."
+    }
+  ],
+  "stats": {
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "model_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "usage_available": true,
+    "seconds": 0.26
+  },
+  "prediction": {
+    "method": "sql_playbook",
+    "metric": "orders",
+    "anomaly_exists": false,
+    "current_period_value": 728,
+    "comparison_period_value": 797,
+    "baseline_8p_mean": 738.375,
+    "root_cause_type": "no_anomaly_calendar_effect",
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "",
+      "verdict": "not_applicable",
+      "evidence": ""
+    },
+    "conclusion": "The target metric remained within the expected baseline range.",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "sql_successes": 2,
+  "sql_errors": 0,
+  "case_id": "C51",
+  "snapshot_id": "snapshot_51",
+  "split": "train",
+  "acceptance_passed": true,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

@@ -1,0 +1,68 @@
+{
+  "case_id": "C07",
+  "snapshot_id": "snapshot_07",
+  "question": "US revenue is up this week. Did Google search traffic grow?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "failed_checks",
+  "checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion, hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.",
+    "mix_shift concerns ratio denominator weights and is invalid for this additive metric. Read the existing browser period_summary and compare sessions with conversion-rate changes; do not repeat revenue queries."
+  ],
+  "stats": {
+    "model_calls": 8,
+    "input_tokens": 97989,
+    "output_tokens": 3098,
+    "total_tokens": 101087,
+    "usage_available": true,
+    "tool_calls": 5,
+    "max_tool_calls": 15,
+    "seconds": 21.78
+  },
+  "question_target": {
+    "metric": "revenue",
+    "country": "United States"
+  },
+  "prediction": {
+    "conclusion": "US revenue rose this week but Google search traffic did not grow. The uplift is explained by order growth driving more revenue rather than increased Search traffic; the named channel did not contribute to the week’s gain against its own baseline.",
+    "metric": "revenue",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "revenue_decomposition",
+      "value": "orders"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did Google search traffic grow?",
+      "evidence": "The revenue decomposition shows orders as the dominant contributor this week, while the Google/search channel did not exhibit growth against its eight-week baseline.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 46074.17000000004,
+    "comparison_period_value": 42195.440000000046,
+    "baseline_8p_mean": 41619.68625000006
+  },
+  "model_prediction": {
+    "conclusion": "US revenue rose this week but Google search traffic did not grow. The uplift is explained by order growth driving more revenue rather than increased Search traffic; the named channel did not contribute to the week’s gain against its own baseline.",
+    "metric": "revenue",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "revenue_decomposition",
+      "value": "orders"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did Google search traffic grow?",
+      "evidence": "The revenue decomposition shows orders as the dominant contributor this week, while the Google/search channel did not exhibit growth against its eight-week baseline.",
+      "verdict": "rejected"
+    }
+  },
+  "final_text": "{\"conclusion\":\"US revenue rose this week but Google search traffic did not grow. The uplift is explained by order growth driving more revenue rather than increased Search traffic; the named channel did not contribute to the week’s gain against its own baseline.\",\"metric\":\"revenue\",\"root_cause_type\":\"mix_shift\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"revenue_decomposition\",\"value\":\"orders\"},\"hypothesis_check\":{\"hypothesis\":\"Did Google search traffic grow?\",\"evidence\":\"The revenue decomposition shows orders as the dominant contributor this week, while the Google/search channel did not exhibit growth against its eight-week baseline.\",\"verdict\":\"rejected\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": false
+}

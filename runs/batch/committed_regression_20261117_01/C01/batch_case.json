@@ -1,0 +1,22 @@
+{
+  "case_id": "C01",
+  "run": "runs\\batch\\committed_regression_20261117_01\\C01",
+  "process_returncode": 1,
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Leave calendar statements to the code-generated country/time check; remove them from model prose."
+  ],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "report_passed": false,
+  "passed": false,
+  "errors": [],
+  "usage_may_be_incomplete": false,
+  "tool_calls": 4,
+  "model_calls": 7,
+  "input_tokens": 80072,
+  "output_tokens": 3156,
+  "total_tokens": 83228,
+  "seconds": 46.52,
+  "process_seconds": 92.95
+}

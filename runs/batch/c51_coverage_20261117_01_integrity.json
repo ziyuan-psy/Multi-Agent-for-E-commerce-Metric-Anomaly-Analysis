@@ -1,0 +1,30 @@
+{
+  "snapshot_id": "snapshot_51",
+  "database": "snap51.duckdb",
+  "passed": true,
+  "checks": {
+    "order_items.order_id -> orders": 0,
+    "order_items.user_id -> users": 0,
+    "order_items.product_id -> products": 0,
+    "order_items.inventory_item_id -> inventory_items": 0,
+    "inventory_item used once": 0,
+    "orders.user_id -> users": 0,
+    "events.user_id -> users": 0,
+    "products.dc -> distribution_centers": 0,
+    "orders.num_of_item = #items": 0,
+    "orders without items": 0,
+    "item status = order status": 0,
+    "item created_at = order created_at": 0,
+    "gender matches department": 0,
+    "timestamps ordered": 0,
+    "status vs timestamps": 0,
+    "sold inventory only for non-cancelled items": 0,
+    "users created before first event": 0,
+    "orders inside data window": 0,
+    "sessions inside data window": 0,
+    "one purchase event per order (count match)": 0,
+    "purchase sessions have a cart event": 0,
+    "unique ids": 0,
+    "session single user/browser/source": 0
+  }
+}

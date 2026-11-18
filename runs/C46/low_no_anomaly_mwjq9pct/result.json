@@ -1,0 +1,54 @@
+{
+  "case_id": "C46",
+  "snapshot_id": "snapshot_46",
+  "question": "Why did US revenue decline compared with last week? Is something wrong with the Facebook channel?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "model_calls": 7,
+    "input_tokens": 67249,
+    "output_tokens": 4677,
+    "total_tokens": 71926,
+    "usage_available": true,
+    "tool_calls": 5,
+    "max_tool_calls": 15,
+    "seconds": 40.36
+  },
+  "prediction": {
+    "conclusion": "The US revenue change from last week does not meet the anomaly threshold when benchmarked against the eight-week baseline, so there is no anomaly. The Facebook channel is not the sole or definitive cause of the week-over-week movement; multiple channels show movements that together explain the week’s result, and the overall change falls within the normal fluctuation band.",
+    "metric": "revenue",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "Calendar patterns do not explain the shift in this period. Evidence from channel-level movements suggests a combination of factors across several channels rather than a single fault in the Facebook channel. Confidence is moderate given the weekly snapshot granularity and the absence of a clear calendar-driven spike.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 41206.31000000005,
+    "comparison_period_value": 42195.440000000046,
+    "baseline_8p_mean": 41619.68625000006
+  },
+  "model_prediction": {
+    "conclusion": "The US revenue change from last week does not meet the anomaly threshold when benchmarked against the eight-week baseline, so there is no anomaly. The Facebook channel is not the sole or definitive cause of the week-over-week movement; multiple channels show movements that together explain the week’s result, and the overall change falls within the normal fluctuation band.",
+    "metric": "revenue",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "Calendar patterns do not explain the shift in this period. Evidence from channel-level movements suggests a combination of factors across several channels rather than a single fault in the Facebook channel. Confidence is moderate given the weekly snapshot granularity and the absence of a clear calendar-driven spike.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    }
+  },
+  "final_text": "{\"conclusion\":\"The US revenue change from last week does not meet the anomaly threshold when benchmarked against the eight-week baseline, so there is no anomaly. The Facebook channel is not the sole or definitive cause of the week-over-week movement; multiple channels show movements that together explain the week’s result, and the overall change falls within the normal fluctuation band.\",\"metric\":\"revenue\",\"root_cause_type\":\"no_anomaly\",\"uncertainty\":\"Calendar patterns do not explain the shift in this period. Evidence from channel-level movements suggests a combination of factors across several channels rather than a single fault in the Facebook channel. Confidence is moderate given the weekly snapshot granularity and the absence of a clear calendar-driven spike.\" ,\"anomaly_exists\":false,\"main_driver\":null,\"hypothesis_check\":{\"hypothesis\":\"\",\"evidence\":\"\",\"verdict\":\"not_applicable\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  }
+}

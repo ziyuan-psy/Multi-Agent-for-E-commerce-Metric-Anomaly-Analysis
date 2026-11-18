@@ -1,0 +1,7 @@
+[
+  {
+    "author": "investigator",
+    "text": "{\"conclusion\":\"The site-wide conversion rate declined due to a mix-shift: the composition of sessions shifted toward sources with different conversion profiles, and the dominant YouTube source moved in a way that pulled the overall rate down, even though YouTube’s own conversion rate remained largely stable. This is not evidence that YouTube’s conversion deteriorated intrinsically; the change is driven by how denominator weights shifted among sources.\",\"metric\":\"conversion_rate\",\"root_cause_type\":\"mix_shift\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"session_source\",\"value\":\"YouTube\"},\"hypothesis_check\":{\"hypothesis\":\"Did one channel's conversion get worse?\",\"evidence\":\"The named driver YouTube is the observed candidate for the mechanism, but its own conversion rate is broadly in line with its eight-week baseline. The overall decline is explained by a mix shift where session weights among sources changed, rather than a decline in the own conversion rate of a single channel.\",\"verdict\":\"rejected\"}}",
+    "final": true
+  }
+]

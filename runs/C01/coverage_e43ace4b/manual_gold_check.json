@@ -1,0 +1,79 @@
+{
+  "case_id": "C01",
+  "runtime_status": "completed",
+  "official_evaluator_status": "failed",
+  "official_evaluator_error": "KeyError: 'relative'",
+  "comparison_mode": "Supplemental offline comparison using the tolerance supplied by gold; not an official evaluator success.",
+  "tolerance": {
+    "absolute": 0.005
+  },
+  "gold_fields_passed": 1,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "return_rate",
+      "passed": false
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": false,
+      "gold": true,
+      "passed": false
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 41619.68625000006,
+      "gold": 0.082226,
+      "passed": false
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 42195.440000000046,
+      "gold": 0.078371,
+      "passed": false
+    },
+    {
+      "field": "current_period_value",
+      "actual": 41544.52000000005,
+      "gold": 0.108841,
+      "passed": false
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "no_anomaly",
+      "gold": "category_return_spike",
+      "passed": false
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": null,
+      "gold": "category",
+      "passed": false
+    },
+    {
+      "field": "main_driver.value",
+      "actual": null,
+      "gold": "Jeans",
+      "passed": false
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "not_applicable",
+      "gold": null,
+      "passed": true
+    }
+  ],
+  "acceptance_passed": false,
+  "stats": {
+    "model_calls": 8,
+    "input_tokens": 95634,
+    "output_tokens": 4657,
+    "total_tokens": 100291,
+    "usage_available": true,
+    "tool_calls": 5,
+    "max_tool_calls": 15,
+    "seconds": 46.37
+  }
+}

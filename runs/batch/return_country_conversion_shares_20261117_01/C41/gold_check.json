@@ -1,0 +1,107 @@
+{
+  "folder": "runs\\batch\\return_country_conversion_shares_20261117_01\\C41",
+  "runtime_status": "stopped",
+  "runtime_checks": [
+    "BudgetExceeded: Model-call or observed-token budget reached."
+  ],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [
+    "Leave all session traffic weights and converted-session shares to code. In conclusion and hypothesis evidence describe only the source's OWN conversion-rate behavior. Session weight = source sessions / all sessions; converted-session share = source purchase sessions / all purchase sessions. These have different denominators and must not be substituted for each other.",
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "conversion_rate",
+      "gold": "conversion_rate",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 0.28340170012926147,
+      "gold": 0.283402,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 0.28371473005998665,
+      "gold": 0.283715,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 0.23848987108655617,
+      "gold": 0.23849,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "mix_shift",
+      "gold": "mix_shift",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "session_source",
+      "gold": "session_source",
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "YouTube",
+      "gold": "YouTube",
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "rejected",
+      "gold": "rejected",
+      "passed": true
+    }
+  ],
+  "stats": {
+    "model_calls": 10,
+    "input_tokens": 123487,
+    "output_tokens": 1783,
+    "total_tokens": 125270,
+    "usage_available": true,
+    "tool_calls": 8,
+    "max_tool_calls": 15,
+    "seconds": 24.98
+  },
+  "prediction": {
+    "conclusion": "The site-wide conversion rate drop is explained by a mix shift in which the channel mix changed in a way that lowers the overall rate, while the named channel’s own conversion rate did not deteriorate compared with its own baseline. In particular, YouTube remains at around its own baseline rate, but its larger share in the mix contributes to the site-wide decline.",
+    "metric": "conversion_rate",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "session_source",
+      "value": "YouTube"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did one channel's conversion get worse?",
+      "evidence": "Analysis by channel shows YouTube’s own conversion rate is essentially stable relative to its own baseline, while YouTube’s share of the total mix increased enough to drive the site-wide rate lower. The decline is thus attributable to mix effects rather than a decline in YouTube’s own conversion performance.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 0.23848987108655617,
+    "comparison_period_value": 0.28371473005998665,
+    "baseline_8p_mean": 0.28340170012926147
+  },
+  "sql_successes": 6,
+  "sql_errors": 1,
+  "case_id": "C41",
+  "snapshot_id": "snapshot_41",
+  "split": "train",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

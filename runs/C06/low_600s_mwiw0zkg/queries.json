@@ -1,0 +1,169 @@
+[
+  {
+    "tool": "get_schema",
+    "ok": true
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q2",
+    "query": "WITH current AS (\n  SELECT u.country AS country, u.traffic_source AS traffic_source, SUM(oi.sale_price) AS revenue\n  FROM order_items oi\n  JOIN orders o ON o.order_id = oi.order_id\n  JOIN users u ON u.id = o.user_id\n  WHERE u.country = 'Brasil'\n    AND oi.status <> 'Cancelled'\n    AND oi.created_at >= TIMESTAMP '2026-11-02 00:00:00' AND oi.created_at < TIMESTAMP '2026-11-09 00:00:00'\n  GROUP BY 1,2\n),\nlastweek AS (\n  SELECT SUM(oi.sale_price) AS revenue\n  FROM order_items oi\n  JOIN orders o ON o.order_id = oi.order_id\n  JOIN users u ON u.id = o.user_id\n  WHERE u.country = 'Brasil'\n    AND oi.status <> 'Cancelled'\n    AND oi.created_at >= TIMESTAMP '2026-10-26 00:00:00' AND oi.created_at < TIMESTAMP '2026-11-02 00:00:00'\n)\nSELECT\n  (SELECT SUM(revenue) FROM current) AS current_period_value,\n  (SELECT revenue FROM lastweek) AS comparison_period_value,\n  (SELECT AVG(revenue) FROM (\n     SELECT SUM(oi.sale_price) AS revenue\n     FROM order_items oi\n     JOIN orders o ON o.order_id = oi.order_id\n     JOIN users u ON u.id = o.user_id\n     WHERE u.country = 'Brasil' AND oi.status <> 'Cancelled'\n       AND oi.created_at >= TIMESTAMP '2026-09-07 00:00:00' AND oi.created_at < TIMESTAMP '2026-11-01 00:00:00'\n     GROUP BY date_trunc('week', oi.created_at)\n  )) AS baseline_8p_mean\n",
+    "ok": true,
+    "rows": [
+      {
+        "current_period_value": 32069.519999999982,
+        "comparison_period_value": 27319.890000000065,
+        "baseline_8p_mean": 26657.488750000062
+      }
+    ],
+    "truncated": false
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q3",
+    "query": "WITH current AS (\n  SELECT u.country AS country, u.traffic_source AS traffic_source, SUM(oi.sale_price) AS revenue\n  FROM order_items oi\n  JOIN orders o ON o.order_id = oi.order_id\n  JOIN users u ON u.id = o.user_id\n  WHERE u.country = 'Brasil' AND oi.status <> 'Cancelled'\n  AND oi.created_at >= TIMESTAMP '2026-11-02 00:00:00' AND oi.created_at < TIMESTAMP '2026-11-09 00:00:00'\n  GROUP BY 1,2\n), base AS (\n  SELECT u.country AS country, u.traffic_source AS traffic_source, SUM(oi.sale_price) AS revenue\n  FROM order_items oi\n  JOIN orders o ON o.order_id = oi.order_id\n  JOIN users u ON u.id = o.user_id\n  WHERE u.country = 'Brasil' AND oi.status <> 'Cancelled'\n  AND oi.created_at >= TIMESTAMP '2026-09-07 00:00:00' AND oi.created_at < TIMESTAMP '2026-11-01 00:00:00'\n  GROUP BY 1,2\n)\nSELECT\n  c.country, c.traffic_source, c.revenue AS current_rev, b.revenue AS base_rev,\n  (c.revenue - b.revenue) AS delta\nFROM current c JOIN base b ON c.country=b.country AND c.traffic_source=b.traffic_source\nORDER BY delta DESC\n",
+    "ok": true,
+    "rows": [
+      {
+        "country": "Brasil",
+        "traffic_source": "Display",
+        "current_rev": 1880.9500000000003,
+        "base_rev": 14435.829999999993,
+        "delta": -12554.879999999992
+      },
+      {
+        "country": "Brasil",
+        "traffic_source": "Email",
+        "current_rev": 2390.7699999999995,
+        "base_rev": 19407.380000000023,
+        "delta": -17016.610000000022
+      },
+      {
+        "country": "Brasil",
+        "traffic_source": "Organic",
+        "current_rev": 3717.1399999999985,
+        "base_rev": 29841.290000000077,
+        "delta": -26124.150000000078
+      },
+      {
+        "country": "Brasil",
+        "traffic_source": "Facebook",
+        "current_rev": 11740.22999999999,
+        "base_rev": 52971.249999999876,
+        "delta": -41231.01999999989
+      },
+      {
+        "country": "Brasil",
+        "traffic_source": "Search",
+        "current_rev": 12340.429999999991,
+        "base_rev": 96604.16000000002,
+        "delta": -84263.73000000003
+      }
+    ],
+    "truncated": false
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q4",
+    "query": "WITH current AS (\n  SELECT u.country AS country, SUM(CASE WHEN e.event_type IS NOT NULL THEN 1 ELSE 0 END) AS sessions\n  FROM events e\n  JOIN users u ON u.id = e.user_id\n  WHERE u.country = 'Brasil' AND e.created_at >= TIMESTAMP '2026-11-02 00:00:00' AND e.created_at < TIMESTAMP '2026-11-09 00:00:00'\n  GROUP BY 1\n), last AS (\n  SELECT SUM(CASE WHEN e.event_type IS NOT NULL THEN 1 ELSE 0 END) AS sessions\n  FROM events e\n  JOIN users u ON u.id = e.user_id\n  WHERE u.country = 'Brasil' AND e.created_at >= TIMESTAMP '2026-10-26 00:00:00' AND e.created_at < TIMESTAMP '2026-11-02 00:00:00'\n)\nSELECT s.country, s.sessions AS sessions, p.sessions AS purchase_sessions,\n       (CASE WHEN s.sessions = 0 THEN 0 ELSE p.sessions * 1.0 / s.sessions END) AS conversion_rate\nFROM current_calc s\nJOIN last_calc p ON s.country = p.country\n",
+    "ok": false,
+    "error": "Only the supplied snapshot tables and CTEs are allowed."
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q5",
+    "query": "WITH current AS (\n  SELECT u.country AS country, u.traffic_source AS traffic_source, SUM(oi.sale_price) AS revenue\n  FROM order_items oi\n  JOIN orders o ON o.order_id = oi.order_id\n  JOIN users u ON u.id = o.user_id\n  WHERE u.country = 'Brasil' AND oi.status <> 'Cancelled'\n  AND oi.created_at >= TIMESTAMP '2026-11-02 00:00:00' AND oi.created_at < TIMESTAMP '2026-11-09 00:00:00'\n  GROUP BY 1,2\n), baseline_by_source AS (\n  SELECT traffic_source, SUM(weekly_rev) AS weekly_rev\n  FROM (\n    SELECT u.traffic_source AS traffic_source, DATE_TRUNC('WEEK', oi.created_at) AS wk, SUM(oi.sale_price) AS weekly_rev\n    FROM order_items oi\n    JOIN orders o ON o.order_id = oi.order_id\n    JOIN users u ON u.id = o.user_id\n    WHERE u.country = 'Brasil' AND oi.status <> 'Cancelled'\n      AND oi.created_at >= TIMESTAMP '2026-09-07 00:00:00' AND oi.created_at < TIMESTAMP '2026-11-01 00:00:00'\n    GROUP BY 1,2\n  ) t\n  GROUP BY traffic_source\n), baseline8 AS (\n  SELECT traffic_source, AVG(weekly_rev) AS baseline8\n  FROM (\n    SELECT traffic_source, wk, weekly_rev\n    FROM (\n      SELECT u.traffic_source AS traffic_source, DATE_TRUNC('WEEK', oi.created_at) AS wk, SUM(oi.sale_price) AS weekly_rev\n      FROM order_items oi\n      JOIN orders o ON o.order_id = oi.order_id\n      JOIN users u ON u.id = o.user_id\n      WHERE u.country = 'Brasil' AND oi.status <> 'Cancelled'\n        AND oi.created_at >= TIMESTAMP '2026-09-07 00:00:00' AND oi.created_at < TIMESTAMP '2026-11-01 00:00:00'\n      GROUP BY 1,2\n    ) s\n  ) x\n  GROUP BY traffic_source\n)\nSELECT\n  c.country,\n  c.traffic_source,\n  c.revenue AS current_rev,\n  b8.baseline8 AS baseline8,\n  (c.revenue - b8.baseline8) AS delta,\n  ((c.revenue - b8.baseline8) / NULLIF((SUM(c.revenue) OVER()) - (SUM(b8.baseline8) OVER()), 0)) AS contribution_share\nFROM current c\nJOIN baseline8 b8 ON c.traffic_source = b8.traffic_source\nGROUP BY c.country, c.traffic_source, c.revenue, b8.baseline8\nORDER BY delta DESC\n",
+    "ok": true,
+    "rows": [
+      {
+        "country": "Brasil",
+        "traffic_source": "Facebook",
+        "current_rev": 11740.22999999999,
+        "baseline8": 6621.406249999994,
+        "delta": 5118.823749999997,
+        "contribution_share": 0.945823021624274
+      },
+      {
+        "country": "Brasil",
+        "traffic_source": "Search",
+        "current_rev": 12340.429999999991,
+        "baseline8": 12075.519999999991,
+        "delta": 264.90999999999985,
+        "contribution_share": 0.04894835003031438
+      },
+      {
+        "country": "Brasil",
+        "traffic_source": "Display",
+        "current_rev": 1880.9500000000003,
+        "baseline8": 1804.47875,
+        "delta": 76.47125000000028,
+        "contribution_share": 0.014129861131160371
+      },
+      {
+        "country": "Brasil",
+        "traffic_source": "Organic",
+        "current_rev": 3717.1399999999985,
+        "baseline8": 3730.161249999998,
+        "delta": -13.021249999999327,
+        "contribution_share": -0.002405982042324557
+      },
+      {
+        "country": "Brasil",
+        "traffic_source": "Email",
+        "current_rev": 2390.7699999999995,
+        "baseline8": 2425.9224999999997,
+        "delta": -35.152500000000146,
+        "contribution_share": -0.006495250743424688
+      }
+    ],
+    "truncated": false
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q6",
+    "query": "WITH current_by_source AS (\n  SELECT u.country AS country, u.traffic_source AS traffic_source, SUM(oi.sale_price) AS revenue\n  FROM order_items oi\n  JOIN orders o ON o.order_id = oi.order_id\n  JOIN users u ON u.id = o.user_id\n  WHERE u.country = 'Brasil' AND oi.status <> 'Cancelled'\n  AND oi.created_at >= TIMESTAMP '2026-11-02 00:00:00' AND oi.created_at < TIMESTAMP '2026-11-09 00:00:00'\n  GROUP BY 1,2\n), baseline8 AS (\n  SELECT traffic_source, AVG(weekly_rev) AS baseline8\n  FROM (\n    SELECT u.traffic_source AS traffic_source, DATE_TRUNC('WEEK', oi.created_at) AS wk, SUM(oi.sale_price) AS weekly_rev\n    FROM order_items oi\n    JOIN orders o ON o.order_id = oi.order_id\n    JOIN users u ON u.id = o.user_id\n    WHERE u.country = 'Brasil' AND oi.status <> 'Cancelled'\n      AND oi.created_at >= TIMESTAMP '2026-09-07 00:00:00' AND oi.created_at < TIMESTAMP '2026-11-01 00:00:00'\n    GROUP BY 1,2\n  ) t\n  GROUP BY traffic_source\n), totals AS (\n  SELECT SUM(revenue) AS total_current, SUM(baseline8) AS total_baseline8\n  FROM (\n    SELECT current_by_source.traffic_source, current_by_source.country, current_by_source.revenue AS revenue, baseline8.baseline8\n    FROM current_by_source\n    JOIN baseline8 ON current_by_source.traffic_source = baseline8.traffic_source\n    WHERE current_by_source.country = 'Brasil'\n  ) x\n)\nSELECT\n  c.country,\n  c.traffic_source,\n  c.revenue AS current_rev,\n  b.baseline8 AS baseline8,\n  (c.revenue - b.baseline8) AS delta,\n  ((c.revenue - b.baseline8) / NULLIF((SELECT total_current FROM totals) - (SELECT total_baseline8 FROM totals), 0)) AS contribution_share\nFROM current_by_source c\nJOIN baseline8 b ON c.traffic_source = b.traffic_source\nCROSS JOIN totals\nORDER BY contribution_share DESC\n",
+    "ok": true,
+    "rows": [
+      {
+        "country": "Brasil",
+        "traffic_source": "Facebook",
+        "current_rev": 11740.22999999999,
+        "baseline8": 6621.406249999994,
+        "delta": 5118.823749999997,
+        "contribution_share": 0.945823021624274
+      },
+      {
+        "country": "Brasil",
+        "traffic_source": "Search",
+        "current_rev": 12340.429999999991,
+        "baseline8": 12075.519999999991,
+        "delta": 264.90999999999985,
+        "contribution_share": 0.04894835003031438
+      },
+      {
+        "country": "Brasil",
+        "traffic_source": "Display",
+        "current_rev": 1880.9500000000003,
+        "baseline8": 1804.47875,
+        "delta": 76.47125000000028,
+        "contribution_share": 0.014129861131160371
+      },
+      {
+        "country": "Brasil",
+        "traffic_source": "Organic",
+        "current_rev": 3717.1399999999985,
+        "baseline8": 3730.161249999998,
+        "delta": -13.021249999999327,
+        "contribution_share": -0.002405982042324557
+      },
+      {
+        "country": "Brasil",
+        "traffic_source": "Email",
+        "current_rev": 2390.7699999999995,
+        "baseline8": 2425.9224999999997,
+        "delta": -35.152500000000146,
+        "contribution_share": -0.006495250743424688
+      }
+    ],
+    "truncated": false
+  }
+]

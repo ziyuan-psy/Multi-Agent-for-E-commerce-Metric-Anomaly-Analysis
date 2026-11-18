@@ -1,0 +1,75 @@
+{
+  "case_id": "C07",
+  "snapshot_id": "snapshot_07",
+  "question": "US revenue is up this week. Did Google search traffic grow?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "failed_checks",
+  "checks": [
+    "Session evidence does not support the claimed traffic change versus its eight-week mean. Call get_sessions(country, dimension='browser') if not already available. Revise root_cause_type, main_driver.dimension and main_driver.value, not just the prose. A browser conversion loss uses root_cause_type='funnel_conversion_drop', main_driver.dimension='browser' and the affected browser name from the observed data; a revenue channel's contribution is not the browser mechanism."
+  ],
+  "stats": {
+    "model_calls": 5,
+    "input_tokens": 49362,
+    "output_tokens": 3672,
+    "total_tokens": 53034,
+    "usage_available": true,
+    "tool_calls": 2,
+    "max_tool_calls": 15,
+    "seconds": 43.02
+  },
+  "question_target": {
+    "metric": "revenue",
+    "country": "United States"
+  },
+  "prediction": {
+    "conclusion": "US revenue rose this week; Google search traffic did not grow, and the uplift appears associated with the Email channel. The overall anomaly remains, and the mechanism appears related to channel contributions rather than a Search-driven volume surge.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Email"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did Google search traffic grow?",
+      "evidence": "Search traffic did not outpace its eight-week baseline, while Email and other channels contributed to the revenue uplift. The browser/session evidence confirms conversion patterns are not driven by a Search-led volume surge; the observed uplift in revenue is concentrated in Email and other channels rather than Search.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 46074.17000000004,
+    "comparison_period_value": 42195.440000000046,
+    "baseline_8p_mean": 41619.68625000006
+  },
+  "model_prediction": {
+    "conclusion": "US revenue rose this week; Google search traffic did not grow, and the uplift appears associated with the Email channel. The overall anomaly remains, and the mechanism appears related to channel contributions rather than a Search-driven volume surge.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Email"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did Google search traffic grow?",
+      "evidence": "Search traffic did not outpace its eight-week baseline, while Email and other channels contributed to the revenue uplift. The browser/session evidence confirms conversion patterns are not driven by a Search-led volume surge; the observed uplift in revenue is concentrated in Email and other channels rather than Search.",
+      "verdict": "rejected"
+    }
+  },
+  "final_text": "{\"conclusion\":\"US revenue rose this week; Google search traffic did not grow, and the uplift appears associated with the Email channel. The overall anomaly remains, and the mechanism appears related to channel contributions rather than a Search-driven volume surge.\",\"metric\":\"revenue\",\"root_cause_type\":\"channel_traffic_drop\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"traffic_source\",\"value\":\"Email\"},\"hypothesis_check\":{\"hypothesis\":\"Did Google search traffic grow?\",\"evidence\":\"Search traffic did not outpace its eight-week baseline, while Email and other channels contributed to the revenue uplift. The browser/session evidence confirms conversion patterns are not driven by a Search-led volume surge; the observed uplift in revenue is concentrated in Email and other channels rather than Search.\",\"verdict\":\"rejected\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": true,
+  "report_prose": {
+    "conclusion": "Email's revenue was above its eight-week baseline. Email's session volume was above its eight-week baseline. Email's own conversion rate remained near its eight-week baseline.",
+    "hypothesis_evidence": "Search's revenue remained near its eight-week baseline. Search's session volume remained near its eight-week baseline. Search's own conversion rate remained near its eight-week baseline.",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prose_checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion, hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ]
+}

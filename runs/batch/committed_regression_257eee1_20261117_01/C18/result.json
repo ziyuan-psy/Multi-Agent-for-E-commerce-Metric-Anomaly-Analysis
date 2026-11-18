@@ -1,0 +1,71 @@
+{
+  "case_id": "C18",
+  "snapshot_id": "snapshot_18",
+  "question": "US revenue is down this week. Did we lose traffic?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "model_calls": 6,
+    "input_tokens": 69654,
+    "output_tokens": 2236,
+    "total_tokens": 71890,
+    "usage_available": true,
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "seconds": 22.87
+  },
+  "question_target": {
+    "metric": "revenue",
+    "country": "United States"
+  },
+  "prediction": {
+    "conclusion": "Revenue declined this week primarily due to a conversion-rate deterioration within key browsers rather than a broad loss of visits. The traffic volumes remain near their baselines, but the browser-level conversion pattern shows a meaningful drop that aligns with the revenue shortfall.",
+    "metric": "revenue",
+    "root_cause_type": "funnel_conversion_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "browser",
+      "value": "Chrome"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did we lose traffic?",
+      "evidence": "Browser-level evidence shows near-baseline session counts across browsers with a pronounced drop in conversion rate for Chrome in the current week versus the eight-week baseline. Other browsers look stable or only modestly changed, while the overall revenue decline tracks with reduced conversion efficiency rather than a sustained fall in sessions.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 37457.83000000002,
+    "comparison_period_value": 42195.440000000046,
+    "baseline_8p_mean": 41619.68625000006
+  },
+  "model_prediction": {
+    "conclusion": "Revenue declined this week primarily due to a conversion-rate deterioration within key browsers rather than a broad loss of visits. The traffic volumes remain near their baselines, but the browser-level conversion pattern shows a meaningful drop that aligns with the revenue shortfall.",
+    "metric": "revenue",
+    "root_cause_type": "funnel_conversion_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "browser",
+      "value": "Chrome"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did we lose traffic?",
+      "evidence": "Browser-level evidence shows near-baseline session counts across browsers with a pronounced drop in conversion rate for Chrome in the current week versus the eight-week baseline. Other browsers look stable or only modestly changed, while the overall revenue decline tracks with reduced conversion efficiency rather than a sustained fall in sessions.",
+      "verdict": "rejected"
+    }
+  },
+  "final_text": "{\"conclusion\":\"Revenue declined this week primarily due to a conversion-rate deterioration within key browsers rather than a broad loss of visits. The traffic volumes remain near their baselines, but the browser-level conversion pattern shows a meaningful drop that aligns with the revenue shortfall.\",\"metric\":\"revenue\",\"root_cause_type\":\"funnel_conversion_drop\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"browser\",\"value\":\"Chrome\"},\"hypothesis_check\":{\"hypothesis\":\"Did we lose traffic?\",\"evidence\":\"Browser-level evidence shows near-baseline session counts across browsers with a pronounced drop in conversion rate for Chrome in the current week versus the eight-week baseline. Other browsers look stable or only modestly changed, while the overall revenue decline tracks with reduced conversion efficiency rather than a sustained fall in sessions.\",\"verdict\":\"rejected\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": true,
+  "report_prose": {
+    "conclusion": "Chrome's session volume remained near its eight-week baseline. Chrome's own conversion rate was below its eight-week baseline.",
+    "hypothesis_evidence": "Browser-level evidence shows near-baseline session counts across browsers with a pronounced drop in conversion rate for Chrome in the current week versus the eight-week baseline. Other browsers look stable or only modestly changed, while the overall revenue decline tracks with reduced conversion efficiency rather than a sustained fall in sessions.",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prose_checks": []
+}

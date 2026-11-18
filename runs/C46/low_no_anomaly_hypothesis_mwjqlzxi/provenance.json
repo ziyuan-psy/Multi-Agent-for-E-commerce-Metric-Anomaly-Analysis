@@ -1,0 +1,85 @@
+{
+  "case_id": "C46",
+  "snapshot_id": "snapshot_46",
+  "base_commit": "8aef6aa6f27062e910433f73978490502948d6ae",
+  "comparison_base": "runs/C46/coverage_retry_mwjq0b6x",
+  "changes": [
+    "Prompt/schema: ordinary non-anomalous metrics return no_anomaly and null driver, while explicit user hypotheses are still tested",
+    "Validator rejects no-anomaly causal attribution without forcing extra SQL/session actions for categorical correction",
+    "Retain the existing documented calendar no-anomaly type and null driver; anomaly-path checks and all budgets unchanged",
+    "Revision task anchor and schema explicitly preserve an original named-channel concern through no-anomaly corrections; evaluate that member against its own baseline instead of treating not-largest-contributor as proof"
+  ],
+  "source_sha256": {
+    "single_agent.py": "16c2dab3269c0e64660540eb8cad92140b50919ce05702490230f13f985a3b90",
+    "agent_tools.py": "cbfb49379bdaa00eea6feb7ee324e424241fdd57aedbb406edbfc792de579a5a",
+    "reporting.py": "c7f519a932221a20f22ce1234219c0f6b596021cb7d256d09253bb5354d6f963",
+    "request_logging.py": "7bb3d6c2cff85b8497e01d81feea1b85e76c6f23aa1a5a241b7dec351c163665",
+    "config/metric_dictionary.yaml": "e6b8be4112fc87fd6e3cc6356972ad149cbc5af99f9dfc044ae3980ee3205b49",
+    "config/business_calendar.yaml": "273dd14d2e9d2bc4af0283c0d1d7520c16664bf93949f216d3d0d55ee6e0aa80",
+    "tests/test_single_agent.py": "ebcb67785b8d4b6d8498c52cfeeabc898be8a24e60dbf73d10a42e7353315c80",
+    "tests/test_reporting.py": "0df43436b6a9eff357a18b92b24d8986d4da849ef2d2547495b4c56539f1ab61",
+    "scripts/compare_c06_effort.py": "f1d1fc930dac15f8e6051b2626ab926ffc6b699d3d5d3e7fb4f1831425084891",
+    "scripts/evaluate_case.py": "1c8beb03494205c16eb81f410675b71a6e8064eb6fb5cb7e13e881962a6d755a",
+    "tests/test_evaluate_case.py": "15f88c1c634e2623413052a1e7a8aee16f55e0f3350d89ac33c89da442cdc04d"
+  },
+  "sql_tools_reporter_scorer_logging_config_unchanged_verified": true,
+  "settings": {
+    "reasoning_effort": "low",
+    "max_completion_tokens": 16384,
+    "timeout": 120,
+    "num_retries": 0,
+    "parallel_tool_calls": false
+  },
+  "limits": {
+    "tool_calls": 15,
+    "model_calls": 18,
+    "observed_tokens": 120000,
+    "total_seconds": 600
+  },
+  "offline_tests_passed": 35,
+  "database": "snap46.duckdb",
+  "loaded_table_row_counts": {
+    "distribution_centers": 10,
+    "products": 576,
+    "users": 20611,
+    "orders": 39059,
+    "order_items": 56642,
+    "inventory_items": 65153,
+    "events": 592336
+  },
+  "startup_preflight": {
+    "original_read_only_config_opened": true,
+    "tables": 7,
+    "model_calls": 0,
+    "tool_calls": 0
+  },
+  "previous_prediction_feedback_replay": [
+    "The metric is not anomalous: return root_cause_type='no_anomaly' and main_driver=null; use no_anomaly_calendar_effect only for a comparison explained by the documented calendar. Still assess the user's explicit hypothesis; do not assign an anomaly cause or driver."
+  ],
+  "previous_run_artifact_sha256": {
+    "evaluation.md": "b251027a8b7e6d3fc5d784750e1eeafdc8bdcab1545eefc94961bff69104adb8",
+    "events.json": "5baa090fcdef40d3bb632619587977d74d7b5b83066d4a472db098c1d25e7c9c",
+    "gold_check.json": "7166cfe10b1c1ee3e396098669569765fbf5b0e481f74274ab50c3707743dc06",
+    "provenance.json": "9119c23fbcdc14a0e31dacec3086b92b0930f0d6474bffa94368c64110b7a571",
+    "queries.json": "0236465bb13818ef25cf92efc27d81015eb4fb1a5a23f26ae4a1355bc36fe1e2",
+    "report.md": "4ce539b3b62a91a7ba3355d599044743b31e7012463730f462f4a0f7f246d391",
+    "report_facts.json": "c571e2ebe2050c8d0920b6acbb2ca0f3345ee7e27f227055dc439c90197ea046",
+    "requests.jsonl": "c2ae6b60c45a3f27d5c14c97a6e3558109943ec74019eeb62d58b79ffcbfe162",
+    "result.json": "2a0f83c3874ac58ea595683893307fc244033d07dc32aab88184cffe4074fd12",
+    "verification.json": "2ce811c9c2f308be3dffae3d1a376312d60f192267de371cfb2f52d087c40857",
+    "verification_zh.md": "7fd1ff4f8ed291d44108839b73c9d2b950736bd7ef30236ddcb1ad9339f2a191"
+  },
+  "scope": "Fresh full C46 execution after completing the no-anomaly plus user-hypothesis correction. Previous completed 8/9 attempt preserved. Gold is read only by the post-run scorer.",
+  "prior_attempt": "runs/C46/low_no_anomaly_mwjq9pct",
+  "previous_attempt_artifact_sha256": {
+    "evaluation.md": "9f8f248581957be4f1357211bb038033da9d0d5a6143dcd487c3bf0211ad645c",
+    "events.json": "1734e5578bdbc7b3fb3e515ab37196763cf9fd99cc560ab49a35877521e762f8",
+    "gold_check.json": "cfe09c9bfb6e9bd22204ddc0759ca68e4c0868aa334c0ec2b6e2f2383f56da84",
+    "provenance.json": "e56771aea19af0aeb864d9cf7332fb4d08d1da4fec2e18e9907c15f66cfdf1a0",
+    "queries.json": "82071d745037ec857036416444eb10f18efd077f104daf4cd5ab52ed2db82135",
+    "report.md": "9de03e39435477d386e52acafa757baaa6803e64c3325de1279bf3353fa4329b",
+    "report_facts.json": "60121098d27a4062e8f04a16149d16c46cb4ffaa7397e6ff4e17a0be67267fec",
+    "requests.jsonl": "4115e842bc120e4541a141adef56f5f169a2fa6902ed923fe72904f06295cc2e",
+    "result.json": "1eb3fd3e4154577e2324759d9b139db1ca9f3f5585fe4cf592658d96221034bb"
+  }
+}

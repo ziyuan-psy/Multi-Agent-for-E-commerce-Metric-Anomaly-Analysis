@@ -1,0 +1,42 @@
+{
+  "cases": [
+    "C51"
+  ],
+  "finished": 1,
+  "completed": 0,
+  "fully_passed": 0,
+  "totals": {
+    "tool_calls": 2,
+    "model_calls": 5,
+    "input_tokens": 53338,
+    "output_tokens": 1919,
+    "total_tokens": 55257,
+    "seconds": 21.15
+  },
+  "batch_seconds": 35.0,
+  "usage_may_be_incomplete_cases": [],
+  "rows": [
+    {
+      "case_id": "C51",
+      "run": "runs\\batch\\c51_coverage_20261117_01\\C51",
+      "process_returncode": 1,
+      "runtime_status": "failed_checks",
+      "runtime_checks": [
+        "Invalid final JSON: Missing overall headline evidence: query current_value/current_revenue, comparison_value/comparison_revenue and baseline_8p_mean before explaining the result."
+      ],
+      "gold_fields_passed": null,
+      "gold_fields_total": 9,
+      "report_passed": false,
+      "passed": false,
+      "errors": [],
+      "usage_may_be_incomplete": false,
+      "tool_calls": 2,
+      "model_calls": 5,
+      "input_tokens": 53338,
+      "output_tokens": 1919,
+      "total_tokens": 55257,
+      "seconds": 21.15,
+      "process_seconds": 34.89
+    }
+  ]
+}

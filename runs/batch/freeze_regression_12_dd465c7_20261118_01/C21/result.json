@@ -1,0 +1,72 @@
+{
+  "case_id": "C21",
+  "snapshot_id": "snapshot_21",
+  "question": "Why did Germany's revenue fall this week even though the order count looks about the same?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "model_calls": 7,
+    "input_tokens": 80903,
+    "output_tokens": 2428,
+    "total_tokens": 83331,
+    "usage_available": true,
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "seconds": 29.47
+  },
+  "question_target": {
+    "metric": "revenue",
+    "country": "Germany",
+    "department": null
+  },
+  "prediction": {
+    "conclusion": "Germany’s revenue fell this week because basket size declined on average, while the number of orders stayed roughly in line with the baseline. In other words, smaller per-order value drove the revenue drop rather than a drop in order volume.",
+    "metric": "revenue",
+    "root_cause_type": "aov_drop_basket_size",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "revenue_decomposition",
+      "value": "units_per_order"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 6154.989999999999,
+    "comparison_period_value": 7755.0599999999995,
+    "baseline_8p_mean": 7656.364999999997
+  },
+  "model_prediction": {
+    "conclusion": "Germany’s revenue fell this week because basket size declined on average, while the number of orders stayed roughly in line with the baseline. In other words, smaller per-order value drove the revenue drop rather than a drop in order volume.",
+    "metric": "revenue",
+    "root_cause_type": "aov_drop_basket_size",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "revenue_decomposition",
+      "value": "units_per_order"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    }
+  },
+  "final_text": "{\"conclusion\":\"Germany’s revenue fell this week because basket size declined on average, while the number of orders stayed roughly in line with the baseline. In other words, smaller per-order value drove the revenue drop rather than a drop in order volume.\",\"metric\":\"revenue\",\"root_cause_type\":\"aov_drop_basket_size\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"revenue_decomposition\",\"value\":\"units_per_order\"},\"hypothesis_check\":{\"hypothesis\":\"\",\"evidence\":\"\",\"verdict\":\"not_applicable\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": true,
+  "report_prose": {
+    "conclusion": "Germany’s revenue fell this week because basket size declined on average, while the number of orders stayed roughly in line with the baseline. In other words, smaller per-order value drove the revenue drop rather than a drop in order volume.",
+    "hypothesis_evidence": "",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prose_checks": []
+}

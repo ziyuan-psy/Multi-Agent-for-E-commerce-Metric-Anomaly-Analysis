@@ -1,0 +1,182 @@
+{
+  "case_id": "C18",
+  "snapshot_id": "snapshot_18",
+  "created_at_utc": "2026-11-17T00:00:15.409874+00:00",
+  "commit": "4db9c3cd619f84a63e5084ee12e33d688b5d4463",
+  "branch": "feature/single-agent-evaluation",
+  "source_sha256": {
+    "single_agent.py": "4448e457437c69444d13e7ed588bdf6ee0169bde1aeebc38614199baea390669",
+    "agent_tools.py": "7e72ed6849e9205cc290bf25a55c0bf24fcbd867a63b3693a94a5e2990b62db3",
+    "reporting.py": "f0f04de56cd76ce7c43e9107b6dbb54d888a86f5442092abc12be1d295221bbb",
+    "request_logging.py": "7bb3d6c2cff85b8497e01d81feea1b85e76c6f23aa1a5a241b7dec351c163665",
+    "config/metric_dictionary.yaml": "e6b8be4112fc87fd6e3cc6356972ad149cbc5af99f9dfc044ae3980ee3205b49",
+    "config/business_calendar.yaml": "273dd14d2e9d2bc4af0283c0d1d7520c16664bf93949f216d3d0d55ee6e0aa80",
+    "scripts/evaluate_case.py": "1c8beb03494205c16eb81f410675b71a6e8064eb6fb5cb7e13e881962a6d755a",
+    "scripts/compare_c06_effort.py": "f1d1fc930dac15f8e6051b2626ab926ffc6b699d3d5d3e7fb4f1831425084891",
+    "scripts/check_report.py": "0ff6fc52bfc4ec4034019ef0a26edb61a081deba7a2b63c882ae0967ac10e6fe",
+    "tests/test_single_agent.py": "24a9cfd17d6fb40d4c49d4464c5fbfdccaf3f151e5dae379fcac9ac2316eabff",
+    "tests/test_reporting.py": "ecbf6f1d8506eb41aeb9c4a01b3059c7d19cbf94577704168e54dfad73b5980c",
+    "tests/test_evaluate_case.py": "15f88c1c634e2623413052a1e7a8aee16f55e0f3350d89ac33c89da442cdc04d",
+    "tests/test_request_logging.py": "94b502246d6a242eabe4519d379b75f619615dc6423e1bf9ee60b1fc90b9a92a"
+  },
+  "code_changes": true,
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "settings": {
+    "reasoning_effort": "low",
+    "timeout": 120,
+    "num_retries": 0,
+    "max_completion_tokens": 16384,
+    "parallel_tool_calls": false
+  },
+  "limits": {
+    "tool_calls": 15,
+    "model_calls": 18,
+    "observed_tokens": 120000,
+    "total_seconds": 600
+  },
+  "database": "snap18.duckdb",
+  "loaded_table_row_counts": {
+    "distribution_centers": 10,
+    "events": 592465,
+    "inventory_items": 65153,
+    "order_items": 56573,
+    "orders": 39010,
+    "products": 576,
+    "users": 20611
+  },
+  "startup_preflight": {
+    "original_read_only_config_opened": true,
+    "tables": 7,
+    "model_calls": 0,
+    "tool_calls": 0
+  },
+  "request_logging_unchanged": true,
+  "scope": "Fresh full C18 acceptance after precise categorical-field feedback. Require completed, gold 9/9 and separate report consistency pass; preserve every earlier attempt.",
+  "comparison_base": "runs/C18/coverage_ac3d19b1",
+  "changes": [
+    "Code-owned get_revenue supplies overall and channel revenue using the same eight prior weeks; canonical code result wins over handwritten totals.",
+    "get_sessions accepts a whitelisted browser dimension using the same session grain, bound country, read-only limits and shared 15-call budget.",
+    "Browser conversion evidence and traffic-direction checks; typed browser report facts; same Agent and two revisions.",
+    "Session tool computes per-member current/comparison/eight-week mean summaries of sessions and conversion, without extra calls.",
+    "Instructions require browser comparison for a traffic hypothesis; categorical-only mix_shift correction uses existing data instead of forcing another query.",
+    "Feedback quotes code-computed browser session/rate comparisons already observed; when full browser summary is present, the same Agent revises without forcing extra tool calls. Same maximum two revisions and model/tool/token/time budgets.",
+    "Traffic mismatch feedback explicitly names root_cause_type and both main_driver fields and explains the browser-conversion label; actual model must revise those fields. No answer overwrite."
+  ],
+  "previous_run_artifact_sha256": {
+    "console.log": "b40d3f82078fcd6ae48d7eb6f9d96d9ff31c2ebd8c9dfe68c9a08c393dfcc65f",
+    "evaluation.md": "f804124da5a8308deff0d7acd181e450c7b64c1b49fa6e44044a20a799d89e02",
+    "events.json": "2b34217d2d97ae1f60a507b26c136670504ff6fc840e21c0cd5e05f338532fb1",
+    "gold_check.json": "92e1db828de57881068baa79ad4dbe28e1e97431f0054afbd5e1710d17bafe37",
+    "provenance.json": "bcf0e6001f451bd90c41f7793da3c7734bb592e55d8ae7d4e6182e920238980e",
+    "queries.json": "1732359d0a511bae718531769073e3613e4090bfb2d271593705216420c12ffc",
+    "report.md": "482e81e023748ce62a4912e69bac9a5f465e523593cbf4f22816ed7123a9a3a6",
+    "report_check.json": "d1ce064b13d77cbdcbb1b75b403ed01bb84738ab76431141c58f4e0ac0a2de5e",
+    "report_check.md": "2d49ff6d09c95d597714783611f22f73cd9699e032ed1936062ed06ebc1b2b4e",
+    "report_facts.json": "f66a6912636c28ab8bf6634a3b4ec1d00bd411731afe44b34b45e55588488918",
+    "requests.jsonl": "48e741bb315436d48a3f7bff67f572fe6c9ffc4b0ef8422f63d97221de3fc2cf",
+    "result.json": "e4e374822a41c4d9f54978c6f731139e63cb2c056fd8746954257dae7d161a73",
+    "verification.json": "098bd0bf1391c2c1451f9c23e6c2f8dcdc471e2a02b2500335a073b2e7899eb9",
+    "verification_zh.md": "98ac0c0f97457b7009bae26cb6f22dba439784e3cde3ca79517e044e5dba6e71"
+  },
+  "offline_tests_passed": 46,
+  "preceding_attempt": "runs/C18/low_baseline_browser_fix_01",
+  "preceding_attempt_result": {
+    "status": "failed_checks",
+    "gold": "6/9",
+    "report_consistency": false,
+    "stats": {
+      "model_calls": 10,
+      "input_tokens": 127606,
+      "output_tokens": 4270,
+      "total_tokens": 131876,
+      "usage_available": true,
+      "tool_calls": 7,
+      "max_tool_calls": 15,
+      "seconds": 37.23
+    },
+    "note": "Revenue baselines fixed; model read browser rows but misclassified mix_shift and kept ranking prose. Observed-token budget is checked between requests; final reported total exceeded 120000 without an additional request."
+  },
+  "preceding_attempt_artifact_sha256": {
+    "console.log": "7ba680108ad0151116b6be502ced1def04ac283669e0ade448fcda2a89afda64",
+    "evaluation.md": "4c39df52a9abb69bb6fa14da4ec72809d7c8480b5dc436000261fd08be6992b0",
+    "events.json": "f589b6ba59662191f94610ac56c424eeb38917bb6e9ceaffcc1c857668abd88e",
+    "gold_check.json": "6a7442ede64b7c9c440158f203014c1aa35d0a39556526e1f321c72464eaac1b",
+    "provenance.json": "28b9cc77031fb7fbe8817fded9ef4f61562cccc8ff98d35d0610f5770ef66486",
+    "queries.json": "4ecb693f7ef88bbd392f352d6231abf80a6e060446f4754c438e126ac1e562a0",
+    "report.md": "00f5a838d84689934d490a638a177de9d08c6a652cd1b4df5f22ac0b3b0670a1",
+    "report_check.json": "a53e1a1ff39c86bb57e25946eaef07e9fc595570e06468627f50657e28893927",
+    "report_check.md": "c67901b1af6e69dfe21b7e67221c03c34d893f072c894c371e692f7237313c06",
+    "report_facts.json": "1f68df56e3d285ae9c5a022f9090be4156129fcb869de81ae37e6ec9f9f8a512",
+    "requests.jsonl": "38712dfc63da322d5567c5a7da0c18a1bc7a7e0004e8328c75a9b6fe654d6677",
+    "result.json": "e27856bfc8f46ee74a1ab6609b15f88703ed8af54d17835eac29f8f8afaad894",
+    "tests_revision.log": "62af49250e4a818a28aa2b0cd3a0fa1868bd38ca36754704772a144f03c10fac",
+    "tests_revision_fixed.log": "7ecbf37096b95f4a44dc951b8bd66a01e85a4e521ff9aedd9aea4b7400331ec1"
+  },
+  "preceding_attempts": [
+    "runs/C18/low_baseline_browser_fix_01",
+    "runs/C18/low_browser_summary_02",
+    "runs/C18/low_browser_feedback_03"
+  ],
+  "preceding_second_attempt_result": {
+    "status": "failed_checks",
+    "gold": "5/9",
+    "report_consistency": false,
+    "stats": {
+      "model_calls": 10,
+      "input_tokens": 135986,
+      "output_tokens": 3840,
+      "total_tokens": 139826,
+      "usage_available": true,
+      "tool_calls": 7,
+      "max_tool_calls": 15,
+      "seconds": 35.43
+    },
+    "note": "Browser summary showed stable sessions and Chrome conversion decline, but model asserted stable conversion; existing feedback forced redundant queries."
+  },
+  "preceding_second_artifact_sha256": {
+    "console.log": "2bd4b9a66e54bfb66516053e628a180908bae68c93ede540c09eda0c39df9da7",
+    "evaluation.md": "7e4196424f1798995f931b9f289b73de422e92e7333f876e13ad0b6b1d7276e4",
+    "events.json": "55d38acadf1f52cca286e57c4325cc4c312438ff214532ad7d1df0e58eaf5a0c",
+    "gold_check.json": "c33c7fab9798ec18b31cb1499c945ee981de9830a41fd761c08a39b211a5df8f",
+    "provenance.json": "7eede84049c35f19cbdda3063de0b7b81ddf678c8ffef99cd9668f09066610c1",
+    "queries.json": "87f3ff80b965704803e3f0ac94ed4e13e18b3e20500662cbe6c7b38dad5fb9e0",
+    "report.md": "14be0926a05f24c28f550081b0bbd23bf541839fc9179713ffefb34eab785509",
+    "report_check.json": "96fa2ae11e99ebeda3c3c52bd2c35b779fdd6ee9224766d1451c277bcfeca1eb",
+    "report_check.md": "4d756dcd8502f21f9780ec38cabb0bd110feed0c62b17d099bad9915cb5d84c3",
+    "report_facts.json": "1f68df56e3d285ae9c5a022f9090be4156129fcb869de81ae37e6ec9f9f8a512",
+    "requests.jsonl": "5ae9c57991150c5439c79ffd97cf561de940704af80ea68fd49be4e8fe6dabe8",
+    "result.json": "8e5a1a6f2d379906f1b07d9dcab5ec7a62a63337b90248269f405743a94d22ec",
+    "tests_feedback.log": "80a0b6dc8e9261c5540deb3e46ae09f44625f97b4f0a50c0f83d21ac9c8ddd44"
+  },
+  "preceding_third_attempt_result": {
+    "status": "failed_checks",
+    "gold": "6/9",
+    "report_consistency": true,
+    "stats": {
+      "model_calls": 8,
+      "input_tokens": 95001,
+      "output_tokens": 3792,
+      "total_tokens": 98793,
+      "usage_available": true,
+      "tool_calls": 5,
+      "max_tool_calls": 15,
+      "seconds": 35.44
+    },
+    "note": "Prose acknowledged browser conversion loss and rejected traffic hypothesis, but root/driver categorical fields remained old traffic/channel labels."
+  },
+  "preceding_third_artifact_sha256": {
+    "console.log": "a38c2fd3e4fc9784131af8002328c5718cf56d3eeb744644c2e6842a0fd0a677",
+    "evaluation.md": "13ea6ec51b3875607a103b88a37858746119be416cc57e54bd9f8119cc194c68",
+    "events.json": "131e33e22ae25d67a705322c5bdfc1bcd901527bfb54db288fd5332c448d2082",
+    "gold_check.json": "ec392b56eef9a71f30984a7d54d5a73677e662c76b90bbe080c2dd71dbb356e6",
+    "provenance.json": "0b2fc4f95169e4a2230b19f82d52d50621474e5eb42aed4885d094852d4df68b",
+    "queries.json": "9e6c5a9b2efb958e985cf13198696c0fc95119a02b25a36a75c871db39b302d2",
+    "report.md": "cb9a69039d5da810e0564bd6aeb40c62b3be1c4f46dc3b86ecaf995b31919955",
+    "report_check.json": "e4fbca76d907d9cfe0f2fcfef44f2aacb99a23d5800c76b5779dbfb85de620e6",
+    "report_check.md": "f33c4c13dd0898c961a48b482c77adeff7f53e9d606031c7a52ea28a3422d781",
+    "report_facts.json": "0387a3c5451b821402de364e264670a59de025b1977649fd989976bce66cb17b",
+    "requests.jsonl": "defe1172dace648f8b0e30b47b2c728230e8da4c6ba45f39cac8e1d26a91dac0",
+    "result.json": "cf9f9b6125efd31b4e04a6da294fbd2b3a40950d116581654c9243d4ab53af92",
+    "tests_labels.log": "319784503535335b33920c49e9228e028d7ce0f768da796e03cca9cb75999aa3"
+  }
+}

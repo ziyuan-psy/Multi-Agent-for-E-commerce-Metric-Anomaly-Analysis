@@ -1,0 +1,226 @@
+{
+  "created_at_utc": "2026-11-17T06:21:50.752304+00:00",
+  "baseline_commit": "00bc1a6",
+  "branch": "feature/single-agent-evaluation",
+  "command": ".venv/Scripts/python.exe -X utf8 scripts/run_batch.py --cases C41 --output runs/batch/text_only_revision_20261117_01",
+  "batch_exit_code": 1,
+  "case_invocations": 1,
+  "one_execution_only": true,
+  "reruns": 0,
+  "auto_repair_added": false,
+  "existing_same_agent_revision_cap": 2,
+  "changed_execution_sources_since_previous_run": [
+    "single_agent.py"
+  ],
+  "source_hashes_match_execution": true,
+  "settings": {
+    "reasoning_effort": "low",
+    "timeout": 120,
+    "num_retries": 0,
+    "max_completion_tokens": 16384,
+    "parallel_tool_calls": false
+  },
+  "limits": {
+    "tool_calls": 15,
+    "model_calls": 18,
+    "observed_tokens": 120000,
+    "total_seconds": 600
+  },
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "offline_tests": {
+    "passed": 67,
+    "seconds": 25.839,
+    "model_calls": 0,
+    "command": ".venv/Scripts/python.exe -X utf8 -m unittest discover -s tests -v",
+    "test_source_sha256": {
+      "tests\\test_batch.py": "7be08499f8c1b6c83278de50672085176adfadfa28fe93f3286fdfda4cc6e4d5",
+      "tests\\test_conversion.py": "f7240dd1f41a6432348076ed5ed304ee3ebfb221a10d1344c1665e77727b7ccf",
+      "tests\\test_evaluate_case.py": "22b5d7b73be0baebfd93a9024f4c00a0eda1d4ae9aa1343b9e5ace2ad53678ac",
+      "tests\\test_reporting.py": "f1988703a99bc9a240452a4bc17f171277b3188affd6973fd20494651c723913",
+      "tests\\test_request_logging.py": "94b502246d6a242eabe4519d379b75f619615dc6423e1bf9ee60b1fc90b9a92a",
+      "tests\\test_single_agent.py": "0d1db0342ecdbae1aef2ce356aa6bd0ebed21ec4dffa2801c352cc734d38a70d"
+    }
+  },
+  "preflight": {
+    "read_only_opened": true,
+    "tables": 7,
+    "model_calls": 0,
+    "analysis_tool_calls": 0,
+    "previous_saved_wording_only_errors_route_to_NONE": true
+  },
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Leave all session traffic weights and converted-session shares to code. In conclusion and hypothesis evidence describe only the source's OWN conversion-rate behavior. Session weight = source sessions / all sessions; converted-session share = source purchase sessions / all purchase sessions. These have different denominators and must not be substituted for each other."
+  ],
+  "prediction": {
+    "conclusion": "The site-wide conversion rate declined due to a shift in mix toward a session source with a comparatively stable but lower impact, specifically YouTube, whose own conversion rate stayed near its own baseline while its share of sessions increased in the current week.",
+    "metric": "conversion_rate",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "session_source",
+      "value": "YouTube"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did one channel's conversion get worse?",
+      "evidence": "The named channel's own conversion rate is near its own baseline, and the overall decline aligns with a shift in the current mix toward that channel.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 0.23848987108655617,
+    "comparison_period_value": 0.28371473005998665,
+    "baseline_8p_mean": 0.28340170012926147
+  },
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "acceptance_passed": false,
+  "report_consistency_passed": false,
+  "report_errors": [
+    "Leave all session traffic weights and converted-session shares to code. In conclusion and hypothesis evidence describe only the source's OWN conversion-rate behavior. Session weight = source sessions / all sessions; converted-session share = source purchase sessions / all purchase sessions. These have different denominators and must not be substituted for each other."
+  ],
+  "last_final_model_JSON_present": true,
+  "stats": {
+    "model_calls": 7,
+    "input_tokens": 72742,
+    "output_tokens": 2182,
+    "total_tokens": 74924,
+    "usage_available": true,
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "seconds": 33.68
+  },
+  "batch_seconds": 47.95,
+  "request_starts": 7,
+  "request_ends": 7,
+  "requests": [
+    {
+      "number": 1,
+      "seconds": 4.109,
+      "tool_calls": 1,
+      "outcome": "response"
+    },
+    {
+      "number": 2,
+      "seconds": 2.022,
+      "tool_calls": 1,
+      "outcome": "response"
+    },
+    {
+      "number": 3,
+      "seconds": 7.343,
+      "tool_calls": 1,
+      "outcome": "response"
+    },
+    {
+      "number": 4,
+      "seconds": 6.131,
+      "tool_calls": 1,
+      "outcome": "response"
+    },
+    {
+      "number": 5,
+      "seconds": 4.913,
+      "tool_calls": 0,
+      "outcome": "response"
+    },
+    {
+      "number": 6,
+      "seconds": 4.032,
+      "tool_calls": 0,
+      "outcome": "response"
+    },
+    {
+      "number": 7,
+      "seconds": 3.46,
+      "tool_calls": 0,
+      "outcome": "response"
+    }
+  ],
+  "request_usage_matches_results": true,
+  "all_request_ids_retained": true,
+  "feedback_records": 3,
+  "same_agent_revisions_executed": 2,
+  "executed_revision_tool_modes": [
+    "NONE",
+    "NONE"
+  ],
+  "required_queries_at_feedback": [
+    [],
+    [],
+    []
+  ],
+  "tool_calls_after_first_draft": 0,
+  "repeated_query_due_to_wording_error": false,
+  "observed_token_budget_stop": false,
+  "tool_sequence": [
+    {
+      "tool": "get_schema",
+      "evidence_id": null,
+      "dimension": null,
+      "ok": true,
+      "error": null
+    },
+    {
+      "tool": "get_conversion_rates",
+      "evidence_id": "Q2",
+      "dimension": "overall",
+      "ok": true,
+      "error": null
+    },
+    {
+      "tool": "run_sql",
+      "evidence_id": "Q3",
+      "dimension": null,
+      "ok": true,
+      "error": null
+    },
+    {
+      "tool": "get_conversion_rates",
+      "evidence_id": "Q4",
+      "dimension": "session_source",
+      "ok": true,
+      "error": null
+    }
+  ],
+  "http_errors": 0,
+  "timeouts": 0,
+  "cancelled_requests": 0,
+  "unknown_usage": false,
+  "tool_or_SQL_rejections": 0,
+  "remaining_failure": "Final model prose still contains share of sessions, which the unchanged code-owned share wording rule forbids.",
+  "prior_run_unchanged": true,
+  "previous_C41_stats": {
+    "model_calls": 10,
+    "input_tokens": 123487,
+    "output_tokens": 1783,
+    "total_tokens": 125270,
+    "usage_available": true,
+    "tool_calls": 8,
+    "max_tool_calls": 15,
+    "seconds": 24.98
+  },
+  "solver_reads_gold": false,
+  "gold_evaluation_after_process": true,
+  "secret_scan_passed": true,
+  "original_artifact_sha256": {
+    "manifest.json": "4e3936edf45c1979bcc41d1e8fa7c98ea7d5f9453e1c30f9251b65267043ec91",
+    "summary.json": "2b2d32f5d49b57f47e6e97280a2a680127514da997580fc93ec71f04f1ca6c6d",
+    "summary.md": "c8c6fd7a9699e9d53fd340b36bca7926cdb057915c73e64291660c14d4ca1469",
+    "verification_zh.md": "cc8bcaab77ff21c8a4d06715b15141a0e7453b2775f0b69685fb26cfbe734b18",
+    "C41\\batch_case.json": "0bbfec1abe07fe1a2927a22638ceb474c283df0675a903a05fc7095ff06a6480",
+    "C41\\console.log": "43c27a06f4c0461195e9be48c16b6825d6be0704cd9f6e4da815e2388830699c",
+    "C41\\evaluation.md": "f8ff5dace72bd37ff3dc4baf7f32f834e0a56fa353f712a27459e225cf94a244",
+    "C41\\events.json": "248a0c8ab194a8aa93a58c9e5d156ed9ac8e2be8b95a25034a271487a6e66caa",
+    "C41\\gold_check.json": "c4564e3a3c1454a32823f92f9794dfab4a34e838117afe5d9d9913085dd69445",
+    "C41\\queries.json": "aa2e2f9259dc6f3f9c50db0f96d3c85b3f65d73c59d262200b544641f173c27e",
+    "C41\\report.md": "01dadf4f2310afd37f82795a991e8cde64e3336d1b44110852e45daa5a37d4a2",
+    "C41\\report_check.json": "2139e30425a5e8ed4928a4afa3a3f29c5f68edf004ec3d8549bd5998640c234a",
+    "C41\\report_check.md": "8560cf581039cfaed4c51808e130acb209fd0fb03fc669d3d9438959f5a2bd8f",
+    "C41\\report_facts.json": "5a46caccd6a2d1696c6ac7d47ca35e04ee4699ff8d5804c27a5fa604397310e5",
+    "C41\\requests.jsonl": "2673e655740d11349cfeb43f39e6e0790cc482221805377d935566f7bde20ae0",
+    "C41\\result.json": "7b35fb354aa8d7b53d19f23f9bdbb4a65a814430a23dbc98a2932c344fc75be2"
+  },
+  "parent_console_log": "runs\\batch\\text_only_revision_20261117_01_console.log",
+  "parent_console_sha256": "3346a4c2797e15cb1bff25c68dfcffae4afd3db425f9ea7545f022cc1754d53b",
+  "scope": "One training-case execution; query routing verified, report acceptance still failed; no claim of completed acceptance or multi-run stability."
+}

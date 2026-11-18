@@ -1,0 +1,34 @@
+"""Check a saved report against its SQL and calendar, without gold or model calls."""
+import argparse
+import json
+from pathlib import Path
+import sys
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from reporting import check_report  # noqa: E402
+
+
+def evaluate_report(folder):
+    result = json.loads((folder / "result.json").read_text(encoding="utf-8"))
+    trace = json.loads((folder / "queries.json").read_text(encoding="utf-8"))
+    calendar = yaml.safe_load((ROOT / "config/business_calendar.yaml").read_text(encoding="utf-8"))
+    dictionary = yaml.safe_load((ROOT / "config/metric_dictionary.yaml").read_text(encoding="utf-8"))
+    assessment = check_report(result["question"], result["status"], result.get("prediction"), trace, calendar, dictionary,
+                              report_text=(folder / "report.md").read_text(encoding="utf-8"), runtime_errors=result["checks"])
+    (folder / "report_check.json").write_text(json.dumps(assessment, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    lines = ["# Report consistency acceptance", "", f"Passed: {assessment['passed']}", "", assessment["scope"], "",
+             *assessment["statements"], "", *[f"- {error}" for error in assessment["errors"]]]
+    (folder / "report_check.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return assessment
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--run", type=Path, required=True)
+    assessment = evaluate_report(parser.parse_args().run)
+    print(json.dumps({key: assessment[key] for key in ("passed", "errors", "calendar", "contribution")},
+                     ensure_ascii=False, indent=2))
+    raise SystemExit(0 if assessment["passed"] else 1)

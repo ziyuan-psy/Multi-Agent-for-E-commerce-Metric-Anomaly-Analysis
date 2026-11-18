@@ -1,0 +1,72 @@
+{
+  "case_id": "C26",
+  "snapshot_id": "snapshot_26",
+  "question": "Why did menswear (Men) revenue decline compared with last week?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "model_calls": 5,
+    "input_tokens": 48805,
+    "output_tokens": 2062,
+    "total_tokens": 50867,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 19.4
+  },
+  "question_target": {
+    "metric": "revenue",
+    "country": null,
+    "department": "Men"
+  },
+  "prediction": {
+    "conclusion": "Menswear revenue decreased primarily due to a drop in average unit price in the current week, with orders remaining about the same. The weaker price per unit shifted the revenue outcome downward even though order activity did not collapse, indicating a price-driven shortfall rather than a pure volume shortfall.",
+    "metric": "revenue",
+    "root_cause_type": "price_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "revenue_decomposition",
+      "value": "avg_unit_price"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 88585.87999999983,
+    "comparison_period_value": 98638.65999999979,
+    "baseline_8p_mean": 97027.50374999981
+  },
+  "model_prediction": {
+    "conclusion": "Menswear revenue decreased primarily due to a drop in average unit price in the current week, with orders remaining about the same. The weaker price per unit shifted the revenue outcome downward even though order activity did not collapse, indicating a price-driven shortfall rather than a pure volume shortfall.",
+    "metric": "revenue",
+    "root_cause_type": "price_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "revenue_decomposition",
+      "value": "avg_unit_price"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    }
+  },
+  "final_text": "{\"conclusion\":\"Menswear revenue decreased primarily due to a drop in average unit price in the current week, with orders remaining about the same. The weaker price per unit shifted the revenue outcome downward even though order activity did not collapse, indicating a price-driven shortfall rather than a pure volume shortfall.\", \"metric\":\"revenue\", \"root_cause_type\":\"price_drop\", \"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\", \"anomaly_exists\":true, \"main_driver\":{\"dimension\":\"revenue_decomposition\",\"value\":\"avg_unit_price\"}, \"hypothesis_check\":{\"hypothesis\":\"\",\"evidence\":\"\",\"verdict\":\"not_applicable\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": true,
+  "report_prose": {
+    "conclusion": "Menswear revenue decreased primarily due to a drop in average unit price in the current week, with orders remaining about the same. The weaker price per unit shifted the revenue outcome downward even though order activity did not collapse, indicating a price-driven shortfall rather than a pure volume shortfall.",
+    "hypothesis_evidence": "",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prose_checks": []
+}

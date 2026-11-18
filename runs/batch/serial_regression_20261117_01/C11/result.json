@@ -1,0 +1,68 @@
+{
+  "case_id": "C11",
+  "snapshot_id": "snapshot_11",
+  "question": "Why did US revenue drop sharply compared with last week?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "failed_checks",
+  "checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.",
+    "A conversion-drop cause needs browser evidence: call get_sessions(country, dimension='browser'), inspect current/comparison plus eight baseline weeks, and identify the affected browser."
+  ],
+  "stats": {
+    "model_calls": 8,
+    "input_tokens": 89849,
+    "output_tokens": 2699,
+    "total_tokens": 92548,
+    "usage_available": true,
+    "tool_calls": 5,
+    "max_tool_calls": 15,
+    "seconds": 22.21
+  },
+  "question_target": {
+    "metric": "revenue",
+    "country": "United States"
+  },
+  "prediction": {
+    "conclusion": "US revenue fell primarily because there were fewer orders in the current week, while the average value per order and items per order shifted only modestly in the same direction. The reduction in order volume is the dominant mechanism behind the revenue drop for the period in question.",
+    "metric": "revenue",
+    "root_cause_type": "funnel_conversion_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "revenue_decomposition",
+      "value": "orders"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 31027.979999999985,
+    "comparison_period_value": 42195.440000000046,
+    "baseline_8p_mean": 41619.68625000006
+  },
+  "model_prediction": {
+    "conclusion": "US revenue fell primarily because there were fewer orders in the current week, while the average value per order and items per order shifted only modestly in the same direction. The reduction in order volume is the dominant mechanism behind the revenue drop for the period in question.",
+    "metric": "revenue",
+    "root_cause_type": "funnel_conversion_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "revenue_decomposition",
+      "value": "orders"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    }
+  },
+  "final_text": "{\"conclusion\":\"US revenue fell primarily because there were fewer orders in the current week, while the average value per order and items per order shifted only modestly in the same direction. The reduction in order volume is the dominant mechanism behind the revenue drop for the period in question.\",\"metric\":\"revenue\",\"root_cause_type\":\"funnel_conversion_drop\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"revenue_decomposition\",\"value\":\"orders\"},\"hypothesis_check\":{\"hypothesis\":\"\",\"evidence\":\"\",\"verdict\":\"not_applicable\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": false
+}

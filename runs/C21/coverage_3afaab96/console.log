@@ -1,0 +1,9 @@
+[tool] get_schema
+[tool] get_revenue
+[tool] get_sessions
+[check] Revision requested from the same investigator.
+[check] Revision requested from the same investigator.
+[tool] get_revenue
+{"status": "failed_checks", "model_calls": 7, "input_tokens": 76521, "output_tokens": 2614, "total_tokens": 79135, "usage_available": true, "tool_calls": 4, "max_tool_calls": 15, "seconds": 32.68, "output": "D:\\OneDrive\\文档\\A UTAustin\\26 fall\\agentic\\DA_group project 2\\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\\runs\\C21\\coverage_3afaab96"}
+Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.
+Session evidence does not support the claimed traffic change versus its eight-week mean. Call get_sessions(country, dimension='browser') if not already available. Revise root_cause_type, main_driver.dimension and main_driver.value, not just the prose. A browser conversion loss uses root_cause_type='funnel_conversion_drop', main_driver.dimension='browser' and the affected browser name from the observed data; a revenue channel's contribution is not the browser mechanism.

@@ -1,0 +1,5 @@
+[tool] get_schema
+[tool] get_revenue
+[check] Revision requested from the same investigator.
+[tool] get_sessions
+{"status": "completed", "model_calls": 5, "input_tokens": 50395, "output_tokens": 1668, "total_tokens": 52063, "usage_available": true, "tool_calls": 3, "max_tool_calls": 15, "seconds": 21.59, "output": "D:\\OneDrive\\文档\\A UTAustin\\26 fall\\agentic\\DA_group project 2\\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\\runs\\batch\\freeze_regression_20261117_01\\C11"}

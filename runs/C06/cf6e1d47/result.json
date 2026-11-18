@@ -1,0 +1,47 @@
+{
+  "case_id": "C06",
+  "snapshot_id": "snapshot_06",
+  "question": "Why did Brazil's revenue rise compared with last week? Was it caused by a drop in the Google channel?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "failed_checks",
+  "checks": [
+    "Missing fields: ['baseline_8p_mean', 'comparison_period_value', 'current_period_value']"
+  ],
+  "stats": {
+    "model_calls": 11,
+    "input_tokens": 77433,
+    "output_tokens": 5003,
+    "total_tokens": 82436,
+    "usage_available": true,
+    "tool_calls": 8,
+    "max_tool_calls": 15,
+    "seconds": 47.8
+  },
+  "prediction": {
+    "conclusion": "Brazil’s revenue rose versus last week, driven mainly by Facebook, not by a drop in the Google channel.",
+    "metric": {
+      "current_period_value": 32069.52000000012,
+      "comparison_period_value": 27319.890000000065,
+      "baseline_8p_mean": 27004.906250000065
+    },
+    "anomaly_exists": true,
+    "root_cause_type": "channel_traffic_spike",
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Facebook"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Why did Brazil's revenue rise compared with last week? Was it caused by a drop in the Google channel?",
+      "verdict": "rejected",
+      "evidence": "Google/Search revenue in Brazil declined slightly week-over-week (current 12,340.43 vs previous 12,428.52). The overall revenue rise occurred despite this drop, with Facebook revenue increasing notably (current week 11,740.23; prior week 6,875.81)."
+    },
+    "uncertainty": "Moderate. The per-channel baseline values are not fully decomposed here; returns/cancellations and calendar effects could still influence marginal portions."
+  },
+  "final_text": "{\n  \"conclusion\": \"Brazil’s revenue rose versus last week, driven mainly by Facebook, not by a drop in the Google channel.\",\n  \"metric\": {\n    \"current_period_value\": 32069.52000000012,\n    \"comparison_period_value\": 27319.890000000065,\n    \"baseline_8p_mean\": 27004.906250000065\n  },\n  \"anomaly_exists\": true,\n  \"root_cause_type\": \"channel_traffic_spike\",\n  \"main_driver\": {\n    \"dimension\": \"traffic_source\",\n    \"value\": \"Facebook\"\n  },\n  \"hypothesis_check\": {\n    \"hypothesis\": \"Why did Brazil's revenue rise compared with last week? Was it caused by a drop in the Google channel?\",\n    \"verdict\": \"rejected\",\n    \"evidence\": \"Google/Search revenue in Brazil declined slightly week-over-week (current 12,340.43 vs previous 12,428.52). The overall revenue rise occurred despite this drop, with Facebook revenue increasing notably (current week 11,740.23; prior week 6,875.81).\"\n  },\n  \"uncertainty\": \"Moderate. The per-channel baseline values are not fully decomposed here; returns/cancellations and calendar effects could still influence marginal portions.\"\n}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  }
+}

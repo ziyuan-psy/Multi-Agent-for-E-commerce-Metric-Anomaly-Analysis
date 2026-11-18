@@ -1,0 +1,34 @@
+# C30 offline evaluation
+
+Why did womenswear (Women) revenue drop this week?
+
+Original status: completed. Structured gold: 9/9. Acceptance passed: True.
+
+| Measure | Value |
+| --- | ---: |
+| tool_calls | 7 |
+| model_calls | 0 |
+| input_tokens | 0 |
+| output_tokens | 0 |
+| total_tokens | 0 |
+| seconds | 0.83 |
+
+| Field | Actual | Gold | Passed |
+| --- | --- | --- | --- |
+| metric | revenue | revenue | True |
+| anomaly_exists | True | True | True |
+| baseline_8p_mean | 87189.54625000013 | 87189.54625 | True |
+| comparison_period_value | 92306.61000000009 | 92306.61 | True |
+| current_period_value | 78947.18999999999 | 78947.19 | True |
+| root_cause_type | price_drop | price_drop | True |
+| main_driver.dimension | category | category | True |
+| main_driver.value | Jeans | Jeans | True |
+| hypothesis_check.verdict | not_applicable | None | True |
+
+Runtime checks:
+
+Structured gold fields and saved query checks; not a full narrative score.
+
+Reported usage covers returned responses; a failed/in-flight request may have unknown usage.
+
+Gold was read only by this post-run evaluator, not by the solving Agent.

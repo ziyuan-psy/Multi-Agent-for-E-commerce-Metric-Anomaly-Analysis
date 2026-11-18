@@ -1,0 +1,103 @@
+{
+  "folder": "runs\\batch\\committed_regression_257eee1_20261117_01\\C46",
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": false,
+      "gold": false,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 41619.68625000006,
+      "gold": 41619.68625,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 42195.440000000046,
+      "gold": 42195.44,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 41206.31000000005,
+      "gold": 41206.31,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "no_anomaly",
+      "gold": "no_anomaly",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": null,
+      "gold": null,
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": null,
+      "gold": null,
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "rejected",
+      "gold": "rejected",
+      "passed": true
+    }
+  ],
+  "stats": {
+    "model_calls": 6,
+    "input_tokens": 65072,
+    "output_tokens": 2424,
+    "total_tokens": 67496,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 25.06
+  },
+  "prediction": {
+    "conclusion": "The revenue decline is not explained by a single channel; Facebook’s own performance looks weaker than its historical baseline, which aligns with part of the observed dip but does not imply Facebook is the sole driver or that there is a broader channel problem.",
+    "metric": "revenue",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "Is something wrong with the Facebook channel?",
+      "evidence": "Facebook shows underperformance relative to its own baseline in the key session and conversion indicators, contributing to the revenue decline without indicating a universal channel failure across all channels.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 41206.31000000005,
+    "comparison_period_value": 42195.440000000046,
+    "baseline_8p_mean": 41619.68625000006
+  },
+  "sql_successes": 2,
+  "sql_errors": 0,
+  "case_id": "C46",
+  "snapshot_id": "snapshot_46",
+  "split": "train",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

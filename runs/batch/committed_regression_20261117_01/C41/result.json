@@ -1,0 +1,71 @@
+{
+  "case_id": "C41",
+  "snapshot_id": "snapshot_41",
+  "question": "Why did the site-wide conversion rate drop this week? Did one channel's conversion get worse?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "model_calls": 4,
+    "input_tokens": 37069,
+    "output_tokens": 955,
+    "total_tokens": 38024,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 18.05
+  },
+  "question_target": {
+    "metric": "conversion_rate",
+    "country": null
+  },
+  "prediction": {
+    "conclusion": "The site-wide conversion rate decline is best explained by a shift in traffic mix rather than a worsening conversion rate within a channel. The YouTube channel has grown as a share of sessions, while its own conversion rate remains roughly flat, indicating a mix shift rather than a channel-specific deterioration.",
+    "metric": "conversion_rate",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "session_source",
+      "value": "YouTube"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did one channel's conversion get worse?",
+      "evidence": "The session_source view shows YouTube as the driver candidate with a noticeable increase in its weight of sessions relative to baseline, while its own conversion rate is essentially unchanged from baseline. This pattern aligns with a mix_shift mechanism where the denominator composition changes without a corresponding decline in the channel's rate.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 0.23848987108655617,
+    "comparison_period_value": 0.28371473005998665,
+    "baseline_8p_mean": 0.28340170012926147
+  },
+  "model_prediction": {
+    "conclusion": "The site-wide conversion rate decline is best explained by a shift in traffic mix rather than a worsening conversion rate within a channel. The YouTube channel has grown as a share of sessions, while its own conversion rate remains roughly flat, indicating a mix shift rather than a channel-specific deterioration.",
+    "metric": "conversion_rate",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "session_source",
+      "value": "YouTube"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did one channel's conversion get worse?",
+      "evidence": "The session_source view shows YouTube as the driver candidate with a noticeable increase in its weight of sessions relative to baseline, while its own conversion rate is essentially unchanged from baseline. This pattern aligns with a mix_shift mechanism where the denominator composition changes without a corresponding decline in the channel's rate.",
+      "verdict": "rejected"
+    }
+  },
+  "final_text": "{\n  \"conclusion\": \"The site-wide conversion rate decline is best explained by a shift in traffic mix rather than a worsening conversion rate within a channel. The YouTube channel has grown as a share of sessions, while its own conversion rate remains roughly flat, indicating a mix shift rather than a channel-specific deterioration.\",\n  \"metric\": \"conversion_rate\",\n  \"root_cause_type\": \"mix_shift\",\n  \"uncertainty\": \"The observed data support this pattern; the underlying operational trigger is not established.\",\n  \"anomaly_exists\": true,\n  \"main_driver\": {\n    \"dimension\": \"session_source\",\n    \"value\": \"YouTube\"\n  },\n  \"hypothesis_check\": {\n    \"hypothesis\": \"Did one channel's conversion get worse?\",\n    \"evidence\": \"The session_source view shows YouTube as the driver candidate with a noticeable increase in its weight of sessions relative to baseline, while its own conversion rate is essentially unchanged from baseline. This pattern aligns with a mix_shift mechanism where the denominator composition changes without a corresponding decline in the channel's rate.\",\n    \"verdict\": \"rejected\"\n  }\n}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": true,
+  "report_prose": {
+    "conclusion": "YouTube's own conversion rate remained near its eight-week baseline. YouTube increased its share of sessions compared with its eight-week baseline.",
+    "hypothesis_evidence": "No queried session source showed an own-conversion-rate decline beyond the anomaly threshold.",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prose_checks": []
+}

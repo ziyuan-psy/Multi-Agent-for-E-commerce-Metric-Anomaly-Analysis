@@ -1,0 +1,20 @@
+{
+  "case_id": "C46",
+  "run": "runs\\batch\\serial_regression_20261117_01\\C46",
+  "process_returncode": 0,
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "report_passed": true,
+  "passed": true,
+  "errors": [],
+  "usage_may_be_incomplete": false,
+  "tool_calls": 2,
+  "model_calls": 4,
+  "input_tokens": 34861,
+  "output_tokens": 2003,
+  "total_tokens": 36864,
+  "seconds": 14.99,
+  "process_seconds": 29.82
+}

@@ -1,0 +1,65 @@
+{
+  "case_id": "C18",
+  "snapshot_id": "snapshot_18",
+  "question": "US revenue is down this week. Did we lose traffic?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "model_calls": 6,
+    "input_tokens": 67612,
+    "output_tokens": 2331,
+    "total_tokens": 69943,
+    "usage_available": true,
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "seconds": 19.76
+  },
+  "question_target": {
+    "metric": "revenue",
+    "country": "United States"
+  },
+  "prediction": {
+    "conclusion": "The revenue decline is associated with weaker conversion performance inside certain browsers, not a broad loss of sessions. The browser-level evidence shows a drop in conversion rate for at least one major browser alongside lower session momentum, which explains the revenue drop without confirming a traffic-volume failure.",
+    "metric": "revenue",
+    "root_cause_type": "funnel_conversion_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "browser",
+      "value": "Chrome"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Traffic loss question from the original concern",
+      "evidence": "Browser period_summary shows a notable drop in the conversion rate for the Chrome browser in the current period compared to the baseline, while session counts remain broadly in line with prior weeks. This pattern is consistent with a funnel-conversion issue within a specific browser rather than a universal traffic decline.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 37457.83000000002,
+    "comparison_period_value": 42195.440000000046,
+    "baseline_8p_mean": 41619.68625000006
+  },
+  "model_prediction": {
+    "conclusion": "The revenue decline is associated with weaker conversion performance inside certain browsers, not a broad loss of sessions. The browser-level evidence shows a drop in conversion rate for at least one major browser alongside lower session momentum, which explains the revenue drop without confirming a traffic-volume failure.",
+    "metric": "revenue",
+    "root_cause_type": "funnel_conversion_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "browser",
+      "value": "Chrome"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Traffic loss question from the original concern",
+      "evidence": "Browser period_summary shows a notable drop in the conversion rate for the Chrome browser in the current period compared to the baseline, while session counts remain broadly in line with prior weeks. This pattern is consistent with a funnel-conversion issue within a specific browser rather than a universal traffic decline.",
+      "verdict": "rejected"
+    }
+  },
+  "final_text": "{\"conclusion\":\"The revenue decline is associated with weaker conversion performance inside certain browsers, not a broad loss of sessions. The browser-level evidence shows a drop in conversion rate for at least one major browser alongside lower session momentum, which explains the revenue drop without confirming a traffic-volume failure.\",\"metric\":\"revenue\",\"root_cause_type\":\"funnel_conversion_drop\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"browser\",\"value\":\"Chrome\"},\"hypothesis_check\":{\"hypothesis\":\"Traffic loss question from the original concern\",\"evidence\":\"Browser period_summary shows a notable drop in the conversion rate for the Chrome browser in the current period compared to the baseline, while session counts remain broadly in line with prior weeks. This pattern is consistent with a funnel-conversion issue within a specific browser rather than a universal traffic decline.\",\"verdict\":\"rejected\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": true
+}

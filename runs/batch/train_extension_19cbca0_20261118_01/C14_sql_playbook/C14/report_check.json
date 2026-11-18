@@ -1,0 +1,38 @@
+{
+  "passed": true,
+  "errors": [],
+  "calendar": {
+    "scope_validated": true,
+    "country": "China",
+    "matched_events": [
+      {
+        "name": "China Double-11 pre-sale",
+        "country": "China",
+        "start": "2026-10-26",
+        "end": "2026-11-01",
+        "overlapping_periods": [
+          "comparison_period",
+          "baseline"
+        ]
+      }
+    ]
+  },
+  "contribution": {
+    "member": "Search",
+    "share": 0.9473056721700037,
+    "delta": -7482.834999999926,
+    "basis": "eight-week mean",
+    "evidence_id": "Q3"
+  },
+  "statements": [
+    "Documented event matching China: China Double-11 pre-sale (2026-10-26 to 2026-11-01; comparison_period, baseline). A scope/time match alone does not establish causation.",
+    "Search has the largest same-direction revenue contribution versus the eight-week mean: 94.73% of the overall change (Q3).",
+    "Revenue = orders × units per order × average unit price is verified per week (Q4). Baseline facts average weekly values; factor-change references use ratios of eight-week totals to preserve the multiplicative identity."
+  ],
+  "question_target": {
+    "metric": "revenue",
+    "country": "China",
+    "department": null
+  },
+  "scope": "Country/time-matched calendar statements, code-generated channel contributions, controlled prose and report rendering; not unrestricted semantic judging."
+}

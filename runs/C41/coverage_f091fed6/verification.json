@@ -1,0 +1,141 @@
+{
+  "case_id": "C41",
+  "snapshot_id": "snapshot_41",
+  "commit": "43417f024ea6deedecd2808886e6ef9a4cba4445",
+  "branch": "feature/single-agent-evaluation",
+  "code_changes": false,
+  "one_full_model_run_only": true,
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "settings": {
+    "reasoning_effort": "low",
+    "timeout": 120,
+    "num_retries": 0,
+    "max_completion_tokens": 16384,
+    "parallel_tool_calls": false
+  },
+  "limits": {
+    "tool_calls": 15,
+    "model_calls": 18,
+    "observed_tokens": 120000,
+    "total_seconds": 600
+  },
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Invalid final JSON: Missing overall headline evidence: query current_value/current_revenue, comparison_value/comparison_revenue and baseline_8p_mean before explaining the result."
+  ],
+  "prediction_present": false,
+  "gold_score": "N/A (no bound prediction)",
+  "gold_fields_passed": null,
+  "gold_fields_total": 9,
+  "production_evaluation_completed": true,
+  "acceptance_passed": false,
+  "report_consistency_passed": false,
+  "stats": {
+    "model_calls": 7,
+    "input_tokens": 72092,
+    "output_tokens": 3492,
+    "total_tokens": 75584,
+    "usage_available": true,
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "seconds": 151.03
+  },
+  "request_starts": 7,
+  "request_ends": 7,
+  "all_request_usage_matches_result": true,
+  "all_returned_request_ids_retained": true,
+  "request_seconds": [
+    8.914,
+    45.232,
+    18.918,
+    20.005,
+    28.971,
+    9.622,
+    17.338
+  ],
+  "sql_execution_errors": 0,
+  "empty_query_results": 2,
+  "http_errors": 0,
+  "timeouts": 0,
+  "same_agent_revisions_executed": 2,
+  "feedback_records": 3,
+  "question_target": {
+    "metric": "conversion_rate",
+    "country": null
+  },
+  "observations": {
+    "missing_overall_conversion_headline_columns": true,
+    "revenue_tool_all_is_literal_country_not_global": true,
+    "session_evidence_country": "United States",
+    "global_session_scope_queried": false,
+    "source_weight_mix_effects_computed": false,
+    "model_qualitative_draft_preserved": true,
+    "model_metric_stayed_conversion_rate": true,
+    "model_draft_root": "no_anomaly",
+    "model_draft_hypothesis_verdict": "rejected",
+    "runtime_message_prefix_invalid_final_json_is_binding_error_not_json_syntax": true
+  },
+  "gold_reference_after_run": {
+    "metric": "conversion_rate",
+    "scope": "all",
+    "anomaly_exists": true,
+    "current_period_value": 0.23849,
+    "comparison_period_value": 0.283715,
+    "baseline_8p_mean": 0.283402,
+    "root_cause_type": "mix_shift",
+    "main_driver": {
+      "dimension": "session_source",
+      "value": "YouTube",
+      "metric": "conversion_rate",
+      "evidence_query": "cvr_by_source",
+      "comparison_rate": 0.120072,
+      "current_rate": 0.120073,
+      "baseline_rate": 0.120009,
+      "change_vs_comparison": 1.4e-05,
+      "change_vs_baseline": 0.000534,
+      "rate_effect": 2.3e-05,
+      "mix_effect": -0.039344,
+      "effect_share": 0.875485,
+      "baseline_weight": 0.124517,
+      "current_weight": 0.365311,
+      "share": 0.875485,
+      "effect_type": "mix",
+      "is_top": true,
+      "explanation": "A surge of low-converting YouTube (Display) traffic changed the traffic mix (mix effect); each channel's own conversion is unchanged."
+    },
+    "hypothesis_check": {
+      "hypothesis": "One channel's own conversion got worse",
+      "verdict": "rejected",
+      "evidence": "Change of each session source (events.traffic_source)'s own Session conversion rate vs the 8-week mean: YouTube +0.1%, Adwords +0.0%, Organic +0.0%, Facebook +0.0%",
+      "expected_verdict": "rejected",
+      "evidence_query": "cvr_by_source"
+    },
+    "expected_values": {
+      "previous": 0.283715,
+      "current": 0.23849,
+      "baseline_8p_mean": 0.283402,
+      "tolerance": {
+        "absolute": 0.005
+      },
+      "change_tolerance_abs": 0.01
+    }
+  },
+  "source_hashes_match": true,
+  "credential_scan_passed": true,
+  "prior_test_record": {
+    "passed": 56,
+    "source_hashes_match_tested_C01_version": true,
+    "rerun": false
+  },
+  "scope": "Single unchanged-code coverage run. Official evaluator completed, but no numeric score is assigned without a bound prediction; N/A is not 0/9. Gold was read only after model execution. No code fixes or extra run. Runtime duration excludes imports, data preparation and offline scoring.",
+  "original_artifact_sha256": {
+    "result.json": "1f9ba4b3f94c4e33286e42bd9034aff93b18db31108db397aeb2b8ed86a57884",
+    "queries.json": "f5727aac10463493b52fe7066471e5c912cf9059d7fe708912b1bf2a1cc8bffc",
+    "events.json": "22d9d920f175ec78bb19256a9de1ce6eb02cc242b6a77cc7ce395f804c1c7a49",
+    "requests.jsonl": "42e45bc650d6fb22ad886fc113098c25fa804a04cf7df504ee6148f498df6a20",
+    "report.md": "d6ae2122e353715f3a112f8341c0e4104a52ce13dfc72ebeba180051c9be5c65",
+    "report_facts.json": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+    "report_check.json": "ae3be6e49d1bd12b61010bac3e914f2c2f8f3d1ebdd35c180abd282d394e68b3",
+    "gold_check.json": "3563d440d8e91a5d806b52218601186164949237c599b3823aee029243805a3a"
+  }
+}

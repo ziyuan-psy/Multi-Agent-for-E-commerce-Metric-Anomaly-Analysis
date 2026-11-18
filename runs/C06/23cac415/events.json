@@ -1,0 +1,7 @@
+[
+  {
+    "author": "investigator",
+    "text": "{\n  \"conclusion\": \"Brazil revenue rose this week relative to last week and the 8-week baseline, driven mainly by the Facebook channel; Google/Search (the Google channel) did not drop enough to explain the rise. Evidence shows Facebook revenue surged, while Google Search remained flat/slightly down.\",\n  \"metric\": \"Revenue (GMV)\",\n  \"anomaly_exists\": true,\n  \"current_period_value\": 32069.52000000012,\n  \"comparison_period_value\": 27319.890000000065,\n  \"baseline_8p_mean\": 27004.906250000065,\n  \"root_cause_type\": \"channel_traffic_spike\",\n  \"main_driver\": {\n    \"dimension\": \"traffic_source\",\n    \"value\": \"Facebook\"\n  },\n  \"hypothesis_check\": {\n    \"verdict\": \"rejected\",\n    \"evidence\": \"Google/Search revenue in Brazil was roughly flat or slightly down (current week 12340.43 vs last week 12428.52). In contrast, Facebook revenue jumped (current 11740.23 vs last 6875.81), driving the majority of the total delta (~5050.53) with a contribution share of ~0.997.\"\n  },\n  \"headline_evidence_id\": \"Q4\",\n  \"evidence_ids\": [\"Q4\", \"Q5\"],\n  \"uncertainty\": \"Low-to-moderate: channel-level revenue data show a strong Facebook-driven increase; however, channel-level data can still be noisy for smaller segments and calendar effects may contribute modestly. No unobserved campaigns are identified in the provided data.\"\n}",
+    "final": true
+  }
+]

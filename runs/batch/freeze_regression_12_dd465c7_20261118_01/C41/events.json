@@ -1,0 +1,7 @@
+[
+  {
+    "author": "investigator",
+    "text": "{\"conclusion\":\"The site-wide conversion rate declined this week primarily due to a change in traffic mix. The session_source YouTube increased its share of sessions this week, and while its own conversion rate stayed roughly the same, the overall rate was pulled down by the heavier weighting of a source with a slightly lower historical conversion rate. There isn’t evidence that YouTube’s own conversion deteriorated; the observed decline is driven by mix, not by a drop in the channel’s own performance.\", \"metric\":\"conversion_rate\", \"root_cause_type\":\"mix_shift\", \"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\", \"anomaly_exists\":true, \"main_driver\":{\"dimension\":\"session_source\",\"value\":\"YouTube\"}, \"hypothesis_check\":{\"hypothesis\":\"Did the YouTube channel's conversion get worse this week?\", \"evidence\":\"The YouTube conversion rate is effectively flat versus its eight-week baseline; the overall drop aligns with an expanded YouTube share rather than a deterioration in its own performance.\", \"verdict\":\"rejected\"}}",
+    "final": true
+  }
+]

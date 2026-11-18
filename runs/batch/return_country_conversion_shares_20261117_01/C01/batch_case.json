@@ -1,0 +1,20 @@
+{
+  "case_id": "C01",
+  "run": "runs\\batch\\return_country_conversion_shares_20261117_01\\C01",
+  "process_returncode": 0,
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "report_passed": true,
+  "passed": true,
+  "errors": [],
+  "usage_may_be_incomplete": false,
+  "tool_calls": 3,
+  "model_calls": 4,
+  "input_tokens": 39730,
+  "output_tokens": 960,
+  "total_tokens": 40690,
+  "seconds": 13.21,
+  "process_seconds": 27.95
+}

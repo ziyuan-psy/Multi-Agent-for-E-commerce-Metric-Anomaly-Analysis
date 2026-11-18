@@ -1,0 +1,46 @@
+{
+  "case_id": "C11",
+  "original_status": "completed",
+  "original_checks": [],
+  "gold_fields_passed": 8,
+  "gold_fields_total": 9,
+  "acceptance_passed": false,
+  "failed_gold_fields": [
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "supported",
+      "gold": null,
+      "passed": false
+    }
+  ],
+  "original_question": "Why did US revenue drop sharply compared with last week?",
+  "stats": {
+    "model_calls": 4,
+    "input_tokens": 30050,
+    "output_tokens": 1839,
+    "total_tokens": 31889,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 22.26
+  },
+  "http_errors_or_timeout_observed": false,
+  "sql_errors": 0,
+  "full_existing_template_executed": true,
+  "feedback_revisions_in_live_run": 0,
+  "feedback_scope": "The new feedback was covered offline. This live run used the complete template on its first attempt, so it did not exercise the new feedback branch or establish that feedback caused the improved runtime status.",
+  "previous_failed_trace_feedback_replay": "Missing overall headline evidence: query current_value/current_revenue, comparison_value/comparison_revenue and baseline_8p_mean before explaining the result. Call run_sql now with the FULL get_schema.revenue_attribution_query_template. Copy it verbatim and replace ONLY {country} for the original question using the glossary. Keep every CTE and SELECT column, including current_value, comparison_value and baseline_8p_mean. Do not return another answer until that query succeeds; partial channel rows, rolling averages and an unaliased AVG(revenue) do not supply the required overall fields.",
+  "overall_json_report_SQL_values_match": true,
+  "source_hashes_match_run_provenance": true,
+  "original_raw_sha256": {
+    "result.json": "49897215b565a58b2b814014b74629ff868e4cd2de4a886af8c62cc82df11d50",
+    "queries.json": "987231ec69a9e0c18ae0b3f97a8b37d094f1a92794d24e34eb14340f87dcf462",
+    "events.json": "83b6e7a0fcd3b1e5b5529d5dbc6d9304c56ff3a6fcda6fa039341fddcc143dca",
+    "requests.jsonl": "bbb70bf05f49385292dc621576a2e2e48e6aad06a6ffa1ccf7fe96fade5f48b8",
+    "report.md": "5d0cda2b643842994b5f94ae23ecd040061663073533fa6e6c5b22dfe2c9e539",
+    "report_facts.json": "d17d8691994f5454d795c79dee665f297cdb5c3245deebaaccae64bb0d387e8f"
+  },
+  "offline_tests_passed": 32,
+  "remaining_issue": "The question asks why revenue fell, without supplying a candidate cause. The model invented a Search hypothesis and marked it supported; the selected gold has no user hypothesis (verdict lookup null). No prediction, score, or original status was edited.",
+  "no_key_in_artifacts": true
+}

@@ -1,0 +1,60 @@
+{
+  "code_commit": "dd465c75e8930c3b9ca382c659b850f4577dd0ba",
+  "branch": "feature/single-agent-evaluation",
+  "cases": [
+    "C01",
+    "C06",
+    "C07",
+    "C11",
+    "C18",
+    "C21",
+    "C26",
+    "C31",
+    "C36",
+    "C41",
+    "C46",
+    "C51"
+  ],
+  "clean_worktree_before_preflight": true,
+  "source_sha256": {
+    "single_agent.py": "064e6975740ddaaadae48b640d22c9cb28bbc1cda87e89337d40cdddd39b4b7b",
+    "agent_tools.py": "5994cf0516e44567453361897d66d0168518b81b2c1fe82a7b8473e2d955c63f",
+    "reporting.py": "4ca66b895d475a68ac69dac0833fcfde4db354f801880e8cdde817be75be4593",
+    "request_logging.py": "7bb3d6c2cff85b8497e01d81feea1b85e76c6f23aa1a5a241b7dec351c163665",
+    "scripts/run_batch.py": "8bfde861df9608ce06fff1c046a47e13c177d1de3f4232f00cd9270c51ae84dd",
+    "scripts/evaluate_case.py": "1c8beb03494205c16eb81f410675b71a6e8064eb6fb5cb7e13e881962a6d755a",
+    "scripts/compare_c06_effort.py": "3335adcc0d854b5b3867832e23552a43ad5614875b1e60f745198c50b96fd252",
+    "scripts/check_report.py": "0ff6fc52bfc4ec4034019ef0a26edb61a081deba7a2b63c882ae0967ac10e6fe",
+    "config/metric_dictionary.yaml": "a0178e70cf76e5124440de0bd2d8574be2aa49551a1744e1cd2819e13097e08d",
+    "config/business_calendar.yaml": "273dd14d2e9d2bc4af0283c0d1d7520c16664bf93949f216d3d0d55ee6e0aa80"
+  },
+  "database_sha256": {
+    "C01": "d0bdce75cdf4eaaca6e023d29c15fabb06192d63e95910597181f8d8053d021d",
+    "C06": "f907e236db51b990694190c5eae1b6fb82ce08f5bbd2f4ae4442aab01d26c9fa",
+    "C07": "a59e23e240d80ed9b72d97095f5826b5eeb512ba0cbe8388fadf4169f3cb70a7",
+    "C11": "7f3816f66314a34179c44ad0be3ea869e8dabf7127fc8165949233abc74e5a75",
+    "C18": "73c7890d226e71639e7527b428d1e1f07a71696ca6024621867eb4a0161241a7",
+    "C21": "7cf075395b7641d788eeb12c5a4575f562578c2a1da53985667ff72cca455ebd",
+    "C26": "ab04ddec7ec8c051c5137d0fcabf945a9f47f63e8663e2f77991d6b49e74d877",
+    "C31": "47aed074869fdcf8d0ae0842bc33718edcc55f1a9428b5e46c3fa1c2925804b8",
+    "C36": "90bddfac5c752a23d48a05cb03aecdda3149a312b98e709e8e389354d6136fde",
+    "C41": "42d42c318b8300987b5ee09db66206b9c30c61024ef05eb8ce5514cc16087dbf",
+    "C46": "1ef987a756f936befaef7daa1b02eec04a5da99150bf9c635e2bc1bbad04dcbb",
+    "C51": "ba904002a3dcced7be8c8b459d084d1174296cf5dc22225d915778b74310d322"
+  },
+  "settings": {
+    "model": "@30875-fall26-openai/gpt-5-nano",
+    "reasoning_effort": "low",
+    "total_timeout_seconds_per_case": 600,
+    "request_timeout_seconds": 120,
+    "max_tool_calls": 15,
+    "num_retries": 0,
+    "request_error_logging": true,
+    "serial": true,
+    "executions_per_case": 1,
+    "repair": false,
+    "rerun": false
+  },
+  "unit_tests_rerun": false,
+  "test_reference": "orders_calendar_20261118_01_tests.log: 104 tests passed; committed code unchanged."
+}

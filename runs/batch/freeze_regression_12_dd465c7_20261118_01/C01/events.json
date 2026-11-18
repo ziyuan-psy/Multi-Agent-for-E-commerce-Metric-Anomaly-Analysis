@@ -1,0 +1,7 @@
+[
+  {
+    "author": "investigator",
+    "text": "{\"conclusion\":\"The observable rise in return rate is driven by a category-specific spike, with Jeans showing a pronounced increase in returns relative to its historical baseline. This category-driven change, rather than a uniform shift across all categories, accounts for the overall anomaly despite other categories remaining near or only modestly above their baselines.\",\"metric\":\"return_rate\",\"root_cause_type\":\"category_return_spike\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\" ,\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"category\",\"value\":\"Jeans\"},\"hypothesis_check\":{\"hypothesis\":\"\",\"evidence\":\"\",\"verdict\":\"not_applicable\"}}",
+    "final": true
+  }
+]

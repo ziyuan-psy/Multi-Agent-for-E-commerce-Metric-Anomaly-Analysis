@@ -1,0 +1,22 @@
+{
+  "base_commit": "1365258b375622e2f1fb6d3f2be94a94ff7f80a3",
+  "uncommitted_tracked_paths": [
+    "agent_tools.py",
+    "reporting.py",
+    "single_agent.py"
+  ],
+  "source_sha256": {
+    "single_agent.py": "6f34b9fc8856b353b1d14411fc74303f06b6b775ad6fd31b5feae7c02187f627",
+    "agent_tools.py": "3fa99f150a52d54744087ab5b104efe8a48c0a7ddcafa7acb8eb72a1c2e75cb4",
+    "reporting.py": "31c729b150b9532ef167255b8b24f5792e562456384086e84ce194aff962ef68",
+    "request_logging.py": "7bb3d6c2cff85b8497e01d81feea1b85e76c6f23aa1a5a241b7dec351c163665",
+    "scripts/run_batch.py": "8bfde861df9608ce06fff1c046a47e13c177d1de3f4232f00cd9270c51ae84dd",
+    "scripts/evaluate_case.py": "1c8beb03494205c16eb81f410675b71a6e8064eb6fb5cb7e13e881962a6d755a",
+    "scripts/compare_c06_effort.py": "3335adcc0d854b5b3867832e23552a43ad5614875b1e60f745198c50b96fd252",
+    "scripts/check_report.py": "0ff6fc52bfc4ec4034019ef0a26edb61a081deba7a2b63c882ae0967ac10e6fe",
+    "config/metric_dictionary.yaml": "a0178e70cf76e5124440de0bd2d8574be2aa49551a1744e1cd2819e13097e08d",
+    "config/business_calendar.yaml": "273dd14d2e9d2bc4af0283c0d1d7520c16664bf93949f216d3d0d55ee6e0aa80"
+  },
+  "matches_accepted_C36_code": true,
+  "unit_tests_rerun": false
+}

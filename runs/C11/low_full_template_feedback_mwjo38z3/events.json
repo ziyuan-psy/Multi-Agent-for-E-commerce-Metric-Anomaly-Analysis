@@ -1,0 +1,7 @@
+[
+  {
+    "author": "investigator",
+    "text": "{\"conclusion\":\"The US revenue drop relative to last week is largely driven by a sharp pullback in the Search channel, which reduced overall revenue more than other channels. While some channels were flat or modestly up, the Search channel’s decline dominated the total change, and the eight week baseline was still higher than the current week, indicating a channel-weighting effect rather than a uniform calendar blip across all channels.\",\"metric\":\"revenue\",\"root_cause_type\":\"channel_traffic_drop\",\"uncertainty\":\"Channel-level results show one dominant negative driver in Search, but small fluctuations in other channels mean there is still some uncertainty about whether an unrelated calendar event or a coincident minor channel movement contributed to the total drop.\" ,\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"traffic_source\",\"value\":\"Search\"},\"hypothesis_check\":{\"hypothesis\":\"The user’s hypothesis is that revenue declined because the Search channel underperformed relative to the prior period.\",\"evidence\":\"Channel level attribution shows the largest negative delta coming from the Search channel, with other channels either flat or modestly positive; this aligns with a drop in overall revenue driven by channel weighting rather than a uniform decline across all channels.\",\"verdict\":\"supported\"}}",
+    "final": true
+  }
+]

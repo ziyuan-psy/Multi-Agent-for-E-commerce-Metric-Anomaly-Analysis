@@ -1,0 +1,22 @@
+{
+  "case_id": "C31",
+  "run": "runs\\batch\\c31_coverage_20261117_01\\C31",
+  "process_returncode": 1,
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Invalid final JSON: Missing overall headline evidence: query current_value/current_revenue, comparison_value/comparison_revenue and baseline_8p_mean before explaining the result."
+  ],
+  "gold_fields_passed": null,
+  "gold_fields_total": 9,
+  "report_passed": false,
+  "passed": false,
+  "errors": [],
+  "usage_may_be_incomplete": false,
+  "tool_calls": 6,
+  "model_calls": 9,
+  "input_tokens": 109080,
+  "output_tokens": 3680,
+  "total_tokens": 112760,
+  "seconds": 26.67,
+  "process_seconds": 40.79
+}

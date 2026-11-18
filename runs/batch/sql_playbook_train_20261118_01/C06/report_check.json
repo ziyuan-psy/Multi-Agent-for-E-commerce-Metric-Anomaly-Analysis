@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "errors": [],
+  "calendar": {
+    "scope_validated": true,
+    "country": "Brasil",
+    "matched_events": []
+  },
+  "contribution": {
+    "member": "Facebook",
+    "share": 0.9972184453355388,
+    "delta": 5050.526249999997,
+    "basis": "eight-week mean",
+    "evidence_id": "Q3"
+  },
+  "statements": [
+    "No documented calendar event matches the overall Brasil scope and analysis periods; no calendar attribution is made.",
+    "Facebook has the largest same-direction revenue contribution versus the eight-week mean: 99.72% of the overall change (Q3).",
+    "Revenue = orders × units per order × average unit price is verified per week (Q4). Baseline facts average weekly values; factor-change references use ratios of eight-week totals to preserve the multiplicative identity."
+  ],
+  "question_target": {
+    "metric": "revenue",
+    "country": "Brasil",
+    "department": null
+  },
+  "scope": "Country/time-matched calendar statements, code-generated channel contributions, controlled prose and report rendering; not unrestricted semantic judging."
+}

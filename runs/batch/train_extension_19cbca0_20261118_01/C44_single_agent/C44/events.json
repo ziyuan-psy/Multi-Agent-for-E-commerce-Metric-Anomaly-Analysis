@@ -1,0 +1,7 @@
+[
+  {
+    "author": "investigator",
+    "text": "{\"conclusion\":\"The Brazil conversion rate decline this week is explained by a mix_shift: the share of sessions coming from session_source YouTube rose notably, while its rate remained roughly stable, contributing to a lower overall conversion rate despite other sources staying stable. The YouTube driver is identified as the observed change in the mix that pulled the overall rate down.\", \"metric\":\"conversion_rate\", \"root_cause_type\":\"mix_shift\", \"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\", \"anomaly_exists\":true, \"main_driver\":{\"dimension\":\"session_source\",\"value\":\"YouTube\"}, \"hypothesis_check\":{\"hypothesis\":\"\",\"evidence\":\"\",\"verdict\":\"not_applicable\"}}",
+    "final": true
+  }
+]

@@ -1,0 +1,108 @@
+{
+  "folder": "runs\\batch\\serial_regression_20261117_01\\C07",
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion, hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.",
+    "mix_shift concerns ratio denominator weights and is invalid for this additive metric. Read the existing browser period_summary and compare sessions with conversion-rate changes; do not repeat revenue queries."
+  ],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion, hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.",
+    "mix_shift concerns ratio denominator weights and is invalid for this additive metric. Read the existing browser period_summary and compare sessions with conversion-rate changes; do not repeat revenue queries."
+  ],
+  "gold_fields_passed": 6,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 41619.68625000006,
+      "gold": 41619.68625,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 42195.440000000046,
+      "gold": 42195.44,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 46074.17000000004,
+      "gold": 46074.17,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "mix_shift",
+      "gold": "channel_traffic_spike",
+      "passed": false
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "revenue_decomposition",
+      "gold": "traffic_source",
+      "passed": false
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "orders",
+      "gold": "Email",
+      "passed": false
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "rejected",
+      "gold": "rejected",
+      "passed": true
+    }
+  ],
+  "stats": {
+    "model_calls": 8,
+    "input_tokens": 97989,
+    "output_tokens": 3098,
+    "total_tokens": 101087,
+    "usage_available": true,
+    "tool_calls": 5,
+    "max_tool_calls": 15,
+    "seconds": 21.78
+  },
+  "prediction": {
+    "conclusion": "US revenue rose this week but Google search traffic did not grow. The uplift is explained by order growth driving more revenue rather than increased Search traffic; the named channel did not contribute to the week’s gain against its own baseline.",
+    "metric": "revenue",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "revenue_decomposition",
+      "value": "orders"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did Google search traffic grow?",
+      "evidence": "The revenue decomposition shows orders as the dominant contributor this week, while the Google/search channel did not exhibit growth against its eight-week baseline.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 46074.17000000004,
+    "comparison_period_value": 42195.440000000046,
+    "baseline_8p_mean": 41619.68625000006
+  },
+  "sql_successes": 4,
+  "sql_errors": 0,
+  "case_id": "C07",
+  "snapshot_id": "snapshot_07",
+  "split": "train",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

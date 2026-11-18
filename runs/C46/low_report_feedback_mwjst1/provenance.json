@@ -1,0 +1,116 @@
+{
+  "case_id": "C46",
+  "snapshot_id": "snapshot_46",
+  "comparison_base": "runs/C46/low_no_anomaly_hypothesis_mwjqlzxi",
+  "changes": [
+    "Country/time calendar matching from overall SQL scope and fixed calendar periods; model calendar claims are rejected",
+    "Code-generated same-direction channel contribution description, reconciled with current/comparison/baseline totals",
+    "Separate gold-free report acceptance and scripts/check_report.py; published report compared with controlled rendering",
+    "Same-Agent feedback can correct prose without an extra Agent or new model call stage",
+    "Require the existing complete revenue SQL template when code-readable channel columns are absent.",
+    "Revision text names the offending prose fields and forbids negated cross-channel ranking; keep comparison to the named member own baseline."
+  ],
+  "source_sha256": {
+    "single_agent.py": "2fbfd6788709af42c6000cc0fbfa4c22d3f409e667bbdd3460a8b9b1c6883c0d",
+    "agent_tools.py": "cbfb49379bdaa00eea6feb7ee324e424241fdd57aedbb406edbfc792de579a5a",
+    "reporting.py": "40df59a9113cd30079b783e5a3638b5e41609e0a4e443179b17b2d9b2a9c8d19",
+    "request_logging.py": "7bb3d6c2cff85b8497e01d81feea1b85e76c6f23aa1a5a241b7dec351c163665",
+    "config/metric_dictionary.yaml": "e6b8be4112fc87fd6e3cc6356972ad149cbc5af99f9dfc044ae3980ee3205b49",
+    "config/business_calendar.yaml": "273dd14d2e9d2bc4af0283c0d1d7520c16664bf93949f216d3d0d55ee6e0aa80",
+    "tests/test_single_agent.py": "ebcb67785b8d4b6d8498c52cfeeabc898be8a24e60dbf73d10a42e7353315c80",
+    "tests/test_reporting.py": "d896931c08622fc9c2bbeac58cb54ea8458ab008b37fc39099d141aa0eb23b26",
+    "scripts/compare_c06_effort.py": "f1d1fc930dac15f8e6051b2626ab926ffc6b699d3d5d3e7fb4f1831425084891",
+    "scripts/evaluate_case.py": "1c8beb03494205c16eb81f410675b71a6e8064eb6fb5cb7e13e881962a6d755a",
+    "tests/test_evaluate_case.py": "15f88c1c634e2623413052a1e7a8aee16f55e0f3350d89ac33c89da442cdc04d",
+    "scripts/check_report.py": "0ff6fc52bfc4ec4034019ef0a26edb61a081deba7a2b63c882ae0967ac10e6fe"
+  },
+  "sql_tools_scorer_logging_config_unchanged_verified": true,
+  "settings": {
+    "reasoning_effort": "low",
+    "max_completion_tokens": 16384,
+    "timeout": 120,
+    "num_retries": 0,
+    "parallel_tool_calls": false
+  },
+  "limits": {
+    "tool_calls": 15,
+    "model_calls": 18,
+    "observed_tokens": 120000,
+    "total_seconds": 600
+  },
+  "offline_tests_passed": 40,
+  "database": "snap46.duckdb",
+  "loaded_table_row_counts": {
+    "distribution_centers": 10,
+    "products": 576,
+    "users": 20611,
+    "orders": 39059,
+    "order_items": 56642,
+    "inventory_items": 65153,
+    "events": 592336
+  },
+  "startup_preflight": {
+    "original_read_only_config_opened": true,
+    "tables": 7,
+    "model_calls": 0,
+    "tool_calls": 0
+  },
+  "previous_report_replay": {
+    "passed": false,
+    "errors": [
+      "Leave calendar statements to the code-generated country/time check; remove them from model prose.",
+      "Leave channel contribution and ranking statements to code; remove them from model prose."
+    ],
+    "calendar": {
+      "scope_validated": true,
+      "country": "United States",
+      "matched_events": []
+    },
+    "contribution": {
+      "member": "Search",
+      "share": 0.5346158614579432,
+      "delta": -220.99750000000859,
+      "basis": "eight-week mean",
+      "evidence_id": "Q5"
+    }
+  },
+  "previous_run_artifact_sha256": {
+    "evaluation.md": "2f361c6afa9ee231c2f9f3703839d8c0a5f55d7d6dd116d08354f8c8d1be3f57",
+    "events.json": "699855cb9799e34c2db0de159a90383f5b26e9f679b49f1e65f9b94fe9ec829c",
+    "gold_check.json": "1fe3744fdadc60824a160c8c0ce35ecd9d551376bd6c51ac2eb1d23b66d94e4f",
+    "provenance.json": "2fa10b54bca5d70eb43f5f4e71f8d2c25d0570f77e0a2791ee21d0b01b96fe22",
+    "queries.json": "0e0ec2e0b4ec5fccd505f0bb9d076c36e48008d171793126e1518f4f50730e42",
+    "report.md": "afa574162cf43f017ab746269e232d0f0d0fbe85653cdc9a0758556f407bbc0b",
+    "report_facts.json": "4098410be532f2708f08ac3ce724508ccd8e63e76ef936961c6e3d19849b0cbe",
+    "requests.jsonl": "2214932b3e08855c73e66b6441a909c39a5fdd6898de1972b6898da236cee707",
+    "result.json": "f9820721e4e53adaf62606a43b1c56924bf03318913403ccafc58a5655f013dc",
+    "verification.json": "addaa092fc86b266ce09537fb44b2902e1394dddd92c67d9294a4db4c76a6c80",
+    "verification_zh.md": "0d88bcf327810f40c0c59dc3b65a0a0c903a27b240329cacb6c24ee21b9612f2"
+  },
+  "scope": "Fresh full C46 after specific report-feedback/evidence correction; preserve preceding interrupted and failed attempts. Require actual completed, gold 9/9 and independently passed report consistency.",
+  "interrupted_attempt": "runs/C46/low_report_consistency_mwjs0oxi",
+  "terminal_output": "console.log",
+  "preceding_failed_report_attempt": "runs/C46/low_report_consistency_retry_mwjsr1",
+  "preceding_attempt_acceptance": {
+    "runtime_status": "failed_checks",
+    "gold": "9/9",
+    "report_consistency_passed": false,
+    "reported_tokens": 50238,
+    "seconds": 41.68,
+    "cause": "Model kept forbidden cross-channel prose; channel query used unsupported aliases and an unbounded baseline sum, so code contribution could not be produced."
+  },
+  "preceding_failed_artifact_sha256": {
+    "console.log": "1b5831d774827a300b2a6331f64b2085b5b467ded1e13cf8f32ff5af85175623",
+    "evaluation.md": "2d2de7857707de312d594d1ed328f41c636e991dcd2a6bb65e30474364647252",
+    "events.json": "aa36cd952e30d71121f48ad4f64ae1f100c9ae76c9dfea1ff9ce925a67c4c72b",
+    "gold_check.json": "4843cb5af24da08feb2d1e8670a78c01e99b3097cc141acda4bb90e9ce632fed",
+    "provenance.json": "b4229daccca62d71c88070aaf04595d3760f54c87b9da01cd37999639521a932",
+    "queries.json": "f95731a293df2ad5e03d0c3b279f10bb1a6738e8cf84c401cbb74cf9f777273f",
+    "report.md": "8c68357dd87bd1d006fbb9e07b6982f67c076ffd7059ff9d7425207574383b24",
+    "report_check.json": "4ca056dccd2249322ac4885c1c303da3b7caf0c1840e32e18aa39d2964a2bc50",
+    "report_check.md": "31f4f7709e0a8be87334b283fa9091fcd7afa007e374780310eb8267579037dd",
+    "report_facts.json": "b23b4accdf1cbd848140092332a4a4fa2de268811dd1d9aac3cdd9159697baec",
+    "requests.jsonl": "8619d48705ccefff2836ed7a1880241ac2b87366eb6c4d5e6dfb4e6d99d02a10",
+    "result.json": "a38a4dc2a1ed7c953189033c1d7a873b0020f6d34d914640a3b9ebfd31a50276"
+  }
+}

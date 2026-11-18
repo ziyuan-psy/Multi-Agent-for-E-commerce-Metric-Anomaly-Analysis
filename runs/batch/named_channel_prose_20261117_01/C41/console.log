@@ -1,0 +1,7 @@
+[tool] get_schema
+[tool] get_conversion_rates
+[tool] get_conversion_rates
+[check] Revision requested from the same investigator.
+[check] Revision requested from the same investigator.
+{"status": "failed_checks", "model_calls": 6, "input_tokens": 63490, "output_tokens": 1930, "total_tokens": 65420, "usage_available": true, "tool_calls": 3, "max_tool_calls": 15, "seconds": 31.43, "output": "D:\\OneDrive\\文档\\A UTAustin\\26 fall\\agentic\\DA_group project 2\\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\\runs\\batch\\named_channel_prose_20261117_01\\C41"}
+Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Use the concrete name 'YouTube' as the subject. Delete role labels and rank adjectives before or after that name. Keep its queried session-share direction and own conversion behavior; do not change the categorical answer.

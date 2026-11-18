@@ -1,0 +1,129 @@
+{
+  "case_id": "C01",
+  "snapshot_id": "snapshot_01",
+  "created_at_utc": "2026-11-17T04:04:26.530700+00:00",
+  "commit": "53283b2b833d3653d6cdeb073d78a2110499ec0b",
+  "branch": "feature/single-agent-evaluation",
+  "source_sha256": {
+    "single_agent.py": "07b6e7961dd0ed5de31616219260f3a8e1ff675c03c40b8a493b8d22e8d5f971",
+    "agent_tools.py": "ad399f36c1c07ee28e036504c3301ccbc6aa18c0066ab60a83e8cac74363461e",
+    "reporting.py": "2c6e06c8ebdc2c98ff059dfbe2be8999da7cf23cbe21d61e1898055cc3b05389",
+    "request_logging.py": "7bb3d6c2cff85b8497e01d81feea1b85e76c6f23aa1a5a241b7dec351c163665",
+    "config/metric_dictionary.yaml": "a0178e70cf76e5124440de0bd2d8574be2aa49551a1744e1cd2819e13097e08d",
+    "config/business_calendar.yaml": "273dd14d2e9d2bc4af0283c0d1d7520c16664bf93949f216d3d0d55ee6e0aa80",
+    "scripts/evaluate_case.py": "1c8beb03494205c16eb81f410675b71a6e8064eb6fb5cb7e13e881962a6d755a",
+    "scripts/compare_c06_effort.py": "e9ba63cfd95d04c8d5f1d9e50e3423d9e09a99d125ab3a7e220e700bd7fdbcb5",
+    "scripts/check_report.py": "0ff6fc52bfc4ec4034019ef0a26edb61a081deba7a2b63c882ae0967ac10e6fe",
+    "tests/test_single_agent.py": "9e91beaedf3214b95ec26519139aacccc4f99676be71a7a8f8e6576cb0e08517",
+    "tests/test_reporting.py": "8bf7a80d1d7715aefff2f83f50d60f25cbdd540a096e5ffbfa6d352548a3c0aa",
+    "tests/test_evaluate_case.py": "22b5d7b73be0baebfd93a9024f4c00a0eda1d4ae9aa1343b9e5ace2ad53678ac",
+    "tests/test_request_logging.py": "94b502246d6a242eabe4519d379b75f619615dc6423e1bf9ee60b1fc90b9a92a"
+  },
+  "code_changes": true,
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "settings": {
+    "reasoning_effort": "low",
+    "timeout": 120,
+    "num_retries": 0,
+    "max_completion_tokens": 16384,
+    "parallel_tool_calls": false
+  },
+  "limits": {
+    "tool_calls": 15,
+    "model_calls": 18,
+    "observed_tokens": 120000,
+    "total_seconds": 600
+  },
+  "database": "snap01.duckdb",
+  "loaded_table_row_counts": {
+    "distribution_centers": 10,
+    "events": 592465,
+    "inventory_items": 65153,
+    "order_items": 56655,
+    "orders": 39067,
+    "products": 576,
+    "users": 20611
+  },
+  "startup_preflight": {
+    "read_only_opened": true,
+    "offline_sql_smoke_tool_calls": 3,
+    "model_calls": 0,
+    "result_row_counts": {
+      "overall": 1,
+      "category": 26,
+      "country": 12
+    },
+    "no_truncation": true,
+    "breakdown_count_totals_reconcile": true
+  },
+  "request_logging_unchanged": true,
+  "scope": "Fresh full C01 acceptance after correcting the scope-variable collision. Require actual completed, production gold 9/9 and independent report pass. Preserve preceding stopped run and original coverage records.",
+  "comparison_base": "runs/C01/coverage_e43ace4b",
+  "question_target": {
+    "metric": "return_rate",
+    "country": null
+  },
+  "changes": [
+    "Pin metric in native schema and resolve original population; return-rate tools bind country internally and expose no country argument.",
+    "Code-owned overall/category/country return-rate queries: Returned / non-Cancelled, eight weekly rates before current week, canonical headlines and category rate/mix effects.",
+    "Metric-aware headline binding and return-rate feedback; income/session tools unavailable for a return-rate target.",
+    "Report acceptance checks original question metric plus headline and breakdown population, with typed rate/count facts.",
+    "Production scoring accepts absolute-only, relative-only and combined gold tolerance without changing gold.",
+    "Rename token-usage loop variable to usage_field so it cannot overwrite the original target captured by the bound return-rate tool."
+  ],
+  "previous_run_artifact_sha256": {
+    "compare_gold_absolute.py": "7cf98e445485015309ccc772922d452ced2ef99624c02e163c3e61b0b442dfed",
+    "console.log": "e1f92acafaaed0624f53018b1a012e7c36edcd5030e2ad956aa49a5da2b47d44",
+    "evaluator_failure.json": "9858396507e0093f1c80dc33938a78e8f31262de806f963a1719898d0468ee33",
+    "events.json": "289af07d58127e74cff075668c97b812bd3ee9e6cf0af5e686bc2a3f9aa3db2a",
+    "manual_evaluation.md": "fbe6301e686ec325a29b16dbcc06b307f09fcf1bb4b2cdc5b2727b656fa78560",
+    "manual_gold_check.json": "d546e3613c1de737bf5462f6fa99be440df587a9d0eee4ac3fde85fec865ae58",
+    "provenance.json": "10c6288638546bc8267628ba920867f7a4cc8fc34cbe0f5e6d52c14c9eff745a",
+    "queries.json": "8aed46aced9f0ced5e4ea9ea1603859d3949d8aa1df53af9842e1f33ddba14f4",
+    "report.md": "25e2a8868c4754b7d04862b047764e0b60bdc30a592f49ba16ce9d7cb2b695ac",
+    "report_check.json": "c9ddd31feed1436879ea7a72c5e8da0c6322408ec230cb1d46d10c37710e65c1",
+    "report_check.md": "213af7673eefbce6cde190dd309415016b7b28f0767224e4c53e1975e71a802e",
+    "report_facts.json": "e66a28644ff11ff9a189bde9d54f1d22513e9bf17d2875d3441fc79c7645882f",
+    "requests.jsonl": "af51e5f41b66f43d454e62317b259c120eb4564537decceb2688d890184e7b89",
+    "result.json": "a5e5517066bdf35a67b5dbfd734f6ddcc3ccbf351f26c23e3070cf5c0cf564ce",
+    "verification.json": "d0fb9faaa6afa43287ffeaa4d326c3d26070882a448ec3f16db064a1dbd54faf",
+    "verification_zh.md": "e4dae1da36195099fe190bcd2035b397f7109a95bb5af3c727e6b4ca255e9028"
+  },
+  "offline_tests_passed": 56,
+  "preceding_attempt": "runs/C01/low_return_rate_scope_01",
+  "preceding_attempt_result": {
+    "status": "stopped",
+    "gold": "N/A (no prediction)",
+    "report_consistency": false,
+    "stats": {
+      "model_calls": 2,
+      "input_tokens": 14298,
+      "output_tokens": 167,
+      "total_tokens": 14465,
+      "usage_available": true,
+      "tool_calls": 1,
+      "max_tool_calls": 15,
+      "seconds": 7.29
+    },
+    "cause": "New target scope variable was overwritten by the existing for-target token-usage loop, so bound tool closure received a string before executing return-rate SQL. Rename usage loop variable.",
+    "executed_tools": 1,
+    "model_requested_tool_calls": 2,
+    "http_errors": 0,
+    "sql_execution_errors": 0
+  },
+  "preceding_attempt_artifact_sha256": {
+    "console.log": "74a05575c3fd514e98ec29d7ec865bfb84f52a87ca932ab1146275a9a020f789",
+    "evaluation.md": "b8e7daf2f1a358b0fae9abe455916839df2e3da5303ebc6aa9ce0b32bcffce2d",
+    "events.json": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+    "gold_check.json": "b3a6562f74204e89e24b0360e3dc9ec97680643a0a5180ad8658b4a806839209",
+    "provenance.json": "0c0681fbba2bf2d9ee580b30c46a43c15d849c5621a22096c78591fcee428464",
+    "queries.json": "a775913c11142e0d54453bde992ba2c03431fea68c0f8d0ddd192fe1554e0a45",
+    "report.md": "cb266c2e071a62ad1297879459edf6ba9a71d257fa26ac06c04b3f4d9f58982d",
+    "report_check.json": "ae3be6e49d1bd12b61010bac3e914f2c2f8f3d1ebdd35c180abd282d394e68b3",
+    "report_check.md": "8ff7c71543fc63b7bd08b0688b20d9716addb4e382b6494871f078680e0055de",
+    "report_facts.json": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+    "requests.jsonl": "681d6389be54c061d0981c78da9ebdae3a9e94d797f133bb39e60789d31575c6",
+    "result.json": "5b687af427650484080152ae76bd1170bdfa9a44b8e23c7761f2ddfd69d529df",
+    "tests_scope_variable.log": "4fb96a7eb007e1eef422c75e824184ee2f909d26a6541acc53f7419ddc0437d5"
+  }
+}

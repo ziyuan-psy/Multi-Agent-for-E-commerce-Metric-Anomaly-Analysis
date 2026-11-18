@@ -1,0 +1,22 @@
+{
+  "case_id": "C06",
+  "split": "train",
+  "method": "sql_playbook",
+  "run": "runs\\batch\\sql_playbook_train_20261118_01\\C06",
+  "process_returncode": 0,
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "report_passed": true,
+  "passed": true,
+  "errors": [],
+  "usage_may_be_incomplete": false,
+  "tool_calls": 6,
+  "model_calls": 0,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "total_tokens": 0,
+  "seconds": 0.57,
+  "process_seconds": 2.91
+}

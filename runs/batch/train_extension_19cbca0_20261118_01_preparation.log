@@ -1,0 +1,14 @@
+[snapshot_04] restored
+[snapshot_10] restored
+[snapshot_14] restored
+[snapshot_23] restored
+[snapshot_30] restored
+[snapshot_44] restored
+restored data/base and 6 snapshots in 31s
+C04: database restored; all 23 integrity checks passed.
+C10: database restored; all 23 integrity checks passed.
+C14: database restored; all 23 integrity checks passed.
+C23: database restored; all 23 integrity checks passed.
+C30: database restored; all 23 integrity checks passed.
+C44: database restored; all 23 integrity checks passed.
+Preflight complete: code matches 19cbca0; only six train databases prepared; no solver run yet.

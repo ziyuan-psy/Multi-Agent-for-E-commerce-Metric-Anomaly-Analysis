@@ -1,0 +1,106 @@
+{
+  "passed": true,
+  "fresh_execution": true,
+  "original_runtime_status": "completed",
+  "runtime_checks": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "requested_completed_and_gold_9_confirmed": true,
+  "no_offline_status_replacement": true,
+  "source_unchanged_after_model_run": true,
+  "same_headline_metric_and_totals_before_and_after_revision": true,
+  "facebook_evidence": {
+    "revenue_evidence_id": "Q2",
+    "traffic_source": "Facebook",
+    "current_revenue": 11740.22999999999,
+    "comparison_revenue": 6875.809999999992,
+    "baseline_revenue": 6689.703749999993,
+    "revenue_delta": 5050.526249999997,
+    "change_rate": 0.7549700911643512,
+    "current_value": 32069.519999999982,
+    "comparison_value": 27319.889999999985,
+    "baseline_8p_mean": 27004.906249999978,
+    "contribution_share_computed": 0.99721844533554,
+    "session_evidence_id": "Q3",
+    "session_rows": [
+      {
+        "week_start": "2026-10-26T00:00:00",
+        "session_source": "Facebook",
+        "sessions": 364,
+        "purchase_sessions": 91,
+        "conversion_rate": 0.25
+      },
+      {
+        "week_start": "2026-11-02T00:00:00",
+        "session_source": "Facebook",
+        "sessions": 612,
+        "purchase_sessions": 153,
+        "conversion_rate": 0.25
+      }
+    ]
+  },
+  "stats": {
+    "model_calls": 5,
+    "input_tokens": 39553,
+    "output_tokens": 3378,
+    "total_tokens": 42931,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 32.31
+  },
+  "sql_successes": 2,
+  "sql_errors": 0,
+  "api_http_500_seen": false,
+  "api_timeout_seen": false,
+  "raw_artifact_sha256": {
+    "result.json": "8458a01ce1198c0d0d7825ebc8e9ebdcddc7fc15a9085853a6152da0d48d7c45",
+    "queries.json": "412d3d6bbe62ad6f3b8993c7738ed8296627b8712557aeefe901b065579e868b",
+    "events.json": "42f5b311a6eb2926fec7415f3b3a2d7971a484cda35d974e97345772ef3e166c",
+    "requests.jsonl": "cac93fa9fc0315c6fac5a830c25b0acb6ce4fa02b37fb2695aa26b6f13fd91c0",
+    "report.md": "9e9d126f114271d247165567421c7da73c5ac7e78f060e431dda5f0240ba4635",
+    "provenance.json": "0ab5f15502a3fe952e06aee74ab34e2527df280e9e93d4b837b43a53f659ca5a"
+  },
+  "offline_tests_passed": 16,
+  "task_runs": [
+    {
+      "folder": "runs/C06/low_scope_fix_mwjjacb6",
+      "status": "failed_checks",
+      "gold": 9,
+      "stats": {
+        "model_calls": 10,
+        "input_tokens": 93390,
+        "output_tokens": 6558,
+        "total_tokens": 99948,
+        "usage_available": true,
+        "tool_calls": 7,
+        "max_tool_calls": 15,
+        "seconds": 62.18
+      }
+    },
+    {
+      "folder": "runs/C06/low_scope_fix_retry_mwjjdvys",
+      "status": "completed",
+      "gold": 9,
+      "stats": {
+        "model_calls": 5,
+        "input_tokens": 39553,
+        "output_tokens": 3378,
+        "total_tokens": 42931,
+        "usage_available": true,
+        "tool_calls": 3,
+        "max_tool_calls": 15,
+        "seconds": 32.31
+      }
+    }
+  ],
+  "task_total_reported_usage": {
+    "model_calls": 15,
+    "tool_calls": 10,
+    "input_tokens": 132943,
+    "output_tokens": 9936,
+    "total_tokens": 142879
+  },
+  "narrative_limitation": "Final hypothesis evidence calls Adwords sessions 547/553 revenue; these are session counts. Structured fields and SQL evidence pass, but full prose is not scored.",
+  "scope": "Fresh original completed status plus nine structured gold fields and channel-specific numerical evidence; no general reliability claim. Gold read after execution only."
+}

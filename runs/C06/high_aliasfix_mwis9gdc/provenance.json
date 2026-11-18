@@ -1,0 +1,21 @@
+{
+  "reasoning_effort": "high",
+  "change": "Only add current_revenue and comparison_revenue to the existing numeric-evidence alias allowlists.",
+  "low_reference": "runs/C06/eebd1b25",
+  "previous_high": "runs/C06/high_mwippzr6",
+  "limits": {
+    "tool_calls": 15,
+    "model_calls": 18,
+    "seconds": 300,
+    "observed_tokens": 120000,
+    "output_tokens_per_request": 16384,
+    "request_timeout_seconds": 120
+  },
+  "code_sha256": {
+    "single_agent.py": "f82ae21a10fea4771830ef071bac8f06d7c989d5f237f8a1cb673b8b61819aed",
+    "agent_tools.py": "50f4c4f53bbfaadf485d409e4a800afa17f8070f86a5b64571b67ec945ecc380",
+    "requirements-agent.txt": "d23a2f95a7476b46e1d0804e25828bc3f4a413616a55c057b2df0631628b5a00"
+  },
+  "only_two_alias_changes_verified_against_previous_high": true,
+  "agent_tools_unchanged": true
+}

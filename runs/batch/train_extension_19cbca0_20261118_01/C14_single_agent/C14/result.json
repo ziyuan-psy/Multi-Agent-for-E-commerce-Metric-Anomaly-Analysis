@@ -1,0 +1,75 @@
+{
+  "case_id": "C14",
+  "snapshot_id": "snapshot_14",
+  "question": "Why is China's revenue down so much this week?",
+  "split": "train",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "model_calls": 5,
+    "input_tokens": 50826,
+    "output_tokens": 1499,
+    "total_tokens": 52325,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 18.32
+  },
+  "question_target": {
+    "metric": "revenue",
+    "country": "China",
+    "department": null
+  },
+  "prediction": {
+    "conclusion": "China’s revenue decline this week is driven by a weakening in the main revenue driver, the Search channel, with additional softness in several other channels contributing to the overall shortfall. The evidence suggests a broader traffic/driver weakness rather than a single product or basket-size issue, indicating a channel-traffic drop rather than a price or basket effect.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Search"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 54783.25000000009,
+    "comparison_period_value": 67689.88999999996,
+    "baseline_8p_mean": 62682.32125000001
+  },
+  "model_prediction": {
+    "conclusion": "China’s revenue decline this week is driven by a weakening in the main revenue driver, the Search channel, with additional softness in several other channels contributing to the overall shortfall. The evidence suggests a broader traffic/driver weakness rather than a single product or basket-size issue, indicating a channel-traffic drop rather than a price or basket effect.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Search"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    }
+  },
+  "final_text": "{\"conclusion\":\"China’s revenue decline this week is driven by a weakening in the main revenue driver, the Search channel, with additional softness in several other channels contributing to the overall shortfall. The evidence suggests a broader traffic/driver weakness rather than a single product or basket-size issue, indicating a channel-traffic drop rather than a price or basket effect.\",\"metric\":\"revenue\",\"root_cause_type\":\"channel_traffic_drop\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"traffic_source\",\"value\":\"Search\"},\"hypothesis_check\":{\"hypothesis\":\"\",\"evidence\":\"\",\"verdict\":\"not_applicable\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": true,
+  "report_prose": {
+    "conclusion": "Search's revenue was below its eight-week baseline. Search's session volume was below its eight-week baseline. Search's own conversion rate remained near its eight-week baseline.",
+    "hypothesis_evidence": "",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prose_checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "command": ".venv/Scripts/python.exe -X utf8 scripts/evaluate_case.py --case-id C01 --run runs/C01/coverage_e43ace4b",
+  "attempts": 1,
+  "exit_code": 1,
+  "error_type": "KeyError",
+  "missing_key": "relative",
+  "error": "KeyError: relative (gold tolerance contains absolute only)",
+  "location": "scripts/compare_c06_effort.py:41",
+  "gold_tolerance": {
+    "absolute": 0.005
+  },
+  "official_evaluation_completed": false,
+  "production_scorer_modified": false,
+  "supplemental_comparison": "compare_gold_absolute.py -> manual_gold_check.json / manual_evaluation.md"
+}

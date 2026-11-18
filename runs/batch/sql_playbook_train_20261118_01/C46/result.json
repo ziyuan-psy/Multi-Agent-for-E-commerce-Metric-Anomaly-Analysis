@@ -1,0 +1,44 @@
+{
+  "case_id": "C46",
+  "snapshot_id": "snapshot_46",
+  "split": "train",
+  "question": "Why did US revenue decline compared with last week? Is something wrong with the Facebook channel?",
+  "method": "sql_playbook",
+  "model": null,
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "tool_calls": 6,
+    "max_tool_calls": 15,
+    "model_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "usage_available": true,
+    "seconds": 0.54
+  },
+  "question_target": {
+    "metric": "revenue",
+    "country": "United States",
+    "department": null
+  },
+  "prediction": {
+    "method": "sql_playbook",
+    "metric": "revenue",
+    "anomaly_exists": false,
+    "current_period_value": 41206.31000000001,
+    "comparison_period_value": 42195.43999999998,
+    "baseline_8p_mean": 41619.68625000002,
+    "root_cause_type": "no_anomaly",
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "Is something wrong with the Facebook channel?",
+      "verdict": "rejected",
+      "evidence": "The query evidence does not support the proposed explanation."
+    },
+    "conclusion": "The target metric remained within the expected baseline range.",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prediction": null,
+  "report_consistency_passed": true
+}

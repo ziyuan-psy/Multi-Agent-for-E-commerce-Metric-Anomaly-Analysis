@@ -1,0 +1,77 @@
+{
+  "case_id": "C11",
+  "original_status": "failed_checks",
+  "acceptance_passed": false,
+  "gold_fields_passed": null,
+  "gold_fields_total": 9,
+  "reason": "Fresh model output did not query overall headline fields: it rewrote the attribution template, returned per-channel baseline_revenue, weekly revenue, and unaliased avg(revenue). No bound prediction was produced.",
+  "attempts": [
+    {
+      "run": "runs/C11/low_headline_alias_fix_mwjnfels",
+      "original_status": "failed_checks",
+      "stats": {
+        "model_calls": 8,
+        "input_tokens": 64867,
+        "output_tokens": 2301,
+        "total_tokens": 67168,
+        "usage_available": true,
+        "tool_calls": 5,
+        "max_tool_calls": 15,
+        "seconds": 31.57
+      },
+      "http_error_or_timeout_observed": false
+    },
+    {
+      "run": "runs/C11/low_headline_alias_split_mwjnnpvn",
+      "original_status": "failed_checks",
+      "stats": {
+        "model_calls": 8,
+        "input_tokens": 76210,
+        "output_tokens": 6226,
+        "total_tokens": 82436,
+        "usage_available": true,
+        "tool_calls": 5,
+        "max_tool_calls": 15,
+        "seconds": 44.19
+      },
+      "http_error_or_timeout_observed": false
+    }
+  ],
+  "combined_reported_tokens": 149604,
+  "offline_alias_replay": {
+    "source_run": "runs/C11/case_eval_mwjms14b",
+    "source_evidence_id": "Q2",
+    "bound_values": {
+      "current_period_value": 31027.98000000006,
+      "comparison_period_value": 42195.43999999998,
+      "baseline_8p_mean": 41619.686249999715
+    },
+    "json_and_report_match_original_SQL": true,
+    "is_live_acceptance": false
+  },
+  "offline_tests_passed": 31,
+  "settings_unchanged_verified": true,
+  "final_source_sha256": {
+    "single_agent.py": "062d6f6de41e20b8c7a8029f5a29fec58f6e82b917ede5dd2f55e02aae0a6a9f",
+    "agent_tools.py": "cbfb49379bdaa00eea6feb7ee324e424241fdd57aedbb406edbfc792de579a5a",
+    "reporting.py": "97e19e7e749e096d1d1b87358db9eaa348c424d93b8cddb51e6668059e7d24a7",
+    "request_logging.py": "7bb3d6c2cff85b8497e01d81feea1b85e76c6f23aa1a5a241b7dec351c163665",
+    "config/metric_dictionary.yaml": "e6b8be4112fc87fd6e3cc6356972ad149cbc5af99f9dfc044ae3980ee3205b49",
+    "config/business_calendar.yaml": "273dd14d2e9d2bc4af0283c0d1d7520c16664bf93949f216d3d0d55ee6e0aa80",
+    "tests/test_single_agent.py": "3662be600d12f6fc758fff04346d1f4bfc5edc08337fe58b4d16b1c6dee16144",
+    "tests/test_reporting.py": "572a6e6fe61fda4cc6c1acd9b618f3d9b7a98c2ea98526a7751f764e33b90eb7",
+    "scripts/compare_c06_effort.py": "e3cc640d0cf6050d51151c89252e27638973370e4cf4ac2ceda0ac841ba36e7d",
+    "scripts/evaluate_case.py": "1c8beb03494205c16eb81f410675b71a6e8064eb6fb5cb7e13e881962a6d755a",
+    "tests/test_evaluate_case.py": "1221d40fbf2d141642187f1414ea811c9365805e38de038597081d86e59d1197"
+  },
+  "original_raw_sha256": {
+    "result.json": "c59321475c33392f1b2d8a159737e4f41c946346212a9851ec10aeca829d1257",
+    "queries.json": "271a97991e4c35e64dd81378f42ae0025bb08a38fe22a35a95beb64462750320",
+    "events.json": "c04d1e9b199c6c5e589f5fa640c758d19bbc615bea77e48a3c2bf4ca72eeeae3",
+    "requests.jsonl": "0b61781edd3e1cc393b40c6ffaa9caf0f059b6c5182dc521de9e04e3d3a5c215",
+    "report.md": "39657dbe976ea41cb1cedf59848e725a1ae5f838cc15a48d44993a830f5ebfb3",
+    "report_facts.json": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f"
+  },
+  "post_run_note": "Retained the revenue metric guard when split-query aliases are combined; covered offline. Replay of this failed C11 trace is still rejected. No extra model run or outcome relabeling.",
+  "no_key_in_run_artifacts": true
+}

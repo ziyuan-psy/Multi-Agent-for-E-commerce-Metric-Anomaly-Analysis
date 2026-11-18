@@ -1,0 +1,47 @@
+{
+  "case_id": "C06",
+  "snapshot_id": "snapshot_06",
+  "split": "train",
+  "question": "Why did Brazil's revenue rise compared with last week? Was it caused by a drop in the Google channel?",
+  "method": "sql_playbook",
+  "model": null,
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "tool_calls": 6,
+    "max_tool_calls": 15,
+    "model_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "usage_available": true,
+    "seconds": 0.57
+  },
+  "question_target": {
+    "metric": "revenue",
+    "country": "Brasil",
+    "department": null
+  },
+  "prediction": {
+    "method": "sql_playbook",
+    "metric": "revenue",
+    "anomaly_exists": true,
+    "current_period_value": 32069.52000000012,
+    "comparison_period_value": 27319.890000000065,
+    "baseline_8p_mean": 27004.906250000065,
+    "root_cause_type": "channel_traffic_spike",
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Facebook"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Was it caused by a drop in the Google channel?",
+      "verdict": "rejected",
+      "evidence": "The query evidence does not support the proposed explanation."
+    },
+    "conclusion": "The fixed SQL rules found a change outside the expected baseline range.",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prediction": null,
+  "report_consistency_passed": true
+}

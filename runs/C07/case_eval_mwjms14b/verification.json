@@ -1,0 +1,36 @@
+{
+  "case_id": "C07",
+  "folder": "runs/C07/case_eval_mwjms14b",
+  "original_runtime_status": "completed",
+  "runtime_checks": [],
+  "acceptance_passed": true,
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "prediction_present": true,
+  "stats": {
+    "model_calls": 4,
+    "input_tokens": 30068,
+    "output_tokens": 2184,
+    "total_tokens": 32252,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 21.04
+  },
+  "sql_successes": 2,
+  "sql_errors": 0,
+  "http_500_seen": false,
+  "http_errors_seen": false,
+  "timeout_seen": false,
+  "all_requests_returned_usage": true,
+  "agent_source_unchanged_verified": true,
+  "raw_artifact_sha256": {
+    "result.json": "07147c883f0008fa4d88bba12a0d20b2c088f536f193f9396ddfd107571781ef",
+    "queries.json": "21ae1bb3fc5a9f6e8b988a851735e0428665af8b36a9aafd05cf7e938c6670a1",
+    "events.json": "03beaf806769dfa193fb930b8c11450e25b39c0f4fdba247339aee0006904a75",
+    "requests.jsonl": "bb08766dcd04d5f81a81ee742aafd3a434615eb27cdc83dc9d2dcd2cb0f2509f",
+    "report.md": "baac0088d4414a3830c05b6971304234d20ece152ff21fd4a58f212c559e223d",
+    "report_facts.json": "7e911d6af53cbcc706302545f63ac2be5eb84e4797c31e6e5675256f1ab4f139"
+  },
+  "notes": "Gold 9/9; selected Email and rejected the Google growth hypothesis."
+}

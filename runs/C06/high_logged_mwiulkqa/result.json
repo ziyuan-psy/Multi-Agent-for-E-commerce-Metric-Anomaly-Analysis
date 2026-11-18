@@ -1,0 +1,46 @@
+{
+  "case_id": "C06",
+  "snapshot_id": "snapshot_06",
+  "question": "Why did Brazil's revenue rise compared with last week? Was it caused by a drop in the Google channel?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "stopped",
+  "checks": [
+    "TimeoutError: "
+  ],
+  "stats": {
+    "model_calls": 6,
+    "input_tokens": 31405,
+    "output_tokens": 48560,
+    "total_tokens": 79965,
+    "usage_available": true,
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "seconds": 300.07
+  },
+  "prediction": {
+    "conclusion": "Brazil's revenue rose in the current week mainly due to a Facebook channel spike, not a drop in Google. The current week revenue was 32,069.52 vs 27,319.89 last week, with an 8-week baseline mean of 27,004.90625. The Facebook channel alone explains most of the increase (delta ≈ 5,050.53, ~99.7% of total delta). The Google/Search channel shows a small positive delta (~+116.23) rather than a drop.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_spike",
+    "uncertainty": "High confidence in channel-level decomposition given matured data and a full 8-week baseline. Small-channel fluctuations (e.g., Organic/Email) exist but do not alter the primary driver identified here.",
+    "anomaly_exists": true,
+    "current_period_value": 32069.52,
+    "comparison_period_value": 27319.89,
+    "baseline_8p_mean": 27004.90625,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Facebook"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Was it caused by a drop in the Google channel?",
+      "evidence": "Current week revenue rose to 32069.52 from 27319.89 last week. Eight-week baseline mean is 27004.90625. Channel breakdown shows Facebook revenue rose by about 5050.53 (delta), accounting for ~99.7% of the total delta (≈5064.614). Google/ Search channel delta is +116.23, i.e., not a drop. Therefore, the hypothesis is not supported.",
+      "verdict": "rejected"
+    }
+  },
+  "final_text": "",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  }
+}

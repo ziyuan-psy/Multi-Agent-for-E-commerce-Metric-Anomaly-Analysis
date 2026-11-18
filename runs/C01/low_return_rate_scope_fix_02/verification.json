@@ -1,0 +1,138 @@
+{
+  "case_id": "C01",
+  "snapshot_id": "snapshot_01",
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "production_gold_fields": "9/9",
+  "gold_acceptance_passed": true,
+  "report_consistency_passed": true,
+  "question_target": {
+    "metric": "return_rate",
+    "country": null
+  },
+  "original_question_target_preserved": true,
+  "stats": {
+    "model_calls": 6,
+    "input_tokens": 73222,
+    "output_tokens": 913,
+    "total_tokens": 74135,
+    "usage_available": true,
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "seconds": 16.85
+  },
+  "settings": {
+    "reasoning_effort": "low",
+    "timeout": 120,
+    "num_retries": 0,
+    "max_completion_tokens": 16384,
+    "parallel_tool_calls": false
+  },
+  "limits": {
+    "tool_calls": 15,
+    "model_calls": 18,
+    "observed_tokens": 120000,
+    "total_seconds": 600
+  },
+  "offline_tests_passed": 56,
+  "model_fields_preserved": true,
+  "same_agent_revisions": 1,
+  "scope_and_typed_facts": {
+    "all_three_views_global": true,
+    "row_counts": {
+      "overall": 1,
+      "category": 26,
+      "country": 12
+    },
+    "typed_report_facts": 117,
+    "no_revenue_facts": true,
+    "all_rate_units_percent": true,
+    "breakdown_numerators_denominators_reconcile": true
+  },
+  "independent_rates": {
+    "current": 0.10884136610277689,
+    "comparison": 0.07837087318728787,
+    "baseline": 0.08222568099903642
+  },
+  "jeans": {
+    "category": "Jeans",
+    "current_numerator": 101,
+    "current_denominator": 224,
+    "comparison_numerator": 14,
+    "comparison_denominator": 221,
+    "baseline_numerator": 15.875,
+    "baseline_denominator": 218.875,
+    "current_value": 0.45089285714285715,
+    "comparison_value": 0.06334841628959276,
+    "baseline_8p_mean": 0.0724677215314441,
+    "current_weight": 0.07149696776252792,
+    "baseline_weight": 0.0695724729815639,
+    "rate_effect": 0.027056249721339458,
+    "mix_effect": -1.8839671903204038e-05
+  },
+  "category_effect_member": "Jeans",
+  "absolute_tolerance_from_gold": 0.005,
+  "production_scorer_completed": true,
+  "request_starts": 6,
+  "request_ends": 6,
+  "usage_matches_result": true,
+  "all_request_ids_retained": true,
+  "request_seconds": [
+    3.138,
+    1.554,
+    1.848,
+    1.219,
+    4.626,
+    2.828
+  ],
+  "sql_execution_errors": 0,
+  "http_errors": 0,
+  "timeouts": 0,
+  "prior_coverage_replay": {
+    "passed": false,
+    "errors": [
+      "Original question metric is 'return_rate'; the report must not switch to 'revenue'.",
+      "Original question overall scope is all countries; the headline query uses United States."
+    ],
+    "original_artifacts_unchanged": true
+  },
+  "preceding_attempt": {
+    "folder": "runs/C01/low_return_rate_scope_01",
+    "status": "stopped",
+    "gold": null,
+    "stats": {
+      "model_calls": 2,
+      "input_tokens": 14298,
+      "output_tokens": 167,
+      "total_tokens": 14465,
+      "usage_available": true,
+      "tool_calls": 1,
+      "max_tool_calls": 15,
+      "seconds": 7.29
+    },
+    "cause": "Target dict overwritten by token-usage loop variable; failed before return-rate SQL. Fixed by renaming usage_field.",
+    "executed_tool_calls": 1,
+    "model_requested_tools": 2,
+    "no_answer": true,
+    "http_errors": 0,
+    "sql_execution_errors": 0
+  },
+  "total_reported_tokens_this_task": 88600,
+  "total_model_invocations_this_task": 2,
+  "completed_full_runs_this_task": 1,
+  "coverage_run_tokens_not_included": 100291,
+  "source_hashes_match": true,
+  "previous_artifact_hashes_preserved": true,
+  "credential_scan_passed": true,
+  "scope": "Original-question metric/population plus targeted report facts/rendering. Code-owned return-rate SQL and category rate/mix evidence; no unrestricted semantic judging. All model categories/flag/verdict preserved. Gold read only by offline scorer after execution. Duration excludes startup, preflight and offline tests/scoring.",
+  "original_artifact_sha256": {
+    "result.json": "c51fca3a0e40ff60426d7069e5124a9c349c327f123f175afe277deb24d17c25",
+    "queries.json": "64ba520660a31e10964e298267917bb169ad85351a792836ea05c043530b056a",
+    "events.json": "637d0f7adec2890432cb77df6e0ab7428fddf290d923b17592b263ab413454fb",
+    "requests.jsonl": "2d4e319a75bd1a9c37ed0d31087f19b0653fc4d047a8ebdadd94cb04b755a164",
+    "report.md": "f0d88d8fc478aa5c845c31161c170180c9b83dd18a58728450bf6dba60abe20d",
+    "report_facts.json": "424ab9ca4380faec1c33135689f4a85268e4d04b40366ab8c266e6970df6d508",
+    "report_check.json": "10fb8fc6c88d91a4efa5571d8ddf2b4b44abecf0a0b7c7e5515d21f2ffe5a97d",
+    "gold_check.json": "532c19e14146b5c65366d22943cb3acd04435fe9079bc8d0d414fc871770800c"
+  }
+}

@@ -1,0 +1,109 @@
+[
+  {
+    "tool": "get_schema",
+    "ok": true
+  },
+  {
+    "tool": "playbook_series",
+    "evidence_id": "Q2",
+    "query": "-- orders | scope: {\"country\": \"China\"} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks\nWITH weekly AS (\n  SELECT CAST(date_trunc('week', o.created_at) AS DATE) AS week_start,\n         COUNT(CASE WHEN o.status <> 'Cancelled' THEN 1 END) AS value\n  FROM orders o\n    JOIN users u ON u.id = o.user_id\n  WHERE o.created_at >= TIMESTAMP '2026-09-07'\n    AND o.created_at < TIMESTAMP '2026-11-09'\n    AND u.country = 'China'\n  GROUP BY ALL\n), w AS (\n  SELECT week_start, value FROM weekly\n), agg AS (\n  SELECT\n    MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,\n    MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,\n    AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,\n    COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods\n  FROM w\n)\nSELECT current_value,\n       comparison_value,\n       baseline_8p_mean,\n       baseline_periods,\n       current_value / comparison_value - 1 AS change_vs_comparison,\n       current_value / baseline_8p_mean - 1 AS change_vs_baseline,\n       ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists\nFROM agg",
+    "ok": true,
+    "rows": [
+      {
+        "current_value": 728,
+        "comparison_value": 797,
+        "baseline_8p_mean": 738.375,
+        "baseline_periods": 8,
+        "change_vs_comparison": -0.0865746549560853,
+        "change_vs_baseline": -0.01405112578296941,
+        "anomaly_exists": false
+      }
+    ],
+    "truncated": false,
+    "metric": "orders"
+  },
+  {
+    "tool": "get_orders",
+    "evidence_id": "Q3",
+    "query": "WITH weekly AS (\n  SELECT DATE_TRUNC('week', o.created_at) AS week_start,\n    COUNT(CASE WHEN o.status <> 'Cancelled' THEN 1 END) AS orders\n  FROM orders o\n  JOIN users u ON u.id = o.user_id\n  WHERE o.created_at >= TIMESTAMP '2026-09-07'\n    AND o.created_at < TIMESTAMP '2026-11-09'\n    AND u.country = ?\n  GROUP BY 1\n), weeks(week_start) AS (VALUES (DATE '2026-09-07'), (DATE '2026-09-14'), (DATE '2026-09-21'), (DATE '2026-09-28'), (DATE '2026-10-05'), (DATE '2026-10-12'), (DATE '2026-10-19'), (DATE '2026-10-26'), (DATE '2026-11-02')), grid AS (\n  SELECT w.week_start, COALESCE(x.orders, 0) AS orders FROM weeks w LEFT JOIN weekly x USING (week_start)\n)\nSELECT week_start, orders,\n  MAX(orders) FILTER (WHERE week_start = DATE '2026-11-02') OVER () AS current_value,\n  MAX(orders) FILTER (WHERE week_start = DATE '2026-10-26') OVER () AS comparison_value,\n  AVG(orders) FILTER (WHERE week_start < DATE '2026-11-02') OVER () AS baseline_8p_mean\nFROM grid ORDER BY week_start",
+    "parameters": [
+      "China"
+    ],
+    "ok": true,
+    "rows": [
+      {
+        "week_start": "2026-09-07",
+        "orders": 722,
+        "current_value": 728,
+        "comparison_value": 797,
+        "baseline_8p_mean": 738.375
+      },
+      {
+        "week_start": "2026-09-14",
+        "orders": 721,
+        "current_value": 728,
+        "comparison_value": 797,
+        "baseline_8p_mean": 738.375
+      },
+      {
+        "week_start": "2026-09-21",
+        "orders": 735,
+        "current_value": 728,
+        "comparison_value": 797,
+        "baseline_8p_mean": 738.375
+      },
+      {
+        "week_start": "2026-09-28",
+        "orders": 728,
+        "current_value": 728,
+        "comparison_value": 797,
+        "baseline_8p_mean": 738.375
+      },
+      {
+        "week_start": "2026-10-05",
+        "orders": 732,
+        "current_value": 728,
+        "comparison_value": 797,
+        "baseline_8p_mean": 738.375
+      },
+      {
+        "week_start": "2026-10-12",
+        "orders": 736,
+        "current_value": 728,
+        "comparison_value": 797,
+        "baseline_8p_mean": 738.375
+      },
+      {
+        "week_start": "2026-10-19",
+        "orders": 736,
+        "current_value": 728,
+        "comparison_value": 797,
+        "baseline_8p_mean": 738.375
+      },
+      {
+        "week_start": "2026-10-26",
+        "orders": 797,
+        "current_value": 728,
+        "comparison_value": 797,
+        "baseline_8p_mean": 738.375
+      },
+      {
+        "week_start": "2026-11-02",
+        "orders": 728,
+        "current_value": 728,
+        "comparison_value": 797,
+        "baseline_8p_mean": 738.375
+      }
+    ],
+    "truncated": false,
+    "metric": "orders",
+    "scope_country": "China",
+    "dimension": "overall",
+    "headline_check": {
+      "metric": "orders",
+      "change_vs_eight_week_mean": -0.01405112578296941,
+      "threshold": 0.05,
+      "anomaly_exists": false
+    }
+  }
+]

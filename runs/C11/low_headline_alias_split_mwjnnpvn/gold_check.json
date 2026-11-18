@@ -1,0 +1,86 @@
+{
+  "folder": "runs\\C11\\low_headline_alias_split_mwjnnpvn",
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Invalid final JSON: Query overall current_value/current_revenue, comparison_value/comparison_revenue and baseline_8p_mean before explaining the result."
+  ],
+  "prediction_present": false,
+  "rechecked_with_current_validator": null,
+  "gold_fields_passed": null,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": null,
+      "gold": "revenue",
+      "passed": null
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": null,
+      "gold": true,
+      "passed": null
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": null,
+      "gold": 41619.68625,
+      "passed": null
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": null,
+      "gold": 42195.44,
+      "passed": null
+    },
+    {
+      "field": "current_period_value",
+      "actual": null,
+      "gold": 31027.98,
+      "passed": null
+    },
+    {
+      "field": "root_cause_type",
+      "actual": null,
+      "gold": "channel_traffic_drop",
+      "passed": null
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": null,
+      "gold": "traffic_source",
+      "passed": null
+    },
+    {
+      "field": "main_driver.value",
+      "actual": null,
+      "gold": "Search",
+      "passed": null
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": null,
+      "gold": null,
+      "passed": null
+    }
+  ],
+  "stats": {
+    "model_calls": 8,
+    "input_tokens": 76210,
+    "output_tokens": 6226,
+    "total_tokens": 82436,
+    "usage_available": true,
+    "tool_calls": 5,
+    "max_tool_calls": 15,
+    "seconds": 44.19
+  },
+  "prediction": null,
+  "sql_successes": 4,
+  "sql_errors": 0,
+  "case_id": "C11",
+  "snapshot_id": "snapshot_11",
+  "split": "train",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

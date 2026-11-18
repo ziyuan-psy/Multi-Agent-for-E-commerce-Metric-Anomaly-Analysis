@@ -1,0 +1,99 @@
+{
+  "folder": "runs\\batch\\revenue_path_repairs_20261117_01\\C46",
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": false,
+      "gold": false,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 41619.68625000006,
+      "gold": 41619.68625,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 42195.440000000046,
+      "gold": 42195.44,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 41206.31000000005,
+      "gold": 41206.31,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "no_anomaly",
+      "gold": "no_anomaly",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": null,
+      "gold": null,
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": null,
+      "gold": null,
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "rejected",
+      "gold": "rejected",
+      "passed": true
+    }
+  ],
+  "stats": {
+    "model_calls": 5,
+    "input_tokens": 50376,
+    "output_tokens": 1898,
+    "total_tokens": 52274,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 27.05
+  },
+  "prediction": {
+    "conclusion": "Facebook shows a modest underperformance versus its own baseline, with a small drop in sessions and a slight dip in conversion rate. However, the overall US revenue decline is not attributable to Facebook alone, and the own-channel evidence does not indicate a clear Facebook failure driving the weekly revenue drop.",
+    "metric": "revenue",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "Is something wrong with the Facebook channel?",
+      "evidence": "Facebook’s own weekly results show fewer sessions than its baseline and a small reduction in conversion rate, but other channels also exhibit declines and the aggregate revenue change aligns with a broader channel mix rather than a Facebook-specific failure.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 41206.31000000005,
+    "comparison_period_value": 42195.440000000046,
+    "baseline_8p_mean": 41619.68625000006
+  },
+  "sql_successes": 2,
+  "sql_errors": 0,
+  "case_id": "C46",
+  "snapshot_id": "snapshot_46",
+  "split": "train",
+  "acceptance_passed": true,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

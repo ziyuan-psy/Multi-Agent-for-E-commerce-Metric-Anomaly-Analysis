@@ -1,0 +1,75 @@
+{
+  "case_id": "C11",
+  "original_status": "completed",
+  "original_checks": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "acceptance_passed": true,
+  "stats": {
+    "model_calls": 6,
+    "input_tokens": 55373,
+    "output_tokens": 3717,
+    "total_tokens": 59090,
+    "usage_available": true,
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "seconds": 34.9
+  },
+  "model_hypothesis_check": {
+    "hypothesis": "",
+    "evidence": "",
+    "verdict": "not_applicable"
+  },
+  "null_gold_comparison": {
+    "field": "hypothesis_check.verdict",
+    "actual": "not_applicable",
+    "gold": null,
+    "passed": true,
+    "comparison_note": "Gold hypothesis_check=null means no user hypothesis; accept only not_applicable with empty hypothesis text."
+  },
+  "offline_tests_passed": 34,
+  "http_errors_or_timeouts_observed": false,
+  "sql_errors": 0,
+  "model_request_seconds": [
+    6.008,
+    8.712,
+    4.152,
+    8.298,
+    2.056,
+    3.755
+  ],
+  "requests_usage_matches_run_stats": true,
+  "source_hashes_match_run_provenance": true,
+  "original_raw_sha256": {
+    "result.json": "f5c2340a678b40ad1664f38be9fbbff811cc912d033358c8e5fbf7104390cab1",
+    "queries.json": "d231be72b8ffbec9de52a56270c5bbe892dcc761fd576825536c072afa5382a4",
+    "events.json": "0f9aa38464821f0fc02c7b4810b914b93c006129cfc888609ecf11099c801150",
+    "requests.jsonl": "34d35ca73eb62b1b7c8c413f2353fccedfa813f76f334da1327a7b15e9035423",
+    "report.md": "a7a10f654db426c858a893282ad8860c4ece768b4d49ea3d52764ae8730370f8",
+    "report_facts.json": "3b537d05e67e8216f64ca1429cc1c8fccc6b9aa789fecbf4dec485783d3368f1"
+  },
+  "previous_run_files_unchanged": true,
+  "overall_values_reconcile_with_all_channels_and_report": true,
+  "feedback_revisions": 1,
+  "draft_summaries": [
+    {
+      "root_cause_type": "mix_shift",
+      "hypothesis_check": {
+        "hypothesis": "",
+        "evidence": "",
+        "verdict": "not_applicable"
+      }
+    },
+    {
+      "root_cause_type": "channel_traffic_drop",
+      "hypothesis_check": {
+        "hypothesis": "",
+        "evidence": "",
+        "verdict": "not_applicable"
+      }
+    }
+  ],
+  "revision_note": "The existing validator rejected a mix_shift draft for additive revenue; the same Agent queried sessions again and corrected its root cause within the unchanged revision and tool budgets.",
+  "scope": "One fresh complete run with unchanged low/600s/logging settings. Gold is used only offline, with explicit null-to-not_applicable semantics and an empty hypothesis requirement; not a full narrative or stability score.",
+  "no_key_in_run_artifacts": true
+}

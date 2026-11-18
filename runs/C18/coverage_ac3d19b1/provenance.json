@@ -1,0 +1,55 @@
+{
+  "case_id": "C18",
+  "snapshot_id": "snapshot_18",
+  "created_at_utc": "2026-11-16T23:38:21.452502+00:00",
+  "commit": "4db9c3cd619f84a63e5084ee12e33d688b5d4463",
+  "branch": "feature/single-agent-evaluation",
+  "source_sha256": {
+    "single_agent.py": "2fbfd6788709af42c6000cc0fbfa4c22d3f409e667bbdd3460a8b9b1c6883c0d",
+    "agent_tools.py": "cbfb49379bdaa00eea6feb7ee324e424241fdd57aedbb406edbfc792de579a5a",
+    "reporting.py": "40df59a9113cd30079b783e5a3638b5e41609e0a4e443179b17b2d9b2a9c8d19",
+    "request_logging.py": "7bb3d6c2cff85b8497e01d81feea1b85e76c6f23aa1a5a241b7dec351c163665",
+    "config/metric_dictionary.yaml": "e6b8be4112fc87fd6e3cc6356972ad149cbc5af99f9dfc044ae3980ee3205b49",
+    "config/business_calendar.yaml": "273dd14d2e9d2bc4af0283c0d1d7520c16664bf93949f216d3d0d55ee6e0aa80",
+    "scripts/evaluate_case.py": "1c8beb03494205c16eb81f410675b71a6e8064eb6fb5cb7e13e881962a6d755a",
+    "scripts/compare_c06_effort.py": "f1d1fc930dac15f8e6051b2626ab926ffc6b699d3d5d3e7fb4f1831425084891",
+    "scripts/check_report.py": "0ff6fc52bfc4ec4034019ef0a26edb61a081deba7a2b63c882ae0967ac10e6fe",
+    "tests/test_single_agent.py": "ebcb67785b8d4b6d8498c52cfeeabc898be8a24e60dbf73d10a42e7353315c80",
+    "tests/test_reporting.py": "d896931c08622fc9c2bbeac58cb54ea8458ab008b37fc39099d141aa0eb23b26",
+    "tests/test_evaluate_case.py": "15f88c1c634e2623413052a1e7a8aee16f55e0f3350d89ac33c89da442cdc04d",
+    "tests/test_request_logging.py": "94b502246d6a242eabe4519d379b75f619615dc6423e1bf9ee60b1fc90b9a92a"
+  },
+  "code_changes": false,
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "settings": {
+    "reasoning_effort": "low",
+    "timeout": 120,
+    "num_retries": 0,
+    "max_completion_tokens": 16384,
+    "parallel_tool_calls": false
+  },
+  "limits": {
+    "tool_calls": 15,
+    "model_calls": 18,
+    "observed_tokens": 120000,
+    "total_seconds": 600
+  },
+  "database": "snap18.duckdb",
+  "loaded_table_row_counts": {
+    "distribution_centers": 10,
+    "events": 592465,
+    "inventory_items": 65153,
+    "order_items": 56573,
+    "orders": 39010,
+    "products": 576,
+    "users": 20611
+  },
+  "startup_preflight": {
+    "original_read_only_config_opened": true,
+    "tables": 7,
+    "model_calls": 0,
+    "tool_calls": 0
+  },
+  "request_logging_unchanged": true,
+  "scope": "One full C18 run with unchanged committed code/settings. Read gold only afterwards. Preserve the original runtime status and all failures; do not change code or automatically rerun to improve score."
+}

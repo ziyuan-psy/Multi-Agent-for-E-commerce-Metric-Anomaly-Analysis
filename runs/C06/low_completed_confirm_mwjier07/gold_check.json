@@ -1,0 +1,100 @@
+{
+  "folder": "runs\\C06\\low_completed_confirm_mwjier07",
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Channel contribution evidence must reconcile with headline totals and current-minus-baseline deltas."
+  ],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [
+    "Channel contribution evidence must reconcile with headline totals and current-minus-baseline deltas."
+  ],
+  "gold_fields_passed": 6,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 6689.703749999993,
+      "gold": 27004.90625,
+      "passed": false
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 6875.809999999992,
+      "gold": 27319.89,
+      "passed": false
+    },
+    {
+      "field": "current_period_value",
+      "actual": 11740.22999999999,
+      "gold": 32069.52,
+      "passed": false
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "channel_traffic_spike",
+      "gold": "channel_traffic_spike",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "traffic_source",
+      "gold": "traffic_source",
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "Facebook",
+      "gold": "Facebook",
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "rejected",
+      "gold": "rejected",
+      "passed": true
+    }
+  ],
+  "stats": {
+    "model_calls": 7,
+    "input_tokens": 56420,
+    "output_tokens": 4634,
+    "total_tokens": 61054,
+    "usage_available": true,
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "seconds": 46.41
+  },
+  "prediction": {
+    "conclusion": "Current_period_value, comparison_period_value, and baseline_8p_mean are now provided as requested aliases for the Facebook channel in Brazil. The data confirms a Facebook-driven uplift with a current revenue of 11740.23, comparison revenue 6875.81, and baseline 6689.70, yielding a delta of 5050.53. No evidence shows a drop in Google; the largest contributor remains Facebook.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_spike",
+    "uncertainty": "Only Facebook channel data shown; other channels corroborate but are smaller. Week-level granularity and channel definitions are as per schema.",
+    "anomaly_exists": true,
+    "current_period_value": 11740.22999999999,
+    "comparison_period_value": 6875.809999999992,
+    "baseline_8p_mean": 6689.703749999993,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Facebook"
+    },
+    "hypothesis_check": {
+      "hypothesis": "The Brazil revenue rise was caused by a drop in the Google channel.",
+      "evidence": "Facebook current_week_revenue 11740.23 vs 6875.81 prior week; baseline 6689.70; Google/Search data not indicating a drop as primary driver. Facebook shows a strong uplift in current week.",
+      "verdict": "rejected"
+    }
+  },
+  "sql_successes": 3,
+  "sql_errors": 0
+}

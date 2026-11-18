@@ -1,0 +1,7 @@
+[
+  {
+    "author": "investigator",
+    "text": "{\n  \"conclusion\": \"The rise in return rate this week is driven by a combination of a higher rate within a key country and a few categories that contributed more returned items than usual, with one country showing the strongest uptick. The effect is explained by a higher proportion of returns among recent items in that country, rather than a uniform uplift across all sources or products.\",\n  \"metric\": \"return_rate\",\n  \"root_cause_type\": \"mix_shift\",\n  \"uncertainty\": \"The observed data support this pattern; the underlying operational trigger is not established.\",\n  \"anomaly_exists\": true,\n  \"main_driver\": {\n    \"dimension\": \"country\",\n    \"value\": \"China\"\n  },\n  \"hypothesis_check\": {\n    \"hypothesis\": \"\",\n    \"evidence\": \"\",\n    \"verdict\": \"not_applicable\"\n  }\n}",
+    "final": true
+  }
+]

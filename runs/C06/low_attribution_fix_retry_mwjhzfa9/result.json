@@ -1,0 +1,46 @@
+{
+  "case_id": "C06",
+  "snapshot_id": "snapshot_06",
+  "question": "Why did Brazil's revenue rise compared with last week? Was it caused by a drop in the Google channel?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "failed_checks",
+  "checks": [
+    "Channel contribution evidence must reconcile with headline totals and current-minus-baseline deltas."
+  ],
+  "stats": {
+    "model_calls": 9,
+    "input_tokens": 76234,
+    "output_tokens": 7421,
+    "total_tokens": 83655,
+    "usage_available": true,
+    "tool_calls": 6,
+    "max_tool_calls": 15,
+    "seconds": 69.61
+  },
+  "prediction": {
+    "conclusion": "Facebook sessions and conversions in Brazil rose sufficiently to explain the revenue increase. Facebook shows a strong positive delta in revenue and now also demonstrates solid, consistent week-over-week session activity and conversion in the two recent weeks analyzed, supporting Facebook as the main driver rather than a drop in Google.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_spike",
+    "uncertainty": "We anchored the session-level evidence to the two recent weeks for Facebook. A full 8-week session/conversion breakdown per channel would further tighten the attribution, but the current week-over-week session/conversion data for Facebook aligns with the revenue uplift.",
+    "anomaly_exists": true,
+    "current_period_value": 32069.52,
+    "comparison_period_value": 27319.89,
+    "baseline_8p_mean": 27004.90625,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Facebook"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Brazil's revenue rise was caused by a drop in the Google channel.",
+      "evidence": "Two-week Facebook evidence: week 2026-10-26 Facebook sessions=364, purchases=91, conversion=0.25; week 2026-11-02 Facebook sessions=612, purchases=153, conversion=0.25. These Facebook numbers show a strong positive activity in Brazil aligned with revenue rise, not a Google drop.",
+      "verdict": "rejected"
+    }
+  },
+  "final_text": "{\n  \"conclusion\": \"Facebook sessions and conversions in Brazil rose sufficiently to explain the revenue increase. Facebook shows a strong positive delta in revenue and now also demonstrates solid, consistent week-over-week session activity and conversion in the two recent weeks analyzed, supporting Facebook as the main driver rather than a drop in Google.\",\n  \"metric\": \"revenue\",\n  \"root_cause_type\": \"channel_traffic_spike\",\n  \"uncertainty\": \"We anchored the session-level evidence to the two recent weeks for Facebook. A full 8-week session/conversion breakdown per channel would further tighten the attribution, but the current week-over-week session/conversion data for Facebook aligns with the revenue uplift.\",\n  \"anomaly_exists\": true,\n  \"current_period_value\": 32069.52,\n  \"comparison_period_value\": 27319.89,\n  \"baseline_8p_mean\": 27004.90625,\n  \"main_driver\": {\n    \"dimension\": \"traffic_source\",\n    \"value\": \"Facebook\"\n  },\n  \"hypothesis_check\": {\n    \"hypothesis\": \"Brazil's revenue rise was caused by a drop in the Google channel.\",\n    \"evidence\": \"Two-week Facebook evidence: week 2026-10-26 Facebook sessions=364, purchases=91, conversion=0.25; week 2026-11-02 Facebook sessions=612, purchases=153, conversion=0.25. These Facebook numbers show a strong positive activity in Brazil aligned with revenue rise, not a Google drop.\",\n    \"verdict\": \"rejected\"\n  }\n}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "errors": [],
+  "calendar": {
+    "scope_validated": true,
+    "country": "United States",
+    "matched_events": []
+  },
+  "contribution": {
+    "member": "Search",
+    "share": 0.6171951518027604,
+    "delta": -2568.677500000038,
+    "basis": "eight-week mean",
+    "evidence_id": "Q2"
+  },
+  "statements": [
+    "No documented calendar event matches the overall United States scope and analysis periods; no calendar attribution is made.",
+    "Search has the largest same-direction revenue contribution versus the eight-week mean: 61.72% of the overall change (Q2).",
+    "These channel changes describe ordinary variation; no anomaly driver is assigned."
+  ],
+  "scope": "Country/time-matched calendar statements, code-generated channel contributions, controlled prose and report rendering; not unrestricted semantic judging."
+}

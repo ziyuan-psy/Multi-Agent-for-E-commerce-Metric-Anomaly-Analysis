@@ -1,0 +1,423 @@
+{
+  "created_at_utc": "2026-11-17T23:02:00.630738+00:00",
+  "baseline_commit": "257eee150f15573c9b4e4713a6ae4cc3026eca00",
+  "branch": "feature/single-agent-evaluation",
+  "command": ".venv/Scripts/python.exe -B -X utf8 scripts/run_batch.py --cases C06 C21 C46 --output runs/batch/question_evidence_20261117_01",
+  "batch_exit_code": 0,
+  "case_invocations": {
+    "C06": 1,
+    "C21": 1,
+    "C46": 1
+  },
+  "full_run_reruns": 0,
+  "post_run_code_repairs": 0,
+  "changed_execution_sources": [
+    "single_agent.py",
+    "reporting.py"
+  ],
+  "source_hashes_match_execution": true,
+  "previous_original_records_unchanged": true,
+  "settings": {
+    "model": "@30875-fall26-openai/gpt-5-nano",
+    "reasoning_effort": "low",
+    "total_seconds": 600,
+    "request_timeout": 120,
+    "num_retries": 0,
+    "max_completion_tokens": 16384,
+    "tool_limit": 15,
+    "model_limit": 18,
+    "observed_token_limit": 120000,
+    "existing_feedback_revision_cap": 2
+  },
+  "offline_tests": {
+    "passed": 83,
+    "seconds": 40.831,
+    "model_calls": 0,
+    "test_source_sha256": {
+      "tests/test_batch.py": "7be08499f8c1b6c83278de50672085176adfadfa28fe93f3286fdfda4cc6e4d5",
+      "tests/test_conversion.py": "833844bd900fa54db1c83c9630ac52f5e699da793403909d24fa2382548ec286",
+      "tests/test_evaluate_case.py": "22b5d7b73be0baebfd93a9024f4c00a0eda1d4ae9aa1343b9e5ace2ad53678ac",
+      "tests/test_regression_paths.py": "f309b4a55c4c1c8a5376f027e8aacaae765770a6f2cdc9d87b4f964a584fb998",
+      "tests/test_reporting.py": "f1988703a99bc9a240452a4bc17f171277b3188affd6973fd20494651c723913",
+      "tests/test_request_logging.py": "94b502246d6a242eabe4519d379b75f619615dc6423e1bf9ee60b1fc90b9a92a",
+      "tests/test_single_agent.py": "0d1db0342ecdbae1aef2ce356aa6bd0ebed21ec4dffa2801c352cc734d38a70d"
+    }
+  },
+  "preflight": {
+    "read_only_databases": 3,
+    "tables_per_database": 7,
+    "model_calls": 0
+  },
+  "saved_failure_diagnostics": {
+    "C06_C46_report_passed": true,
+    "C21_wrong_judgment_still_rejected": true,
+    "C21_original_order_stability_requests_decomposition": true,
+    "model_calls": 0,
+    "database_queries": 0
+  },
+  "summary": {
+    "cases": [
+      "C06",
+      "C21",
+      "C46"
+    ],
+    "finished": 3,
+    "completed": 3,
+    "fully_passed": 3,
+    "totals": {
+      "tool_calls": 10,
+      "model_calls": 16,
+      "input_tokens": 172083,
+      "output_tokens": 5489,
+      "total_tokens": 177572,
+      "seconds": 82.97
+    },
+    "batch_seconds": 119.15,
+    "usage_may_be_incomplete_cases": [],
+    "rows": [
+      {
+        "case_id": "C06",
+        "run": "runs\\batch\\question_evidence_20261117_01\\C06",
+        "process_returncode": 0,
+        "runtime_status": "completed",
+        "runtime_checks": [],
+        "gold_fields_passed": 9,
+        "gold_fields_total": 9,
+        "report_passed": true,
+        "passed": true,
+        "errors": [],
+        "usage_may_be_incomplete": false,
+        "tool_calls": 3,
+        "model_calls": 5,
+        "input_tokens": 50647,
+        "output_tokens": 1629,
+        "total_tokens": 52276,
+        "seconds": 28.78,
+        "process_seconds": 42.91
+      },
+      {
+        "case_id": "C21",
+        "run": "runs\\batch\\question_evidence_20261117_01\\C21",
+        "process_returncode": 0,
+        "runtime_status": "completed",
+        "runtime_checks": [],
+        "gold_fields_passed": 9,
+        "gold_fields_total": 9,
+        "report_passed": true,
+        "passed": true,
+        "errors": [],
+        "usage_may_be_incomplete": false,
+        "tool_calls": 4,
+        "model_calls": 6,
+        "input_tokens": 68667,
+        "output_tokens": 1839,
+        "total_tokens": 70506,
+        "seconds": 26.52,
+        "process_seconds": 37.57
+      },
+      {
+        "case_id": "C46",
+        "run": "runs\\batch\\question_evidence_20261117_01\\C46",
+        "process_returncode": 0,
+        "runtime_status": "completed",
+        "runtime_checks": [],
+        "gold_fields_passed": 9,
+        "gold_fields_total": 9,
+        "report_passed": true,
+        "passed": true,
+        "errors": [],
+        "usage_may_be_incomplete": false,
+        "tool_calls": 3,
+        "model_calls": 5,
+        "input_tokens": 52769,
+        "output_tokens": 2021,
+        "total_tokens": 54790,
+        "seconds": 27.67,
+        "process_seconds": 37.98
+      }
+    ]
+  },
+  "cases": [
+    {
+      "case_id": "C06",
+      "run": "runs\\batch\\question_evidence_20261117_01\\C06",
+      "process_returncode": 0,
+      "runtime_status": "completed",
+      "runtime_checks": [],
+      "gold_fields_passed": 9,
+      "gold_fields_total": 9,
+      "report_passed": true,
+      "passed": true,
+      "errors": [],
+      "usage_may_be_incomplete": false,
+      "tool_calls": 3,
+      "model_calls": 5,
+      "input_tokens": 50647,
+      "output_tokens": 1629,
+      "total_tokens": 52276,
+      "seconds": 28.78,
+      "process_seconds": 42.91,
+      "structured_decisions_preserved": true,
+      "raw_model_text_retained": true,
+      "cause_timeline": [
+        "mix_shift",
+        "channel_traffic_spike"
+      ],
+      "model_prose_checks": [
+        "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion, hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+      ],
+      "report_prose": {
+        "conclusion": "Facebook's revenue was above its eight-week baseline. Facebook's session volume was above its eight-week baseline. Facebook's own conversion rate remained near its eight-week baseline.",
+        "hypothesis_evidence": "Search's revenue remained near its eight-week baseline. Search's session volume remained near its eight-week baseline. Search's own conversion rate remained near its eight-week baseline.",
+        "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+      },
+      "feedback": [
+        {
+          "required_queries": [
+            "get_sessions(country, dimension='session_source')"
+          ],
+          "tool_mode": "ANY"
+        }
+      ],
+      "executed_existing_feedback_revisions": 1,
+      "query_tools": [
+        "get_schema",
+        "get_revenue",
+        "get_sessions"
+      ],
+      "requests": [
+        {
+          "number": 1,
+          "seconds": 5.484,
+          "outcome": "response"
+        },
+        {
+          "number": 2,
+          "seconds": 3.355,
+          "outcome": "response"
+        },
+        {
+          "number": 3,
+          "seconds": 6.492,
+          "outcome": "response"
+        },
+        {
+          "number": 4,
+          "seconds": 3.549,
+          "outcome": "response"
+        },
+        {
+          "number": 5,
+          "seconds": 8.24,
+          "outcome": "response"
+        }
+      ]
+    },
+    {
+      "case_id": "C21",
+      "run": "runs\\batch\\question_evidence_20261117_01\\C21",
+      "process_returncode": 0,
+      "runtime_status": "completed",
+      "runtime_checks": [],
+      "gold_fields_passed": 9,
+      "gold_fields_total": 9,
+      "report_passed": true,
+      "passed": true,
+      "errors": [],
+      "usage_may_be_incomplete": false,
+      "tool_calls": 4,
+      "model_calls": 6,
+      "input_tokens": 68667,
+      "output_tokens": 1839,
+      "total_tokens": 70506,
+      "seconds": 26.52,
+      "process_seconds": 37.57,
+      "structured_decisions_preserved": true,
+      "raw_model_text_retained": true,
+      "cause_timeline": [
+        "units_per_order_drop",
+        "aov_drop_basket_size"
+      ],
+      "model_prose_checks": [],
+      "report_prose": {
+        "conclusion": "The revenue decline appears to be driven by a smaller basket per order, even though order counts are similar. Basket size fell notably, while average unit price rose slightly, resulting in lower revenue for the week.",
+        "hypothesis_evidence": "",
+        "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+      },
+      "feedback": [
+        {
+          "required_queries": [],
+          "tool_mode": "NONE"
+        }
+      ],
+      "executed_existing_feedback_revisions": 1,
+      "query_tools": [
+        "get_schema",
+        "get_revenue",
+        "get_sessions",
+        "get_revenue_decomposition"
+      ],
+      "requests": [
+        {
+          "number": 1,
+          "seconds": 3.379,
+          "outcome": "response"
+        },
+        {
+          "number": 2,
+          "seconds": 2.023,
+          "outcome": "response"
+        },
+        {
+          "number": 3,
+          "seconds": 4.01,
+          "outcome": "response"
+        },
+        {
+          "number": 4,
+          "seconds": 3.592,
+          "outcome": "response"
+        },
+        {
+          "number": 5,
+          "seconds": 5.054,
+          "outcome": "response"
+        },
+        {
+          "number": 6,
+          "seconds": 7.017,
+          "outcome": "response"
+        }
+      ]
+    },
+    {
+      "case_id": "C46",
+      "run": "runs\\batch\\question_evidence_20261117_01\\C46",
+      "process_returncode": 0,
+      "runtime_status": "completed",
+      "runtime_checks": [],
+      "gold_fields_passed": 9,
+      "gold_fields_total": 9,
+      "report_passed": true,
+      "passed": true,
+      "errors": [],
+      "usage_may_be_incomplete": false,
+      "tool_calls": 3,
+      "model_calls": 5,
+      "input_tokens": 52769,
+      "output_tokens": 2021,
+      "total_tokens": 54790,
+      "seconds": 27.67,
+      "process_seconds": 37.98,
+      "structured_decisions_preserved": true,
+      "raw_model_text_retained": true,
+      "cause_timeline": [
+        "mix_shift",
+        "no_anomaly"
+      ],
+      "model_prose_checks": [
+        "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+      ],
+      "report_prose": {
+        "conclusion": "The US revenue decline appears not to be driven by an anomaly in a single channel. The change is small and aligns with ordinary variation across channels, with no channel showing a clear, standalone drop that would indicate a Facebook-specific problem.",
+        "hypothesis_evidence": "Facebook's revenue remained near its eight-week baseline. Facebook's session volume remained near its eight-week baseline. Facebook's own conversion rate remained near its eight-week baseline.",
+        "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+      },
+      "feedback": [
+        {
+          "required_queries": [],
+          "tool_mode": "NONE"
+        }
+      ],
+      "executed_existing_feedback_revisions": 1,
+      "query_tools": [
+        "get_schema",
+        "get_revenue",
+        "get_sessions"
+      ],
+      "requests": [
+        {
+          "number": 1,
+          "seconds": 3.953,
+          "outcome": "response"
+        },
+        {
+          "number": 2,
+          "seconds": 1.795,
+          "outcome": "response"
+        },
+        {
+          "number": 3,
+          "seconds": 2.941,
+          "outcome": "response"
+        },
+        {
+          "number": 4,
+          "seconds": 11.387,
+          "outcome": "response"
+        },
+        {
+          "number": 5,
+          "seconds": 6.299,
+          "outcome": "response"
+        }
+      ]
+    }
+  ],
+  "request_starts": 16,
+  "request_ends": 16,
+  "request_ids_retained": true,
+  "usage_matches_request_logs": true,
+  "serial_request_windows": true,
+  "http_errors": 0,
+  "timeouts": 0,
+  "cancelled_requests": 0,
+  "query_or_SQL_errors": 0,
+  "secret_scan_passed": true,
+  "solver_reads_gold": false,
+  "gold_scoring_after_process": true,
+  "original_artifact_sha256": {
+    "manifest.json": "73e34143f33edc2b5433db225675110f2e7d114cdd53bbe49f6ce15bb10c80c1",
+    "summary.json": "8b61806a23e0feace9beb3454b9734d6065fafa247870277d95e9ead19e0590c",
+    "summary.md": "05fec271a761102ad03b48b66227e365a5eaa09cc7f6603b92701d46d3609a2a",
+    "C06/batch_case.json": "c3a225191833389798ef23ccdae10cc3359eeb733f7d307b496eb44bc85fd413",
+    "C06/console.log": "962f9d7faa3eaceadb57c6ff4c999ac41904abd747b021dc8361769616fac461",
+    "C06/evaluation.md": "cca60881cd85a95310f3d7222ae308edbffa77e6808a4265d06adf7351b6ff8a",
+    "C06/events.json": "cebc6c1b99fd5b4b61f51dacbd134858f7039cbb8c93c480f8307806218b667b",
+    "C06/gold_check.json": "085a2e2d2cd4a30a5b6b835548209b7af72cfc60d8d88fd01fe5d2654de14ba0",
+    "C06/queries.json": "272d07e42d59ad151a96dca2c66b4bb43e6042cbbc6acf987b64e8b78d53897b",
+    "C06/report.md": "f62c04f4c91662c4849fa0cafc7d17c160a6191ec694b5c75e0b8b89f280365c",
+    "C06/report_check.json": "5e4341a04691b89bd0e44eb064f9a65e3d6e7ea8fca1b92fe8104951f5a15b0e",
+    "C06/report_check.md": "3749bfc60f1ce675780ce868360be52ff9a7917ef769835164a48aab2152a440",
+    "C06/report_facts.json": "2f67212923ecafb13359a0b1fcb6c93949d7d2b177aadcf4b8a49fdd8df24419",
+    "C06/requests.jsonl": "231d174e09a03125314ec1e7136d4fbb1ea1e798410902dfd63713d7253b6366",
+    "C06/result.json": "2ee224eec51346aaecb979bfdccfa9fa90ebc1d2d417466ce74387de59405efb",
+    "C21/batch_case.json": "f174c25e2dc2e7e6092f2692e0a8bc5ce8383e5cfbe0ececf166c8ca6d410960",
+    "C21/console.log": "a31313effe93ff43d36eb495a1972d031d9f38bad3e1863ba7ae2404282ba613",
+    "C21/evaluation.md": "234cc2cc3a0e342ccb0c32a9d724fd3cb232600858787c84545ecb7fd3b94c15",
+    "C21/events.json": "f63bbaaee26c89648ee0450e6e49df8b5141cf98f2d4c389904a48d655dbc3c0",
+    "C21/gold_check.json": "c220654d965dce92c4b043f0bb6f589c9dbbbcb658d6e0475f187fcd6063fbe9",
+    "C21/queries.json": "6a7899d28e0633d81548c79be6e58cdd17b0333a7ce8b65f3a05d1c66c916473",
+    "C21/report.md": "cb38660198560cd4801b9ae202438b74326492d2b1287d4759a213e48f8725dc",
+    "C21/report_check.json": "7ece3e6f2ebcc037fb645ce5e1b726d0166077a8ef607c4ab9450d51803217e5",
+    "C21/report_check.md": "f96bfb7e280020be0fb0aaf54e2cd323d89108e1435f5fb88ce88dd567f69e8e",
+    "C21/report_facts.json": "cfdba49a630ee083ef1cd7636784d3d133300118c846ae3d9fb60469f874c208",
+    "C21/requests.jsonl": "9391e27f6a8cc9a4eb50575f21168cd81a26b62688717e1a7d6d79e00d639cd5",
+    "C21/result.json": "f1fac19849ccadd70360f6822ec23e42614d9f770860984f5ae26fccde469690",
+    "C46/batch_case.json": "b23b6e355de9fdbd1a0f807df5763b4189ddd6f6576ca387874bab14f5122b1a",
+    "C46/console.log": "9ed49a81ebbfbd9343a690a7ecd337489a43a0908199a7d33af0129a014b1a8b",
+    "C46/evaluation.md": "d7fe271745e099c89f36e84465251c9eef6541ff0f7c00846ad33047d6b6420a",
+    "C46/events.json": "55476211c0e27152c7210b3f7e0dafa3a1d44e46a075c2de229bbd184c74eb70",
+    "C46/gold_check.json": "bab6880eb3ccc16566754f67855f07d3cc7b538bfa55c55e3be89bcee7eea2f9",
+    "C46/queries.json": "957b4964efc461fa651fde986a7fc6ec9b326efff0d0daebac7eab2b8be84185",
+    "C46/report.md": "1dfe175bbb3aa96acb46894946c2c158224f0fe9bb4071297aea5bd844739ec9",
+    "C46/report_check.json": "099bf72eff4876a55e9d8d6010c11a814b55da7f4e55c894b6904bc0c7241e19",
+    "C46/report_check.md": "146a7626df3329a0602d41a380e5ed468b52de1d56fce1b69a7f36b8b45da330",
+    "C46/report_facts.json": "5100c1cfea27950e7a6778a5f58ecc551497024dd8305125dbfec3f221677bb8",
+    "C46/requests.jsonl": "120045cfde86a4d6b472d0cbfe6d0ee3e7d232e998f589f1f85ba59d3ea3ba3e",
+    "C46/result.json": "7dffd50239bdf5c41c4887b1607cdcee8da7082e7dc4e5e2d090ee90c74a63da"
+  },
+  "parent_console_sha256": "8e4163a17960e90b75801b1fd6595009ae2df6c958c7684669ee66904bdbc139",
+  "test_log_sha256": "692c8ec175b70fa43da1d60efbf0a81f06a0877006f2f7d9cfc208b6c50edb14",
+  "scope": "Three cases executed once each; all completed with gold 9/9 and report consistency. C21 queried decomposition before its first draft; missing-query fallback covered offline. No structural override, full-run retry, or new eight-case acceptance/stability claim."
+}

@@ -1,0 +1,18 @@
+{
+  "requested_reasoning_effort": "high",
+  "python": "3.12.14",
+  "low_reference": "runs/C06/eebd1b25",
+  "limits": {
+    "tool_calls": 15,
+    "seconds": 300,
+    "observed_tokens": 120000,
+    "model_calls": 18,
+    "output_tokens_per_request": 16384
+  },
+  "code_sha256": {
+    "single_agent.py": "40a23d3e5d224f741e330d4ce4bf1e384133dd9d035393f88cbc94c40edf23e6",
+    "agent_tools.py": "50f4c4f53bbfaadf485d409e4a800afa17f8070f86a5b64571b67ec945ecc380",
+    "requirements-agent.txt": "d23a2f95a7476b46e1d0804e25828bc3f4a413616a55c057b2df0631628b5a00"
+  },
+  "comparison_caveat": "Historical low run predates the purchases/purchase_sessions alias fix and passed offline revalidation; this is not a controlled same-version A/B."
+}

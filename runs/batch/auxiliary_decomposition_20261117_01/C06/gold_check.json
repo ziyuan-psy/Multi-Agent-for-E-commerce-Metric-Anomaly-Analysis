@@ -1,0 +1,102 @@
+{
+  "folder": "runs\\batch\\auxiliary_decomposition_20261117_01\\C06",
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 27004.906249999978,
+      "gold": 27004.90625,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 27319.889999999985,
+      "gold": 27319.89,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 32069.519999999982,
+      "gold": 32069.52,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "channel_traffic_spike",
+      "gold": "channel_traffic_spike",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "traffic_source",
+      "gold": "traffic_source",
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "Facebook",
+      "gold": "Facebook",
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "rejected",
+      "gold": "rejected",
+      "passed": true
+    }
+  ],
+  "stats": {
+    "model_calls": 5,
+    "input_tokens": 51002,
+    "output_tokens": 1611,
+    "total_tokens": 52613,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 17.0
+  },
+  "prediction": {
+    "conclusion": "The Brazil revenue increase compared to last week is explained by a rise in revenue from the Facebook channel, while the Google channel did not exhibit a drop that would account for the uplift. The overall weekly revenue rose consistent with the Facebook-driven improvement and not due to a downturn in Google traffic.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_spike",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Facebook"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did a drop in the Google channel cause Brazil's revenue to rise this week?",
+      "evidence": "Revenue by channel shows a pronounced increase from Facebook with Google/Adwords near its baseline; no evidence of a Google drop driving the uplift.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 32069.519999999982,
+    "comparison_period_value": 27319.889999999985,
+    "baseline_8p_mean": 27004.906249999978
+  },
+  "sql_successes": 2,
+  "sql_errors": 0,
+  "case_id": "C06",
+  "snapshot_id": "snapshot_06",
+  "split": "train",
+  "acceptance_passed": true,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

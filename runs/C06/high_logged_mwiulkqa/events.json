@@ -1,0 +1,10 @@
+[
+  {
+    "author": "investigator",
+    "text": "{\n  \"conclusion\": \"Brazil's revenue rose in the current week mainly due to a Facebook channel spike, not a drop in Google. The current week revenue was 32,069.52 vs 27,319.89 last week, with an 8-week baseline mean of 27,004.90625. The Facebook channel alone explains most of the increase (delta ≈ 5,050.53, ~99.7% of total delta). The Google/Search channel shows a small positive delta (~+116.23) rather than a drop.\",\n  \"metric\": \"revenue\",\n  \"root_cause_type\": \"channel_traffic_spike\",\n  \"uncertainty\": \"High confidence in channel-level decomposition given matured data and a full 8-week baseline. Small-channel fluctuations (e.g., Organic/Email) exist but do not alter the primary driver identified here.\",\n  \"anomaly_exists\": true,\n  \"current_period_value\": 32069.52,\n  \"comparison_period_value\": 27319.89,\n  \"baseline_8p_mean\": 27004.90625,\n  \"main_driver\": {\n    \"dimension\": \"traffic_source\",\n    \"value\": \"Facebook\"\n  },\n  \"hypothesis_check\": {\n    \"hypothesis\": \"Was it caused by a drop in the Google channel?\",\n    \"evidence\": \"Current week revenue rose to 32069.52 from 27319.89 last week. Eight-week baseline mean is 27004.90625. Channel breakdown shows Facebook revenue rose by about 5050.53 (delta), accounting for ~99.7% of the total delta (≈5064.614). Google/ Search channel delta is +116.23, i.e., not a drop. Therefore, the hypothesis is not supported.\",\n    \"verdict\": \"rejected\"\n  }\n}",
+    "final": true
+  },
+  {
+    "code_feedback": "Programmatic checks failed: A channel traffic cause needs actual session/conversion evidence from events.. Correct the JSON using your query evidence; query again only if needed. Take the missing investigative action now with run_sql before drafting another answer."
+  }
+]

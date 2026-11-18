@@ -11,3 +11,8 @@ data/snapshots/
 __pycache__/
 *.pyc
 .venv/
+
+# Local API credentials
+.env
+.env.*
+!.env.example

@@ -1,0 +1,41 @@
+{
+  "status": "stopped",
+  "stats": {
+    "model_calls": 6,
+    "input_tokens": 31405,
+    "output_tokens": 48560,
+    "total_tokens": 79965,
+    "usage_available": true,
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "seconds": 300.07
+  },
+  "request_seconds_sum": 298.529,
+  "model_request_share_of_runtime": 0.9948645316092912,
+  "reported_reasoning_tokens": 46720,
+  "reasoning_share_of_reported_output": 0.9621087314662273,
+  "returned_responses": 5,
+  "cancelled_requests": 1,
+  "http_500_reproduced": false,
+  "length_finish_reproduced": false,
+  "diagnosis": "300-second outer deadline cancelled request 6 after 33.717 seconds; no per-request 120-second timeout observed",
+  "provisional_draft_gold_fields_passed": 9,
+  "draft_recheck_with_latest_sql": [],
+  "historical_low_stats": {
+    "model_calls": 11,
+    "input_tokens": 92089,
+    "output_tokens": 9468,
+    "total_tokens": 101557,
+    "usage_available": true,
+    "tool_calls": 8,
+    "max_tool_calls": 15,
+    "seconds": 67.99
+  },
+  "limitations": [
+    "Request 6 returned no HTTP response, request ID or usage; its billed usage is unknown.",
+    "Earlier HTTP 500 was not reproduced; its request ID/raw body cannot be recovered from earlier logs.",
+    "Large reasoning usage is consistent with high latency, but client logs cannot separate server queue time, inference time and network delay.",
+    "No length finish was observed; the prior empty-response/output-cap hypothesis remains unconfirmed.",
+    "The draft conflates Search's positive change vs baseline with its negative week-over-week change; 9 structured fields do not establish full report correctness."
+  ]
+}

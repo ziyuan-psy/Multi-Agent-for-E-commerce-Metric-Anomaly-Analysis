@@ -1,0 +1,586 @@
+{
+  "created_at_utc": "2026-11-17T05:05:52.894466+00:00",
+  "baseline_commit": "1a7b036",
+  "branch": "feature/single-agent-evaluation",
+  "command": ".venv/Scripts/python.exe -X utf8 scripts/run_batch.py --cases C01 C06 C07 C11 C18 C21 C41 C46 --output runs/batch/serial_regression_20261117_01",
+  "batch_exit_code": 1,
+  "case_order": [
+    "C01",
+    "C06",
+    "C07",
+    "C11",
+    "C18",
+    "C21",
+    "C41",
+    "C46"
+  ],
+  "case_invocations": 8,
+  "one_execution_per_case": true,
+  "serial_request_intervals_verified": true,
+  "agent_evaluators_tools_logging_unchanged": true,
+  "source_hashes_match_execution": true,
+  "auto_repair_added": false,
+  "reruns": 0,
+  "existing_agent_feedback_unchanged": true,
+  "settings": {
+    "reasoning_effort": "low",
+    "timeout": 120,
+    "num_retries": 0,
+    "max_completion_tokens": 16384,
+    "parallel_tool_calls": false
+  },
+  "limits": {
+    "tool_calls": 15,
+    "model_calls": 18,
+    "observed_tokens": 120000,
+    "total_seconds": 600
+  },
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "offline_tests": {
+    "passed": 62,
+    "seconds": 24.024,
+    "model_calls": 0,
+    "command": ".venv/Scripts/python.exe -X utf8 -m unittest discover -s tests -v",
+    "test_source_sha256": {
+      "tests\\test_batch.py": "7be08499f8c1b6c83278de50672085176adfadfa28fe93f3286fdfda4cc6e4d5",
+      "tests\\test_conversion.py": "d3a246e7b139f6c05cd12237bf4c8a5c345cd9db0d9dd34a51e2fdf0c9bd377c",
+      "tests\\test_evaluate_case.py": "22b5d7b73be0baebfd93a9024f4c00a0eda1d4ae9aa1343b9e5ace2ad53678ac",
+      "tests\\test_reporting.py": "8bf7a80d1d7715aefff2f83f50d60f25cbdd540a096e5ffbfa6d352548a3c0aa",
+      "tests\\test_request_logging.py": "94b502246d6a242eabe4519d379b75f619615dc6423e1bf9ee60b1fc90b9a92a",
+      "tests\\test_single_agent.py": "9e91beaedf3214b95ec26519139aacccc4f99676be71a7a8f8e6576cb0e08517"
+    }
+  },
+  "read_only_database_preflight": {
+    "databases": 8,
+    "tables_per_database": 7,
+    "model_calls": 0,
+    "analysis_tool_calls": 0
+  },
+  "finished": 8,
+  "original_completed": 3,
+  "full_acceptance_passed": 2,
+  "totals": {
+    "tool_calls": 36,
+    "model_calls": 56,
+    "input_tokens": 661074,
+    "output_tokens": 20221,
+    "total_tokens": 681295,
+    "seconds": 158.86
+  },
+  "batch_seconds": 287.97,
+  "http_errors": 0,
+  "timeouts": 0,
+  "cancelled_requests": 0,
+  "unknown_usage_cases": [],
+  "all_request_usage_matches_results": true,
+  "secret_scan_passed": true,
+  "solver_reads_gold": false,
+  "gold_evaluation_after_each_process": true,
+  "cases": [
+    {
+      "case_id": "C01",
+      "process_returncode": 0,
+      "runtime_status": "completed",
+      "runtime_checks": [],
+      "gold_score": "6/9",
+      "failed_gold_fields": [
+        {
+          "field": "root_cause_type",
+          "actual": "mix_shift",
+          "gold": "category_return_spike",
+          "passed": false
+        },
+        {
+          "field": "main_driver.dimension",
+          "actual": "country",
+          "gold": "category",
+          "passed": false
+        },
+        {
+          "field": "main_driver.value",
+          "actual": "China",
+          "gold": "Jeans",
+          "passed": false
+        }
+      ],
+      "report_consistency_passed": true,
+      "full_acceptance": false,
+      "stats": {
+        "model_calls": 5,
+        "input_tokens": 57238,
+        "output_tokens": 853,
+        "total_tokens": 58091,
+        "usage_available": true,
+        "tool_calls": 4,
+        "max_tool_calls": 15,
+        "seconds": 12.9
+      },
+      "request_starts": 5,
+      "request_ends": 5,
+      "first_request_utc": "2026-11-17T04:58:31.045378+00:00",
+      "last_request_utc": "2026-11-17T04:58:42.660535+00:00",
+      "request_seconds": [
+        3.753,
+        1.987,
+        1.724,
+        1.328,
+        2.477
+      ],
+      "request_ids_retained": true,
+      "same_agent_feedback_records": 0,
+      "batch_errors": []
+    },
+    {
+      "case_id": "C06",
+      "process_returncode": 1,
+      "runtime_status": "failed_checks",
+      "runtime_checks": [
+        "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.",
+        "A conversion-drop cause needs browser evidence: call get_sessions(country, dimension='browser'), inspect current/comparison plus eight baseline weeks, and identify the affected browser."
+      ],
+      "gold_score": "6/9",
+      "failed_gold_fields": [
+        {
+          "field": "root_cause_type",
+          "actual": "funnel_conversion_drop",
+          "gold": "channel_traffic_spike",
+          "passed": false
+        },
+        {
+          "field": "main_driver.dimension",
+          "actual": "revenue_decomposition",
+          "gold": "traffic_source",
+          "passed": false
+        },
+        {
+          "field": "main_driver.value",
+          "actual": "orders",
+          "gold": "Facebook",
+          "passed": false
+        }
+      ],
+      "report_consistency_passed": false,
+      "full_acceptance": false,
+      "stats": {
+        "model_calls": 9,
+        "input_tokens": 118208,
+        "output_tokens": 3534,
+        "total_tokens": 121742,
+        "usage_available": true,
+        "tool_calls": 6,
+        "max_tool_calls": 15,
+        "seconds": 24.25
+      },
+      "request_starts": 9,
+      "request_ends": 9,
+      "first_request_utc": "2026-11-17T04:58:58.645204+00:00",
+      "last_request_utc": "2026-11-17T04:59:21.619995+00:00",
+      "request_seconds": [
+        1.901,
+        1.634,
+        1.775,
+        4.204,
+        1.463,
+        1.179,
+        2.561,
+        3.651,
+        3.853
+      ],
+      "request_ids_retained": true,
+      "same_agent_feedback_records": 3,
+      "batch_errors": []
+    },
+    {
+      "case_id": "C07",
+      "process_returncode": 1,
+      "runtime_status": "failed_checks",
+      "runtime_checks": [
+        "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion, hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.",
+        "mix_shift concerns ratio denominator weights and is invalid for this additive metric. Read the existing browser period_summary and compare sessions with conversion-rate changes; do not repeat revenue queries."
+      ],
+      "gold_score": "6/9",
+      "failed_gold_fields": [
+        {
+          "field": "root_cause_type",
+          "actual": "mix_shift",
+          "gold": "channel_traffic_spike",
+          "passed": false
+        },
+        {
+          "field": "main_driver.dimension",
+          "actual": "revenue_decomposition",
+          "gold": "traffic_source",
+          "passed": false
+        },
+        {
+          "field": "main_driver.value",
+          "actual": "orders",
+          "gold": "Email",
+          "passed": false
+        }
+      ],
+      "report_consistency_passed": false,
+      "full_acceptance": false,
+      "stats": {
+        "model_calls": 8,
+        "input_tokens": 97989,
+        "output_tokens": 3098,
+        "total_tokens": 101087,
+        "usage_available": true,
+        "tool_calls": 5,
+        "max_tool_calls": 15,
+        "seconds": 21.78
+      },
+      "request_starts": 8,
+      "request_ends": 8,
+      "first_request_utc": "2026-11-17T04:59:39.607489+00:00",
+      "last_request_utc": "2026-11-17T04:59:59.908426+00:00",
+      "request_seconds": [
+        2.819,
+        1.204,
+        3.184,
+        3.853,
+        1.729,
+        1.245,
+        2.638,
+        2.959
+      ],
+      "request_ids_retained": true,
+      "same_agent_feedback_records": 3,
+      "batch_errors": []
+    },
+    {
+      "case_id": "C11",
+      "process_returncode": 1,
+      "runtime_status": "failed_checks",
+      "runtime_checks": [
+        "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.",
+        "A conversion-drop cause needs browser evidence: call get_sessions(country, dimension='browser'), inspect current/comparison plus eight baseline weeks, and identify the affected browser."
+      ],
+      "gold_score": "6/9",
+      "failed_gold_fields": [
+        {
+          "field": "root_cause_type",
+          "actual": "funnel_conversion_drop",
+          "gold": "channel_traffic_drop",
+          "passed": false
+        },
+        {
+          "field": "main_driver.dimension",
+          "actual": "revenue_decomposition",
+          "gold": "traffic_source",
+          "passed": false
+        },
+        {
+          "field": "main_driver.value",
+          "actual": "orders",
+          "gold": "Search",
+          "passed": false
+        }
+      ],
+      "report_consistency_passed": false,
+      "full_acceptance": false,
+      "stats": {
+        "model_calls": 8,
+        "input_tokens": 89849,
+        "output_tokens": 2699,
+        "total_tokens": 92548,
+        "usage_available": true,
+        "tool_calls": 5,
+        "max_tool_calls": 15,
+        "seconds": 22.21
+      },
+      "request_starts": 8,
+      "request_ends": 8,
+      "first_request_utc": "2026-11-17T05:00:18.750628+00:00",
+      "last_request_utc": "2026-11-17T05:00:39.446064+00:00",
+      "request_seconds": [
+        2.659,
+        1.21,
+        3.493,
+        2.405,
+        0.911,
+        3.899,
+        2.771,
+        2.673
+      ],
+      "request_ids_retained": true,
+      "same_agent_feedback_records": 3,
+      "batch_errors": []
+    },
+    {
+      "case_id": "C18",
+      "process_returncode": 1,
+      "runtime_status": "failed_checks",
+      "runtime_checks": [
+        "A conversion-drop cause needs browser evidence: call get_sessions(country, dimension='browser'), inspect current/comparison plus eight baseline weeks, and identify the affected browser."
+      ],
+      "gold_score": "7/9",
+      "failed_gold_fields": [
+        {
+          "field": "main_driver.dimension",
+          "actual": "revenue_decomposition",
+          "gold": "browser",
+          "passed": false
+        },
+        {
+          "field": "main_driver.value",
+          "actual": "orders",
+          "gold": "Chrome",
+          "passed": false
+        }
+      ],
+      "report_consistency_passed": true,
+      "full_acceptance": false,
+      "stats": {
+        "model_calls": 9,
+        "input_tokens": 120327,
+        "output_tokens": 3560,
+        "total_tokens": 123887,
+        "usage_available": true,
+        "tool_calls": 6,
+        "max_tool_calls": 15,
+        "seconds": 26.1
+      },
+      "request_starts": 9,
+      "request_ends": 9,
+      "first_request_utc": "2026-11-17T05:00:57.620930+00:00",
+      "last_request_utc": "2026-11-17T05:01:22.291593+00:00",
+      "request_seconds": [
+        2.868,
+        1.443,
+        1.417,
+        6.277,
+        2.472,
+        1.013,
+        1.126,
+        3.615,
+        3.625
+      ],
+      "request_ids_retained": true,
+      "same_agent_feedback_records": 3,
+      "batch_errors": []
+    },
+    {
+      "case_id": "C21",
+      "process_returncode": 0,
+      "runtime_status": "completed",
+      "runtime_checks": [],
+      "gold_score": "9/9",
+      "failed_gold_fields": [],
+      "report_consistency_passed": true,
+      "full_acceptance": true,
+      "stats": {
+        "model_calls": 7,
+        "input_tokens": 81509,
+        "output_tokens": 2502,
+        "total_tokens": 84011,
+        "usage_available": true,
+        "tool_calls": 5,
+        "max_tool_calls": 15,
+        "seconds": 19.86
+      },
+      "request_starts": 7,
+      "request_ends": 7,
+      "first_request_utc": "2026-11-17T05:01:40.639554+00:00",
+      "last_request_utc": "2026-11-17T05:01:59.108486+00:00",
+      "request_seconds": [
+        2.001,
+        1.954,
+        2.207,
+        5.68,
+        1.945,
+        1.048,
+        3.05
+      ],
+      "request_ids_retained": true,
+      "same_agent_feedback_records": 1,
+      "batch_errors": []
+    },
+    {
+      "case_id": "C41",
+      "process_returncode": 1,
+      "runtime_status": "failed_checks",
+      "runtime_checks": [
+        "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion, hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+      ],
+      "gold_score": "9/9",
+      "failed_gold_fields": [],
+      "report_consistency_passed": false,
+      "full_acceptance": false,
+      "stats": {
+        "model_calls": 6,
+        "input_tokens": 61093,
+        "output_tokens": 1972,
+        "total_tokens": 63065,
+        "usage_available": true,
+        "tool_calls": 3,
+        "max_tool_calls": 15,
+        "seconds": 16.77
+      },
+      "request_starts": 6,
+      "request_ends": 6,
+      "first_request_utc": "2026-11-17T05:02:17.793141+00:00",
+      "last_request_utc": "2026-11-17T05:02:33.099403+00:00",
+      "request_seconds": [
+        1.857,
+        1.272,
+        1.603,
+        3.424,
+        3.67,
+        2.849
+      ],
+      "request_ids_retained": true,
+      "same_agent_feedback_records": 3,
+      "batch_errors": []
+    },
+    {
+      "case_id": "C46",
+      "process_returncode": 0,
+      "runtime_status": "completed",
+      "runtime_checks": [],
+      "gold_score": "9/9",
+      "failed_gold_fields": [],
+      "report_consistency_passed": true,
+      "full_acceptance": true,
+      "stats": {
+        "model_calls": 4,
+        "input_tokens": 34861,
+        "output_tokens": 2003,
+        "total_tokens": 36864,
+        "usage_available": true,
+        "tool_calls": 2,
+        "max_tool_calls": 15,
+        "seconds": 14.99
+      },
+      "request_starts": 4,
+      "request_ends": 4,
+      "first_request_utc": "2026-11-17T05:02:49.303196+00:00",
+      "last_request_utc": "2026-11-17T05:03:03.040492+00:00",
+      "request_seconds": [
+        3.151,
+        1.685,
+        4.885,
+        3.8
+      ],
+      "request_ids_retained": true,
+      "same_agent_feedback_records": 1,
+      "batch_errors": []
+    }
+  ],
+  "database_sha256": {
+    "C01": "d0bdce75cdf4eaaca6e023d29c15fabb06192d63e95910597181f8d8053d021d",
+    "C06": "f907e236db51b990694190c5eae1b6fb82ce08f5bbd2f4ae4442aab01d26c9fa",
+    "C07": "a59e23e240d80ed9b72d97095f5826b5eeb512ba0cbe8388fadf4169f3cb70a7",
+    "C11": "7f3816f66314a34179c44ad0be3ea869e8dabf7127fc8165949233abc74e5a75",
+    "C18": "73c7890d226e71639e7527b428d1e1f07a71696ca6024621867eb4a0161241a7",
+    "C21": "7cf075395b7641d788eeb12c5a4575f562578c2a1da53985667ff72cca455ebd",
+    "C41": "42d42c318b8300987b5ee09db66206b9c30c61024ef05eb8ce5514cc16087dbf",
+    "C46": "1ef987a756f936befaef7daa1b02eec04a5da99150bf9c635e2bc1bbad04dcbb"
+  },
+  "original_artifact_sha256": {
+    "manifest.json": "4e53a0f806043698aa94e9dd8c41733dd3d63ecebf99aecf2de9ff38dd390ace",
+    "summary.json": "00621d82e1f95312a695774af898d77ee3a82eb87c74fbe8f6eca54bc2c0e510",
+    "summary.md": "1e1e8b9a2d09f9b37b82fbef2b245d448291859699adcc1660aebc5c96d2b7b6",
+    "verification_zh.md": "7de9a0e889c5b8e5e11f02001453968dbb5955ae3fbca188e5d7c46ae823ba6c",
+    "C01\\batch_case.json": "6c12fd8d9950374509cf021f73af7eca17e0c09f0585d134060ba504a9d1ceaf",
+    "C01\\console.log": "f2f1f06b84fbddc9f1a6dbb9e7027cafbcfc6a73537b03e635f830fea0ab964d",
+    "C01\\evaluation.md": "51bcea7d2666f22d9b1df4510c0a57c8050db7f40dd333c32576b9d71f97a583",
+    "C01\\events.json": "c0d75ea0862e33293fa84fc24fdc01a573dd9b738b2b35d5bed7cbd3d4b96ee1",
+    "C01\\gold_check.json": "06ae3b68842cd5a443b3c45a0b8f7a2ca371f6158d5094e4777bbb1abf3af424",
+    "C01\\queries.json": "b5073cc314e382c9e209182a8ab11fbe2c0069231fc731f9268e71bf55541468",
+    "C01\\report.md": "9f183b9b4f2664cc5736a3280c4545092b8838bc28e5ba42917a6cccac5f0eca",
+    "C01\\report_check.json": "10fb8fc6c88d91a4efa5571d8ddf2b4b44abecf0a0b7c7e5515d21f2ffe5a97d",
+    "C01\\report_check.md": "42626df7a82d66aa1c8825d3a8e7f1751f715405b14a3d2b2889a564141bd063",
+    "C01\\report_facts.json": "424ab9ca4380faec1c33135689f4a85268e4d04b40366ab8c266e6970df6d508",
+    "C01\\requests.jsonl": "e04ac2314dcaa14759ff05006845cf8d69c7b9f627e016bdf749eebba41d6c17",
+    "C01\\result.json": "4d4d626dbd0ce5a3f4259dbcce602e81e8723024d47e05f7a0570810c1dfdf20",
+    "C06\\batch_case.json": "7bef8a29e827381019bbdd84d46928ecff0cfc5a78a2165cc07db249a5a33dc4",
+    "C06\\console.log": "1b151a556987cfb2061d1aa684074821431a720aad19c185f7d9fbabd08cf290",
+    "C06\\evaluation.md": "8ec311faa4bfea7300f3b172d360842864e6c9f2aea414ff64af9828d54f849e",
+    "C06\\events.json": "be2115be2bf2c0c0525905869dbe5686161782b80254b946c7dcbf85f3192e4b",
+    "C06\\gold_check.json": "6a2850c19e4efa87a31d6ebccf566c299e312f42b274be27edf9cd498088b5f3",
+    "C06\\queries.json": "462ca96feb5cf1a459a00433ebe544e6f454b3261a5f97415b1a78ca7c89b08b",
+    "C06\\report.md": "c34b70268d21c7abc2afd0d7a32267b0de96558139657d79848fb94dfbc8788d",
+    "C06\\report_check.json": "060efb5f51353c2310267429db3843fe4a24dea1c69e34602a989e60267bb6ec",
+    "C06\\report_check.md": "c5621f5db75a5ae9b190557c898b16291359ffd3905e7e103916e112909d4865",
+    "C06\\report_facts.json": "abf3365e91bd8614c18c6289077cb13c2ce44353723e50332245b5d6b67740c5",
+    "C06\\requests.jsonl": "76738aa965d643c5609635f7522ad883e649b5e55d3705328bbf5cba66209c65",
+    "C06\\result.json": "17e33187489d4d48a90a186eaa77f119a92ce53959530d3cc69f7f2ab7c675d5",
+    "C07\\batch_case.json": "338762b3348ec683fcc87a87bb190c21a443999d81e7661e516d0e0093078a3b",
+    "C07\\console.log": "b448e53a83979d64c64d065c27ed3b8b17537c6b05f194d2f7a752b4490a91f3",
+    "C07\\evaluation.md": "3a4b779286f2184724cfd7a6d84527b02362bfa56f32a5283c66b3b7a6f4094b",
+    "C07\\events.json": "a42051084acf49e0b14c0c0c7e1958fa4eb9ac9f1f378a0a167234461dbee8bd",
+    "C07\\gold_check.json": "3b1a57ec3146ba336edadbfded516770df02adb8b82534f818bf763b8a66a19a",
+    "C07\\queries.json": "57a50acba929d62e58a77bde4408465a796090c2eb27ccc8869f7172cf190a66",
+    "C07\\report.md": "6b183125391291c5c1843914d139f458c1293c361c66eb0f3b18e17f9a666916",
+    "C07\\report_check.json": "2c431891b760b53089f47acb215b2939b5ec42f32ecd56716e227ce3958f2451",
+    "C07\\report_check.md": "bed8b67e82b606bcd71d2005d6021df7c8517b98af6eb9678443e7ae2160661d",
+    "C07\\report_facts.json": "171431e2ceaa26edfff146be21260fde3fef7f84d0bba4a5907eb0ee17650e2c",
+    "C07\\requests.jsonl": "5f9b5b5cd6f732eb5d12445dfe824dcb62647a66f2851dc0b7fe992935b7a28d",
+    "C07\\result.json": "4d7f55d595baa255b64833086d18050ae54d295f51dce81a19659254519aa189",
+    "C11\\batch_case.json": "b2d053db884e23d60d5fe1d284d6ff8f92ed9d5798817081e1293542a592a25d",
+    "C11\\console.log": "07a1df660914fa2a0110a6b7c94b387b52a0ed870ba580015714ed479b33b310",
+    "C11\\evaluation.md": "a3a0d7544912eb01006b47bbb877103a8ba4438283bee3d9aba4080fd630fa65",
+    "C11\\events.json": "5c98142a15295ef56eb81ceb1cad628c4eb4d54fc92bb8f64e3e247e4dacb6a1",
+    "C11\\gold_check.json": "22572d2f0214bc4ad3278ff9a2437cbc6809c6d4595c96d2b351d83b9901f58b",
+    "C11\\queries.json": "8ccd871d3bc8ef63d40ad6540e4a0f48e79e586bbd8d5e9d62941077d844ae7e",
+    "C11\\report.md": "92daae6f0fc5e7711f744da70f1f01381fe1ef44a40db621ff3f7eb82e06aef8",
+    "C11\\report_check.json": "04584612aa3fc186d2baf53a1dc42f626b83d3449462de58a1f7a8562fac23bb",
+    "C11\\report_check.md": "0d78dcf2d4d9e78a06edfd740d8db8ba353130dab8ae63f6d74511f4856a4b54",
+    "C11\\report_facts.json": "e747d3f1cb856a4089438086b5aed6fc87eccbc1d6dab23989e17ff88f221561",
+    "C11\\requests.jsonl": "2e0e3db4713184e00fabfbcd08288524dfbd3fb899ea11ba5305ab55db03157f",
+    "C11\\result.json": "b23b5d60b1576ad4153e4d840933a184cfbf869ab125eda1d7ad5a0fa9427aac",
+    "C18\\batch_case.json": "6d7d791e7a3b36e526ccdba429fe61dcad3ea52ecb75662d72f903e50cbe003c",
+    "C18\\console.log": "932ac685f22532537b8552b8498814e36457b8ed503bcea9149c67ba3381b1b8",
+    "C18\\evaluation.md": "6039d4830d82359e4dcd1fc9b9fe7eff447d38fff8881b8b4fe32feae2eef5b9",
+    "C18\\events.json": "758736d30ef3b0c0a51267952f1ab28a4ea9ce7d142c0664d859cd0ba15ba1e5",
+    "C18\\gold_check.json": "e3ea22f5e690cd17a6960de86fccf08c4d8d10968bcc5bf2ceb3caf1b63f3aaf",
+    "C18\\queries.json": "3bba11fb947e34ff726deb0222fe09daa6b28acb2d69e02da8952e57ebdafa72",
+    "C18\\report.md": "960ffdd323e066dbc516b67a13fb17e0732264e248d16540d2fc941cd91bf6b6",
+    "C18\\report_check.json": "96c7512e6c4f49e189fc198533929826bf2012c80094ea37d77bf66011f74c95",
+    "C18\\report_check.md": "efdab420c3c6880a00f3120a1da1a288f461f262bd1c7c16f579b715c971e567",
+    "C18\\report_facts.json": "44063a48d0496d84ab0dc4030b669f05457f989e7da0e8803a47b0d212068985",
+    "C18\\requests.jsonl": "bb01a3d2d54509d7ef8a7f4617885f63912e9d354a661a2947f875c943b99b43",
+    "C18\\result.json": "96a1f8ea0dab3dfee4f5d51b308da2c8d3230f23d758cb35c7238f943c4680e5",
+    "C21\\batch_case.json": "0fb100f3fecf5c9ad17b83af95056f6b136190d9497ae9eac2217dc1ad0f2024",
+    "C21\\console.log": "bf26a53f39c2a9fd82f5cd9fa4f1f634af92cfd11f0f035d40ce890786e0092e",
+    "C21\\evaluation.md": "91677dc1842dac6c32674ea17522edc98ce2b5315bb79fa3f9084460b61b60a8",
+    "C21\\events.json": "06ff357ca9cde8be15c5cc41ad954a3e462b544bf58db5d1f95176d4a28a957f",
+    "C21\\gold_check.json": "361e75bf01e26f44240c208da0a040036b15b84caf95b2aa337a1dac57bce00c",
+    "C21\\queries.json": "55c27e4b1921ae05545e127d5f4e1647f9fa7927700ef603a1ce742eca188042",
+    "C21\\report.md": "da7f1b98dc6d9ce238935ba88246079edde7a0abcdc44815a0420ff672eaa1a1",
+    "C21\\report_check.json": "60e6acd2c5a1997d637df440a3c49696c11eea350a56bb645205b7bd4e76e12e",
+    "C21\\report_check.md": "06f37f4ce88e11a60b45ac8a641912b46a6cf454148765175dd21d42cf0e9780",
+    "C21\\report_facts.json": "ce7e9aff79dca1120d53bb309342bae0f07ab51f7c95481bbbd0b0594278263e",
+    "C21\\requests.jsonl": "4fe8661c75ae5b7885a38a692d86af5f42361e4e10a1d3e4849c72d648cc7011",
+    "C21\\result.json": "c0257173c5159e142c16e4afd2198f978808bbaeccb4e0ede093e759c4ec2211",
+    "C41\\batch_case.json": "cec2b3641449174998935673f204fc4c3507113b9e7bd0f9b35c1330676b3ca5",
+    "C41\\console.log": "a3e1995ff46e472447ebd597c544951ab226f637f617493cff7ec8a0085e96e8",
+    "C41\\evaluation.md": "b47315073372efc7fa4c089ecfcec77e016b4634abbd9976dff5f6b835bf284b",
+    "C41\\events.json": "c152c3b87e85a390f504d7216bc580b0716b4594f2bf4c0755f5fff564b8e189",
+    "C41\\gold_check.json": "0f88e7f04ebe67488453c174b75f2c0fec05796310573cc3f42d43a667dd5e5b",
+    "C41\\queries.json": "f4836011961f746f819bc9eb8f1a5c8b5a6602e89f125e77c2c80b74e26c8806",
+    "C41\\report.md": "72fdf88ecfa327b514229d18fe040ad0d3a4d3545ee7e66053b47079d8e53da0",
+    "C41\\report_check.json": "124b94f051426a08aca3daa5a2cb0dda5417d65aed68cd9a36298ee0441324ab",
+    "C41\\report_check.md": "eda557e0940344b1d0c77163300c5d03c1e70159dda86997af96e36eb70d29e9",
+    "C41\\report_facts.json": "a406bc0ad88f1b22fa95f491411f5cedc0b2a5086e77cc6f071a0991f8959841",
+    "C41\\requests.jsonl": "0f75ea3cdf5cf069d300cd8a92b7dbac973e1937ca2c0e71c62d624a24aadee8",
+    "C41\\result.json": "5436c8f98d7ca966a47b715d98a31038650d3086399e1d90860f7987686d5283",
+    "C46\\batch_case.json": "e133ff06a0cc67d51e4de81feb0b698667d5139cc52acdd652807e57c75c1c5c",
+    "C46\\console.log": "fb5dec02b04b8d1412c74a578f2e90d7d2c00d247ade832b4cc9f5eaa2da3be7",
+    "C46\\evaluation.md": "547f7a2be30cfa05239195e3508125ef7097378b726f575063351784a44d3f9e",
+    "C46\\events.json": "735fd74650cf02ebca7b1ae99c9edd86168acc3b4ae9b7402827a2d6271c5477",
+    "C46\\gold_check.json": "b0753384a54f740b536c1b807cba3d7df71579842bede820a4168ae71a58df86",
+    "C46\\queries.json": "ff87f43fb2055b11d38c3821f9ca4574021ca847b3b31a975db6f9f201947299",
+    "C46\\report.md": "9dbbd6247fbd0d8776185678b1d8ad18be01237aa511f526699e5f6ee8c39510",
+    "C46\\report_check.json": "099bf72eff4876a55e9d8d6010c11a814b55da7f4e55c894b6904bc0c7241e19",
+    "C46\\report_check.md": "146a7626df3329a0602d41a380e5ed468b52de1d56fce1b69a7f36b8b45da330",
+    "C46\\report_facts.json": "da2dbe612cb5ecb045577e9767fc56f2631233f7dd4c93803a4d4f4ce3cb89a8",
+    "C46\\requests.jsonl": "1b1965d6595b3565de4f0de2525d5124ef5717d9c59152c0c578bb185aae4354",
+    "C46\\result.json": "efc0117711e609f9fbfe7fd77f70eefed18916f5ab7219e99bde99a8eb9713a1"
+  },
+  "parent_console_log": "runs\\batch\\serial_regression_20261117_01_console.log",
+  "parent_console_sha256": "1985526ceb23cfa252fe02abc9fe4d321f7b8094d90e128497968e85a25ec6d4",
+  "scope": "One execution per selected train case on the same code; not multi-run stability, unrestricted narrative grading or a held-out result."
+}

@@ -1,0 +1,54 @@
+{
+  "case_id": "C46",
+  "snapshot_id": "snapshot_46",
+  "question": "Why did US revenue decline compared with last week? Is something wrong with the Facebook channel?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "model_calls": 7,
+    "input_tokens": 60810,
+    "output_tokens": 4596,
+    "total_tokens": 65406,
+    "usage_available": true,
+    "tool_calls": 5,
+    "max_tool_calls": 15,
+    "seconds": 42.21
+  },
+  "prediction": {
+    "conclusion": "US revenue decline this week is not indicative of an anomaly and the Facebook channel does not show a problem strong enough to explain the overall drop. The broader mix across several channels aligns with normal fluctuations, and the data do not indicate a systemic Facebook issue driving the week’s performance.",
+    "metric": "revenue",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "Current and baseline figures show typical variation across channels with no single channel driving a abnormal overall change. Facebook contribution mirrors the general pattern of minor weekly movement rather than a structural problem.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "Why did US revenue decline compared with last week? Is something wrong with the Facebook channel?",
+      "evidence": "The eight-week baseline for United States revenue remains close to the current week's level, indicating no anomaly. Facebook revenue did drop modestly versus the prior week, but other channels also show declines and no single channel dominates the delta. The overall picture is consistent with ordinary fluctuations and calendar-related effects rather than a Facebook-specific failure.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 41206.31000000005,
+    "comparison_period_value": 42195.440000000046,
+    "baseline_8p_mean": 41619.68625000006
+  },
+  "model_prediction": {
+    "conclusion": "US revenue decline this week is not indicative of an anomaly and the Facebook channel does not show a problem strong enough to explain the overall drop. The broader mix across several channels aligns with normal fluctuations, and the data do not indicate a systemic Facebook issue driving the week’s performance.",
+    "metric": "revenue",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "Current and baseline figures show typical variation across channels with no single channel driving a abnormal overall change. Facebook contribution mirrors the general pattern of minor weekly movement rather than a structural problem.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "Why did US revenue decline compared with last week? Is something wrong with the Facebook channel?",
+      "evidence": "The eight-week baseline for United States revenue remains close to the current week's level, indicating no anomaly. Facebook revenue did drop modestly versus the prior week, but other channels also show declines and no single channel dominates the delta. The overall picture is consistent with ordinary fluctuations and calendar-related effects rather than a Facebook-specific failure.",
+      "verdict": "rejected"
+    }
+  },
+  "final_text": "{\"conclusion\":\"US revenue decline this week is not indicative of an anomaly and the Facebook channel does not show a problem strong enough to explain the overall drop. The broader mix across several channels aligns with normal fluctuations, and the data do not indicate a systemic Facebook issue driving the week’s performance.\",\"metric\":\"revenue\",\"root_cause_type\":\"no_anomaly\",\"uncertainty\":\"Current and baseline figures show typical variation across channels with no single channel driving a abnormal overall change. Facebook contribution mirrors the general pattern of minor weekly movement rather than a structural problem.\",\"anomaly_exists\":false,\"main_driver\":null,\"hypothesis_check\":{\"hypothesis\":\"Why did US revenue decline compared with last week? Is something wrong with the Facebook channel?\",\"evidence\":\"The eight-week baseline for United States revenue remains close to the current week's level, indicating no anomaly. Facebook revenue did drop modestly versus the prior week, but other channels also show declines and no single channel dominates the delta. The overall picture is consistent with ordinary fluctuations and calendar-related effects rather than a Facebook-specific failure.\",\"verdict\":\"rejected\"} }",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  }
+}

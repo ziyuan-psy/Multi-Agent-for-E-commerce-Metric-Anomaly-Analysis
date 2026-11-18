@@ -1,0 +1,153 @@
+[
+  {
+    "tool": "get_schema",
+    "ok": true
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q2",
+    "query": "WITH weekly_totals AS (\n  SELECT date_trunc('week', oi.created_at) AS week_start,\n         SUM(oi.sale_price) AS revenue\n  FROM order_items oi\n  JOIN orders o ON o.order_id = oi.order_id\n  JOIN users u ON u.id = o.user_id\n  WHERE o.status <> 'Cancelled' AND u.country = 'Brasil'\n  GROUP BY 1\n), current_week AS (\n  SELECT SUM(revenue) AS current_value\n  FROM weekly_totals\n  WHERE week_start = DATE '2026-11-02'\n), comparison_week AS (\n  SELECT SUM(revenue) AS comparison_value\n  FROM weekly_totals\n  WHERE week_start = DATE '2026-10-26'\n), baseline_weeks AS (\n  SELECT AVG(revenue) AS baseline_8p_mean\n  FROM weekly_totals\n  WHERE week_start IN (DATE '2026-09-07', DATE '2026-09-14', DATE '2026-09-21', DATE '2026-09-28', DATE '2026-10-05', DATE '2026-10-12', DATE '2026-10-19', DATE '2026-10-26')\n)\nSELECT c.current_value AS current_period_value, co.comparison_value AS comparison_period_value, b.baseline_8p_mean\nFROM current_week c CROSS JOIN comparison_week co CROSS JOIN baseline_weeks b;",
+    "ok": true,
+    "rows": [
+      {
+        "current_period_value": 32069.52000000012,
+        "comparison_period_value": 27319.890000000065,
+        "baseline_8p_mean": 27004.906250000065
+      }
+    ],
+    "truncated": false
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q3",
+    "query": "WITH weekly AS (\n  SELECT date_trunc('week', oi.created_at) AS week_start,\n         u.country AS country,\n         u.traffic_source AS traffic_source,\n         SUM(oi.sale_price) AS revenue\n  FROM order_items oi\n  JOIN orders o ON o.order_id = oi.order_id\n  JOIN users u ON u.id = o.user_id\n  WHERE o.status <> 'Cancelled'\n  GROUP BY 1,2,3\n),\ncurrent AS (\n  SELECT traffic_source, SUM(revenue) AS current_revenue\n  FROM weekly\n  WHERE country = 'Brasil' AND week_start = DATE '2026-11-02'\n  GROUP BY traffic_source\n),\nbaseline AS (\n  SELECT traffic_source, AVG(revenue) AS baseline_mean\n  FROM weekly\n  WHERE country = 'Brasil' AND week_start IN (DATE '2026-09-07', DATE '2026-09-14', DATE '2026-09-21', DATE '2026-09-28', DATE '2026-10-05', DATE '2026-10-12', DATE '2026-10-19', DATE '2026-10-26')\n  GROUP BY traffic_source\n),\njoined AS (\n  SELECT COALESCE(c.traffic_source, b.traffic_source) AS traffic_source,\n         COALESCE(c.current_revenue, 0) AS current_revenue,\n         COALESCE(b.baseline_mean, 0) AS baseline_mean\n  FROM current c\n  FULL OUTER JOIN baseline b ON c.traffic_source = b.traffic_source\n),\ndelta AS (\n  SELECT traffic_source,\n         current_revenue,\n         baseline_mean,\n         (current_revenue - baseline_mean) AS delta\n  FROM joined\n),\ntotals AS (\n  SELECT SUM(current_revenue) AS tot_current, SUM(baseline_mean) AS tot_baseline, SUM(delta) AS tot_delta\n  FROM delta\n)\nSELECT d.traffic_source,\n       d.current_revenue,\n       d.baseline_mean,\n       d.delta,\n       (CASE WHEN t.tot_delta = 0 THEN NULL ELSE d.delta / t.tot_delta END) AS contribution_share\nFROM delta d CROSS JOIN totals t\nORDER BY contribution_share DESC;",
+    "ok": true,
+    "rows": [
+      {
+        "traffic_source": "Facebook",
+        "current_revenue": 11740.22999999999,
+        "baseline_mean": 6689.703749999993,
+        "delta": 5050.526249999997,
+        "contribution_share": 0.9972184453355398
+      },
+      {
+        "traffic_source": "Search",
+        "current_revenue": 12340.429999999991,
+        "baseline_mean": 12224.201249999991,
+        "delta": 116.22875000000022,
+        "contribution_share": 0.022949183439704608
+      },
+      {
+        "traffic_source": "Display",
+        "current_revenue": 1880.9500000000003,
+        "baseline_mean": 1880.4637500000001,
+        "delta": 0.4862500000001546,
+        "contribution_share": 9.60092958718036e-05
+      },
+      {
+        "traffic_source": "Email",
+        "current_revenue": 2390.7699999999995,
+        "baseline_mean": 2428.7912499999998,
+        "delta": -38.02125000000024,
+        "contribution_share": -0.007507235867690847
+      },
+      {
+        "traffic_source": "Organic",
+        "current_revenue": 3717.1399999999985,
+        "baseline_mean": 3781.746249999998,
+        "delta": -64.60624999999936,
+        "contribution_share": -0.01275640220342556
+      }
+    ],
+    "truncated": false
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q4",
+    "query": "WITH per_session AS (\n  SELECT session_id,\n         MIN(created_at) AS session_start,\n         ANY_VALUE(user_id) AS user_id,\n         MAX(CASE WHEN event_type = 'cart' THEN 1 ELSE 0 END) AS has_cart,\n         MAX(CASE WHEN event_type = 'purchase' THEN 1 ELSE 0 END) AS has_purchase,\n         ANY_VALUE(traffic_source) AS session_source\n  FROM events\n  GROUP BY session_id\n), joined AS (\n  SELECT date_trunc('week', ps.session_start) AS week_start,\n         u.country AS country,\n         ps.session_source AS traffic_source,\n         ps.has_purchase AS has_purchase\n  FROM per_session ps\n  LEFT JOIN users u ON u.id = ps.user_id\n)\nSELECT week_start,\n       country,\n       traffic_source,\n       COUNT(*) AS sessions,\n       SUM(has_purchase) AS purchase_sessions,\n       (CASE WHEN COUNT(*) = 0 THEN NULL ELSE SUM(has_purchase) * 1.0 / COUNT(*) END) AS conversion_rate\nFROM joined\nWHERE country = 'Brasil' AND week_start IN (DATE '2026-11-02', DATE '2026-10-26')\nGROUP BY 1,2,3\nORDER BY 1,2,3;",
+    "ok": true,
+    "rows": [
+      {
+        "week_start": "2026-10-26T00:00:00",
+        "country": "Brasil",
+        "traffic_source": "Adwords",
+        "sessions": 553,
+        "purchase_sessions": 166,
+        "conversion_rate": 0.30018083182640143
+      },
+      {
+        "week_start": "2026-10-26T00:00:00",
+        "country": "Brasil",
+        "traffic_source": "Email",
+        "sessions": 83,
+        "purchase_sessions": 33,
+        "conversion_rate": 0.39759036144578314
+      },
+      {
+        "week_start": "2026-10-26T00:00:00",
+        "country": "Brasil",
+        "traffic_source": "Facebook",
+        "sessions": 364,
+        "purchase_sessions": 91,
+        "conversion_rate": 0.25
+      },
+      {
+        "week_start": "2026-10-26T00:00:00",
+        "country": "Brasil",
+        "traffic_source": "Organic",
+        "sessions": 146,
+        "purchase_sessions": 51,
+        "conversion_rate": 0.3493150684931507
+      },
+      {
+        "week_start": "2026-10-26T00:00:00",
+        "country": "Brasil",
+        "traffic_source": "YouTube",
+        "sessions": 208,
+        "purchase_sessions": 25,
+        "conversion_rate": 0.1201923076923077
+      },
+      {
+        "week_start": "2026-11-02T00:00:00",
+        "country": "Brasil",
+        "traffic_source": "Adwords",
+        "sessions": 547,
+        "purchase_sessions": 164,
+        "conversion_rate": 0.29981718464351004
+      },
+      {
+        "week_start": "2026-11-02T00:00:00",
+        "country": "Brasil",
+        "traffic_source": "Email",
+        "sessions": 80,
+        "purchase_sessions": 32,
+        "conversion_rate": 0.4
+      },
+      {
+        "week_start": "2026-11-02T00:00:00",
+        "country": "Brasil",
+        "traffic_source": "Facebook",
+        "sessions": 612,
+        "purchase_sessions": 153,
+        "conversion_rate": 0.25
+      },
+      {
+        "week_start": "2026-11-02T00:00:00",
+        "country": "Brasil",
+        "traffic_source": "Organic",
+        "sessions": 146,
+        "purchase_sessions": 51,
+        "conversion_rate": 0.3493150684931507
+      },
+      {
+        "week_start": "2026-11-02T00:00:00",
+        "country": "Brasil",
+        "traffic_source": "YouTube",
+        "sessions": 208,
+        "purchase_sessions": 25,
+        "conversion_rate": 0.1201923076923077
+      }
+    ],
+    "truncated": false
+  }
+]

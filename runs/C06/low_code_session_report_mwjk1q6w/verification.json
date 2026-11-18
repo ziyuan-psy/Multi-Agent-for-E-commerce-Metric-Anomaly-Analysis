@@ -1,0 +1,223 @@
+{
+  "passed": true,
+  "original_runtime_status": "completed",
+  "runtime_checks": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "session_template_executed_by_code": true,
+  "session_query_evidence_id": "Q3",
+  "session_query_sha256": "e33084974bcb49fcd37034cf3aa3cb2d268cd4fdcdfb8930b7771f64186fde03",
+  "headline_numbers_bound_by_code": true,
+  "model_prose_contains_no_numeric_claims": true,
+  "report_unit_audit_passed": true,
+  "report_facts_audited": 26,
+  "unit_audit": [
+    {
+      "scope": "Overall question population",
+      "metric": "revenue",
+      "unit": "money",
+      "evidence_id": "Q5",
+      "passed": true
+    },
+    {
+      "scope": "Channel Facebook",
+      "metric": "revenue",
+      "unit": "money",
+      "evidence_id": "Q2",
+      "passed": true
+    },
+    {
+      "scope": "Channel Facebook",
+      "metric": "contribution_to_baseline_change",
+      "unit": "%",
+      "evidence_id": "Q2",
+      "passed": true
+    },
+    {
+      "scope": "Channel Search",
+      "metric": "revenue",
+      "unit": "money",
+      "evidence_id": "Q2",
+      "passed": true
+    },
+    {
+      "scope": "Channel Search",
+      "metric": "contribution_to_baseline_change",
+      "unit": "%",
+      "evidence_id": "Q2",
+      "passed": true
+    },
+    {
+      "scope": "Channel Display",
+      "metric": "revenue",
+      "unit": "money",
+      "evidence_id": "Q2",
+      "passed": true
+    },
+    {
+      "scope": "Channel Display",
+      "metric": "contribution_to_baseline_change",
+      "unit": "%",
+      "evidence_id": "Q2",
+      "passed": true
+    },
+    {
+      "scope": "Channel Email",
+      "metric": "revenue",
+      "unit": "money",
+      "evidence_id": "Q2",
+      "passed": true
+    },
+    {
+      "scope": "Channel Email",
+      "metric": "contribution_to_baseline_change",
+      "unit": "%",
+      "evidence_id": "Q2",
+      "passed": true
+    },
+    {
+      "scope": "Channel Organic",
+      "metric": "revenue",
+      "unit": "money",
+      "evidence_id": "Q2",
+      "passed": true
+    },
+    {
+      "scope": "Channel Organic",
+      "metric": "contribution_to_baseline_change",
+      "unit": "%",
+      "evidence_id": "Q2",
+      "passed": true
+    },
+    {
+      "scope": "Channel Search (Adwords)",
+      "metric": "sessions",
+      "unit": "sessions",
+      "evidence_id": "Q3",
+      "passed": true
+    },
+    {
+      "scope": "Channel Search (Adwords)",
+      "metric": "purchase_sessions",
+      "unit": "sessions",
+      "evidence_id": "Q3",
+      "passed": true
+    },
+    {
+      "scope": "Channel Search (Adwords)",
+      "metric": "conversion_rate",
+      "unit": "%",
+      "evidence_id": "Q3",
+      "passed": true
+    },
+    {
+      "scope": "Channel Email (Email)",
+      "metric": "sessions",
+      "unit": "sessions",
+      "evidence_id": "Q3",
+      "passed": true
+    },
+    {
+      "scope": "Channel Email (Email)",
+      "metric": "purchase_sessions",
+      "unit": "sessions",
+      "evidence_id": "Q3",
+      "passed": true
+    },
+    {
+      "scope": "Channel Email (Email)",
+      "metric": "conversion_rate",
+      "unit": "%",
+      "evidence_id": "Q3",
+      "passed": true
+    },
+    {
+      "scope": "Channel Facebook (Facebook)",
+      "metric": "sessions",
+      "unit": "sessions",
+      "evidence_id": "Q3",
+      "passed": true
+    },
+    {
+      "scope": "Channel Facebook (Facebook)",
+      "metric": "purchase_sessions",
+      "unit": "sessions",
+      "evidence_id": "Q3",
+      "passed": true
+    },
+    {
+      "scope": "Channel Facebook (Facebook)",
+      "metric": "conversion_rate",
+      "unit": "%",
+      "evidence_id": "Q3",
+      "passed": true
+    },
+    {
+      "scope": "Channel Organic (Organic)",
+      "metric": "sessions",
+      "unit": "sessions",
+      "evidence_id": "Q3",
+      "passed": true
+    },
+    {
+      "scope": "Channel Organic (Organic)",
+      "metric": "purchase_sessions",
+      "unit": "sessions",
+      "evidence_id": "Q3",
+      "passed": true
+    },
+    {
+      "scope": "Channel Organic (Organic)",
+      "metric": "conversion_rate",
+      "unit": "%",
+      "evidence_id": "Q3",
+      "passed": true
+    },
+    {
+      "scope": "Channel Display (YouTube)",
+      "metric": "sessions",
+      "unit": "sessions",
+      "evidence_id": "Q3",
+      "passed": true
+    },
+    {
+      "scope": "Channel Display (YouTube)",
+      "metric": "purchase_sessions",
+      "unit": "sessions",
+      "evidence_id": "Q3",
+      "passed": true
+    },
+    {
+      "scope": "Channel Display (YouTube)",
+      "metric": "conversion_rate",
+      "unit": "%",
+      "evidence_id": "Q3",
+      "passed": true
+    }
+  ],
+  "stats": {
+    "model_calls": 7,
+    "input_tokens": 63779,
+    "output_tokens": 4069,
+    "total_tokens": 67848,
+    "usage_available": true,
+    "tool_calls": 5,
+    "max_tool_calls": 15,
+    "seconds": 37.5
+  },
+  "sql_successes": 4,
+  "sql_errors": 0,
+  "http_500_seen": false,
+  "timeout_seen": false,
+  "offline_tests_passed": 22,
+  "raw_artifact_sha256": {
+    "result.json": "76e51394add24b1ba4cfa39acabca99685eaa6e8f6ecbb925702a589c683d193",
+    "queries.json": "958288e6f403d684898b366d0848099c95a8353f0e9a649122560f500b169d3f",
+    "events.json": "a1a6d8bd58f7fd0964bea614ed4eea17c25b856a2bdccf69adef02f840b2d5fc",
+    "requests.jsonl": "8f2a7f183dfc85da2157b99516d0c575b141be7dc8dd437bcba0a3a0861b139a",
+    "report.md": "413955a8729d146e8731a1c9307fb9e0f3ef9bcbdefa0a345bebb68e8a0fd645",
+    "report_facts.json": "e3ab5d89514d7fa9cc067e0839519dc176f17f876e36e56061d5b501cc7b66e8",
+    "provenance.json": "6a3f00477d23444f0529338e59c4658b2428ebf4f565f5363e386fb923229f3a"
+  },
+  "scope": "One fresh original completed run. Numeric fields are code-bound from query results; gold 9/9 is a system result, not an LLM-only arithmetic score. Unit audit covers all displayed numeric facts, not all possible qualitative causal claims."
+}

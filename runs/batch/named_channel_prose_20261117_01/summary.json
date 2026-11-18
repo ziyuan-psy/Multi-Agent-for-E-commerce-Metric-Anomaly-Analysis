@@ -1,0 +1,42 @@
+{
+  "cases": [
+    "C41"
+  ],
+  "finished": 1,
+  "completed": 0,
+  "fully_passed": 0,
+  "totals": {
+    "tool_calls": 3,
+    "model_calls": 6,
+    "input_tokens": 63490,
+    "output_tokens": 1930,
+    "total_tokens": 65420,
+    "seconds": 31.43
+  },
+  "batch_seconds": 47.29,
+  "usage_may_be_incomplete_cases": [],
+  "rows": [
+    {
+      "case_id": "C41",
+      "run": "runs\\batch\\named_channel_prose_20261117_01\\C41",
+      "process_returncode": 1,
+      "runtime_status": "failed_checks",
+      "runtime_checks": [
+        "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Use the concrete name 'YouTube' as the subject. Delete role labels and rank adjectives before or after that name. Keep its queried session-share direction and own conversion behavior; do not change the categorical answer."
+      ],
+      "gold_fields_passed": 9,
+      "gold_fields_total": 9,
+      "report_passed": false,
+      "passed": false,
+      "errors": [],
+      "usage_may_be_incomplete": false,
+      "tool_calls": 3,
+      "model_calls": 6,
+      "input_tokens": 63490,
+      "output_tokens": 1930,
+      "total_tokens": 65420,
+      "seconds": 31.43,
+      "process_seconds": 47.15
+    }
+  ]
+}

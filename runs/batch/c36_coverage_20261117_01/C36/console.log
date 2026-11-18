@@ -1,0 +1,6 @@
+[tool] get_schema
+[tool] get_sessions
+[check] Revision requested from the same investigator.
+[check] Revision requested from the same investigator.
+{"status": "failed_checks", "model_calls": 5, "input_tokens": 53609, "output_tokens": 2442, "total_tokens": 56051, "usage_available": true, "tool_calls": 2, "max_tool_calls": 15, "seconds": 19.3, "output": "D:\\OneDrive\\文档\\A UTAustin\\26 fall\\agentic\\DA_group project 2\\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\\runs\\batch\\c36_coverage_20261117_01\\C36"}
+Invalid final JSON: Missing overall headline evidence: query current_value/current_revenue, comparison_value/comparison_revenue and baseline_8p_mean before explaining the result.

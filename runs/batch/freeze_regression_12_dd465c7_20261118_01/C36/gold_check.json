@@ -1,0 +1,103 @@
+{
+  "folder": "runs\\batch\\freeze_regression_12_dd465c7_20261118_01\\C36",
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "cancel_rate",
+      "gold": "cancel_rate",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 0.11990495938878162,
+      "gold": 0.119905,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 0.11981205951448708,
+      "gold": 0.119812,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 0.14047231270358307,
+      "gold": 0.140472,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "country_cancel_spike",
+      "gold": "country_cancel_spike",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "country",
+      "gold": "country",
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "South Korea",
+      "gold": "South Korea",
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "not_applicable",
+      "gold": null,
+      "passed": true,
+      "comparison_note": "Gold hypothesis_check=null means no user hypothesis; accept only not_applicable with empty hypothesis text."
+    }
+  ],
+  "stats": {
+    "model_calls": 4,
+    "input_tokens": 38150,
+    "output_tokens": 1140,
+    "total_tokens": 39290,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 17.91
+  },
+  "prediction": {
+    "conclusion": "The cancellation-rate increase this week is concentrated in a single country, South Korea, where the current week’s cancellation rate rose markedly compared with its eight‑week baseline. The evidence points to a country-level spike rather than a broad site-wide drift, with the rate change dominated by the South Korea figures and minimal contribution from shifts in denominator weights. This suggests a country_cancel_spike mechanism rather than a universal traffic or calendar effect.",
+    "metric": "cancel_rate",
+    "root_cause_type": "country_cancel_spike",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "country",
+      "value": "South Korea"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 0.14047231270358307,
+    "comparison_period_value": 0.11981205951448708,
+    "baseline_8p_mean": 0.11990495938878162
+  },
+  "sql_successes": 2,
+  "sql_errors": 0,
+  "case_id": "C36",
+  "snapshot_id": "snapshot_36",
+  "split": "train",
+  "acceptance_passed": true,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

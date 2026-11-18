@@ -1,0 +1,20 @@
+{
+  "case_id": "C41",
+  "run": "runs\\batch\\committed_regression_20261117_01\\C41",
+  "process_returncode": 0,
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "report_passed": true,
+  "passed": true,
+  "errors": [],
+  "usage_may_be_incomplete": false,
+  "tool_calls": 3,
+  "model_calls": 4,
+  "input_tokens": 37069,
+  "output_tokens": 955,
+  "total_tokens": 38024,
+  "seconds": 18.05,
+  "process_seconds": 45.11
+}

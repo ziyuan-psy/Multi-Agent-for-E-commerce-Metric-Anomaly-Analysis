@@ -1,0 +1,20 @@
+{
+  "case_id": "C11",
+  "run": "runs\\batch\\freeze_regression_20261117_01\\C11",
+  "process_returncode": 0,
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "report_passed": true,
+  "passed": true,
+  "errors": [],
+  "usage_may_be_incomplete": false,
+  "tool_calls": 3,
+  "model_calls": 5,
+  "input_tokens": 50395,
+  "output_tokens": 1668,
+  "total_tokens": 52063,
+  "seconds": 21.59,
+  "process_seconds": 32.49
+}

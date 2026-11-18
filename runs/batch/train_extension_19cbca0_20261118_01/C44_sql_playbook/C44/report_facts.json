@@ -1,0 +1,349 @@
+[
+  {
+    "scope": "Overall question population",
+    "metric": "conversion_rate",
+    "unit": "%",
+    "current": 0.2223918575063613,
+    "comparison": 0.27031019202363366,
+    "baseline": 0.2698391507700933,
+    "evidence_id": "Q3",
+    "source_evidence": {
+      "current_period_value": "Q3",
+      "comparison_period_value": "Q3",
+      "baseline_8p_mean": "Q3"
+    }
+  },
+  {
+    "scope": "Overall question population",
+    "metric": "sessions",
+    "unit": "sessions",
+    "current": 1965,
+    "comparison": 1354,
+    "baseline": 1337.375,
+    "evidence_id": "Q3"
+  },
+  {
+    "scope": "Overall question population",
+    "metric": "purchase_sessions",
+    "unit": "sessions",
+    "current": 437,
+    "comparison": 366,
+    "baseline": 360.875,
+    "evidence_id": "Q3"
+  },
+  {
+    "scope": "Session source Adwords",
+    "metric": "sessions",
+    "unit": "sessions",
+    "current": 547,
+    "comparison": 553,
+    "baseline": 544.625,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source Adwords",
+    "metric": "purchase_sessions",
+    "unit": "sessions",
+    "current": 164,
+    "comparison": 166,
+    "baseline": 163.375,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source Adwords",
+    "metric": "conversion_rate",
+    "unit": "%",
+    "current": 0.29981718464351004,
+    "comparison": 0.30018083182640143,
+    "baseline": 0.2999768112678587,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source Adwords",
+    "metric": "traffic_weight",
+    "unit": "%",
+    "current": 0.2783715012722646,
+    "comparison": 0.40841949778434267,
+    "baseline": 0.4072343209645761,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source Adwords",
+    "metric": "purchase_session_share",
+    "unit": "%",
+    "current": 0.37528604118993136,
+    "comparison": 0.453551912568306,
+    "baseline": 0.4527190855559404,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source Adwords",
+    "metric": "rate_effect",
+    "unit": "pp",
+    "current": -4.443550306295813e-05,
+    "comparison": null,
+    "baseline": null,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source Adwords",
+    "metric": "mix_effect",
+    "unit": "pp",
+    "current": -0.0038835036211101333,
+    "comparison": null,
+    "baseline": null,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source Email",
+    "metric": "sessions",
+    "unit": "sessions",
+    "current": 80,
+    "comparison": 83,
+    "baseline": 81.875,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source Email",
+    "metric": "purchase_sessions",
+    "unit": "sessions",
+    "current": 32,
+    "comparison": 33,
+    "baseline": 32.625,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source Email",
+    "metric": "conversion_rate",
+    "unit": "%",
+    "current": 0.4,
+    "comparison": 0.39759036144578314,
+    "baseline": 0.39849397590361446,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source Email",
+    "metric": "traffic_weight",
+    "unit": "%",
+    "current": 0.04071246819338423,
+    "comparison": 0.061299852289512555,
+    "baseline": 0.06122067482942331,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source Email",
+    "metric": "purchase_session_share",
+    "unit": "%",
+    "current": 0.07322654462242563,
+    "comparison": 0.09016393442622951,
+    "baseline": 0.09040526498094908,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source Email",
+    "metric": "rate_effect",
+    "unit": "pp",
+    "current": 6.131395812256737e-05,
+    "comparison": null,
+    "baseline": null,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source Email",
+    "metric": "mix_effect",
+    "unit": "pp",
+    "current": -0.002638460594768432,
+    "comparison": null,
+    "baseline": null,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source Facebook",
+    "metric": "sessions",
+    "unit": "sessions",
+    "current": 360,
+    "comparison": 364,
+    "baseline": 358.0,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source Facebook",
+    "metric": "purchase_sessions",
+    "unit": "sessions",
+    "current": 90,
+    "comparison": 91,
+    "baseline": 89.5,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source Facebook",
+    "metric": "conversion_rate",
+    "unit": "%",
+    "current": 0.25,
+    "comparison": 0.25,
+    "baseline": 0.25,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source Facebook",
+    "metric": "traffic_weight",
+    "unit": "%",
+    "current": 0.183206106870229,
+    "comparison": 0.2688330871491876,
+    "baseline": 0.26768856902514254,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source Facebook",
+    "metric": "purchase_session_share",
+    "unit": "%",
+    "current": 0.20594965675057209,
+    "comparison": 0.24863387978142076,
+    "baseline": 0.24800831312781435,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source Facebook",
+    "metric": "rate_effect",
+    "unit": "pp",
+    "current": 0.0,
+    "comparison": null,
+    "baseline": null,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source Facebook",
+    "metric": "mix_effect",
+    "unit": "pp",
+    "current": 0.0016761391659542815,
+    "comparison": null,
+    "baseline": null,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source Organic",
+    "metric": "sessions",
+    "unit": "sessions",
+    "current": 146,
+    "comparison": 146,
+    "baseline": 143.75,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source Organic",
+    "metric": "purchase_sessions",
+    "unit": "sessions",
+    "current": 51,
+    "comparison": 51,
+    "baseline": 50.25,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source Organic",
+    "metric": "conversion_rate",
+    "unit": "%",
+    "current": 0.3493150684931507,
+    "comparison": 0.3493150684931507,
+    "baseline": 0.3495683255101063,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source Organic",
+    "metric": "traffic_weight",
+    "unit": "%",
+    "current": 0.0743002544529262,
+    "comparison": 0.10782865583456426,
+    "baseline": 0.10748668099822413,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source Organic",
+    "metric": "purchase_session_share",
+    "unit": "%",
+    "current": 0.11670480549199085,
+    "comparison": 0.13934426229508196,
+    "baseline": 0.13924489089019743,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source Organic",
+    "metric": "rate_effect",
+    "unit": "pp",
+    "current": -1.8817060801790892e-05,
+    "comparison": null,
+    "baseline": null,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source Organic",
+    "metric": "mix_effect",
+    "unit": "pp",
+    "current": -0.002645895422496886,
+    "comparison": null,
+    "baseline": null,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source YouTube",
+    "metric": "sessions",
+    "unit": "sessions",
+    "current": 832,
+    "comparison": 208,
+    "baseline": 209.125,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source YouTube",
+    "metric": "purchase_sessions",
+    "unit": "sessions",
+    "current": 100,
+    "comparison": 25,
+    "baseline": 25.125,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source YouTube",
+    "metric": "conversion_rate",
+    "unit": "%",
+    "current": 0.1201923076923077,
+    "comparison": 0.1201923076923077,
+    "baseline": 0.12014522775611486,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source YouTube",
+    "metric": "traffic_weight",
+    "unit": "%",
+    "current": 0.42340966921119594,
+    "comparison": 0.1536189069423929,
+    "baseline": 0.15636975418263388,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source YouTube",
+    "metric": "purchase_session_share",
+    "unit": "%",
+    "current": 0.2288329519450801,
+    "comparison": 0.06830601092896176,
+    "baseline": 0.06962244544509871,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source YouTube",
+    "metric": "rate_effect",
+    "unit": "pp",
+    "current": 1.993410020989333e-05,
+    "comparison": null,
+    "baseline": null,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Session source YouTube",
+    "metric": "mix_effect",
+    "unit": "pp",
+    "current": -0.03997450175566374,
+    "comparison": null,
+    "baseline": null,
+    "evidence_id": "Q4"
+  }
+]

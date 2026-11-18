@@ -1,0 +1,763 @@
+[
+  {
+    "scope": "Overall question population",
+    "metric": "return_rate",
+    "unit": "%",
+    "current": 0.10504201680672269,
+    "comparison": 0.07361111111111111,
+    "baseline": 0.08170336155423741,
+    "evidence_id": "Q2",
+    "source_evidence": {
+      "current_period_value": "Q2",
+      "comparison_period_value": "Q2",
+      "baseline_8p_mean": "Q2"
+    }
+  },
+  {
+    "scope": "Overall question population",
+    "metric": "returned_items",
+    "unit": "count",
+    "current": 75,
+    "comparison": 53,
+    "baseline": 58.25,
+    "evidence_id": "Q2"
+  },
+  {
+    "scope": "Overall question population",
+    "metric": "non_cancelled_items",
+    "unit": "count",
+    "current": 714,
+    "comparison": 720,
+    "baseline": 712.875,
+    "evidence_id": "Q2"
+  },
+  {
+    "scope": "Category Accessories",
+    "metric": "return_rate",
+    "unit": "%",
+    "current": 0.075,
+    "comparison": 0.0,
+    "baseline": 0.07590932949164657,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Accessories",
+    "metric": "returned_items",
+    "unit": "count",
+    "current": 3,
+    "comparison": 0,
+    "baseline": 3.0,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Accessories",
+    "metric": "non_cancelled_items",
+    "unit": "count",
+    "current": 40,
+    "comparison": 39,
+    "baseline": 39.375,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Active",
+    "metric": "return_rate",
+    "unit": "%",
+    "current": 0.10526315789473684,
+    "comparison": 0.027777777777777776,
+    "baseline": 0.07559290812967284,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Active",
+    "metric": "returned_items",
+    "unit": "count",
+    "current": 4,
+    "comparison": 1,
+    "baseline": 2.625,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Active",
+    "metric": "non_cancelled_items",
+    "unit": "count",
+    "current": 38,
+    "comparison": 36,
+    "baseline": 34.875,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Blazers & Jackets",
+    "metric": "return_rate",
+    "unit": "%",
+    "current": 0.0,
+    "comparison": 0.15384615384615385,
+    "baseline": 0.12835081585081587,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Blazers & Jackets",
+    "metric": "returned_items",
+    "unit": "count",
+    "current": 0,
+    "comparison": 2,
+    "baseline": 1.625,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Blazers & Jackets",
+    "metric": "non_cancelled_items",
+    "unit": "count",
+    "current": 13,
+    "comparison": 13,
+    "baseline": 12.625,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Clothing Sets",
+    "metric": "return_rate",
+    "unit": "%",
+    "current": 1.0,
+    "comparison": 0.0,
+    "baseline": 0.125,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Clothing Sets",
+    "metric": "returned_items",
+    "unit": "count",
+    "current": 1,
+    "comparison": 0,
+    "baseline": 0.125,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Clothing Sets",
+    "metric": "non_cancelled_items",
+    "unit": "count",
+    "current": 1,
+    "comparison": 2,
+    "baseline": 1.125,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Dresses",
+    "metric": "return_rate",
+    "unit": "%",
+    "current": 0.0,
+    "comparison": 0.047619047619047616,
+    "baseline": 0.07824263598720121,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Dresses",
+    "metric": "returned_items",
+    "unit": "count",
+    "current": 0,
+    "comparison": 1,
+    "baseline": 1.75,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Dresses",
+    "metric": "non_cancelled_items",
+    "unit": "count",
+    "current": 21,
+    "comparison": 21,
+    "baseline": 22.0,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Fashion Hoodies & Sweatshirts",
+    "metric": "return_rate",
+    "unit": "%",
+    "current": 0.0625,
+    "comparison": 0.08333333333333333,
+    "baseline": 0.0896752562629066,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Fashion Hoodies & Sweatshirts",
+    "metric": "returned_items",
+    "unit": "count",
+    "current": 3,
+    "comparison": 4,
+    "baseline": 4.125,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Fashion Hoodies & Sweatshirts",
+    "metric": "non_cancelled_items",
+    "unit": "count",
+    "current": 48,
+    "comparison": 48,
+    "baseline": 46.0,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Intimates",
+    "metric": "return_rate",
+    "unit": "%",
+    "current": 0.09615384615384616,
+    "comparison": 0.09433962264150944,
+    "baseline": 0.07695715011752748,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Intimates",
+    "metric": "returned_items",
+    "unit": "count",
+    "current": 5,
+    "comparison": 5,
+    "baseline": 4.125,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Intimates",
+    "metric": "non_cancelled_items",
+    "unit": "count",
+    "current": 52,
+    "comparison": 53,
+    "baseline": 53.5,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Jeans",
+    "metric": "return_rate",
+    "unit": "%",
+    "current": 0.10638297872340426,
+    "comparison": 0.04081632653061224,
+    "baseline": 0.07006303645773404,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Jeans",
+    "metric": "returned_items",
+    "unit": "count",
+    "current": 5,
+    "comparison": 2,
+    "baseline": 3.5,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Jeans",
+    "metric": "non_cancelled_items",
+    "unit": "count",
+    "current": 47,
+    "comparison": 49,
+    "baseline": 49.125,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Jumpsuits & Rompers",
+    "metric": "return_rate",
+    "unit": "%",
+    "current": 0.3333333333333333,
+    "comparison": 0.0,
+    "baseline": 0.03125,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Jumpsuits & Rompers",
+    "metric": "returned_items",
+    "unit": "count",
+    "current": 1,
+    "comparison": 0,
+    "baseline": 0.125,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Jumpsuits & Rompers",
+    "metric": "non_cancelled_items",
+    "unit": "count",
+    "current": 3,
+    "comparison": 2,
+    "baseline": 3.5,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Leggings",
+    "metric": "return_rate",
+    "unit": "%",
+    "current": 0.0,
+    "comparison": 0.06666666666666667,
+    "baseline": 0.06625457875457876,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Leggings",
+    "metric": "returned_items",
+    "unit": "count",
+    "current": 0,
+    "comparison": 1,
+    "baseline": 0.875,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Leggings",
+    "metric": "non_cancelled_items",
+    "unit": "count",
+    "current": 14,
+    "comparison": 15,
+    "baseline": 13.25,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Maternity",
+    "metric": "return_rate",
+    "unit": "%",
+    "current": 0.047619047619047616,
+    "comparison": 0.0,
+    "baseline": 0.10512218045112781,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Maternity",
+    "metric": "returned_items",
+    "unit": "count",
+    "current": 1,
+    "comparison": 0,
+    "baseline": 2.125,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Maternity",
+    "metric": "non_cancelled_items",
+    "unit": "count",
+    "current": 21,
+    "comparison": 22,
+    "baseline": 20.5,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Outerwear & Coats",
+    "metric": "return_rate",
+    "unit": "%",
+    "current": 0.02857142857142857,
+    "comparison": 0.1111111111111111,
+    "baseline": 0.1036810776942356,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Outerwear & Coats",
+    "metric": "returned_items",
+    "unit": "count",
+    "current": 1,
+    "comparison": 4,
+    "baseline": 3.75,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Outerwear & Coats",
+    "metric": "non_cancelled_items",
+    "unit": "count",
+    "current": 35,
+    "comparison": 36,
+    "baseline": 36.0,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Pants",
+    "metric": "return_rate",
+    "unit": "%",
+    "current": 0.0,
+    "comparison": 0.10344827586206896,
+    "baseline": 0.13013158217899598,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Pants",
+    "metric": "returned_items",
+    "unit": "count",
+    "current": 0,
+    "comparison": 3,
+    "baseline": 3.5,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Pants",
+    "metric": "non_cancelled_items",
+    "unit": "count",
+    "current": 28,
+    "comparison": 29,
+    "baseline": 26.875,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Pants & Capris",
+    "metric": "return_rate",
+    "unit": "%",
+    "current": 0.07692307692307693,
+    "comparison": 0.23076923076923078,
+    "baseline": 0.1439102564102564,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Pants & Capris",
+    "metric": "returned_items",
+    "unit": "count",
+    "current": 1,
+    "comparison": 3,
+    "baseline": 2.0,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Pants & Capris",
+    "metric": "non_cancelled_items",
+    "unit": "count",
+    "current": 13,
+    "comparison": 13,
+    "baseline": 14.0,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Plus",
+    "metric": "return_rate",
+    "unit": "%",
+    "current": 0.058823529411764705,
+    "comparison": 0.0,
+    "baseline": 0.04381127450980392,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Plus",
+    "metric": "returned_items",
+    "unit": "count",
+    "current": 1,
+    "comparison": 0,
+    "baseline": 0.75,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Plus",
+    "metric": "non_cancelled_items",
+    "unit": "count",
+    "current": 17,
+    "comparison": 19,
+    "baseline": 17.375,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Shorts",
+    "metric": "return_rate",
+    "unit": "%",
+    "current": 0.1111111111111111,
+    "comparison": 0.15,
+    "baseline": 0.0966988036328911,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Shorts",
+    "metric": "returned_items",
+    "unit": "count",
+    "current": 5,
+    "comparison": 6,
+    "baseline": 4.25,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Shorts",
+    "metric": "non_cancelled_items",
+    "unit": "count",
+    "current": 45,
+    "comparison": 40,
+    "baseline": 44.25,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Skirts",
+    "metric": "return_rate",
+    "unit": "%",
+    "current": 0.125,
+    "comparison": 0.0,
+    "baseline": 0.04895833333333333,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Skirts",
+    "metric": "returned_items",
+    "unit": "count",
+    "current": 1,
+    "comparison": 0,
+    "baseline": 0.375,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Skirts",
+    "metric": "non_cancelled_items",
+    "unit": "count",
+    "current": 8,
+    "comparison": 10,
+    "baseline": 8.125,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Sleep & Lounge",
+    "metric": "return_rate",
+    "unit": "%",
+    "current": 0.08695652173913043,
+    "comparison": 0.06666666666666667,
+    "baseline": 0.06209475382224021,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Sleep & Lounge",
+    "metric": "returned_items",
+    "unit": "count",
+    "current": 4,
+    "comparison": 3,
+    "baseline": 2.75,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Sleep & Lounge",
+    "metric": "non_cancelled_items",
+    "unit": "count",
+    "current": 46,
+    "comparison": 45,
+    "baseline": 44.5,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Socks",
+    "metric": "return_rate",
+    "unit": "%",
+    "current": 0.09090909090909091,
+    "comparison": 0.08,
+    "baseline": 0.05277743995135299,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Socks",
+    "metric": "returned_items",
+    "unit": "count",
+    "current": 2,
+    "comparison": 2,
+    "baseline": 1.25,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Socks",
+    "metric": "non_cancelled_items",
+    "unit": "count",
+    "current": 22,
+    "comparison": 25,
+    "baseline": 23.375,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Socks & Hosiery",
+    "metric": "return_rate",
+    "unit": "%",
+    "current": 0.06666666666666667,
+    "comparison": 0.0,
+    "baseline": 0.09723389355742296,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Socks & Hosiery",
+    "metric": "returned_items",
+    "unit": "count",
+    "current": 1,
+    "comparison": 0,
+    "baseline": 1.5,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Socks & Hosiery",
+    "metric": "non_cancelled_items",
+    "unit": "count",
+    "current": 15,
+    "comparison": 15,
+    "baseline": 15.375,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Suits",
+    "metric": "return_rate",
+    "unit": "%",
+    "current": 0.0,
+    "comparison": 0.0,
+    "baseline": 0.05,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Suits",
+    "metric": "returned_items",
+    "unit": "count",
+    "current": 0,
+    "comparison": 0,
+    "baseline": 0.25,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Suits",
+    "metric": "non_cancelled_items",
+    "unit": "count",
+    "current": 5,
+    "comparison": 5,
+    "baseline": 4.75,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Suits & Sport Coats",
+    "metric": "return_rate",
+    "unit": "%",
+    "current": 0.05,
+    "comparison": 0.10526315789473684,
+    "baseline": 0.09540526338126958,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Suits & Sport Coats",
+    "metric": "returned_items",
+    "unit": "count",
+    "current": 1,
+    "comparison": 2,
+    "baseline": 1.875,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Suits & Sport Coats",
+    "metric": "non_cancelled_items",
+    "unit": "count",
+    "current": 20,
+    "comparison": 19,
+    "baseline": 19.75,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Sweaters",
+    "metric": "return_rate",
+    "unit": "%",
+    "current": 0.45454545454545453,
+    "comparison": 0.10638297872340426,
+    "baseline": 0.09371248101120266,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Sweaters",
+    "metric": "returned_items",
+    "unit": "count",
+    "current": 20,
+    "comparison": 5,
+    "baseline": 4.0,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Sweaters",
+    "metric": "non_cancelled_items",
+    "unit": "count",
+    "current": 44,
+    "comparison": 47,
+    "baseline": 42.75,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Swim",
+    "metric": "return_rate",
+    "unit": "%",
+    "current": 0.11363636363636363,
+    "comparison": 0.09523809523809523,
+    "baseline": 0.0823932029379451,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Swim",
+    "metric": "returned_items",
+    "unit": "count",
+    "current": 5,
+    "comparison": 4,
+    "baseline": 3.625,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Swim",
+    "metric": "non_cancelled_items",
+    "unit": "count",
+    "current": 44,
+    "comparison": 42,
+    "baseline": 43.75,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Tops & Tees",
+    "metric": "return_rate",
+    "unit": "%",
+    "current": 0.13333333333333333,
+    "comparison": 0.08695652173913043,
+    "baseline": 0.05917858902033608,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Tops & Tees",
+    "metric": "returned_items",
+    "unit": "count",
+    "current": 6,
+    "comparison": 4,
+    "baseline": 2.75,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Tops & Tees",
+    "metric": "non_cancelled_items",
+    "unit": "count",
+    "current": 45,
+    "comparison": 46,
+    "baseline": 46.75,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Underwear",
+    "metric": "return_rate",
+    "unit": "%",
+    "current": 0.13793103448275862,
+    "comparison": 0.034482758620689655,
+    "baseline": 0.05508633931881985,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Underwear",
+    "metric": "returned_items",
+    "unit": "count",
+    "current": 4,
+    "comparison": 1,
+    "baseline": 1.625,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Category Underwear",
+    "metric": "non_cancelled_items",
+    "unit": "count",
+    "current": 29,
+    "comparison": 29,
+    "baseline": 29.375,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country United States",
+    "metric": "return_rate",
+    "unit": "%",
+    "current": 0.10504201680672269,
+    "comparison": 0.07361111111111111,
+    "baseline": 0.08170336155423741,
+    "evidence_id": "Q3"
+  },
+  {
+    "scope": "Country United States",
+    "metric": "returned_items",
+    "unit": "count",
+    "current": 75,
+    "comparison": 53,
+    "baseline": 58.25,
+    "evidence_id": "Q3"
+  },
+  {
+    "scope": "Country United States",
+    "metric": "non_cancelled_items",
+    "unit": "count",
+    "current": 714,
+    "comparison": 720,
+    "baseline": 712.875,
+    "evidence_id": "Q3"
+  }
+]

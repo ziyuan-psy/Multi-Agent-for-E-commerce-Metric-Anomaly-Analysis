@@ -1,0 +1,108 @@
+{
+  "folder": "runs\\batch\\serial_regression_20261117_01\\C06",
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.",
+    "A conversion-drop cause needs browser evidence: call get_sessions(country, dimension='browser'), inspect current/comparison plus eight baseline weeks, and identify the affected browser."
+  ],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.",
+    "A conversion-drop cause needs browser evidence: call get_sessions(country, dimension='browser'), inspect current/comparison plus eight baseline weeks, and identify the affected browser."
+  ],
+  "gold_fields_passed": 6,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 27004.906249999978,
+      "gold": 27004.90625,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 27319.889999999985,
+      "gold": 27319.89,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 32069.519999999982,
+      "gold": 32069.52,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "funnel_conversion_drop",
+      "gold": "channel_traffic_spike",
+      "passed": false
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "revenue_decomposition",
+      "gold": "traffic_source",
+      "passed": false
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "orders",
+      "gold": "Facebook",
+      "passed": false
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "rejected",
+      "gold": "rejected",
+      "passed": true
+    }
+  ],
+  "stats": {
+    "model_calls": 9,
+    "input_tokens": 118208,
+    "output_tokens": 3534,
+    "total_tokens": 121742,
+    "usage_available": true,
+    "tool_calls": 6,
+    "max_tool_calls": 15,
+    "seconds": 24.25
+  },
+  "prediction": {
+    "conclusion": "Brazil’s revenue rose because a higher level of orders occurred in the period, and there is no evidence that a drop in the Google channel drove the increase. The mechanism appears to be driven by stronger ordering activity rather than a decline in a specific channel.",
+    "metric": "revenue",
+    "root_cause_type": "funnel_conversion_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "revenue_decomposition",
+      "value": "orders"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Was it caused by a drop in the Google channel?",
+      "evidence": "Revenue strength aligns with higher orders, while Google/ Search shows no decline as the primary contributor; the increase is driven by order growth rather than a Google-channel drop.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 32069.519999999982,
+    "comparison_period_value": 27319.889999999985,
+    "baseline_8p_mean": 27004.906249999978
+  },
+  "sql_successes": 5,
+  "sql_errors": 0,
+  "case_id": "C06",
+  "snapshot_id": "snapshot_06",
+  "split": "train",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

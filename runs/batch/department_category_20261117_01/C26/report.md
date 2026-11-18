@@ -1,0 +1,93 @@
+# Single-agent investigation
+
+Status: failed_checks
+
+Why did menswear (Men) revenue decline compared with last week?
+
+## Explanation
+
+Search's revenue was below its eight-week baseline.
+
+
+
+The observed data support this pattern; the underlying operational trigger is not established.
+
+## Checked context and contribution
+
+Original question population: product department Men; all countries.
+
+Category revenue and non-cancelled units are checked against the original department totals. Category average unit prices use revenue / units; their baseline is the mean of prior weekly prices. Revenue decomposition supports the mechanism and does not replace category localization.
+
+No documented calendar event matches the overall all countries scope and analysis periods; no calendar attribution is made.
+
+Search has the largest same-direction revenue contribution versus the eight-week mean: 53.43% of the overall change (Q2).
+
+Revenue = orders × units per order × average unit price is verified per week (Q3). Baseline facts average weekly values; factor-change references use ratios of eight-week totals to preserve the multiplicative identity.
+
+## Verified numeric facts
+
+Revenue uses the dictionary's money unit; a currency is not specified in that dictionary.
+
+| Scope | Measure | Unit | Current | Comparison | Eight-week mean | Evidence |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| Department Men (all countries) | revenue | money | 88,585.88 | 98,638.66 | 97,027.50 | Q2 |
+| Channel Facebook | revenue | money | 9,935.97 | 11,554.15 | 10,166.66 | Q2 |
+| Channel Facebook | contribution_to_baseline_change | % | 2.73 | N/A | N/A | Q2 |
+| Channel Display | revenue | money | 4,789.47 | 4,775.08 | 5,293.86 | Q2 |
+| Channel Display | contribution_to_baseline_change | % | 5.98 | N/A | N/A | Q2 |
+| Channel Email | revenue | money | 6,830.27 | 8,427.83 | 8,052.19 | Q2 |
+| Channel Email | contribution_to_baseline_change | % | 14.47 | N/A | N/A | Q2 |
+| Channel Organic | revenue | money | 13,116.81 | 14,500.14 | 15,091.14 | Q2 |
+| Channel Organic | contribution_to_baseline_change | % | 23.39 | N/A | N/A | Q2 |
+| Channel Search | revenue | money | 53,913.36 | 59,381.46 | 58,423.65 | Q2 |
+| Channel Search | contribution_to_baseline_change | % | 53.43 | N/A | N/A | Q2 |
+| Category Outerwear & Coats | revenue | money | 6,930.10 | 16,088.30 | 15,591.67 | Q5 |
+| Category Outerwear & Coats | units | count | 99 | 102 | 97.25 | Q5 |
+| Category Outerwear & Coats | avg_unit_price | money | 70.00 | 157.73 | 160.34 | Q5 |
+| Category Pants | revenue | money | 5,212.00 | 5,864.76 | 5,674.54 | Q5 |
+| Category Pants | units | count | 117 | 129 | 124.5 | Q5 |
+| Category Pants | avg_unit_price | money | 44.55 | 45.46 | 45.58 | Q5 |
+| Category Tops & Tees | revenue | money | 4,102.26 | 4,655.37 | 4,432.20 | Q5 |
+| Category Tops & Tees | units | count | 120 | 136 | 129.12 | Q5 |
+| Category Tops & Tees | avg_unit_price | money | 34.19 | 34.23 | 34.33 | Q5 |
+| Category Accessories | revenue | money | 5,703.16 | 5,795.71 | 6,013.14 | Q5 |
+| Category Accessories | units | count | 102 | 101 | 99.25 | Q5 |
+| Category Accessories | avg_unit_price | money | 55.91 | 57.38 | 60.60 | Q5 |
+| Category Swim | revenue | money | 4,713.12 | 5,249.81 | 4,996.28 | Q5 |
+| Category Swim | units | count | 104 | 110 | 108.75 | Q5 |
+| Category Swim | avg_unit_price | money | 45.32 | 47.73 | 45.94 | Q5 |
+| Category Sweaters | revenue | money | 7,775.63 | 7,696.72 | 7,874.84 | Q5 |
+| Category Sweaters | units | count | 122 | 116 | 117.62 | Q5 |
+| Category Sweaters | avg_unit_price | money | 63.73 | 66.35 | 66.94 | Q5 |
+| Category Underwear | revenue | money | 3,576.67 | 3,735.44 | 3,671.24 | Q5 |
+| Category Underwear | units | count | 126 | 130 | 129.25 | Q5 |
+| Category Underwear | avg_unit_price | money | 28.39 | 28.73 | 28.41 | Q5 |
+| Category Sleep & Lounge | revenue | money | 4,825.00 | 4,832.54 | 4,856.18 | Q5 |
+| Category Sleep & Lounge | units | count | 116 | 112 | 112.12 | Q5 |
+| Category Sleep & Lounge | avg_unit_price | money | 41.59 | 43.15 | 43.32 | Q5 |
+| Category Socks | revenue | money | 1,612.22 | 1,633.16 | 1,554.00 | Q5 |
+| Category Socks | units | count | 107 | 110 | 105 | Q5 |
+| Category Socks | avg_unit_price | money | 15.07 | 14.85 | 14.80 | Q5 |
+| Category Shorts | revenue | money | 5,824.26 | 5,525.49 | 5,680.34 | Q5 |
+| Category Shorts | units | count | 117 | 112 | 114 | Q5 |
+| Category Shorts | avg_unit_price | money | 49.78 | 49.33 | 49.83 | Q5 |
+| Category Active | revenue | money | 3,910.30 | 4,070.77 | 3,731.90 | Q5 |
+| Category Active | units | count | 89 | 95 | 88.5 | Q5 |
+| Category Active | avg_unit_price | money | 43.94 | 42.85 | 42.16 | Q5 |
+| Category Jeans | revenue | money | 15,670.87 | 14,759.97 | 15,305.54 | Q5 |
+| Category Jeans | units | count | 135 | 132 | 133 | Q5 |
+| Category Jeans | avg_unit_price | money | 116.08 | 111.82 | 115.04 | Q5 |
+| Category Suits & Sport Coats | revenue | money | 10,859.41 | 11,360.47 | 10,479.23 | Q5 |
+| Category Suits & Sport Coats | units | count | 89 | 90 | 88 | Q5 |
+| Category Suits & Sport Coats | avg_unit_price | money | 122.02 | 126.23 | 118.96 | Q5 |
+| Category Fashion Hoodies & Sweatshirts | revenue | money | 7,870.88 | 7,370.15 | 7,166.40 | Q5 |
+| Category Fashion Hoodies & Sweatshirts | units | count | 123 | 118 | 116.62 | Q5 |
+| Category Fashion Hoodies & Sweatshirts | avg_unit_price | money | 63.99 | 62.46 | 61.45 | Q5 |
+| Revenue decomposition | orders | count | 1,081 | 1,120 | 1,081.25 | Q3 |
+| Revenue decomposition | units | count | 1,566 | 1,593 | 1,563 | Q3 |
+| Revenue decomposition | units_per_order | decimal | 1.45 | 1.42 | 1.45 | Q3 |
+| Revenue decomposition | avg_unit_price | money | 56.57 | 61.92 | 62.08 | Q3 |
+| Revenue decomposition | aov | money | 81.95 | 88.07 | 89.75 | Q3 |
+
+Checks / limitations:
+- A channel traffic cause needs current/comparison session and conversion evidence from events for session_source='Adwords', with week_start; country totals are insufficient.

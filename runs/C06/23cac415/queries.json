@@ -1,0 +1,120 @@
+[
+  {
+    "tool": "get_schema",
+    "ok": true
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q2",
+    "query": "WITH weekly AS (\n  SELECT date_trunc('week', oi.created_at) AS week_start,\n         u.country,\n         u.traffic_source,\n         SUM(CASE WHEN o.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue\n  FROM orders o\n  JOIN order_items oi ON oi.order_id = o.order_id\n  JOIN users u ON u.id = o.user_id\n  GROUP BY 1,2,3\n)\nSELECT\n  (SELECT revenue FROM weekly WHERE country = 'Brasil' AND week_start = DATE '2026-11-02') AS current_value,\n  (SELECT revenue FROM weekly WHERE country = 'Brasil' AND week_start = DATE '2026-10-26') AS comparison_value,\n  (SELECT AVG(revenue) FROM weekly WHERE country = 'Brasil' AND week_start >= DATE '2026-09-07' AND week_start <= DATE '2026-11-01') AS baseline_8p_mean\nFROM weekly\nLIMIT 1",
+    "ok": false,
+    "error": "Invalid Input Error: More than one row returned by a subquery used as an expression - scalar subqueries can only return a single row.\n\nUse \"SET scalar_subquery_error_on_multiple_rows=false\" to revert to previous behavior of returning a random row."
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q3",
+    "query": "WITH weekly AS (\n  SELECT date_trunc('week', oi.created_at) AS week_start,\n         u.country,\n         u.traffic_source,\n         SUM(CASE WHEN o.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue\n  FROM orders o\n  JOIN order_items oi ON oi.order_id = o.order_id\n  JOIN users u ON u.id = o.user_id\n  GROUP BY 1,2,3\n)\nSELECT week_start, traffic_source, revenue\nFROM weekly\nWHERE country = 'Brasil' AND week_start IN (DATE '2026-11-02', DATE '2026-10-26')\nORDER BY week_start, revenue DESC",
+    "ok": true,
+    "rows": [
+      {
+        "week_start": "2026-10-26T00:00:00",
+        "traffic_source": "Search",
+        "revenue": 12428.519999999993
+      },
+      {
+        "week_start": "2026-10-26T00:00:00",
+        "traffic_source": "Facebook",
+        "revenue": 6875.809999999992
+      },
+      {
+        "week_start": "2026-10-26T00:00:00",
+        "traffic_source": "Organic",
+        "revenue": 3716.3499999999985
+      },
+      {
+        "week_start": "2026-10-26T00:00:00",
+        "traffic_source": "Email",
+        "revenue": 2445.7599999999993
+      },
+      {
+        "week_start": "2026-10-26T00:00:00",
+        "traffic_source": "Display",
+        "revenue": 1853.45
+      },
+      {
+        "week_start": "2026-11-02T00:00:00",
+        "traffic_source": "Search",
+        "revenue": 12340.429999999991
+      },
+      {
+        "week_start": "2026-11-02T00:00:00",
+        "traffic_source": "Facebook",
+        "revenue": 11740.22999999999
+      },
+      {
+        "week_start": "2026-11-02T00:00:00",
+        "traffic_source": "Organic",
+        "revenue": 3717.1399999999985
+      },
+      {
+        "week_start": "2026-11-02T00:00:00",
+        "traffic_source": "Email",
+        "revenue": 2390.7699999999995
+      },
+      {
+        "week_start": "2026-11-02T00:00:00",
+        "traffic_source": "Display",
+        "revenue": 1880.9500000000003
+      }
+    ],
+    "truncated": false
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q4",
+    "query": "WITH weekly AS (\n  SELECT date_trunc('week', oi.created_at) AS week_start,\n         u.country,\n         SUM(CASE WHEN o.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue\n  FROM orders o\n  JOIN order_items oi ON oi.order_id = o.order_id\n  JOIN users u ON u.id = o.user_id\n  GROUP BY 1,2\n)\nSELECT\n  (SELECT revenue FROM weekly WHERE country = 'Brasil' AND week_start = DATE '2026-11-02') AS current_value,\n  (SELECT revenue FROM weekly WHERE country = 'Brasil' AND week_start = DATE '2026-10-26') AS comparison_value,\n  (SELECT AVG(revenue) FROM weekly WHERE country = 'Brasil' AND week_start >= DATE '2026-09-07' AND week_start <= DATE '2026-11-01') AS baseline_8p_mean\nFROM weekly\nLIMIT 1",
+    "ok": true,
+    "rows": [
+      {
+        "current_value": 32069.52000000012,
+        "comparison_value": 27319.890000000065,
+        "baseline_8p_mean": 27004.906250000065
+      }
+    ],
+    "truncated": false
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q5",
+    "query": "WITH weekly_by_source AS (\n  SELECT date_trunc('week', oi.created_at) AS week_start,\n         u.country,\n         u.traffic_source,\n         SUM(CASE WHEN o.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue\n  FROM orders o\n  JOIN order_items oi ON oi.order_id = o.order_id\n  JOIN users u ON u.id = o.user_id\n  GROUP BY 1,2,3\n),\ncurrent AS (\n  SELECT traffic_source, SUM(revenue) AS current_rev\n  FROM weekly_by_source\n  WHERE country = 'Brasil' AND week_start = DATE '2026-11-02'\n  GROUP BY traffic_source\n),\nbaseline AS (\n  SELECT traffic_source, AVG(revenue) AS baseline_rev\n  FROM weekly_by_source\n  WHERE country = 'Brasil' AND week_start >= DATE '2026-09-07' AND week_start <= DATE '2026-11-01'\n  GROUP BY traffic_source\n),\ndelta AS (\n  SELECT c.traffic_source, c.current_rev - b.baseline_rev AS delta\n  FROM current c JOIN baseline b USING (traffic_source)\n),\ntotal_delta AS (\n  SELECT SUM(delta) AS total_delta FROM delta\n)\nSELECT d.traffic_source, d.delta AS delta_value, (d.delta / t.total_delta) AS contribution_share\nFROM delta d CROSS JOIN total_delta t\nORDER BY d.delta DESC\nLIMIT 5",
+    "ok": true,
+    "rows": [
+      {
+        "traffic_source": "Facebook",
+        "delta_value": 5050.526249999997,
+        "contribution_share": 0.9972184453355398
+      },
+      {
+        "traffic_source": "Search",
+        "delta_value": 116.22875000000022,
+        "contribution_share": 0.022949183439704608
+      },
+      {
+        "traffic_source": "Display",
+        "delta_value": 0.4862500000001546,
+        "contribution_share": 9.60092958718036e-05
+      },
+      {
+        "traffic_source": "Email",
+        "delta_value": -38.02125000000024,
+        "contribution_share": -0.007507235867690847
+      },
+      {
+        "traffic_source": "Organic",
+        "delta_value": -64.60624999999936,
+        "contribution_share": -0.01275640220342556
+      }
+    ],
+    "truncated": false
+  }
+]

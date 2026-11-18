@@ -1,0 +1,144 @@
+{
+  "code_commit": "06816856460b9c0c48f71a457df81c8ce6cbac4c",
+  "code_unchanged": true,
+  "case_id": "C31",
+  "snapshot_id": "snapshot_31",
+  "full_executions": 1,
+  "automatic_reruns": 0,
+  "runtime_settings": {
+    "model": "@30875-fall26-openai/gpt-5-nano",
+    "reasoning_effort": "low",
+    "total_timeout_seconds": 600,
+    "request_timeout_seconds": 120,
+    "num_retries": 0,
+    "max_tool_calls": 15,
+    "max_model_calls": 18,
+    "observed_token_guard": 120000,
+    "same_agent_max_feedback_revisions": 2,
+    "request_error_logging": true,
+    "read_only_duckdb": true
+  },
+  "source_sha256": {
+    "single_agent.py": "43e3df6bd920d916d97c4680c9df2cb187ff6ed2ec9c97683f9e455edf53e924",
+    "agent_tools.py": "3f917f7b1a833b6670ba4643e12d0bd38fb87155e64a885ee70f87752782a5f3",
+    "reporting.py": "1f0fb6aa28bdd6fcd2abce03b0ba92cf3f7e11c05e72fa13564b35aec57635b4",
+    "request_logging.py": "7bb3d6c2cff85b8497e01d81feea1b85e76c6f23aa1a5a241b7dec351c163665",
+    "scripts/run_batch.py": "8bfde861df9608ce06fff1c046a47e13c177d1de3f4232f00cd9270c51ae84dd",
+    "scripts/evaluate_case.py": "1c8beb03494205c16eb81f410675b71a6e8064eb6fb5cb7e13e881962a6d755a",
+    "scripts/compare_c06_effort.py": "3335adcc0d854b5b3867832e23552a43ad5614875b1e60f745198c50b96fd252",
+    "scripts/check_report.py": "0ff6fc52bfc4ec4034019ef0a26edb61a081deba7a2b63c882ae0967ac10e6fe",
+    "config/metric_dictionary.yaml": "a0178e70cf76e5124440de0bd2d8574be2aa49551a1744e1cd2819e13097e08d",
+    "config/business_calendar.yaml": "273dd14d2e9d2bc4af0283c0d1d7520c16664bf93949f216d3d0d55ee6e0aa80"
+  },
+  "source_unchanged_during_run": true,
+  "database_sha256": "47aed074869fdcf8d0ae0842bc33718edcc55f1a9428b5e46c3fa1c2925804b8",
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Invalid final JSON: Missing overall headline evidence: query current_value/current_revenue, comparison_value/comparison_revenue and baseline_8p_mean before explaining the result."
+  ],
+  "prediction_present": false,
+  "raw_model_json_valid": true,
+  "gold_score": null,
+  "gold_score_display": "N/A (no valid bound prediction)",
+  "gold_fields_passed": null,
+  "gold_fields_total": 9,
+  "gold_acceptance_passed": false,
+  "report_consistency_passed": false,
+  "full_acceptance_passed": false,
+  "stats": {
+    "model_calls": 9,
+    "input_tokens": 109080,
+    "output_tokens": 3680,
+    "total_tokens": 112760,
+    "usage_available": true,
+    "tool_calls": 6,
+    "max_tool_calls": 15,
+    "seconds": 26.67
+  },
+  "process_seconds": 40.79,
+  "batch_seconds": 40.98,
+  "process_returncode": 1,
+  "batch_returncode": 1,
+  "request_starts": 9,
+  "request_ends": 9,
+  "request_ids_present": true,
+  "all_requests_successful": true,
+  "request_durations_seconds": [
+    4.321,
+    2.146,
+    2.744,
+    3.299,
+    1.203,
+    1.388,
+    4.181,
+    3.346,
+    2.64
+  ],
+  "request_usage_matches_result": true,
+  "same_agent_feedback_revisions_executed": 2,
+  "query_tools": [
+    "get_schema",
+    "get_sessions",
+    "run_sql",
+    "run_sql",
+    "run_sql",
+    "run_sql"
+  ],
+  "sql_attempts": 4,
+  "sql_successes": 1,
+  "sql_errors": 3,
+  "sql_error_details": [
+    {
+      "evidence_id": "Q3",
+      "error": "Binder Error: Referenced table \"oi\" not found!\nCandidate tables: \"t\"\n\nLINE 1: SELECT week_start, AVG(oi.shipped_days) as avg_ship_days FROM (\n                               ^^^^^^^^^^^^^^^"
+    },
+    {
+      "evidence_id": "Q4",
+      "error": "Parser Error: syntax error at or near \":=\"\n\nLINE 3:          JULIANNATECH:=DATE_DIFF('day', oi.created_at, o.shipped_at) AS ship_day...\n                             ^^"
+    },
+    {
+      "evidence_id": "Q5",
+      "error": "Binder Error: Referenced column \"week_start\" not found in FROM clause!\nCandidate bindings: \"o.returned_at\", \"oi.returned_at\", \"o.delivered_at\", \"oi.delivered_at\", \"o.created_at\"\n\nLINE 1: SELECT week_start, AVG(DATE_DIFF('day', oi.created_at, o.shipped_at...\n               ^^^^^^^^^^"
+    }
+  ],
+  "integrity_checks_passed": 23,
+  "unit_tests_rerun": false,
+  "secret_matches_in_artifacts": 0,
+  "diagnosis": [
+    "Three SQL failures: outer query referenced oi instead of its subquery alias; invalid JULIANNATECH:= syntax; undefined week_start column.",
+    "The final successful SQL returned only weekly week_start/avg_ship_days rows, without current_value, comparison_value and baseline_8p_mean. Headline binding failed before an accepted prediction could be created; Invalid final JSON is a generic wrapper, not malformed JSON in this run.",
+    "The successful SQL also used orders.shipped_at and DATE_DIFF(day), while the dictionary specifies order-item created_at/shipped_at seconds divided by 86400. No explicit fixed-period filter or eight-week-mean headline was computed.",
+    "No distribution-center breakdown was queried; raw main_driver.value remained Unknown.",
+    "Missing-query routing has no avg_ship_days path. It returned an empty query list after the headline error and disabled tools for both feedback revisions, preventing missing evidence from being collected."
+  ],
+  "metric_definition": {
+    "label": "Average shipping time (days, order -> shipped)",
+    "type": "ratio",
+    "unit": "days",
+    "grain": "order_item",
+    "numerator": "SUM(CASE WHEN oi.shipped_at IS NOT NULL THEN date_diff('second', oi.created_at, oi.shipped_at) END) / 86400.0",
+    "denominator": "COUNT(oi.shipped_at)",
+    "definition": "Average days from order to shipment for shipped items; can be split by the item's distribution center (distribution_center)."
+  },
+  "artifact_sha256": {
+    "runs\\batch\\c31_coverage_20261117_01\\manifest.json": "9f68f20b07842ea0b1286b6510d62dfb94e479837b8dd945d6848500ffbbff44",
+    "runs\\batch\\c31_coverage_20261117_01\\summary.json": "0d6f3c427b6a53990bdd48407beea8663df8c688f34161547493c4f69a5dfa51",
+    "runs\\batch\\c31_coverage_20261117_01\\summary.md": "b8bf2e4c47e040af9b5e36faaed0fdbff34b57d15ced9d096abef856479a550c",
+    "runs\\batch\\c31_coverage_20261117_01\\C31\\batch_case.json": "cdf39639e7ac56c41bfb39effc046ec1f45ba8fc100b7201b4b246cb90340183",
+    "runs\\batch\\c31_coverage_20261117_01\\C31\\console.log": "4d80fd23d29d420d1eb23b9a83d0b84b6d1e61254b2247ed158fbf7348c5a86a",
+    "runs\\batch\\c31_coverage_20261117_01\\C31\\evaluation.md": "86c0fd8cf280b0a7ab0821883b2dde3ad33002f0213341520a2bcc28bf0997c8",
+    "runs\\batch\\c31_coverage_20261117_01\\C31\\events.json": "116b5dc29c79ee8ae1a549830fe01dd7a41cac3acbaf4b27533ec58c1e4467f4",
+    "runs\\batch\\c31_coverage_20261117_01\\C31\\gold_check.json": "1a7bd5f490f7f9d49fa6bb10eb05d67c47109396526a73bfdd597f55045540b4",
+    "runs\\batch\\c31_coverage_20261117_01\\C31\\queries.json": "c28d1139f127cbb89fcbb0b9ce1d7b59c3e0f76cbfae3abb12e09d49eaeddd38",
+    "runs\\batch\\c31_coverage_20261117_01\\C31\\report.md": "624f9405e27dc297c2af15db7efa7dbf49d32dce00e463da960f602546d1b7f2",
+    "runs\\batch\\c31_coverage_20261117_01\\C31\\report_check.json": "ae3be6e49d1bd12b61010bac3e914f2c2f8f3d1ebdd35c180abd282d394e68b3",
+    "runs\\batch\\c31_coverage_20261117_01\\C31\\report_check.md": "8ff7c71543fc63b7bd08b0688b20d9716addb4e382b6494871f078680e0055de",
+    "runs\\batch\\c31_coverage_20261117_01\\C31\\report_facts.json": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+    "runs\\batch\\c31_coverage_20261117_01\\C31\\requests.jsonl": "457ca5fcb8528b3fc5c0ee74ea26fcb8dd382bd45a38bceecb24b6b9f9f3a89f",
+    "runs\\batch\\c31_coverage_20261117_01\\C31\\result.json": "7ad75f2739cc5fd5f0a0041b94893e7d1eb3cdd8923a5794a36c2e75008d6d4e",
+    "runs\\batch\\c31_coverage_20261117_01_console.log": "d75b9bedaf32ea274407ac59c6b5a27cd62e254d83cc53f90a7e915d5698cb0b",
+    "runs\\batch\\c31_coverage_20261117_01_data.log": "eaae33e71e875cf54751cef2a922434d6259e37de57e264ba2ca9c48bb59ac68",
+    "runs\\batch\\c31_coverage_20261117_01_database.log": "9c4a4a69c75837cba44de12dfb067feed897435eb68c9279af2e15143617dab3",
+    "runs\\batch\\c31_coverage_20261117_01_integrity.json": "2d2dc52de2301e6fb0978abd0890271706b6d8ed7b870e523db44c5b853c1e7d"
+  }
+}

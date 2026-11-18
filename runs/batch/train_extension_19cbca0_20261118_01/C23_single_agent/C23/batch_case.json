@@ -1,0 +1,25 @@
+{
+  "case_id": "C23",
+  "split": "train",
+  "method": "single_agent",
+  "run": "runs\\batch\\train_extension_19cbca0_20261118_01\\C23_single_agent\\C23",
+  "process_returncode": 1,
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.",
+    "Session evidence does not support the claimed traffic change versus its eight-week mean. Call get_sessions(country, dimension='browser') if not already available. Revise root_cause_type, main_driver.dimension and main_driver.value, not just the prose. A browser conversion loss uses root_cause_type='funnel_conversion_drop', main_driver.dimension='browser' and the affected browser name from the observed data; a revenue channel's contribution is not the browser mechanism."
+  ],
+  "gold_fields_passed": 6,
+  "gold_fields_total": 9,
+  "report_passed": false,
+  "passed": false,
+  "errors": [],
+  "usage_may_be_incomplete": false,
+  "tool_calls": 3,
+  "model_calls": 6,
+  "input_tokens": 63535,
+  "output_tokens": 2974,
+  "total_tokens": 66509,
+  "seconds": 27.27,
+  "process_seconds": 48.22
+}

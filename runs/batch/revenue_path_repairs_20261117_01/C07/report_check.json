@@ -1,0 +1,27 @@
+{
+  "passed": false,
+  "errors": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion, hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ],
+  "calendar": {
+    "scope_validated": true,
+    "country": "United States",
+    "matched_events": []
+  },
+  "contribution": {
+    "member": "Email",
+    "share": 1.0384497417910687,
+    "delta": 4625.757499999996,
+    "basis": "eight-week mean",
+    "evidence_id": "Q2"
+  },
+  "statements": [
+    "No documented calendar event matches the overall United States scope and analysis periods; no calendar attribution is made.",
+    "Email has the largest same-direction revenue contribution versus the eight-week mean: 103.84% of the overall change (Q2)."
+  ],
+  "question_target": {
+    "metric": "revenue",
+    "country": "United States"
+  },
+  "scope": "Country/time-matched calendar statements, code-generated channel contributions, controlled prose and report rendering; not unrestricted semantic judging."
+}

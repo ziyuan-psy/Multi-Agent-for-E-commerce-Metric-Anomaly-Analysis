@@ -1,0 +1,67 @@
+{
+  "case_id": "C46",
+  "snapshot_id": "snapshot_46",
+  "question": "Why did US revenue decline compared with last week? Is something wrong with the Facebook channel?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "model_calls": 5,
+    "input_tokens": 52769,
+    "output_tokens": 2021,
+    "total_tokens": 54790,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 27.67
+  },
+  "question_target": {
+    "metric": "revenue",
+    "country": "United States"
+  },
+  "prediction": {
+    "conclusion": "The US revenue decline appears not to be driven by an anomaly in a single channel. The change is small and aligns with ordinary variation across channels, with no channel showing a clear, standalone drop that would indicate a Facebook-specific problem.",
+    "metric": "revenue",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "Is something wrong with the Facebook channel?",
+      "evidence": "Facebook revenue contribution declined modestly, but other large channels showed similar or larger movement and there is no clear single-channel anomaly. The week-over-week pattern does not point to Facebook as the sole driver; instead, several channels exhibit concurrent shifts.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 41206.31000000005,
+    "comparison_period_value": 42195.440000000046,
+    "baseline_8p_mean": 41619.68625000006
+  },
+  "model_prediction": {
+    "conclusion": "The US revenue decline appears not to be driven by an anomaly in a single channel. The change is small and aligns with ordinary variation across channels, with no channel showing a clear, standalone drop that would indicate a Facebook-specific problem.",
+    "metric": "revenue",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "Is something wrong with the Facebook channel?",
+      "evidence": "Facebook revenue contribution declined modestly, but other large channels showed similar or larger movement and there is no clear single-channel anomaly. The week-over-week pattern does not point to Facebook as the sole driver; instead, several channels exhibit concurrent shifts.",
+      "verdict": "rejected"
+    }
+  },
+  "final_text": "{\"conclusion\":\"The US revenue decline appears not to be driven by an anomaly in a single channel. The change is small and aligns with ordinary variation across channels, with no channel showing a clear, standalone drop that would indicate a Facebook-specific problem.\",\"metric\":\"revenue\",\"root_cause_type\":\"no_anomaly\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\"anomaly_exists\":false,\"main_driver\":null,\"hypothesis_check\":{\"hypothesis\":\"Is something wrong with the Facebook channel?\",\"evidence\":\"Facebook revenue contribution declined modestly, but other large channels showed similar or larger movement and there is no clear single-channel anomaly. The week-over-week pattern does not point to Facebook as the sole driver; instead, several channels exhibit concurrent shifts.\",\"verdict\":\"rejected\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": true,
+  "report_prose": {
+    "conclusion": "The US revenue decline appears not to be driven by an anomaly in a single channel. The change is small and aligns with ordinary variation across channels, with no channel showing a clear, standalone drop that would indicate a Facebook-specific problem.",
+    "hypothesis_evidence": "Facebook's revenue remained near its eight-week baseline. Facebook's session volume remained near its eight-week baseline. Facebook's own conversion rate remained near its eight-week baseline.",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prose_checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ]
+}

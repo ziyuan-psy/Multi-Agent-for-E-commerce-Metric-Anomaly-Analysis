@@ -1,0 +1,8 @@
+# Tested versions of the minimal single-agent baseline.
+google-adk==2.14.1
+litellm==1.109.1
+python-dotenv==1.2.4
+sqlglot==30.31.0
+duckdb==2.0.0
+pandas==3.1.1
+PyYAML==6.0.3

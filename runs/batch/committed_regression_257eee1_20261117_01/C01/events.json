@@ -1,0 +1,7 @@
+[
+  {
+    "author": "investigator",
+    "text": "{\"conclusion\":\"The rise in return rate is driven by the jeans category, where the rate is notably higher than its own eight-week baseline and contributes the most to the overall change. The observed pattern suggests the jeans return behavior worsened relative to its historical pattern, rather than a broad site-wide spike across many categories. The change appears to be primarily a category-specific effect rather than a uniform shift in traffic or basket composition. The evidence does not point to a calendar anomaly or an external factor outside this category as the root cause.\",\"metric\":\"return_rate\",\"root_cause_type\":\"category_return_spike\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"category\",\"value\":\"Jeans\"},\"hypothesis_check\":{\"hypothesis\":\"\",\"evidence\":\"\",\"verdict\":\"not_applicable\"}}",
+    "final": true
+  }
+]

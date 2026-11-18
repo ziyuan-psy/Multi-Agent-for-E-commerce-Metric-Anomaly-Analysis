@@ -1,0 +1,21 @@
+{
+  "passed": false,
+  "runtime_status": "failed_checks",
+  "gold_fields_passed": 9,
+  "runtime_checks": [
+    "A channel traffic cause needs current/comparison session and conversion evidence from events for session_source='Facebook', with week_start; country totals are insufficient."
+  ],
+  "scope_preserved": true,
+  "reason": "Channel session evidence invalid: model queried orders/items instead of distinct sessions from events.",
+  "stats": {
+    "model_calls": 10,
+    "input_tokens": 93390,
+    "output_tokens": 6558,
+    "total_tokens": 99948,
+    "usage_available": true,
+    "tool_calls": 7,
+    "max_tool_calls": 15,
+    "seconds": 62.18
+  },
+  "raw_records_unchanged": true
+}

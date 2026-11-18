@@ -1,0 +1,47 @@
+{
+  "case_id": "C21",
+  "snapshot_id": "snapshot_21",
+  "split": "train",
+  "question": "Why did Germany's revenue fall this week even though the order count looks about the same?",
+  "method": "sql_playbook",
+  "model": null,
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "tool_calls": 6,
+    "max_tool_calls": 15,
+    "model_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "usage_available": true,
+    "seconds": 0.63
+  },
+  "question_target": {
+    "metric": "revenue",
+    "country": "Germany",
+    "department": null
+  },
+  "prediction": {
+    "method": "sql_playbook",
+    "metric": "revenue",
+    "anomaly_exists": true,
+    "current_period_value": 6154.989999999995,
+    "comparison_period_value": 7755.059999999994,
+    "baseline_8p_mean": 7656.364999999994,
+    "root_cause_type": "aov_drop_basket_size",
+    "main_driver": {
+      "dimension": "revenue_decomposition",
+      "value": "units_per_order"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "verdict": "not_applicable",
+      "evidence": ""
+    },
+    "conclusion": "The fixed SQL rules found a change outside the expected baseline range.",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prediction": null,
+  "report_consistency_passed": true
+}

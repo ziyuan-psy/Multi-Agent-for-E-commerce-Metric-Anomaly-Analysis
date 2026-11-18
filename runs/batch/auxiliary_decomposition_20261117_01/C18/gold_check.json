@@ -1,0 +1,102 @@
+{
+  "folder": "runs\\batch\\auxiliary_decomposition_20261117_01\\C18",
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 41619.68625000006,
+      "gold": 41619.68625,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 42195.440000000046,
+      "gold": 42195.44,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 37457.83000000002,
+      "gold": 37457.83,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "funnel_conversion_drop",
+      "gold": "funnel_conversion_drop",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "browser",
+      "gold": "browser",
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "Chrome",
+      "gold": "Chrome",
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "rejected",
+      "gold": "rejected",
+      "passed": true
+    }
+  ],
+  "stats": {
+    "model_calls": 6,
+    "input_tokens": 67612,
+    "output_tokens": 2331,
+    "total_tokens": 69943,
+    "usage_available": true,
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "seconds": 19.76
+  },
+  "prediction": {
+    "conclusion": "The revenue decline is associated with weaker conversion performance inside certain browsers, not a broad loss of sessions. The browser-level evidence shows a drop in conversion rate for at least one major browser alongside lower session momentum, which explains the revenue drop without confirming a traffic-volume failure.",
+    "metric": "revenue",
+    "root_cause_type": "funnel_conversion_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "browser",
+      "value": "Chrome"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Traffic loss question from the original concern",
+      "evidence": "Browser period_summary shows a notable drop in the conversion rate for the Chrome browser in the current period compared to the baseline, while session counts remain broadly in line with prior weeks. This pattern is consistent with a funnel-conversion issue within a specific browser rather than a universal traffic decline.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 37457.83000000002,
+    "comparison_period_value": 42195.440000000046,
+    "baseline_8p_mean": 41619.68625000006
+  },
+  "sql_successes": 3,
+  "sql_errors": 0,
+  "case_id": "C18",
+  "snapshot_id": "snapshot_18",
+  "split": "train",
+  "acceptance_passed": true,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

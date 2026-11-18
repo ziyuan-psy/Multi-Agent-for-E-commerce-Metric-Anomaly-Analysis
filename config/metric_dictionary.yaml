@@ -200,6 +200,7 @@ metrics:
     definition: Purchase sessions / sessions with a cart event (checkout conversion).
 
 dimension_labels:
+  revenue_decomposition: revenue identity component (orders, units_per_order, avg_unit_price)
   country: country
   traffic_source: acquisition channel (users.traffic_source)
   session_source: session source (events.traffic_source)

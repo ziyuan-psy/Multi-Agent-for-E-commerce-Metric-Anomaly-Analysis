@@ -1,0 +1,47 @@
+{
+  "case_id": "C31",
+  "snapshot_id": "snapshot_31",
+  "split": "train",
+  "question": "Why did the average order shipping time increase this week?",
+  "method": "sql_playbook",
+  "model": null,
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "model_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "usage_available": true,
+    "seconds": 0.38
+  },
+  "question_target": {
+    "metric": "avg_ship_days",
+    "country": null,
+    "department": null
+  },
+  "prediction": {
+    "method": "sql_playbook",
+    "metric": "avg_ship_days",
+    "anomaly_exists": true,
+    "current_period_value": 1.819956625852632,
+    "comparison_period_value": 1.5015285884272114,
+    "baseline_8p_mean": 1.5006404684774588,
+    "root_cause_type": "fulfillment_delay_dc",
+    "main_driver": {
+      "dimension": "distribution_center",
+      "value": "Houston TX"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "verdict": "not_applicable",
+      "evidence": ""
+    },
+    "conclusion": "The fixed SQL rules found a change outside the expected baseline range.",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prediction": null,
+  "report_consistency_passed": true
+}

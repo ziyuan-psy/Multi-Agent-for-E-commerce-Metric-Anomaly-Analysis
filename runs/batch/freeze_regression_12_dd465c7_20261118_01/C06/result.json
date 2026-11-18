@@ -1,0 +1,74 @@
+{
+  "case_id": "C06",
+  "snapshot_id": "snapshot_06",
+  "question": "Why did Brazil's revenue rise compared with last week? Was it caused by a drop in the Google channel?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "model_calls": 4,
+    "input_tokens": 39216,
+    "output_tokens": 1702,
+    "total_tokens": 40918,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 26.99
+  },
+  "question_target": {
+    "metric": "revenue",
+    "country": "Brasil",
+    "department": null
+  },
+  "prediction": {
+    "conclusion": "Brazil's revenue rose mainly because a single acquisition channel, Facebook, captured a larger share of sessions and generated more revenue than in the prior eight-week baseline, while the Google-ad-related channel did not show a problematic drop. The data indicate a channel-traffic spike rather than a channel decline as the primary driver of the rise.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_spike",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Facebook"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Was it caused by a drop in the Google channel?",
+      "evidence": "The supporting session evidence shows a pronounced increase in Facebook-driven sessions and revenue contribution during the current week, while Google-adjacent traffic does not exhibit a drop that would explain the rise. The Google-adjacent channel (adwords) remains flat to slightly down versus its baseline, and the dominant shift is toward Facebook.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 32069.519999999982,
+    "comparison_period_value": 27319.889999999985,
+    "baseline_8p_mean": 27004.906249999978
+  },
+  "model_prediction": {
+    "conclusion": "Brazil's revenue rose mainly because a single acquisition channel, Facebook, captured a larger share of sessions and generated more revenue than in the prior eight-week baseline, while the Google-ad-related channel did not show a problematic drop. The data indicate a channel-traffic spike rather than a channel decline as the primary driver of the rise.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_spike",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Facebook"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Was it caused by a drop in the Google channel?",
+      "evidence": "The supporting session evidence shows a pronounced increase in Facebook-driven sessions and revenue contribution during the current week, while Google-adjacent traffic does not exhibit a drop that would explain the rise. The Google-adjacent channel (adwords) remains flat to slightly down versus its baseline, and the dominant shift is toward Facebook.",
+      "verdict": "rejected"
+    }
+  },
+  "final_text": "{\"conclusion\":\"Brazil's revenue rose mainly because a single acquisition channel, Facebook, captured a larger share of sessions and generated more revenue than in the prior eight-week baseline, while the Google-ad-related channel did not show a problematic drop. The data indicate a channel-traffic spike rather than a channel decline as the primary driver of the rise.\",\"metric\":\"revenue\",\"root_cause_type\":\"channel_traffic_spike\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"traffic_source\",\"value\":\"Facebook\"},\"hypothesis_check\":{\"hypothesis\":\"Was it caused by a drop in the Google channel?\",\"evidence\":\"The supporting session evidence shows a pronounced increase in Facebook-driven sessions and revenue contribution during the current week, while Google-adjacent traffic does not exhibit a drop that would explain the rise. The Google-adjacent channel (adwords) remains flat to slightly down versus its baseline, and the dominant shift is toward Facebook.\",\"verdict\":\"rejected\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": true,
+  "report_prose": {
+    "conclusion": "Facebook's revenue was above its eight-week baseline. Facebook's session volume was above its eight-week baseline. Facebook's own conversion rate remained near its eight-week baseline.",
+    "hypothesis_evidence": "Search's revenue remained near its eight-week baseline. Search's session volume remained near its eight-week baseline. Search's own conversion rate remained near its eight-week baseline.",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prose_checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion, hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ]
+}

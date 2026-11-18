@@ -1,0 +1,26 @@
+{
+  "created_at_utc": "2026-11-17T20:32:15.579933+00:00",
+  "cases": [
+    "C01",
+    "C06",
+    "C07",
+    "C11",
+    "C18",
+    "C21",
+    "C41",
+    "C46"
+  ],
+  "python": "D:\\OneDrive\\文档\\A UTAustin\\26 fall\\agentic\\DA_group project 2\\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\\.venv\\Scripts\\python.exe",
+  "source_sha256": {
+    "single_agent.py": "bad2ddebbc716f06e6dddef4707170d950cbd696ec8d0e8f0748dfa5bf5a6169",
+    "agent_tools.py": "ec5b654437f54051fa86e20fa940f8dbb149a7221ffb15f391383f885b6b2e54",
+    "reporting.py": "ae6af6ea8fcc45a525c9b2badb84b5dcd6abef48aa2748fff06c32fe02f4aa99",
+    "request_logging.py": "7bb3d6c2cff85b8497e01d81feea1b85e76c6f23aa1a5a241b7dec351c163665",
+    "scripts/run_batch.py": "8bfde861df9608ce06fff1c046a47e13c177d1de3f4232f00cd9270c51ae84dd",
+    "scripts/evaluate_case.py": "1c8beb03494205c16eb81f410675b71a6e8064eb6fb5cb7e13e881962a6d755a",
+    "scripts/compare_c06_effort.py": "3335adcc0d854b5b3867832e23552a43ad5614875b1e60f745198c50b96fd252",
+    "scripts/check_report.py": "0ff6fc52bfc4ec4034019ef0a26edb61a081deba7a2b63c882ae0967ac10e6fe",
+    "config/metric_dictionary.yaml": "a0178e70cf76e5124440de0bd2d8574be2aa49551a1744e1cd2819e13097e08d",
+    "config/business_calendar.yaml": "273dd14d2e9d2bc4af0283c0d1d7520c16664bf93949f216d3d0d55ee6e0aa80"
+  }
+}

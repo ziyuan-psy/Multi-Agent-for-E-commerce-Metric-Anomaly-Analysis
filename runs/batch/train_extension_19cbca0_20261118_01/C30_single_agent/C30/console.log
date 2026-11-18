@@ -1,0 +1,10 @@
+[tool] get_schema
+[tool] get_revenue
+[check] Revision requested from the same investigator.
+[tool] get_revenue_decomposition
+[tool] get_revenue
+[check] Revision requested from the same investigator.
+[tool] get_category_revenue
+[tool] get_sessions
+{"status": "completed", "model_calls": 9, "input_tokens": 120108, "output_tokens": 2442, "total_tokens": 122550, "usage_available": true, "tool_calls": 6, "max_tool_calls": 15, "seconds": 25.88, "output": "D:\\OneDrive\\文档\\A UTAustin\\26 fall\\agentic\\DA_group project 2\\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\\runs\\batch\\train_extension_19cbca0_20261118_01\\C30_single_agent\\C30"}
+Solver access audit: {"gold_or_hidden_reads": 0, "forbidden_playbook_network_calls": 0, "forbidden_playbook_model_imports": 0}

@@ -1,0 +1,75 @@
+{
+  "case_id": "C18",
+  "snapshot_id": "snapshot_18",
+  "question": "US revenue is down this week. Did we lose traffic?",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "failed_checks",
+  "checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ],
+  "stats": {
+    "model_calls": 7,
+    "input_tokens": 83189,
+    "output_tokens": 3036,
+    "total_tokens": 86225,
+    "usage_available": true,
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "seconds": 44.01
+  },
+  "question_target": {
+    "metric": "revenue",
+    "country": "United States"
+  },
+  "prediction": {
+    "conclusion": "US revenue declined this week largely due to weaker conversion on the dominant Chrome browser, while overall session volume held up. In other words, there isn’t evidence of a broad traffic loss; the revenue shortfall is driven by a softer conversion funnel in a specific channel/browser mix rather than a wholesale drop in traffic.",
+    "metric": "revenue",
+    "root_cause_type": "funnel_conversion_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "browser",
+      "value": "Chrome"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did we lose traffic?",
+      "evidence": "Browser-specific period_summary shows that overall sessions by browser remained near baseline, but Chrome experienced a notable decline in conversion rate relative to its baseline. This pattern indicates conversion deterioration rather than a broad traffic loss.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 37457.83000000002,
+    "comparison_period_value": 42195.440000000046,
+    "baseline_8p_mean": 41619.68625000006
+  },
+  "model_prediction": {
+    "conclusion": "US revenue declined this week largely due to weaker conversion on the dominant Chrome browser, while overall session volume held up. In other words, there isn’t evidence of a broad traffic loss; the revenue shortfall is driven by a softer conversion funnel in a specific channel/browser mix rather than a wholesale drop in traffic.",
+    "metric": "revenue",
+    "root_cause_type": "funnel_conversion_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "browser",
+      "value": "Chrome"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did we lose traffic?",
+      "evidence": "Browser-specific period_summary shows that overall sessions by browser remained near baseline, but Chrome experienced a notable decline in conversion rate relative to its baseline. This pattern indicates conversion deterioration rather than a broad traffic loss.",
+      "verdict": "rejected"
+    }
+  },
+  "final_text": "{\"conclusion\":\"US revenue declined this week largely due to weaker conversion on the dominant Chrome browser, while overall session volume held up. In other words, there isn’t evidence of a broad traffic loss; the revenue shortfall is driven by a softer conversion funnel in a specific channel/browser mix rather than a wholesale drop in traffic.\",\"metric\":\"revenue\",\"root_cause_type\":\"funnel_conversion_drop\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"browser\",\"value\":\"Chrome\"},\"hypothesis_check\":{\"hypothesis\":\"Did we lose traffic?\",\"evidence\":\"Browser-specific period_summary shows that overall sessions by browser remained near baseline, but Chrome experienced a notable decline in conversion rate relative to its baseline. This pattern indicates conversion deterioration rather than a broad traffic loss.\",\"verdict\":\"rejected\"} }",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": false,
+  "report_prose": {
+    "conclusion": "US revenue declined this week largely due to weaker conversion on the dominant Chrome browser, while overall session volume held up. In other words, there isn’t evidence of a broad traffic loss; the revenue shortfall is driven by a softer conversion funnel in a specific channel/browser mix rather than a wholesale drop in traffic.",
+    "hypothesis_evidence": "Browser-specific period_summary shows that overall sessions by browser remained near baseline, but Chrome experienced a notable decline in conversion rate relative to its baseline. This pattern indicates conversion deterioration rather than a broad traffic loss.",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prose_checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ]
+}

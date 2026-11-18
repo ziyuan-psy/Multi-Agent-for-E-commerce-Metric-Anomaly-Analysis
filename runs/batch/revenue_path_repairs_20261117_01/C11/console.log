@@ -1,0 +1,5 @@
+[tool] get_schema
+[tool] get_revenue
+[check] Revision requested from the same investigator.
+[tool] get_sessions
+{"status": "completed", "model_calls": 5, "input_tokens": 50278, "output_tokens": 1574, "total_tokens": 51852, "usage_available": true, "tool_calls": 3, "max_tool_calls": 15, "seconds": 25.07, "output": "D:\\OneDrive\\文档\\A UTAustin\\26 fall\\agentic\\DA_group project 2\\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\\runs\\batch\\revenue_path_repairs_20261117_01\\C11"}

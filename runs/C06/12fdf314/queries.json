@@ -1,0 +1,69 @@
+[
+  {
+    "tool": "get_schema",
+    "ok": true
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q2",
+    "query": "WITH weekly AS (\n  SELECT\n    u.country AS country,\n    u.traffic_source AS channel,\n    date_trunc('week', oi.created_at) AS week_start,\n    SUM(oi.sale_price) AS weekly_rev\n  FROM orders o\n  JOIN order_items oi ON oi.order_id = o.order_id\n  JOIN users u ON u.id = o.user_id\n  WHERE u.country = 'Brasil'\n  GROUP BY 1,2,3\n)\nSELECT\n  (SELECT COALESCE(SUM(weekly_rev),0) FROM weekly w WHERE w.week_start >= DATE '2026-11-02' AND w.week_start < DATE '2026-11-09') AS current_value,\n  (SELECT COALESCE(SUM(weekly_rev),0) FROM weekly w WHERE w.week_start >= DATE '2026-10-26' AND w.week_start < DATE '2026-11-02') AS comparison_value,\n  (SELECT COALESCE(AVG(weekly_rev),0) FROM weekly w WHERE w.week_start >= DATE '2026-09-07' AND w.week_start <= DATE '2026-11-01') AS baseline_8p_mean;",
+    "ok": true,
+    "rows": [
+      {
+        "current_value": 36253.22999999998,
+        "comparison_value": 31105.41999999998,
+        "baseline_8p_mean": 6132.066249999997
+      }
+    ],
+    "truncated": false
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q3",
+    "query": "WITH weekly AS (\n  SELECT\n    u.country AS country,\n    u.traffic_source AS channel,\n    date_trunc('week', oi.created_at) AS week_start,\n    SUM(oi.sale_price) AS weekly_rev\n  FROM orders o\n  JOIN order_items oi ON oi.order_id = o.order_id\n  JOIN users u ON u.id = o.user_id\n  WHERE u.country = 'Brasil'\n  GROUP BY 1,2,3\n),\nper_channel AS (\n  SELECT\n    channel,\n    SUM(CASE WHEN week_start >= DATE '2026-11-02' AND week_start < DATE '2026-11-09' THEN weekly_rev ELSE 0 END) AS current_rev,\n    SUM(CASE WHEN week_start >= DATE '2026-10-26' AND week_start < DATE '2026-11-02' THEN weekly_rev ELSE 0 END) AS prev_rev,\n    AVG(CASE WHEN week_start >= DATE '2026-09-07' AND week_start <= DATE '2026-11-01' THEN weekly_rev END) AS base_mean\n  FROM weekly\n  GROUP BY 1\n),\ntotals AS (\n  SELECT SUM(current_rev) AS total_current, SUM(base_mean) AS total_base FROM per_channel\n)\nSELECT\n  pc.channel,\n  pc.current_rev,\n  pc.prev_rev,\n  pc.base_mean,\n  (pc.current_rev - pc.base_mean) / NULLIF(pc.base_mean, 0) AS change_rate,\n  ((pc.current_rev - pc.base_mean) / NULLIF((totals.total_current - totals.total_base), 0)) AS contribution_share\nFROM per_channel pc CROSS JOIN totals\nORDER BY contribution_share DESC;",
+    "ok": true,
+    "rows": [
+      {
+        "channel": "Facebook",
+        "current_rev": 13134.119999999994,
+        "prev_rev": 7726.809999999991,
+        "base_mean": 7598.823749999993,
+        "change_rate": 0.7284411945993622,
+        "contribution_share": 0.9897007790459292
+      },
+      {
+        "channel": "Search",
+        "current_rev": 13941.169999999993,
+        "prev_rev": 14120.609999999993,
+        "base_mean": 13882.069999999992,
+        "change_rate": 0.004257290159176578,
+        "contribution_share": 0.010566971197181139
+      },
+      {
+        "channel": "Organic",
+        "current_rev": 4325.509999999998,
+        "prev_rev": 4341.649999999998,
+        "base_mean": 4269.784999999998,
+        "change_rate": 0.013051008423140834,
+        "contribution_share": 0.009963527410540088
+      },
+      {
+        "channel": "Display",
+        "current_rev": 2130.3399999999997,
+        "prev_rev": 2121.45,
+        "base_mean": 2137.97625,
+        "change_rate": -0.0035717188158663933,
+        "contribution_share": -0.001365347441700152
+      },
+      {
+        "channel": "Email",
+        "current_rev": 2722.0899999999992,
+        "prev_rev": 2794.899999999999,
+        "base_mean": 2771.6762499999995,
+        "change_rate": -0.017890347041794763,
+        "contribution_share": -0.00886593021194963
+      }
+    ],
+    "truncated": false
+  }
+]

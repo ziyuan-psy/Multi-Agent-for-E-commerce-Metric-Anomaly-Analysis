@@ -1,0 +1,62 @@
+{
+  "fresh_execution": true,
+  "source_unchanged_during_run": true,
+  "original_runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Channel contribution evidence must reconcile with headline totals and current-minus-baseline deltas."
+  ],
+  "gold_fields_passed": 6,
+  "gold_fields_total": 9,
+  "requested_completed_and_gold_9_confirmed": false,
+  "failed_gold_checks": [
+    {
+      "field": "baseline_8p_mean",
+      "actual": 6689.703749999993,
+      "gold": 27004.90625,
+      "passed": false
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 6875.809999999992,
+      "gold": 27319.89,
+      "passed": false
+    },
+    {
+      "field": "current_period_value",
+      "actual": 11740.22999999999,
+      "gold": 32069.52,
+      "passed": false
+    }
+  ],
+  "stats": {
+    "model_calls": 7,
+    "input_tokens": 56420,
+    "output_tokens": 4634,
+    "total_tokens": 61054,
+    "usage_available": true,
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "seconds": 46.41
+  },
+  "api_http_500_seen": false,
+  "api_timeout_seen": false,
+  "api_error_requests": 0,
+  "api_cancelled_requests": 0,
+  "sql_successes": 3,
+  "sql_errors": 0,
+  "root_problem": "During feedback revisions the model changed the requested Brazil total revenue into Facebook-only revenue; final headline values are at channel scope. The reconciliation check correctly rejected them.",
+  "country_totals_already_in_agent_query": {
+    "evidence_id": "Q2",
+    "current": 32069.519999999982,
+    "comparison": 27319.889999999985,
+    "baseline": 27004.906249999978
+  },
+  "raw_artifact_sha256": {
+    "result.json": "db7dd9a86fb498d82e75e1cd4419bb660d0a35e44a40396e5a7ae3539c6abd26",
+    "queries.json": "416e73f6cb66f18b839ba1c0d302a1b11e8fc67749bc9db942d7dff928abd6f3",
+    "events.json": "7f105636050a60b7e1cf461d19c43d9a30d8218aa6acd106f1f199f105e8727c",
+    "requests.jsonl": "98feb481ad7fb9f0c94a47e5687a954c5d6be02b5747485fa9e8b3acb04ae5a7",
+    "report.md": "f8a7a667d8440d73b6625c4e7c74e94b52414f7096c18cf1fbf1f2238a517080"
+  },
+  "scope": "One fresh complete run using unchanged corrected code. Gold read only after execution. Original records retained; no offline passing substitution."
+}

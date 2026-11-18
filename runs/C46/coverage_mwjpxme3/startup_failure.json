@@ -1,0 +1,12 @@
+{
+  "phase": "QueryTools initialization before model/client/run statistics setup",
+  "error_type": "duckdb.OutOfMemoryException",
+  "error": "Out of Memory Error: Allocation failure",
+  "operation": "self.con.execute('SHOW TABLES').fetchall()",
+  "process_exit_code": 1,
+  "model_requests_started": 0,
+  "tools_executed": 0,
+  "reported_tokens": 0,
+  "elapsed_seconds": "Not emitted: startup failed before the Agent timer and result writer.",
+  "note": "This is an observed startup failure, not an Agent result.json status. Source/settings unchanged. No model request log was created."
+}

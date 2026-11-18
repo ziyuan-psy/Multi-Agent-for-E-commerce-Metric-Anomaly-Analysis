@@ -1,0 +1,23 @@
+{
+  "case_id": "C11",
+  "run": "runs\\batch\\serial_regression_20261117_01\\C11",
+  "process_returncode": 1,
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.",
+    "A conversion-drop cause needs browser evidence: call get_sessions(country, dimension='browser'), inspect current/comparison plus eight baseline weeks, and identify the affected browser."
+  ],
+  "gold_fields_passed": 6,
+  "gold_fields_total": 9,
+  "report_passed": false,
+  "passed": false,
+  "errors": [],
+  "usage_may_be_incomplete": false,
+  "tool_calls": 5,
+  "model_calls": 8,
+  "input_tokens": 89849,
+  "output_tokens": 2699,
+  "total_tokens": 92548,
+  "seconds": 22.21,
+  "process_seconds": 39.62
+}

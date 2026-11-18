@@ -1,0 +1,89 @@
+{
+  "case_id": "C46",
+  "snapshot_id": "snapshot_46",
+  "comparison_base": "runs/C46/low_no_anomaly_hypothesis_mwjqlzxi",
+  "changes": [
+    "Country/time calendar matching from overall SQL scope and fixed calendar periods; model calendar claims are rejected",
+    "Code-generated same-direction channel contribution description, reconciled with current/comparison/baseline totals",
+    "Separate gold-free report acceptance and scripts/check_report.py; published report compared with controlled rendering",
+    "Same-Agent feedback can correct prose without an extra Agent or new model call stage"
+  ],
+  "source_sha256": {
+    "single_agent.py": "92c3d9549582d40e6187eca3012146044b65a1151dcf24c83eccdf43494b4ee9",
+    "agent_tools.py": "cbfb49379bdaa00eea6feb7ee324e424241fdd57aedbb406edbfc792de579a5a",
+    "reporting.py": "a1197bbec5dd6e5ffd12456f6735bfd3c351bc3e81b226966e1437265b02a6f9",
+    "request_logging.py": "7bb3d6c2cff85b8497e01d81feea1b85e76c6f23aa1a5a241b7dec351c163665",
+    "config/metric_dictionary.yaml": "e6b8be4112fc87fd6e3cc6356972ad149cbc5af99f9dfc044ae3980ee3205b49",
+    "config/business_calendar.yaml": "273dd14d2e9d2bc4af0283c0d1d7520c16664bf93949f216d3d0d55ee6e0aa80",
+    "tests/test_single_agent.py": "ebcb67785b8d4b6d8498c52cfeeabc898be8a24e60dbf73d10a42e7353315c80",
+    "tests/test_reporting.py": "8dcf733dd527850ad501eab369a1222e06a54dfae47909244aab7971112eebc2",
+    "scripts/compare_c06_effort.py": "f1d1fc930dac15f8e6051b2626ab926ffc6b699d3d5d3e7fb4f1831425084891",
+    "scripts/evaluate_case.py": "1c8beb03494205c16eb81f410675b71a6e8064eb6fb5cb7e13e881962a6d755a",
+    "tests/test_evaluate_case.py": "15f88c1c634e2623413052a1e7a8aee16f55e0f3350d89ac33c89da442cdc04d",
+    "scripts/check_report.py": "0ff6fc52bfc4ec4034019ef0a26edb61a081deba7a2b63c882ae0967ac10e6fe"
+  },
+  "sql_tools_scorer_logging_config_unchanged_verified": true,
+  "settings": {
+    "reasoning_effort": "low",
+    "max_completion_tokens": 16384,
+    "timeout": 120,
+    "num_retries": 0,
+    "parallel_tool_calls": false
+  },
+  "limits": {
+    "tool_calls": 15,
+    "model_calls": 18,
+    "observed_tokens": 120000,
+    "total_seconds": 600
+  },
+  "offline_tests_passed": 39,
+  "database": "snap46.duckdb",
+  "loaded_table_row_counts": {
+    "distribution_centers": 10,
+    "products": 576,
+    "users": 20611,
+    "orders": 39059,
+    "order_items": 56642,
+    "inventory_items": 65153,
+    "events": 592336
+  },
+  "startup_preflight": {
+    "original_read_only_config_opened": true,
+    "tables": 7,
+    "model_calls": 0,
+    "tool_calls": 0
+  },
+  "previous_report_replay": {
+    "passed": false,
+    "errors": [
+      "Leave calendar statements to the code-generated country/time check; remove them from model prose.",
+      "Leave channel contribution and ranking statements to code; remove them from model prose."
+    ],
+    "calendar": {
+      "scope_validated": true,
+      "country": "United States",
+      "matched_events": []
+    },
+    "contribution": {
+      "member": "Search",
+      "share": 0.5346158614579432,
+      "delta": -220.99750000000859,
+      "basis": "eight-week mean",
+      "evidence_id": "Q5"
+    }
+  },
+  "previous_run_artifact_sha256": {
+    "evaluation.md": "2f361c6afa9ee231c2f9f3703839d8c0a5f55d7d6dd116d08354f8c8d1be3f57",
+    "events.json": "699855cb9799e34c2db0de159a90383f5b26e9f679b49f1e65f9b94fe9ec829c",
+    "gold_check.json": "1fe3744fdadc60824a160c8c0ce35ecd9d551376bd6c51ac2eb1d23b66d94e4f",
+    "provenance.json": "2fa10b54bca5d70eb43f5f4e71f8d2c25d0570f77e0a2791ee21d0b01b96fe22",
+    "queries.json": "0e0ec2e0b4ec5fccd505f0bb9d076c36e48008d171793126e1518f4f50730e42",
+    "report.md": "afa574162cf43f017ab746269e232d0f0d0fbe85653cdc9a0758556f407bbc0b",
+    "report_facts.json": "4098410be532f2708f08ac3ce724508ccd8e63e76ef936961c6e3d19849b0cbe",
+    "requests.jsonl": "2214932b3e08855c73e66b6441a909c39a5fdd6898de1972b6898da236cee707",
+    "result.json": "f9820721e4e53adaf62606a43b1c56924bf03318913403ccafc58a5655f013dc",
+    "verification.json": "addaa092fc86b266ce09537fb44b2902e1394dddd92c67d9294a4db4c76a6c80",
+    "verification_zh.md": "0d88bcf327810f40c0c59dc3b65a0a0c903a27b240329cacb6c24ee21b9612f2"
+  },
+  "scope": "One fresh full C46 run. Require original completed, gold 9/9, and separately passed report consistency. No gold supplied to Agent/report checker; no changes to model settings, budgets or retry count."
+}

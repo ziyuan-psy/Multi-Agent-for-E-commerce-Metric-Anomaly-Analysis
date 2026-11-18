@@ -1,0 +1,7 @@
+[
+  {
+    "author": "investigator",
+    "text": "{\n  \"conclusion\": \"The revenue increase in South Korea appears to be driven by a surge in the Search channel, which contributed the vast majority of the week’s gain. The spike is evident in current revenue for that channel relative to its eight-week baseline, and it dominates the total change among all channels. The evidence points to a channel-traffic spike as the plausible mechanism behind the week’s revenue jump.\",\n  \"metric\": \"revenue\",\n  \"root_cause_type\": \"channel_traffic_spike\",\n  \"uncertainty\": \"The observed data support this pattern; the underlying operational trigger is not established.\",\n  \"anomaly_exists\": true,\n  \"main_driver\": {\n    \"dimension\": \"traffic_source\",\n    \"value\": \"Search\"\n  },\n  \"hypothesis_check\": {\n    \"hypothesis\": \"\",\n    \"evidence\": \"\",\n    \"verdict\": \"not_applicable\"\n  }\n}",
+    "final": true
+  }
+]

@@ -1,0 +1,700 @@
+[
+  {
+    "tool": "get_schema",
+    "ok": true
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q2",
+    "query": "WITH weekly as (\n  SELECT date_trunc('week', oi.created_at) AS wk, SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS wk_rev\n  FROM order_items oi\n  JOIN orders o ON o.order_id = oi.order_id\n  JOIN users u ON u.id = o.user_id\n  WHERE u.country = 'Brasil'\n  GROUP BY wk\n)\nSELECT\n  (SELECT COALESCE(SUM(wk_rev),0) FROM weekly WHERE wk = DATE '2026-11-02') as current_value,\n  (SELECT COALESCE(SUM(wk_rev),0) FROM weekly WHERE wk = DATE '2026-10-26') as comparison_value,\n  (SELECT COALESCE(AVG(wk_rev),0) FROM weekly WHERE wk >= DATE '2026-09-07' AND wk <= DATE '2026-11-01') as baseline_8p_mean;\n",
+    "ok": true,
+    "rows": [
+      {
+        "current_value": 32069.52000000012,
+        "comparison_value": 27319.890000000065,
+        "baseline_8p_mean": 27004.906250000065
+      }
+    ],
+    "truncated": false
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q3",
+    "query": "WITH weekly as (\n  SELECT date_trunc('week', oi.created_at) AS wk, u.country as country, u.traffic_source as channel, SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS wk_rev\n  FROM order_items oi\n  JOIN orders o ON o.order_id = oi.order_id\n  JOIN users u ON u.id = o.user_id\n  WHERE u.country = 'Brasil'\n  GROUP BY wk, country, channel\n), current as (\n  SELECT channel, wk, wk_rev FROM weekly WHERE wk = DATE '2026-11-02'\n), baseline as (\n  SELECT channel, AVG(wk_rev) as base_mean FROM weekly WHERE wk >= DATE '2026-09-07' AND wk <= DATE '2026-11-01' GROUP BY channel\n), totals as (\n  SELECT SUM(wk_rev) as total_current FROM weekly WHERE wk = DATE '2026-11-02'\n), totals_base as (\n  SELECT SUM(base_mean) as total_base FROM baseline\n)\nSELECT c.channel, c.wk, c.wk_rev as current_week_rev\nFROM current c\nORDER BY c.channel;\nSELECT b.channel, b.base_mean\nFROM baseline b\nORDER BY b.channel;\nSELECT t.total_current, tb.total_base\nFROM totals t, totals_base tb;",
+    "ok": false,
+    "error": "Only one SELECT/CTE statement is allowed."
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q4",
+    "query": "WITH weekly as (\n  SELECT date_trunc('week', oi.created_at) AS wk, u.country as country, u.traffic_source as channel, SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS wk_rev\n  FROM order_items oi\n  JOIN orders o ON o.order_id = oi.order_id\n  JOIN users u ON u.id = o.user_id\n  WHERE u.country = 'Brasil'\n  GROUP BY wk, country, channel\n), current as (\n  SELECT channel, wk, wk_rev FROM weekly WHERE wk = DATE '2026-11-02'\n), baseline as (\n  SELECT channel, AVG(wk_rev) as base_mean FROM weekly WHERE wk >= DATE '2026-09-07' AND wk <= DATE '2026-11-01' GROUP BY channel\n)\nSELECT channel, wk_rev as current_week_rev FROM current ORDER BY channel;",
+    "ok": true,
+    "rows": [
+      {
+        "channel": "Display",
+        "current_week_rev": 1880.9500000000003
+      },
+      {
+        "channel": "Email",
+        "current_week_rev": 2390.7699999999995
+      },
+      {
+        "channel": "Facebook",
+        "current_week_rev": 11740.22999999999
+      },
+      {
+        "channel": "Organic",
+        "current_week_rev": 3717.1399999999985
+      },
+      {
+        "channel": "Search",
+        "current_week_rev": 12340.429999999991
+      }
+    ],
+    "truncated": false
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q5",
+    "query": "WITH weekly as (\n  SELECT date_trunc('week', oi.created_at) AS wk, u.country as country, u.traffic_source as channel, SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS wk_rev\n  FROM order_items oi\n  JOIN orders o ON o.order_id = oi.order_id\n  JOIN users u ON u.id = o.user_id\n  WHERE u.country = 'Brasil'\n  GROUP BY wk, country, channel\n), baseline as (\n  SELECT channel, AVG(wk_rev) as base_mean FROM weekly WHERE wk >= DATE '2026-09-07' AND wk <= DATE '2026-11-01' GROUP BY channel\n)\nSELECT channel, base_mean FROM baseline ORDER BY channel;",
+    "ok": true,
+    "rows": [
+      {
+        "channel": "Display",
+        "base_mean": 1880.4637500000001
+      },
+      {
+        "channel": "Email",
+        "base_mean": 2428.7912499999998
+      },
+      {
+        "channel": "Facebook",
+        "base_mean": 6689.703749999993
+      },
+      {
+        "channel": "Organic",
+        "base_mean": 3781.746249999998
+      },
+      {
+        "channel": "Search",
+        "base_mean": 12224.201249999991
+      }
+    ],
+    "truncated": false
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q6",
+    "query": "WITH s as (\n  SELECT date_trunc('week', s.session_start) AS wk, u.country AS country, u.traffic_source AS channel, SUM(sessions) AS sessions, SUM(purchase) AS purchases\n  FROM (\n    SELECT session_id, MIN(created_at) AS session_start, user_id, MAX(CASE WHEN event_type = 'purchase' THEN 1 ELSE 0 END) AS purchase, 1 as sessions\n    FROM events\n    GROUP BY session_id\n  ) t\n  JOIN users u ON u.id = t.user_id\n  -- derive per-session counts by channel is complex; instead use existing session table approach\n  ;",
+    "ok": false,
+    "error": "Parser Error: syntax error at or near \";\"\n\nLINE 10:   ;\n           ^"
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q7",
+    "query": "WITH sessions as (\n  SELECT session_id, MIN(created_at) as session_start, ANY_VALUE(user_id) as user_id,\n         MAX(CASE WHEN event_type = 'purchase' THEN 1 ELSE 0 END) as has_purchase\n  FROM events\n  GROUP BY session_id\n), weekly as (\n  SELECT date_trunc('week', s.session_start) as wk, u.country as country, u.traffic_source as channel,\n         SUM(1) as sessions, SUM(s.has_purchase) as purchases\n  FROM sessions s\n  JOIN users u ON u.id = s.user_id\n  WHERE u.country = 'Brasil'\n  GROUP BY wk, country, channel\n)\nSELECT wk, channel, sessions, purchases, (CASE WHEN sessions=0 THEN 0 ELSE purchases::double precision / sessions END) as conversion_rate\nFROM weekly\nORDER BY wk, channel;",
+    "ok": true,
+    "rows": [
+      {
+        "wk": "2026-07-20T00:00:00",
+        "channel": "Display",
+        "sessions": 208,
+        "purchases": 25,
+        "conversion_rate": 0.1201923076923077
+      },
+      {
+        "wk": "2026-07-20T00:00:00",
+        "channel": "Email",
+        "sessions": 77,
+        "purchases": 31,
+        "conversion_rate": 0.4025974025974026
+      },
+      {
+        "wk": "2026-07-20T00:00:00",
+        "channel": "Facebook",
+        "sessions": 356,
+        "purchases": 89,
+        "conversion_rate": 0.25
+      },
+      {
+        "wk": "2026-07-20T00:00:00",
+        "channel": "Organic",
+        "sessions": 140,
+        "purchases": 49,
+        "conversion_rate": 0.35
+      },
+      {
+        "wk": "2026-07-20T00:00:00",
+        "channel": "Search",
+        "sessions": 533,
+        "purchases": 160,
+        "conversion_rate": 0.300187617260788
+      },
+      {
+        "wk": "2026-07-27T00:00:00",
+        "channel": "Display",
+        "sessions": 208,
+        "purchases": 25,
+        "conversion_rate": 0.1201923076923077
+      },
+      {
+        "wk": "2026-07-27T00:00:00",
+        "channel": "Email",
+        "sessions": 80,
+        "purchases": 32,
+        "conversion_rate": 0.4
+      },
+      {
+        "wk": "2026-07-27T00:00:00",
+        "channel": "Facebook",
+        "sessions": 356,
+        "purchases": 89,
+        "conversion_rate": 0.25
+      },
+      {
+        "wk": "2026-07-27T00:00:00",
+        "channel": "Organic",
+        "sessions": 140,
+        "purchases": 49,
+        "conversion_rate": 0.35
+      },
+      {
+        "wk": "2026-07-27T00:00:00",
+        "channel": "Search",
+        "sessions": 537,
+        "purchases": 161,
+        "conversion_rate": 0.29981378026070765
+      },
+      {
+        "wk": "2026-08-03T00:00:00",
+        "channel": "Display",
+        "sessions": 208,
+        "purchases": 25,
+        "conversion_rate": 0.1201923076923077
+      },
+      {
+        "wk": "2026-08-03T00:00:00",
+        "channel": "Email",
+        "sessions": 80,
+        "purchases": 32,
+        "conversion_rate": 0.4
+      },
+      {
+        "wk": "2026-08-03T00:00:00",
+        "channel": "Facebook",
+        "sessions": 356,
+        "purchases": 89,
+        "conversion_rate": 0.25
+      },
+      {
+        "wk": "2026-08-03T00:00:00",
+        "channel": "Organic",
+        "sessions": 140,
+        "purchases": 49,
+        "conversion_rate": 0.35
+      },
+      {
+        "wk": "2026-08-03T00:00:00",
+        "channel": "Search",
+        "sessions": 533,
+        "purchases": 160,
+        "conversion_rate": 0.300187617260788
+      },
+      {
+        "wk": "2026-08-10T00:00:00",
+        "channel": "Display",
+        "sessions": 208,
+        "purchases": 25,
+        "conversion_rate": 0.1201923076923077
+      },
+      {
+        "wk": "2026-08-10T00:00:00",
+        "channel": "Email",
+        "sessions": 80,
+        "purchases": 32,
+        "conversion_rate": 0.4
+      },
+      {
+        "wk": "2026-08-10T00:00:00",
+        "channel": "Facebook",
+        "sessions": 352,
+        "purchases": 88,
+        "conversion_rate": 0.25
+      },
+      {
+        "wk": "2026-08-10T00:00:00",
+        "channel": "Organic",
+        "sessions": 140,
+        "purchases": 49,
+        "conversion_rate": 0.35
+      },
+      {
+        "wk": "2026-08-10T00:00:00",
+        "channel": "Search",
+        "sessions": 537,
+        "purchases": 161,
+        "conversion_rate": 0.29981378026070765
+      },
+      {
+        "wk": "2026-08-17T00:00:00",
+        "channel": "Display",
+        "sessions": 208,
+        "purchases": 25,
+        "conversion_rate": 0.1201923076923077
+      },
+      {
+        "wk": "2026-08-17T00:00:00",
+        "channel": "Email",
+        "sessions": 80,
+        "purchases": 32,
+        "conversion_rate": 0.4
+      },
+      {
+        "wk": "2026-08-17T00:00:00",
+        "channel": "Facebook",
+        "sessions": 352,
+        "purchases": 88,
+        "conversion_rate": 0.25
+      },
+      {
+        "wk": "2026-08-17T00:00:00",
+        "channel": "Organic",
+        "sessions": 143,
+        "purchases": 50,
+        "conversion_rate": 0.34965034965034963
+      },
+      {
+        "wk": "2026-08-17T00:00:00",
+        "channel": "Search",
+        "sessions": 530,
+        "purchases": 159,
+        "conversion_rate": 0.3
+      },
+      {
+        "wk": "2026-08-24T00:00:00",
+        "channel": "Display",
+        "sessions": 208,
+        "purchases": 25,
+        "conversion_rate": 0.1201923076923077
+      },
+      {
+        "wk": "2026-08-24T00:00:00",
+        "channel": "Email",
+        "sessions": 80,
+        "purchases": 32,
+        "conversion_rate": 0.4
+      },
+      {
+        "wk": "2026-08-24T00:00:00",
+        "channel": "Facebook",
+        "sessions": 356,
+        "purchases": 89,
+        "conversion_rate": 0.25
+      },
+      {
+        "wk": "2026-08-24T00:00:00",
+        "channel": "Organic",
+        "sessions": 143,
+        "purchases": 50,
+        "conversion_rate": 0.34965034965034963
+      },
+      {
+        "wk": "2026-08-24T00:00:00",
+        "channel": "Search",
+        "sessions": 533,
+        "purchases": 160,
+        "conversion_rate": 0.300187617260788
+      },
+      {
+        "wk": "2026-08-31T00:00:00",
+        "channel": "Display",
+        "sessions": 208,
+        "purchases": 25,
+        "conversion_rate": 0.1201923076923077
+      },
+      {
+        "wk": "2026-08-31T00:00:00",
+        "channel": "Email",
+        "sessions": 80,
+        "purchases": 32,
+        "conversion_rate": 0.4
+      },
+      {
+        "wk": "2026-08-31T00:00:00",
+        "channel": "Facebook",
+        "sessions": 352,
+        "purchases": 88,
+        "conversion_rate": 0.25
+      },
+      {
+        "wk": "2026-08-31T00:00:00",
+        "channel": "Organic",
+        "sessions": 140,
+        "purchases": 49,
+        "conversion_rate": 0.35
+      },
+      {
+        "wk": "2026-08-31T00:00:00",
+        "channel": "Search",
+        "sessions": 530,
+        "purchases": 159,
+        "conversion_rate": 0.3
+      },
+      {
+        "wk": "2026-09-07T00:00:00",
+        "channel": "Display",
+        "sessions": 208,
+        "purchases": 25,
+        "conversion_rate": 0.1201923076923077
+      },
+      {
+        "wk": "2026-09-07T00:00:00",
+        "channel": "Email",
+        "sessions": 83,
+        "purchases": 33,
+        "conversion_rate": 0.39759036144578314
+      },
+      {
+        "wk": "2026-09-07T00:00:00",
+        "channel": "Facebook",
+        "sessions": 360,
+        "purchases": 90,
+        "conversion_rate": 0.25
+      },
+      {
+        "wk": "2026-09-07T00:00:00",
+        "channel": "Organic",
+        "sessions": 140,
+        "purchases": 49,
+        "conversion_rate": 0.35
+      },
+      {
+        "wk": "2026-09-07T00:00:00",
+        "channel": "Search",
+        "sessions": 543,
+        "purchases": 163,
+        "conversion_rate": 0.3001841620626151
+      },
+      {
+        "wk": "2026-09-14T00:00:00",
+        "channel": "Display",
+        "sessions": 208,
+        "purchases": 25,
+        "conversion_rate": 0.1201923076923077
+      },
+      {
+        "wk": "2026-09-14T00:00:00",
+        "channel": "Email",
+        "sessions": 80,
+        "purchases": 32,
+        "conversion_rate": 0.4
+      },
+      {
+        "wk": "2026-09-14T00:00:00",
+        "channel": "Facebook",
+        "sessions": 352,
+        "purchases": 88,
+        "conversion_rate": 0.25
+      },
+      {
+        "wk": "2026-09-14T00:00:00",
+        "channel": "Organic",
+        "sessions": 143,
+        "purchases": 50,
+        "conversion_rate": 0.34965034965034963
+      },
+      {
+        "wk": "2026-09-14T00:00:00",
+        "channel": "Search",
+        "sessions": 540,
+        "purchases": 162,
+        "conversion_rate": 0.3
+      },
+      {
+        "wk": "2026-09-21T00:00:00",
+        "channel": "Display",
+        "sessions": 208,
+        "purchases": 25,
+        "conversion_rate": 0.1201923076923077
+      },
+      {
+        "wk": "2026-09-21T00:00:00",
+        "channel": "Email",
+        "sessions": 80,
+        "purchases": 32,
+        "conversion_rate": 0.4
+      },
+      {
+        "wk": "2026-09-21T00:00:00",
+        "channel": "Facebook",
+        "sessions": 356,
+        "purchases": 89,
+        "conversion_rate": 0.25
+      },
+      {
+        "wk": "2026-09-21T00:00:00",
+        "channel": "Organic",
+        "sessions": 143,
+        "purchases": 50,
+        "conversion_rate": 0.34965034965034963
+      },
+      {
+        "wk": "2026-09-21T00:00:00",
+        "channel": "Search",
+        "sessions": 547,
+        "purchases": 164,
+        "conversion_rate": 0.29981718464351004
+      },
+      {
+        "wk": "2026-09-28T00:00:00",
+        "channel": "Display",
+        "sessions": 217,
+        "purchases": 26,
+        "conversion_rate": 0.11981566820276497
+      },
+      {
+        "wk": "2026-09-28T00:00:00",
+        "channel": "Email",
+        "sessions": 80,
+        "purchases": 32,
+        "conversion_rate": 0.4
+      },
+      {
+        "wk": "2026-09-28T00:00:00",
+        "channel": "Facebook",
+        "sessions": 364,
+        "purchases": 91,
+        "conversion_rate": 0.25
+      },
+      {
+        "wk": "2026-09-28T00:00:00",
+        "channel": "Organic",
+        "sessions": 146,
+        "purchases": 51,
+        "conversion_rate": 0.3493150684931507
+      },
+      {
+        "wk": "2026-09-28T00:00:00",
+        "channel": "Search",
+        "sessions": 547,
+        "purchases": 164,
+        "conversion_rate": 0.29981718464351004
+      },
+      {
+        "wk": "2026-10-05T00:00:00",
+        "channel": "Display",
+        "sessions": 208,
+        "purchases": 25,
+        "conversion_rate": 0.1201923076923077
+      },
+      {
+        "wk": "2026-10-05T00:00:00",
+        "channel": "Email",
+        "sessions": 83,
+        "purchases": 33,
+        "conversion_rate": 0.39759036144578314
+      },
+      {
+        "wk": "2026-10-05T00:00:00",
+        "channel": "Facebook",
+        "sessions": 356,
+        "purchases": 89,
+        "conversion_rate": 0.25
+      },
+      {
+        "wk": "2026-10-05T00:00:00",
+        "channel": "Organic",
+        "sessions": 143,
+        "purchases": 50,
+        "conversion_rate": 0.34965034965034963
+      },
+      {
+        "wk": "2026-10-05T00:00:00",
+        "channel": "Search",
+        "sessions": 547,
+        "purchases": 164,
+        "conversion_rate": 0.29981718464351004
+      },
+      {
+        "wk": "2026-10-12T00:00:00",
+        "channel": "Display",
+        "sessions": 208,
+        "purchases": 25,
+        "conversion_rate": 0.1201923076923077
+      },
+      {
+        "wk": "2026-10-12T00:00:00",
+        "channel": "Email",
+        "sessions": 83,
+        "purchases": 33,
+        "conversion_rate": 0.39759036144578314
+      },
+      {
+        "wk": "2026-10-12T00:00:00",
+        "channel": "Facebook",
+        "sessions": 356,
+        "purchases": 89,
+        "conversion_rate": 0.25
+      },
+      {
+        "wk": "2026-10-12T00:00:00",
+        "channel": "Organic",
+        "sessions": 143,
+        "purchases": 50,
+        "conversion_rate": 0.34965034965034963
+      },
+      {
+        "wk": "2026-10-12T00:00:00",
+        "channel": "Search",
+        "sessions": 537,
+        "purchases": 161,
+        "conversion_rate": 0.29981378026070765
+      },
+      {
+        "wk": "2026-10-19T00:00:00",
+        "channel": "Display",
+        "sessions": 208,
+        "purchases": 25,
+        "conversion_rate": 0.1201923076923077
+      },
+      {
+        "wk": "2026-10-19T00:00:00",
+        "channel": "Email",
+        "sessions": 83,
+        "purchases": 33,
+        "conversion_rate": 0.39759036144578314
+      },
+      {
+        "wk": "2026-10-19T00:00:00",
+        "channel": "Facebook",
+        "sessions": 356,
+        "purchases": 89,
+        "conversion_rate": 0.25
+      },
+      {
+        "wk": "2026-10-19T00:00:00",
+        "channel": "Organic",
+        "sessions": 146,
+        "purchases": 51,
+        "conversion_rate": 0.3493150684931507
+      },
+      {
+        "wk": "2026-10-19T00:00:00",
+        "channel": "Search",
+        "sessions": 543,
+        "purchases": 163,
+        "conversion_rate": 0.3001841620626151
+      },
+      {
+        "wk": "2026-10-26T00:00:00",
+        "channel": "Display",
+        "sessions": 208,
+        "purchases": 25,
+        "conversion_rate": 0.1201923076923077
+      },
+      {
+        "wk": "2026-10-26T00:00:00",
+        "channel": "Email",
+        "sessions": 83,
+        "purchases": 33,
+        "conversion_rate": 0.39759036144578314
+      },
+      {
+        "wk": "2026-10-26T00:00:00",
+        "channel": "Facebook",
+        "sessions": 364,
+        "purchases": 91,
+        "conversion_rate": 0.25
+      },
+      {
+        "wk": "2026-10-26T00:00:00",
+        "channel": "Organic",
+        "sessions": 146,
+        "purchases": 51,
+        "conversion_rate": 0.3493150684931507
+      },
+      {
+        "wk": "2026-10-26T00:00:00",
+        "channel": "Search",
+        "sessions": 553,
+        "purchases": 166,
+        "conversion_rate": 0.30018083182640143
+      },
+      {
+        "wk": "2026-11-02T00:00:00",
+        "channel": "Display",
+        "sessions": 208,
+        "purchases": 25,
+        "conversion_rate": 0.1201923076923077
+      },
+      {
+        "wk": "2026-11-02T00:00:00",
+        "channel": "Email",
+        "sessions": 80,
+        "purchases": 32,
+        "conversion_rate": 0.4
+      },
+      {
+        "wk": "2026-11-02T00:00:00",
+        "channel": "Facebook",
+        "sessions": 612,
+        "purchases": 153,
+        "conversion_rate": 0.25
+      },
+      {
+        "wk": "2026-11-02T00:00:00",
+        "channel": "Organic",
+        "sessions": 146,
+        "purchases": 51,
+        "conversion_rate": 0.3493150684931507
+      },
+      {
+        "wk": "2026-11-02T00:00:00",
+        "channel": "Search",
+        "sessions": 547,
+        "purchases": 164,
+        "conversion_rate": 0.29981718464351004
+      }
+    ],
+    "truncated": false
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q8",
+    "query": "WITH sessions as (\n  SELECT session_id, MIN(created_at) as session_start, ANY_VALUE(user_id) as user_id,\n         MAX(CASE WHEN event_type = 'purchase' THEN 1 ELSE 0 END) as has_purchase\n  FROM events\n  GROUP BY session_id\n), weekly as (\n  SELECT date_trunc('week', s.session_start) as wk, u.country as country, u.traffic_source as channel,\n         SUM(1) as sessions, SUM(s.has_purchase) as purchases\n  FROM sessions s\n  JOIN users u ON u.id = s.user_id\n  WHERE u.country = 'Brasil' AND date_trunc('week', s.session_start) = DATE '2026-11-02'\n  GROUP BY wk, country, channel\n)\nSELECT channel, sessions, purchases, (CASE WHEN sessions=0 THEN 0 ELSE purchases::double precision / sessions END) as conversion_rate\nFROM weekly\nORDER BY channel;",
+    "ok": true,
+    "rows": [
+      {
+        "channel": "Display",
+        "sessions": 208,
+        "purchases": 25,
+        "conversion_rate": 0.1201923076923077
+      },
+      {
+        "channel": "Email",
+        "sessions": 80,
+        "purchases": 32,
+        "conversion_rate": 0.4
+      },
+      {
+        "channel": "Facebook",
+        "sessions": 612,
+        "purchases": 153,
+        "conversion_rate": 0.25
+      },
+      {
+        "channel": "Organic",
+        "sessions": 146,
+        "purchases": 51,
+        "conversion_rate": 0.3493150684931507
+      },
+      {
+        "channel": "Search",
+        "sessions": 547,
+        "purchases": 164,
+        "conversion_rate": 0.29981718464351004
+      }
+    ],
+    "truncated": false
+  }
+]

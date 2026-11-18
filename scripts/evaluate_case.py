@@ -1,4 +1,4 @@
-"""Score one saved train-case run offline; never calls the model.
+"""Score one saved case run offline; never calls the model.
 
 Example: python scripts/evaluate_case.py --case-id C07 --run runs/C07/run_id
 """
@@ -16,21 +16,25 @@ sys.path.insert(0, str(ROOT))
 from scripts.compare_c06_effort import assess  # noqa: E402
 
 
-def evaluate_case(case_id: str, folder: Path):
+def evaluate_case(case_id: str, folder: Path, split="train"):
+    if split not in ("train", "test"):
+        raise ValueError("split must be train or test.")
     public = [json.loads(line) for line in
-              (ROOT / "gold/train/cases_public.jsonl").read_text(encoding="utf-8").splitlines()]
+              (ROOT / f"gold/{split}/cases_public.jsonl").read_text(encoding="utf-8").splitlines()]
     case = next((row for row in public if row["case_id"] == case_id), None)
     if case is None:
-        raise ValueError(f"Unknown train case: {case_id}. Held-out cases are not scored during development.")
+        raise ValueError(f"Unknown {split} case: {case_id}.")
     folder = folder.resolve()
     result = json.loads((folder / "result.json").read_text(encoding="utf-8"))
     for key in ("case_id", "snapshot_id", "question"):
         if result.get(key) != case[key]:
             raise ValueError(f"Run {key} does not match the selected public case {case_id}.")
-    gold_path = ROOT / "gold/train/cases" / f"{case_id}.yaml"
+    if result.get("split", "train") != split:  # Older train runs have no split field.
+        raise ValueError(f"Run split does not match the selected {split} split.")
+    gold_path = ROOT / f"gold/{split}/cases" / f"{case_id}.yaml"
     gold = yaml.safe_load(gold_path.read_text(encoding="utf-8"))["gold"]
     assessment = assess(folder, gold)
-    assessment.update(case_id=case_id, snapshot_id=case["snapshot_id"], split="train",
+    assessment.update(case_id=case_id, snapshot_id=case["snapshot_id"], split=split,
         acceptance_passed=(result["status"] == "completed"
                            and assessment["gold_fields_passed"] == assessment["gold_fields_total"]
                            and assessment["rechecked_with_current_validator"] == []),
@@ -56,9 +60,10 @@ def evaluate_case(case_id: str, folder: Path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--case-id", "--case", dest="case_id", required=True)
+    parser.add_argument("--split", choices=("train", "test"), default="train")
     parser.add_argument("--run", type=Path, required=True)
     args = parser.parse_args()
-    assessment = evaluate_case(args.case_id, args.run)
+    assessment = evaluate_case(args.case_id, args.run, split=args.split)
     print(json.dumps({key: assessment[key] for key in
         ("case_id", "runtime_status", "acceptance_passed", "gold_fields_passed", "gold_fields_total", "stats")},
         ensure_ascii=False, indent=2))

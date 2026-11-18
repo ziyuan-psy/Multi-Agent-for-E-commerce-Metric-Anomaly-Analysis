@@ -1,0 +1,26 @@
+[batch] Starting C01 (one execution).
+[batch] C01: status=completed, gold=9/9, report=True, passed=True.
+[batch] Starting C06 (one execution).
+[batch] C06: status=completed, gold=9/9, report=True, passed=True.
+[batch] Starting C07 (one execution).
+[batch] C07: status=completed, gold=9/9, report=True, passed=True.
+[batch] Starting C11 (one execution).
+[batch] C11: status=completed, gold=9/9, report=True, passed=True.
+[batch] Starting C18 (one execution).
+[batch] C18: status=completed, gold=9/9, report=True, passed=True.
+[batch] Starting C21 (one execution).
+[batch] C21: status=completed, gold=9/9, report=True, passed=True.
+[batch] Starting C26 (one execution).
+[batch] C26: status=completed, gold=9/9, report=True, passed=True.
+[batch] Starting C31 (one execution).
+[batch] C31: status=completed, gold=9/9, report=True, passed=True.
+[batch] Starting C36 (one execution).
+[batch] C36: status=completed, gold=9/9, report=True, passed=True.
+[batch] Starting C41 (one execution).
+[batch] C41: status=completed, gold=9/9, report=True, passed=True.
+[batch] Starting C46 (one execution).
+[batch] C46: status=completed, gold=9/9, report=True, passed=True.
+[batch] Starting C51 (one execution).
+[batch] C51: status=completed, gold=9/9, report=True, passed=True.
+[batch] Finished 12 cases; 12 fully passed. Summary: D:\OneDrive\文档\A UTAustin\26 fall\agentic\DA_group project 2\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\runs\batch\sql_playbook_train_20261118_01\summary.md
+All source hashes unchanged; all solver guards report zero gold/hidden/credential reads, model imports and network calls.

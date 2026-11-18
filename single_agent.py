@@ -515,7 +515,13 @@ def markdown_table(rows):
                       *("| " + " | ".join(cell(row[c]) for c in columns) + " |" for row in rows)])
 
 
-async def investigate(case_id, database, output):
+async def investigate(case_id, database, output, split="train"):
+    if split not in ("train", "test"):
+        raise ValueError("split must be train or test.")
+    public = [json.loads(line) for line in (ROOT / f"gold/{split}/cases_public.jsonl").read_text(encoding="utf-8").splitlines()]
+    case = next((row for row in public if row["case_id"] == case_id), None)
+    if case is None:
+        raise ValueError(f"Unknown {split} case: {case_id}.")
     # Same imports and construction as the instructor's Week 7 notebook.
     import litellm
     from google.adk import Agent
@@ -535,10 +541,6 @@ async def investigate(case_id, database, output):
     litellm.set_verbose = False
     for name in ("LiteLLM", "httpx", "google.adk"):
         logging.getLogger(name).setLevel(logging.ERROR)
-    public = [json.loads(line) for line in (ROOT / "gold/train/cases_public.jsonl").read_text(encoding="utf-8").splitlines()]
-    case = next((row for row in public if row["case_id"] == case_id), None)
-    if case is None:
-        raise ValueError("This baseline currently accepts train cases only.")
     original_question = case["question"]
     dictionary = yaml.safe_load((ROOT / "config/metric_dictionary.yaml").read_text(encoding="utf-8"))
     target = question_target(original_question, dictionary)
@@ -849,7 +851,7 @@ async def investigate(case_id, database, output):
         tools.close()
         stats.update(tool_calls=tools.calls, max_tool_calls=MAX_TOOL_CALLS,
                      seconds=round(time.perf_counter() - started, 2))
-        result = {"case_id": case_id, "snapshot_id": case["snapshot_id"], "question": case["question"],
+        result = {"case_id": case_id, "snapshot_id": case["snapshot_id"], "question": case["question"], "split": split,
                   "model": model_name, "status": status, "checks": errors, "stats": stats, "question_target": target,
                   "prediction": prediction, "model_prediction": model_prediction, "final_text": final_text,
                   "packages": {p: version(p) for p in ("google-adk", "litellm", "duckdb", "sqlglot")}}
@@ -878,9 +880,10 @@ async def investigate(case_id, database, output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--case", default="C06")
+    parser.add_argument("--split", choices=("train", "test"), default="train")
     parser.add_argument("--database", type=Path)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     database = args.database or ROOT / f"snap{args.case[1:]}.duckdb"
     output = args.output or ROOT / "runs" / args.case / uuid4().hex[:8]
-    raise SystemExit(asyncio.run(investigate(args.case, database.resolve(), output.resolve())))
+    raise SystemExit(asyncio.run(investigate(args.case, database.resolve(), output.resolve(), split=args.split)))

@@ -921,7 +921,8 @@ def render_report(question, status, prediction, facts, errors, statements=(), tr
         return f"{value:,.2f}" if unit == "money" else f"{value:,.2f}".rstrip("0").rstrip(".")
     view = report_view(prediction, trace)
     prose = view if not explanation_errors(view) else {}
-    lines = ["# Single-agent investigation", "", f"Status: {status}", "", question, "",
+    title = "Fixed SQL playbook investigation" if prediction.get("method") == "sql_playbook" else "Single-agent investigation"
+    lines = [f"# {title}", "", f"Status: {status}", "", question, "",
              "## Explanation", "", prose.get("conclusion", "Explanation requires revision."), "",
              prose.get("hypothesis_check", {}).get("evidence", ""), "",
              prose.get("uncertainty", ""), ""]

@@ -1,0 +1,358 @@
+[
+  {
+    "scope": "Overall question population",
+    "metric": "cancel_rate",
+    "unit": "%",
+    "current": 0.14047231270358307,
+    "comparison": 0.11981205951448708,
+    "baseline": 0.11990495938878162,
+    "evidence_id": "Q3",
+    "source_evidence": {
+      "current_period_value": "Q3",
+      "comparison_period_value": "Q3",
+      "baseline_8p_mean": "Q3"
+    }
+  },
+  {
+    "scope": "Overall question population",
+    "metric": "cancelled_orders",
+    "unit": "count",
+    "current": 345,
+    "comparison": 306,
+    "baseline": 295.625,
+    "evidence_id": "Q3"
+  },
+  {
+    "scope": "Overall question population",
+    "metric": "all_orders",
+    "unit": "count",
+    "current": 2456,
+    "comparison": 2554,
+    "baseline": 2465.5,
+    "evidence_id": "Q3"
+  },
+  {
+    "scope": "Country Australia",
+    "metric": "cancel_rate",
+    "unit": "%",
+    "current": 0.1320754716981132,
+    "comparison": 0.1111111111111111,
+    "baseline": 0.11740041928721172,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country Australia",
+    "metric": "cancelled_orders",
+    "unit": "count",
+    "current": 7,
+    "comparison": 6,
+    "baseline": 6.25,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country Australia",
+    "metric": "all_orders",
+    "unit": "count",
+    "current": 53,
+    "comparison": 54,
+    "baseline": 53.25,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country Belgium",
+    "metric": "cancel_rate",
+    "unit": "%",
+    "current": 0.10714285714285714,
+    "comparison": 0.14285714285714285,
+    "baseline": 0.11607142857142856,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country Belgium",
+    "metric": "cancelled_orders",
+    "unit": "count",
+    "current": 3,
+    "comparison": 4,
+    "baseline": 3.25,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country Belgium",
+    "metric": "all_orders",
+    "unit": "count",
+    "current": 28,
+    "comparison": 28,
+    "baseline": 28.0,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country Brasil",
+    "metric": "cancel_rate",
+    "unit": "%",
+    "current": 0.11878453038674033,
+    "comparison": 0.12021857923497267,
+    "baseline": 0.1194946421417403,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country Brasil",
+    "metric": "cancelled_orders",
+    "unit": "count",
+    "current": 43,
+    "comparison": 44,
+    "baseline": 43.125,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country Brasil",
+    "metric": "all_orders",
+    "unit": "count",
+    "current": 362,
+    "comparison": 366,
+    "baseline": 360.875,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country China",
+    "metric": "cancel_rate",
+    "unit": "%",
+    "current": 0.12077294685990338,
+    "comparison": 0.12030905077262694,
+    "baseline": 0.12033045780868508,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country China",
+    "metric": "cancelled_orders",
+    "unit": "count",
+    "current": 100,
+    "comparison": 109,
+    "baseline": 101.0,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country China",
+    "metric": "all_orders",
+    "unit": "count",
+    "current": 828,
+    "comparison": 906,
+    "baseline": 839.375,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country France",
+    "metric": "cancel_rate",
+    "unit": "%",
+    "current": 0.1271186440677966,
+    "comparison": 0.1092436974789916,
+    "baseline": 0.12103141475124851,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country France",
+    "metric": "cancelled_orders",
+    "unit": "count",
+    "current": 15,
+    "comparison": 13,
+    "baseline": 14.25,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country France",
+    "metric": "all_orders",
+    "unit": "count",
+    "current": 118,
+    "comparison": 119,
+    "baseline": 117.75,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country Germany",
+    "metric": "cancel_rate",
+    "unit": "%",
+    "current": 0.11650485436893204,
+    "comparison": 0.125,
+    "baseline": 0.11965752687435419,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country Germany",
+    "metric": "cancelled_orders",
+    "unit": "count",
+    "current": 12,
+    "comparison": 13,
+    "baseline": 12.25,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country Germany",
+    "metric": "all_orders",
+    "unit": "count",
+    "current": 103,
+    "comparison": 104,
+    "baseline": 102.375,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country Japan",
+    "metric": "cancel_rate",
+    "unit": "%",
+    "current": 0.11666666666666667,
+    "comparison": 0.11666666666666667,
+    "baseline": 0.12369350282485876,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country Japan",
+    "metric": "cancelled_orders",
+    "unit": "count",
+    "current": 7,
+    "comparison": 7,
+    "baseline": 7.375,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country Japan",
+    "metric": "all_orders",
+    "unit": "count",
+    "current": 60,
+    "comparison": 60,
+    "baseline": 59.625,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country Poland",
+    "metric": "cancel_rate",
+    "unit": "%",
+    "current": 0.125,
+    "comparison": 0.125,
+    "baseline": 0.09375,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country Poland",
+    "metric": "cancelled_orders",
+    "unit": "count",
+    "current": 1,
+    "comparison": 1,
+    "baseline": 0.75,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country Poland",
+    "metric": "all_orders",
+    "unit": "count",
+    "current": 8,
+    "comparison": 8,
+    "baseline": 8.0,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country South Korea",
+    "metric": "cancel_rate",
+    "unit": "%",
+    "current": 0.5038167938931297,
+    "comparison": 0.12030075187969924,
+    "baseline": 0.12017852496005424,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country South Korea",
+    "metric": "cancelled_orders",
+    "unit": "count",
+    "current": 66,
+    "comparison": 16,
+    "baseline": 15.625,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country South Korea",
+    "metric": "all_orders",
+    "unit": "count",
+    "current": 131,
+    "comparison": 133,
+    "baseline": 130.0,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country Spain",
+    "metric": "cancel_rate",
+    "unit": "%",
+    "current": 0.1111111111111111,
+    "comparison": 0.12,
+    "baseline": 0.11979797979797979,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country Spain",
+    "metric": "cancelled_orders",
+    "unit": "count",
+    "current": 11,
+    "comparison": 12,
+    "baseline": 11.875,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country Spain",
+    "metric": "all_orders",
+    "unit": "count",
+    "current": 99,
+    "comparison": 100,
+    "baseline": 99.125,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country United Kingdom",
+    "metric": "cancel_rate",
+    "unit": "%",
+    "current": 0.13274336283185842,
+    "comparison": 0.11607142857142858,
+    "baseline": 0.12068166924818302,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country United Kingdom",
+    "metric": "cancelled_orders",
+    "unit": "count",
+    "current": 15,
+    "comparison": 13,
+    "baseline": 13.375,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country United Kingdom",
+    "metric": "all_orders",
+    "unit": "count",
+    "current": 113,
+    "comparison": 112,
+    "baseline": 110.875,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country United States",
+    "metric": "cancel_rate",
+    "unit": "%",
+    "current": 0.11754068716094032,
+    "comparison": 0.12056737588652482,
+    "baseline": 0.11954197881355852,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country United States",
+    "metric": "cancelled_orders",
+    "unit": "count",
+    "current": 65,
+    "comparison": 68,
+    "baseline": 66.5,
+    "evidence_id": "Q4"
+  },
+  {
+    "scope": "Country United States",
+    "metric": "all_orders",
+    "unit": "count",
+    "current": 553,
+    "comparison": 564,
+    "baseline": 556.25,
+    "evidence_id": "Q4"
+  }
+]

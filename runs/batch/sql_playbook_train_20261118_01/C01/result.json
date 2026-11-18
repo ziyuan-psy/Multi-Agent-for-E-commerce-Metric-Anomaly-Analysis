@@ -1,0 +1,47 @@
+{
+  "case_id": "C01",
+  "snapshot_id": "snapshot_01",
+  "split": "train",
+  "question": "Why did the return rate rise noticeably this week compared with last week?",
+  "method": "sql_playbook",
+  "model": null,
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "model_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "usage_available": true,
+    "seconds": 0.32
+  },
+  "question_target": {
+    "metric": "return_rate",
+    "country": null,
+    "department": null
+  },
+  "prediction": {
+    "method": "sql_playbook",
+    "metric": "return_rate",
+    "anomaly_exists": true,
+    "current_period_value": 0.10884136610277689,
+    "comparison_period_value": 0.07837087318728787,
+    "baseline_8p_mean": 0.08222568099903642,
+    "root_cause_type": "category_return_spike",
+    "main_driver": {
+      "dimension": "category",
+      "value": "Jeans"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "verdict": "not_applicable",
+      "evidence": ""
+    },
+    "conclusion": "The fixed SQL rules found a change outside the expected baseline range.",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prediction": null,
+  "report_consistency_passed": true
+}

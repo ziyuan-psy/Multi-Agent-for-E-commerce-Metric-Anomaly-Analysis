@@ -1,0 +1,47 @@
+{
+  "case_id": "C26",
+  "snapshot_id": "snapshot_26",
+  "split": "train",
+  "question": "Why did menswear (Men) revenue decline compared with last week?",
+  "method": "sql_playbook",
+  "model": null,
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "tool_calls": 7,
+    "max_tool_calls": 15,
+    "model_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "usage_available": true,
+    "seconds": 0.68
+  },
+  "question_target": {
+    "metric": "revenue",
+    "country": null,
+    "department": "Men"
+  },
+  "prediction": {
+    "method": "sql_playbook",
+    "metric": "revenue",
+    "anomaly_exists": true,
+    "current_period_value": 88585.87999999996,
+    "comparison_period_value": 98638.6600000001,
+    "baseline_8p_mean": 97027.50375000002,
+    "root_cause_type": "price_drop",
+    "main_driver": {
+      "dimension": "category",
+      "value": "Outerwear & Coats"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "verdict": "not_applicable",
+      "evidence": ""
+    },
+    "conclusion": "The fixed SQL rules found a change outside the expected baseline range.",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prediction": null,
+  "report_consistency_passed": true
+}

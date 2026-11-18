@@ -1,0 +1,2 @@
+{"status": "completed", "tool_calls": 3, "max_tool_calls": 15, "model_calls": 0, "input_tokens": 0, "output_tokens": 0, "total_tokens": 0, "usage_available": true, "seconds": 0.26, "output": "D:\\OneDrive\\文档\\A UTAustin\\26 fall\\agentic\\DA_group project 2\\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\\runs\\batch\\sql_playbook_train_20261118_01\\C51"}
+Solver access audit: {"hidden_or_gold_reads": 0, "network_calls": 0, "model_imports": 0}

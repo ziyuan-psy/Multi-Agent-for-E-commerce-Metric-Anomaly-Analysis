@@ -1,0 +1,29 @@
+.[batch] Starting C01 (one execution).
+[batch] C01: status=failed_checks, gold=6/9, report=True, passed=False.
+[batch] Starting C06 (one execution).
+[batch] C06: status=None, gold=None/None, report=None, passed=False.
+[batch] Starting C07 (one execution).
+[batch] C07: status=completed, gold=9/9, report=True, passed=True.
+[batch] Finished 3 cases; 1 fully passed. Summary: D:\OneDrive\文档\A UTAustin\26 fall\agentic\DA_group project 2\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\tmpnf6ns6ah\batch\summary.md
+.[batch] Starting C06 (one execution).
+[batch] C06: status=completed, gold=None/None, report=True, passed=False.
+[batch] Starting C07 (one execution).
+[batch] C07: status=completed, gold=9/9, report=False, passed=False.
+[batch] Finished 2 cases; 0 fully passed. Summary: D:\OneDrive\文档\A UTAustin\26 fall\agentic\DA_group project 2\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\tmp9ke402kx\batch\summary.md
+..[batch] Starting C07 (one execution).
+[batch] C07: status=completed, gold=9/9, report=True, passed=True.
+[batch] Starting C11 (one execution).
+[batch] C11: status=completed, gold=9/9, report=True, passed=True.
+[batch] Finished 2 cases; 2 fully passed. Summary: D:\OneDrive\文档\A UTAustin\26 fall\agentic\DA_group project 2\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\tmpd1ekzyn_\batch\summary.md
+.[batch] Starting C90 (one execution).
+[batch] C90: status=completed, gold=9/9, report=True, passed=True.
+[batch] Starting C91 (one execution).
+[batch] C91: status=completed, gold=9/9, report=True, passed=True.
+[batch] Finished 2 cases; 2 fully passed. Summary: D:\OneDrive\文档\A UTAustin\26 fall\agentic\DA_group project 2\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\tmp3rd9lkh_\batch\summary.md
+............................................................................................................{"status": "completed", "tool_calls": 3, "max_tool_calls": 15, "model_calls": 0, "input_tokens": 0, "output_tokens": 0, "total_tokens": 0, "usage_available": true, "seconds": 0.24, "output": "C:\\Users\\win\\AppData\\Local\\Temp\\tmptorfwpmq\\run"}
+.....
+----------------------------------------------------------------------
+Ran 118 tests in 69.542s
+
+OK
+Offline access audit: {"hidden_reads": 0, "external_requests": 0}

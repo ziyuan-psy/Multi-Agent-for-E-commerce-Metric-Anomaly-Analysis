@@ -48,6 +48,7 @@ class EvaluateCaseTests(unittest.TestCase):
         first = evaluator.evaluate_case("C07", self.folder)
         self.assertTrue(first["acceptance_passed"])
         self.assertEqual(first["gold_fields_passed"], 9)
+        self.assertEqual(first["split"], "train")
         self.result.update(self.public[1])
         self.write_run()
         second = evaluator.evaluate_case("C11", self.folder)
@@ -67,6 +68,36 @@ class EvaluateCaseTests(unittest.TestCase):
     def test_unknown_case_is_rejected(self):
         with self.assertRaises(ValueError):
             evaluator.evaluate_case("C99", self.folder)
+
+    def test_test_split_uses_synthetic_gold_with_unchanged_scoring(self):
+        case = {"case_id": "C90", "snapshot_id": "snapshot_90", "split": "test", "question": "Check synthetic revenue"}
+        (self.root / "gold/test/cases").mkdir(parents=True)
+        (self.root / "gold/test/cases_public.jsonl").write_text(json.dumps(case), encoding="utf-8")
+        gold = {**self.prediction, "current_period_value": 104, "expected_values": {"tolerance": {"relative": .01}}}
+        (self.root / "gold/test/cases/C90.yaml").write_text(yaml.safe_dump({"gold": gold}), encoding="utf-8")
+        self.result.update(case)
+        self.write_run()
+        assessment = evaluator.evaluate_case("C90", self.folder, split="test")
+        self.assertEqual(assessment["split"], "test")
+        self.assertEqual(assessment["gold_fields_passed"], 8)
+        self.assertFalse(assessment["acceptance_passed"])
+        with self.assertRaises(ValueError):
+            evaluator.evaluate_case("C90", self.folder)
+
+    def test_legacy_train_run_and_split_mismatch(self):
+        self.result.pop("split")
+        self.write_run()
+        self.assertTrue(evaluator.evaluate_case("C07", self.folder)["acceptance_passed"])
+        self.result["split"] = "test"
+        self.write_run()
+        with self.assertRaises(ValueError):
+            evaluator.evaluate_case("C07", self.folder)
+
+    def test_invalid_split_rejected_before_reading_files(self):
+        with patch.object(Path, "read_text") as read:
+            with self.assertRaises(ValueError):
+                evaluator.evaluate_case("C07", self.folder, split="../test")
+            read.assert_not_called()
 
     def test_absolute_relative_and_combined_numeric_tolerances(self):
         path = self.root / "gold/train/cases/C07.yaml"

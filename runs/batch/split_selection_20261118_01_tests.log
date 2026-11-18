@@ -1,0 +1,509 @@
+Static freeze check: prompt, Agent investigation body (apart from selection/metadata), tools, validators, scoring rules, low/600s/error logging unchanged.
+Guards: real gold/test and hidden test definitions blocked; network connections blocked. Test routes use synthetic fixtures only.
+test_duplicates_and_existing_output_cannot_launch_or_overwrite (test_batch.BatchTests.test_duplicates_and_existing_output_cannot_launch_or_overwrite) ... ok
+test_failed_and_missing_results_continue_once_in_order_with_unknown_cost (test_batch.BatchTests.test_failed_and_missing_results_continue_once_in_order_with_unknown_cost) ... [batch] Starting C01 (one execution).
+[batch] C01: status=failed_checks, gold=6/9, report=True, passed=False.
+[batch] Starting C06 (one execution).
+[batch] C06: status=None, gold=None/None, report=None, passed=False.
+[batch] Starting C07 (one execution).
+[batch] C07: status=completed, gold=9/9, report=True, passed=True.
+[batch] Finished 3 cases; 1 fully passed. Summary: D:\OneDrive\文档\A UTAustin\26 fall\agentic\DA_group project 2\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\tmp0vbhtuqg\batch\summary.md
+ok
+test_gold_exception_does_not_skip_report_or_next_case (test_batch.BatchTests.test_gold_exception_does_not_skip_report_or_next_case) ... [batch] Starting C06 (one execution).
+[batch] C06: status=completed, gold=None/None, report=True, passed=False.
+[batch] Starting C07 (one execution).
+[batch] C07: status=completed, gold=9/9, report=False, passed=False.
+[batch] Finished 2 cases; 0 fully passed. Summary: D:\OneDrive\文档\A UTAustin\26 fall\agentic\DA_group project 2\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\tmpljeayftw\batch\summary.md
+ok
+test_invalid_or_wrong_split_cannot_launch (test_batch.BatchTests.test_invalid_or_wrong_split_cannot_launch) ... ok
+test_test_split_propagates_once_using_only_synthetic_public_cases (test_batch.BatchTests.test_test_split_propagates_once_using_only_synthetic_public_cases) ... [batch] Starting C90 (one execution).
+[batch] C90: status=completed, gold=9/9, report=True, passed=True.
+[batch] Starting C91 (one execution).
+[batch] C91: status=completed, gold=9/9, report=True, passed=True.
+[batch] Finished 2 cases; 2 fully passed. Summary: D:\OneDrive\文档\A UTAustin\26 fall\agentic\DA_group project 2\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\tmp7nj2lh_e\batch\summary.md
+ok
+test_country_report_percentage_counts_and_raw_audit_remain_consistent (test_cancellation.CancellationTests.test_country_report_percentage_counts_and_raw_audit_remain_consistent) ... ok
+test_missing_cancel_evidence_requires_queries_even_for_no_anomaly_draft (test_cancellation.CancellationTests.test_missing_cancel_evidence_requires_queries_even_for_no_anomaly_draft) ... ok
+test_orders_grain_all_orders_denominator_boundaries_and_eight_weekly_rates (test_cancellation.CancellationTests.test_orders_grain_all_orders_denominator_boundaries_and_eight_weekly_rates) ... ok
+test_wrong_country_cause_scope_counts_and_baseline_coverage_are_rejected (test_cancellation.CancellationTests.test_wrong_country_cause_scope_counts_and_baseline_coverage_are_rejected) ... ok
+test_code_report_facts_preserve_raw_text_and_structured_decisions (test_conversion.ConversionTests.test_code_report_facts_preserve_raw_text_and_structured_decisions) ... ok
+test_conversion_prose_cannot_substitute_purchase_share_for_session_weight (test_conversion.ConversionTests.test_conversion_prose_cannot_substitute_purchase_share_for_session_weight) ... ok
+test_global_mix_shift_uses_sessions_not_event_rows_and_preserves_scope (test_conversion.ConversionTests.test_global_mix_shift_uses_sessions_not_event_rows_and_preserves_scope) ... ok
+test_model_candidate_and_feedback_use_literal_source_without_weakening_rank_guard (test_conversion.ConversionTests.test_model_candidate_and_feedback_use_literal_source_without_weakening_rank_guard) ... ok
+test_own_rate_decline_is_not_mix_and_wrong_mechanism_or_hypothesis_fails (test_conversion.ConversionTests.test_own_rate_decline_is_not_mix_and_wrong_mechanism_or_hypothesis_fails) ... ok
+test_report_units_target_scope_and_count_reconciliation (test_conversion.ConversionTests.test_report_units_target_scope_and_count_reconciliation) ... ok
+test_session_share_wording_checks_queried_source_and_direction (test_conversion.ConversionTests.test_session_share_wording_checks_queried_source_and_direction) ... ok
+test_wording_error_with_evidence_in_text_cannot_request_more_queries (test_conversion.ConversionTests.test_wording_error_with_evidence_in_text_cannot_request_more_queries) ... ok
+test_category_prices_units_and_revenue_keep_the_same_population_and_baseline (test_department_scope.DepartmentScopeTests.test_category_prices_units_and_revenue_keep_the_same_population_and_baseline) ... ok
+test_category_report_generates_named_facts_but_preserves_raw_text_and_decisions (test_department_scope.DepartmentScopeTests.test_category_report_generates_named_facts_but_preserves_raw_text_and_decisions) ... ok
+test_channel_claim_receives_existing_category_counterevidence_without_overwrite (test_department_scope.DepartmentScopeTests.test_channel_claim_receives_existing_category_counterevidence_without_overwrite) ... ok
+test_department_aliases_do_not_match_inside_other_words (test_department_scope.DepartmentScopeTests.test_department_aliases_do_not_match_inside_other_words) ... ok
+test_runtime_and_report_reject_lost_department_or_invented_country (test_department_scope.DepartmentScopeTests.test_runtime_and_report_reject_lost_department_or_invented_country) ... ok
+test_scoped_identity_reconciles_and_country_is_optional_or_intersected (test_department_scope.DepartmentScopeTests.test_scoped_identity_reconciles_and_country_is_optional_or_intersected) ... ok
+test_wrong_category_flat_price_or_inconsistent_totals_fail_without_overwriting (test_department_scope.DepartmentScopeTests.test_wrong_category_flat_price_or_inconsistent_totals_fail_without_overwriting) ... ok
+test_absolute_relative_and_combined_numeric_tolerances (test_evaluate_case.EvaluateCaseTests.test_absolute_relative_and_combined_numeric_tolerances) ... ok
+test_explicit_gold_hypothesis_still_requires_its_verdict (test_evaluate_case.EvaluateCaseTests.test_explicit_gold_hypothesis_still_requires_its_verdict) ... ok
+test_failed_run_without_prediction_has_no_accuracy_score (test_evaluate_case.EvaluateCaseTests.test_failed_run_without_prediction_has_no_accuracy_score) ... ok
+test_invalid_split_rejected_before_reading_files (test_evaluate_case.EvaluateCaseTests.test_invalid_split_rejected_before_reading_files) ... ok
+test_legacy_train_run_and_split_mismatch (test_evaluate_case.EvaluateCaseTests.test_legacy_train_run_and_split_mismatch) ... ok
+test_null_gold_accepts_only_empty_not_applicable_hypothesis (test_evaluate_case.EvaluateCaseTests.test_null_gold_accepts_only_empty_not_applicable_hypothesis) ... ok
+test_selected_case_loads_its_own_gold (test_evaluate_case.EvaluateCaseTests.test_selected_case_loads_its_own_gold) ... ok
+test_test_split_uses_synthetic_gold_with_unchanged_scoring (test_evaluate_case.EvaluateCaseTests.test_test_split_uses_synthetic_gold_with_unchanged_scoring) ... ok
+test_unknown_case_is_rejected (test_evaluate_case.EvaluateCaseTests.test_unknown_case_is_rejected) ... ok
+test_wrong_case_snapshot_or_question_cannot_be_scored (test_evaluate_case.EvaluateCaseTests.test_wrong_case_snapshot_or_question_cannot_be_scored) ... ok
+test_baseline_anomaly_and_calendar_country_and_comparison_time (test_orders_calendar.OrdersCalendarTests.test_baseline_anomaly_and_calendar_country_and_comparison_time) ... ok
+test_missing_orders_query_allows_tools_and_sessions_do_not_replace_it (test_orders_calendar.OrdersCalendarTests.test_missing_orders_query_allows_tools_and_sessions_do_not_replace_it) ... ok
+test_orders_grain_non_cancelled_scope_and_period_boundaries (test_orders_calendar.OrdersCalendarTests.test_orders_grain_non_cancelled_scope_and_period_boundaries) ... ok
+test_report_count_facts_calendar_context_and_raw_audit (test_orders_calendar.OrdersCalendarTests.test_report_count_facts_calendar_context_and_raw_audit) ... ok
+test_zero_order_week_is_included_in_eight_week_mean (test_orders_calendar.OrdersCalendarTests.test_zero_order_week_is_included_in_eight_week_mean) ... ok
+test_browser_report_keeps_decisions_but_replaces_raw_ranking_prose (test_regression_paths.RegressionPathTests.test_browser_report_keeps_decisions_but_replaces_raw_ranking_prose) ... ok
+test_direction_feedback_handles_decline_mapping_stability_and_missing_evidence (test_regression_paths.RegressionPathTests.test_direction_feedback_handles_decline_mapping_stability_and_missing_evidence) ... ok
+test_generated_revenue_prose_cannot_hide_wrong_decisions_or_missing_queries (test_regression_paths.RegressionPathTests.test_generated_revenue_prose_cannot_hide_wrong_decisions_or_missing_queries) ... ok
+test_google_alias_and_decline_hypothesis_generate_own_channel_facts (test_regression_paths.RegressionPathTests.test_google_alias_and_decline_hypothesis_generate_own_channel_facts) ... ok
+test_growth_hypothesis_does_not_replace_different_revenue_driver (test_regression_paths.RegressionPathTests.test_growth_hypothesis_does_not_replace_different_revenue_driver) ... ok
+test_hypothesis_facts_do_not_require_an_anomaly_driver_or_override_verdict (test_regression_paths.RegressionPathTests.test_hypothesis_facts_do_not_require_an_anomaly_driver_or_override_verdict) ... ok
+test_main_channel_growth_feedback_does_not_use_hypothesis_channel_or_overwrite_json (test_regression_paths.RegressionPathTests.test_main_channel_growth_feedback_does_not_use_hypothesis_channel_or_overwrite_json) ... ok
+test_named_channel_problem_checks_threshold_even_without_overall_anomaly (test_regression_paths.RegressionPathTests.test_named_channel_problem_checks_threshold_even_without_overall_anomaly) ... ok
+test_order_stability_requests_decomposition_before_model_selects_its_dimension (test_regression_paths.RegressionPathTests.test_order_stability_requests_decomposition_before_model_selects_its_dimension) ... ok
+test_return_report_uses_queried_member_without_publishing_raw_calendar_prose (test_regression_paths.RegressionPathTests.test_return_report_uses_queried_member_without_publishing_raw_calendar_prose) ... ok
+test_revenue_report_separates_driver_and_hypothesis_facts_and_preserves_raw (test_regression_paths.RegressionPathTests.test_revenue_report_separates_driver_and_hypothesis_facts_and_preserves_raw) ... ok
+test_revenue_schema_cannot_choose_session_dimension_or_rewrite_hypothesis (test_regression_paths.RegressionPathTests.test_revenue_schema_cannot_choose_session_dimension_or_rewrite_hypothesis) ... ok
+test_traffic_loss_browser_query_is_required_before_model_picks_browser_cause (test_regression_paths.RegressionPathTests.test_traffic_loss_browser_query_is_required_before_model_picks_browser_cause) ... ok
+test_browser_and_channel_session_facts_keep_their_own_units_and_evidence (test_reporting.ReportingTests.test_browser_and_channel_session_facts_keep_their_own_units_and_evidence) ... ok
+test_calendar_checks_country_and_time_before_accepting_a_calendar_label (test_reporting.ReportingTests.test_calendar_checks_country_and_time_before_accepting_a_calendar_label) ... ok
+test_canonical_totals_take_priority_over_later_channel_aliases (test_reporting.ReportingTests.test_canonical_totals_take_priority_over_later_channel_aliases) ... ok
+test_code_contribution_describes_normal_variation_and_rejects_incomplete_totals (test_reporting.ReportingTests.test_code_contribution_describes_normal_variation_and_rejects_incomplete_totals) ... ok
+test_country_return_driver_cannot_bypass_category_or_mix_checks (test_reporting.ReportingTests.test_country_return_driver_cannot_bypass_category_or_mix_checks) ... ok
+test_generic_funnel_mechanism_verb_is_not_a_channel_contribution_claim (test_reporting.ReportingTests.test_generic_funnel_mechanism_verb_is_not_a_channel_contribution_claim) ... ok
+test_global_return_rate_headline_and_report_scope_stay_separate_from_revenue (test_reporting.ReportingTests.test_global_return_rate_headline_and_report_scope_stay_separate_from_revenue) ... ok
+test_headline_is_bound_to_overall_totals_without_changing_raw_model_output (test_reporting.ReportingTests.test_headline_is_bound_to_overall_totals_without_changing_raw_model_output) ... ok
+test_missing_channel_columns_request_the_existing_full_template (test_reporting.ReportingTests.test_missing_channel_columns_request_the_existing_full_template) ... ok
+test_missing_headlines_require_a_full_template_query_before_another_answer (test_reporting.ReportingTests.test_missing_headlines_require_a_full_template_query_before_another_answer) ... ok
+test_missing_or_mixed_scope_headlines_are_rejected (test_reporting.ReportingTests.test_missing_or_mixed_scope_headlines_are_rejected) ... ok
+test_model_calendar_and_channel_dominance_claims_are_not_published_or_accepted (test_reporting.ReportingTests.test_model_calendar_and_channel_dominance_claims_are_not_published_or_accepted) ... ok
+test_old_sessions_as_revenue_prose_is_blocked_from_published_report (test_reporting.ReportingTests.test_old_sessions_as_revenue_prose_is_blocked_from_published_report) ... ok
+test_original_question_metric_and_global_scope_reject_a_consistent_us_revenue_report (test_reporting.ReportingTests.test_original_question_metric_and_global_scope_reject_a_consistent_us_revenue_report) ... ok
+test_overall_revenue_aliases_bind_identically_in_json_and_report (test_reporting.ReportingTests.test_overall_revenue_aliases_bind_identically_in_json_and_report) ... ok
+test_report_distinguishes_search_money_sessions_and_percent_units (test_reporting.ReportingTests.test_report_distinguishes_search_money_sessions_and_percent_units) ... ok
+test_revenue_aliases_still_reject_mixed_channel_scope (test_reporting.ReportingTests.test_revenue_aliases_still_reject_mixed_channel_scope) ... ok
+test_revenue_decomposition_facts_and_identity_are_checked_separately_from_channels (test_reporting.ReportingTests.test_revenue_decomposition_facts_and_identity_are_checked_separately_from_channels) ... ok
+test_separate_report_acceptance_catches_tampering_without_changing_completed_result (test_reporting.ReportingTests.test_separate_report_acceptance_catches_tampering_without_changing_completed_result) ... ok
+test_separate_scalar_headlines_retain_each_value_source (test_reporting.ReportingTests.test_separate_scalar_headlines_retain_each_value_source) ... ok
+test_split_headlines_do_not_take_values_from_dimension_rows (test_reporting.ReportingTests.test_split_headlines_do_not_take_values_from_dimension_rows) ... ok
+test_validated_revenue_takes_priority_over_later_handwritten_totals (test_reporting.ReportingTests.test_validated_revenue_takes_priority_over_later_handwritten_totals) ... ok
+test_outer_timeout_logs_cancellation_and_still_propagates (test_request_logging.RequestLoggingTests.test_outer_timeout_logs_cancellation_and_still_propagates) ... FAIL
+test_response_metadata_and_arguments_unchanged (test_request_logging.RequestLoggingTests.test_response_metadata_and_arguments_unchanged) ... FAIL
+test_wrapped_http_error_body_ids_and_redaction (test_request_logging.RequestLoggingTests.test_wrapped_http_error_body_ids_and_redaction) ... FAIL
+Exception ignored in: <function BaseEventLoop.__del__ at 0x00000222BB96E3E0>
+Traceback (most recent call last):
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\base_events.py", line 732, in __del__
+    self.close()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 697, in close
+    self._close_self_pipe()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 779, in _close_self_pipe
+    self._ssock.close()
+    ^^^^^^^^^^^
+AttributeError: 'ProactorEventLoop' object has no attribute '_ssock'
+Exception ignored in: <function BaseEventLoop.__del__ at 0x00000222BB96E3E0>
+Traceback (most recent call last):
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\base_events.py", line 732, in __del__
+    self.close()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 697, in close
+    self._close_self_pipe()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 779, in _close_self_pipe
+    self._ssock.close()
+    ^^^^^^^^^^^
+AttributeError: 'ProactorEventLoop' object has no attribute '_ssock'
+Exception ignored in: <function BaseEventLoop.__del__ at 0x00000222BB96E3E0>
+Traceback (most recent call last):
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\base_events.py", line 732, in __del__
+    self.close()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 697, in close
+    self._close_self_pipe()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 779, in _close_self_pipe
+    self._ssock.close()
+    ^^^^^^^^^^^
+AttributeError: 'ProactorEventLoop' object has no attribute '_ssock'
+test_item_seconds_fixed_boundaries_all_countries_and_mean_of_weekly_means (test_shipping.ShippingTests.test_item_seconds_fixed_boundaries_all_countries_and_mean_of_weekly_means) ... ok
+test_missing_views_allow_queries_but_field_or_prose_revisions_do_not (test_shipping.ShippingTests.test_missing_views_allow_queries_but_field_or_prose_revisions_do_not) ... ok
+test_report_days_item_counts_named_center_and_raw_audit_are_consistent (test_shipping.ShippingTests.test_report_days_item_counts_named_center_and_raw_audit_are_consistent) ... ok
+test_wrong_center_cause_scope_counts_or_baseline_coverage_are_rejected (test_shipping.ShippingTests.test_wrong_center_cause_scope_counts_or_baseline_coverage_are_rejected) ... ok
+test_attribution_computes_contributions_from_equivalent_baseline_alias (test_single_agent.QueryBoundaryTests.test_attribution_computes_contributions_from_equivalent_baseline_alias) ... ok
+test_attribution_selects_increment_not_largest_revenue (test_single_agent.QueryBoundaryTests.test_attribution_selects_increment_not_largest_revenue) ... ok
+test_baseline_contribution_accepts_latest_complete_result_without_previous_column (test_single_agent.QueryBoundaryTests.test_baseline_contribution_accepts_latest_complete_result_without_previous_column) ... ok
+test_browser_conversion_cause_needs_matching_eight_week_evidence (test_single_agent.QueryBoundaryTests.test_browser_conversion_cause_needs_matching_eight_week_evidence) ... ok
+test_browser_period_summary_separates_stable_traffic_from_conversion_loss (test_single_agent.QueryBoundaryTests.test_browser_period_summary_separates_stable_traffic_from_conversion_loss) ... ok
+test_browser_sessions_preserve_session_grain_and_reject_other_dimensions (test_single_agent.QueryBoundaryTests.test_browser_sessions_preserve_session_grain_and_reject_other_dimensions) ... ok
+test_calendar_ranges_include_last_day_and_exclude_next_midnight (test_single_agent.QueryBoundaryTests.test_calendar_ranges_include_last_day_and_exclude_next_midnight) ... ok
+test_channel_traffic_claim_needs_an_observed_session_change (test_single_agent.QueryBoundaryTests.test_channel_traffic_claim_needs_an_observed_session_change) ... ok
+test_conversion_loss_with_stable_visits_does_not_support_traffic_loss_hypothesis (test_single_agent.QueryBoundaryTests.test_conversion_loss_with_stable_visits_does_not_support_traffic_loss_hypothesis) ... ok
+test_decomposition_does_not_satisfy_browser_evidence_or_block_a_tool_action (test_single_agent.QueryBoundaryTests.test_decomposition_does_not_satisfy_browser_evidence_or_block_a_tool_action) ... ok
+test_fifteen_calls_and_no_sixteenth_execution (test_single_agent.QueryBoundaryTests.test_fifteen_calls_and_no_sixteenth_execution) ... ok
+test_general_why_schema_has_no_invented_hypothesis_but_keeps_explicit_concerns (test_single_agent.QueryBoundaryTests.test_general_why_schema_has_no_invented_hypothesis_but_keeps_explicit_concerns) ... ok
+test_headline_checks_reject_invented_numbers (test_single_agent.QueryBoundaryTests.test_headline_checks_reject_invented_numbers) ... ok
+test_no_anomaly_has_no_driver_but_still_requires_a_stated_hypothesis_verdict (test_single_agent.QueryBoundaryTests.test_no_anomaly_has_no_driver_but_still_requires_a_stated_hypothesis_verdict) ... ok
+test_no_writes_files_private_columns_or_multi_statements (test_single_agent.QueryBoundaryTests.test_no_writes_files_private_columns_or_multi_statements) ... ok
+test_orders_decomposition_does_not_replace_a_supported_channel_driver (test_single_agent.QueryBoundaryTests.test_orders_decomposition_does_not_replace_a_supported_channel_driver) ... ok
+test_projection_hides_private_fields_even_in_row_structs (test_single_agent.QueryBoundaryTests.test_projection_hides_private_fields_even_in_row_structs) ... ok
+test_raw_event_sql_requires_the_session_tool (test_single_agent.QueryBoundaryTests.test_raw_event_sql_requires_the_session_tool) ... ok
+test_return_rate_native_schema_cannot_switch_to_revenue (test_single_agent.QueryBoundaryTests.test_return_rate_native_schema_cannot_switch_to_revenue) ... ok
+test_return_rate_queries_preserve_all_countries_cancelled_boundary_and_weekly_mean (test_single_agent.QueryBoundaryTests.test_return_rate_queries_preserve_all_countries_cancelled_boundary_and_weekly_mean) ... ok
+test_revenue_aliases_accept_evidence_but_reject_wrong_values (test_single_agent.QueryBoundaryTests.test_revenue_aliases_accept_evidence_but_reject_wrong_values) ... ok
+test_revenue_decomposition_verifies_basket_size_and_preserves_boundaries (test_single_agent.QueryBoundaryTests.test_revenue_decomposition_verifies_basket_size_and_preserves_boundaries) ... ok
+test_revenue_template_computes_country_totals_and_channel_contributions (test_single_agent.QueryBoundaryTests.test_revenue_template_computes_country_totals_and_channel_contributions) ... ok
+test_session_evidence_must_match_driver_and_both_weeks (test_single_agent.QueryBoundaryTests.test_session_evidence_must_match_driver_and_both_weeks) ... ok
+test_session_template_counts_sessions_instead_of_event_rows (test_single_agent.QueryBoundaryTests.test_session_template_counts_sessions_instead_of_event_rows) ... ok
+test_session_tool_is_parameterized_and_counts_only_once (test_single_agent.QueryBoundaryTests.test_session_tool_is_parameterized_and_counts_only_once) ... ok
+test_site_wide_sessions_include_all_countries_for_channel_and_browser (test_single_agent.QueryBoundaryTests.test_site_wide_sessions_include_all_countries_for_channel_and_browser) ... ok
+test_unknown_cte_names_are_reported_and_corrected_query_executes (test_single_agent.QueryBoundaryTests.test_unknown_cte_names_are_reported_and_corrected_query_executes) ... ok
+C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\traceback.py:241: RuntimeWarning: coroutine 'investigate' was never awaited
+  tb.tb_frame.clear()
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+test_case_from_other_split_is_rejected (test_split_selection.AgentSplitTests.test_case_from_other_split_is_rejected) ... 
+  test_case_from_other_split_is_rejected (test_split_selection.AgentSplitTests.test_case_from_other_split_is_rejected) (case='C90', split='test') ... FAIL
+  test_case_from_other_split_is_rejected (test_split_selection.AgentSplitTests.test_case_from_other_split_is_rejected) (case='C91', split='train') ... FAIL
+test_invalid_split_rejected_before_file_access (test_split_selection.AgentSplitTests.test_invalid_split_rejected_before_file_access) ... FAIL
+test_only_selected_public_file_is_read_before_model_setup (test_split_selection.AgentSplitTests.test_only_selected_public_file_is_read_before_model_setup) ... 
+  test_only_selected_public_file_is_read_before_model_setup (test_split_selection.AgentSplitTests.test_only_selected_public_file_is_read_before_model_setup) (options={}) ... FAIL
+  test_only_selected_public_file_is_read_before_model_setup (test_split_selection.AgentSplitTests.test_only_selected_public_file_is_read_before_model_setup) (options={'split': 'train'}) ... FAIL
+Exception ignored in: <function BaseEventLoop.__del__ at 0x00000222BB96E3E0>
+Traceback (most recent call last):
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\base_events.py", line 732, in __del__
+    self.close()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 697, in close
+    self._close_self_pipe()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 779, in _close_self_pipe
+    self._ssock.close()
+    ^^^^^^^^^^^
+AttributeError: 'ProactorEventLoop' object has no attribute '_ssock'
+Exception ignored in: <function BaseEventLoop.__del__ at 0x00000222BB96E3E0>
+Traceback (most recent call last):
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\base_events.py", line 732, in __del__
+    self.close()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 697, in close
+    self._close_self_pipe()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 779, in _close_self_pipe
+    self._ssock.close()
+    ^^^^^^^^^^^
+AttributeError: 'ProactorEventLoop' object has no attribute '_ssock'
+Exception ignored in: <function BaseEventLoop.__del__ at 0x00000222BB96E3E0>
+Traceback (most recent call last):
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\base_events.py", line 732, in __del__
+    self.close()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 697, in close
+    self._close_self_pipe()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 779, in _close_self_pipe
+    self._ssock.close()
+    ^^^^^^^^^^^
+AttributeError: 'ProactorEventLoop' object has no attribute '_ssock'
+Exception ignored in: <function BaseEventLoop.__del__ at 0x00000222BB96E3E0>
+Traceback (most recent call last):
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\base_events.py", line 732, in __del__
+    self.close()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 697, in close
+    self._close_self_pipe()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 779, in _close_self_pipe
+    self._ssock.close()
+    ^^^^^^^^^^^
+AttributeError: 'ProactorEventLoop' object has no attribute '_ssock'
+  test_only_selected_public_file_is_read_before_model_setup (test_split_selection.AgentSplitTests.test_only_selected_public_file_is_read_before_model_setup) (options={'split': 'test'}) ... FAIL
+
+======================================================================
+FAIL: test_outer_timeout_logs_cancellation_and_still_propagates (test_request_logging.RequestLoggingTests.test_outer_timeout_logs_cancellation_and_still_propagates)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\runners.py", line 83, in get_loop
+    self._lazy_init()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\runners.py", line 137, in _lazy_init
+    self._loop = events.new_event_loop()
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\events.py", line 823, in new_event_loop
+    return get_event_loop_policy().new_event_loop()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\events.py", line 720, in new_event_loop
+    return self._loop_factory()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\windows_events.py", line 316, in __init__
+    super().__init__(proactor)
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 640, in __init__
+    self._make_self_pipe()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 787, in _make_self_pipe
+    self._ssock, self._csock = socket.socketpair()
+                               ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\socket.py", line 623, in _fallback_socketpair
+    csock.connect((addr, port))
+  File "<stdin>", line 16, in guard
+AssertionError: Network calls are forbidden during offline checks
+
+======================================================================
+FAIL: test_response_metadata_and_arguments_unchanged (test_request_logging.RequestLoggingTests.test_response_metadata_and_arguments_unchanged)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\runners.py", line 83, in get_loop
+    self._lazy_init()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\runners.py", line 137, in _lazy_init
+    self._loop = events.new_event_loop()
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\events.py", line 823, in new_event_loop
+    return get_event_loop_policy().new_event_loop()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\events.py", line 720, in new_event_loop
+    return self._loop_factory()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\windows_events.py", line 316, in __init__
+    super().__init__(proactor)
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 640, in __init__
+    self._make_self_pipe()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 787, in _make_self_pipe
+    self._ssock, self._csock = socket.socketpair()
+                               ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\socket.py", line 623, in _fallback_socketpair
+    csock.connect((addr, port))
+  File "<stdin>", line 16, in guard
+AssertionError: Network calls are forbidden during offline checks
+
+======================================================================
+FAIL: test_wrapped_http_error_body_ids_and_redaction (test_request_logging.RequestLoggingTests.test_wrapped_http_error_body_ids_and_redaction)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\runners.py", line 83, in get_loop
+    self._lazy_init()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\runners.py", line 137, in _lazy_init
+    self._loop = events.new_event_loop()
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\events.py", line 823, in new_event_loop
+    return get_event_loop_policy().new_event_loop()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\events.py", line 720, in new_event_loop
+    return self._loop_factory()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\windows_events.py", line 316, in __init__
+    super().__init__(proactor)
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 640, in __init__
+    self._make_self_pipe()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 787, in _make_self_pipe
+    self._ssock, self._csock = socket.socketpair()
+                               ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\socket.py", line 623, in _fallback_socketpair
+    csock.connect((addr, port))
+  File "<stdin>", line 16, in guard
+AssertionError: Network calls are forbidden during offline checks
+
+======================================================================
+FAIL: test_case_from_other_split_is_rejected (test_split_selection.AgentSplitTests.test_case_from_other_split_is_rejected) (case='C90', split='test')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\OneDrive\文档\A UTAustin\26 fall\agentic\DA_group project 2\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\tests\test_split_selection.py", line 59, in test_case_from_other_split_is_rejected
+    asyncio.run(single_agent.investigate(case, self.root / "unused.duckdb", self.root / "unused", split=split))
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\runners.py", line 194, in run
+    with Runner(debug=debug, loop_factory=loop_factory) as runner:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\runners.py", line 58, in __enter__
+    self._lazy_init()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\runners.py", line 137, in _lazy_init
+    self._loop = events.new_event_loop()
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\events.py", line 823, in new_event_loop
+    return get_event_loop_policy().new_event_loop()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\events.py", line 720, in new_event_loop
+    return self._loop_factory()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\windows_events.py", line 316, in __init__
+    super().__init__(proactor)
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 640, in __init__
+    self._make_self_pipe()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 787, in _make_self_pipe
+    self._ssock, self._csock = socket.socketpair()
+                               ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\socket.py", line 623, in _fallback_socketpair
+    csock.connect((addr, port))
+  File "<stdin>", line 16, in guard
+AssertionError: Network calls are forbidden during offline checks
+
+======================================================================
+FAIL: test_case_from_other_split_is_rejected (test_split_selection.AgentSplitTests.test_case_from_other_split_is_rejected) (case='C91', split='train')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\OneDrive\文档\A UTAustin\26 fall\agentic\DA_group project 2\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\tests\test_split_selection.py", line 59, in test_case_from_other_split_is_rejected
+    asyncio.run(single_agent.investigate(case, self.root / "unused.duckdb", self.root / "unused", split=split))
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\runners.py", line 194, in run
+    with Runner(debug=debug, loop_factory=loop_factory) as runner:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\runners.py", line 58, in __enter__
+    self._lazy_init()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\runners.py", line 137, in _lazy_init
+    self._loop = events.new_event_loop()
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\events.py", line 823, in new_event_loop
+    return get_event_loop_policy().new_event_loop()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\events.py", line 720, in new_event_loop
+    return self._loop_factory()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\windows_events.py", line 316, in __init__
+    super().__init__(proactor)
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 640, in __init__
+    self._make_self_pipe()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 787, in _make_self_pipe
+    self._ssock, self._csock = socket.socketpair()
+                               ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\socket.py", line 623, in _fallback_socketpair
+    csock.connect((addr, port))
+  File "<stdin>", line 16, in guard
+AssertionError: Network calls are forbidden during offline checks
+
+======================================================================
+FAIL: test_invalid_split_rejected_before_file_access (test_split_selection.AgentSplitTests.test_invalid_split_rejected_before_file_access)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\OneDrive\文档\A UTAustin\26 fall\agentic\DA_group project 2\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\tests\test_split_selection.py", line 64, in test_invalid_split_rejected_before_file_access
+    asyncio.run(single_agent.investigate("C90", self.root / "unused.duckdb", self.root / "unused", split="../test"))
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\runners.py", line 194, in run
+    with Runner(debug=debug, loop_factory=loop_factory) as runner:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\runners.py", line 58, in __enter__
+    self._lazy_init()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\runners.py", line 137, in _lazy_init
+    self._loop = events.new_event_loop()
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\events.py", line 823, in new_event_loop
+    return get_event_loop_policy().new_event_loop()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\events.py", line 720, in new_event_loop
+    return self._loop_factory()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\windows_events.py", line 316, in __init__
+    super().__init__(proactor)
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 640, in __init__
+    self._make_self_pipe()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 787, in _make_self_pipe
+    self._ssock, self._csock = socket.socketpair()
+                               ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\socket.py", line 623, in _fallback_socketpair
+    csock.connect((addr, port))
+  File "<stdin>", line 16, in guard
+AssertionError: Network calls are forbidden during offline checks
+
+======================================================================
+FAIL: test_only_selected_public_file_is_read_before_model_setup (test_split_selection.AgentSplitTests.test_only_selected_public_file_is_read_before_model_setup) (options={})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\OneDrive\文档\A UTAustin\26 fall\agentic\DA_group project 2\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\tests\test_split_selection.py", line 52, in test_only_selected_public_file_is_read_before_model_setup
+    asyncio.run(single_agent.investigate(case, self.root / "unused.duckdb", self.root / "unused", **options))
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\runners.py", line 194, in run
+    with Runner(debug=debug, loop_factory=loop_factory) as runner:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\runners.py", line 58, in __enter__
+    self._lazy_init()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\runners.py", line 137, in _lazy_init
+    self._loop = events.new_event_loop()
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\events.py", line 823, in new_event_loop
+    return get_event_loop_policy().new_event_loop()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\events.py", line 720, in new_event_loop
+    return self._loop_factory()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\windows_events.py", line 316, in __init__
+    super().__init__(proactor)
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 640, in __init__
+    self._make_self_pipe()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 787, in _make_self_pipe
+    self._ssock, self._csock = socket.socketpair()
+                               ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\socket.py", line 623, in _fallback_socketpair
+    csock.connect((addr, port))
+  File "<stdin>", line 16, in guard
+AssertionError: Network calls are forbidden during offline checks
+
+======================================================================
+FAIL: test_only_selected_public_file_is_read_before_model_setup (test_split_selection.AgentSplitTests.test_only_selected_public_file_is_read_before_model_setup) (options={'split': 'train'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\OneDrive\文档\A UTAustin\26 fall\agentic\DA_group project 2\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\tests\test_split_selection.py", line 52, in test_only_selected_public_file_is_read_before_model_setup
+    asyncio.run(single_agent.investigate(case, self.root / "unused.duckdb", self.root / "unused", **options))
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\runners.py", line 194, in run
+    with Runner(debug=debug, loop_factory=loop_factory) as runner:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\runners.py", line 58, in __enter__
+    self._lazy_init()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\runners.py", line 137, in _lazy_init
+    self._loop = events.new_event_loop()
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\events.py", line 823, in new_event_loop
+    return get_event_loop_policy().new_event_loop()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\events.py", line 720, in new_event_loop
+    return self._loop_factory()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\windows_events.py", line 316, in __init__
+    super().__init__(proactor)
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 640, in __init__
+    self._make_self_pipe()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 787, in _make_self_pipe
+    self._ssock, self._csock = socket.socketpair()
+                               ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\socket.py", line 623, in _fallback_socketpair
+    csock.connect((addr, port))
+  File "<stdin>", line 16, in guard
+AssertionError: Network calls are forbidden during offline checks
+
+======================================================================
+FAIL: test_only_selected_public_file_is_read_before_model_setup (test_split_selection.AgentSplitTests.test_only_selected_public_file_is_read_before_model_setup) (options={'split': 'test'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\OneDrive\文档\A UTAustin\26 fall\agentic\DA_group project 2\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\tests\test_split_selection.py", line 52, in test_only_selected_public_file_is_read_before_model_setup
+    asyncio.run(single_agent.investigate(case, self.root / "unused.duckdb", self.root / "unused", **options))
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\runners.py", line 194, in run
+    with Runner(debug=debug, loop_factory=loop_factory) as runner:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\runners.py", line 58, in __enter__
+    self._lazy_init()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\runners.py", line 137, in _lazy_init
+    self._loop = events.new_event_loop()
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\events.py", line 823, in new_event_loop
+    return get_event_loop_policy().new_event_loop()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\events.py", line 720, in new_event_loop
+    return self._loop_factory()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\windows_events.py", line 316, in __init__
+    super().__init__(proactor)
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 640, in __init__
+    self._make_self_pipe()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 787, in _make_self_pipe
+    self._ssock, self._csock = socket.socketpair()
+                               ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\socket.py", line 623, in _fallback_socketpair
+    csock.connect((addr, port))
+  File "<stdin>", line 16, in guard
+AssertionError: Network calls are forbidden during offline checks
+
+----------------------------------------------------------------------
+Ran 112 tests in 75.799s
+
+FAILED (failures=9)
+Offline access audit: {"real_test_reads_blocked": 0, "network_attempts_blocked": 9}
+No live Agent runs or real held-out scoring executed.
+Exception ignored in: <function BaseEventLoop.__del__ at 0x00000222BB96E3E0>
+Traceback (most recent call last):
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\base_events.py", line 732, in __del__
+    self.close()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 697, in close
+    self._close_self_pipe()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 779, in _close_self_pipe
+    self._ssock.close()
+    ^^^^^^^^^^^
+AttributeError: 'ProactorEventLoop' object has no attribute '_ssock'
+Exception ignored in: <function BaseEventLoop.__del__ at 0x00000222BB96E3E0>
+Traceback (most recent call last):
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\base_events.py", line 732, in __del__
+    self.close()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 697, in close
+    self._close_self_pipe()
+  File "C:\Users\win\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\proactor_events.py", line 779, in _close_self_pipe
+    self._ssock.close()
+    ^^^^^^^^^^^
+AttributeError: 'ProactorEventLoop' object has no attribute '_ssock'

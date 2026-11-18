@@ -1,0 +1,104 @@
+{
+  "folder": "runs\\batch\\sql_playbook_train_20261118_01\\C21",
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 7656.364999999994,
+      "gold": 7656.365,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 7755.059999999994,
+      "gold": 7755.06,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 6154.989999999995,
+      "gold": 6154.99,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "aov_drop_basket_size",
+      "gold": "aov_drop_basket_size",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "revenue_decomposition",
+      "gold": "revenue_decomposition",
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "units_per_order",
+      "gold": "units_per_order",
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "not_applicable",
+      "gold": null,
+      "passed": true,
+      "comparison_note": "Gold hypothesis_check=null means no user hypothesis; accept only not_applicable with empty hypothesis text."
+    }
+  ],
+  "stats": {
+    "tool_calls": 6,
+    "max_tool_calls": 15,
+    "model_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "usage_available": true,
+    "seconds": 0.63
+  },
+  "prediction": {
+    "method": "sql_playbook",
+    "metric": "revenue",
+    "anomaly_exists": true,
+    "current_period_value": 6154.989999999995,
+    "comparison_period_value": 7755.059999999994,
+    "baseline_8p_mean": 7656.364999999994,
+    "root_cause_type": "aov_drop_basket_size",
+    "main_driver": {
+      "dimension": "revenue_decomposition",
+      "value": "units_per_order"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "verdict": "not_applicable",
+      "evidence": ""
+    },
+    "conclusion": "The fixed SQL rules found a change outside the expected baseline range.",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "sql_successes": 5,
+  "sql_errors": 0,
+  "case_id": "C21",
+  "snapshot_id": "snapshot_21",
+  "split": "train",
+  "acceptance_passed": true,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

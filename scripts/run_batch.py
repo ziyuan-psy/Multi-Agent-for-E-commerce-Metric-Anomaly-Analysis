@@ -1,4 +1,4 @@
-"""Run train cases serially once, then reuse the existing offline evaluators."""
+"""Run cases from one split serially once, then reuse the offline evaluators."""
 from __future__ import annotations
 
 import argparse
@@ -24,15 +24,17 @@ def write_json(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def save_summary(output, cases, rows, started):
+def save_summary(output, cases, rows, started, split="train", method="single_agent"):
     totals = {key: round(sum(row.get(key) or 0 for row in rows), 2) for key in STAT_FIELDS}
-    summary = {"cases": cases, "finished": len(rows), "completed": sum(row["runtime_status"] == "completed" for row in rows),
+    summary = {"method": method, "split": split, "cases": cases, "finished": len(rows), "completed": sum(row["runtime_status"] == "completed" for row in rows),
                "fully_passed": sum(row["passed"] for row in rows), "totals": totals,
                "batch_seconds": round(time.perf_counter() - started, 2),
                "usage_may_be_incomplete_cases": [row["case_id"] for row in rows if row["usage_may_be_incomplete"]],
                "rows": rows}
     write_json(output / "summary.json", summary)
     lines = ["# Single-agent serial batch", "",
+             f"Split: {split}.", "",
+             f"Method: {method}.", "",
              f"Finished: {len(rows)}/{len(cases)}. Original completed: {summary['completed']}. Full acceptance: {summary['fully_passed']}.", "",
              "One process per case, in the requested order. No batch repair or retry; existing Agent settings and same-session revisions are unchanged.", "",
              "| Case | Original status | Gold | Report | Tools | Model calls | Input tokens | Output tokens | Total tokens | Seconds | Full pass |",
@@ -55,11 +57,17 @@ def save_summary(output, cases, rows, started):
     return summary
 
 
-def run_batch(cases, output):
+def run_batch(cases, output, split="train", method="single_agent"):
     """Isolate each execution in a process; a failure never triggers a rerun."""
-    public = [json.loads(line) for line in (ROOT / "gold/train/cases_public.jsonl").read_text(encoding="utf-8").splitlines()]
+    if split not in ("train", "test"):
+        raise ValueError("split must be train or test.")
+    if method not in ("single_agent", "sql_playbook"):
+        raise ValueError("method must be single_agent or sql_playbook.")
+    public = [json.loads(line) for line in (ROOT / f"gold/{split}/cases_public.jsonl").read_text(encoding="utf-8").splitlines()]
+    if cases is None:
+        cases = DEFAULT_CASES if split == "train" else [row["case_id"] for row in public]
     if not cases or len(set(cases)) != len(cases) or set(cases) - {c["case_id"] for c in public}:
-        raise ValueError("Supply distinct train case IDs from cases_public.jsonl.")
+        raise ValueError(f"Supply distinct {split} case IDs from cases_public.jsonl.")
     output = output.resolve()
     if not output.is_relative_to(ROOT.resolve()):
         raise ValueError("Keep batch output inside the repository for the existing scorer.")
@@ -67,14 +75,16 @@ def run_batch(cases, output):
     files = ["single_agent.py", "agent_tools.py", "reporting.py", "request_logging.py", "scripts/run_batch.py",
              "scripts/evaluate_case.py", "scripts/compare_c06_effort.py", "scripts/check_report.py",
              "config/metric_dictionary.yaml", "config/business_calendar.yaml"]
-    write_json(output / "manifest.json", {"created_at_utc": datetime.now(timezone.utc).isoformat(), "cases": cases,
+    if method == "sql_playbook":
+        files += ["sql_playbook.py", "scripts/build_cases.py"]
+    write_json(output / "manifest.json", {"created_at_utc": datetime.now(timezone.utc).isoformat(), "method": method, "split": split, "cases": cases,
                "python": sys.executable, "source_sha256": {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in files}})
     started, rows = time.perf_counter(), []
-    save_summary(output, cases, rows, started)
+    save_summary(output, cases, rows, started, split=split, method=method)
     for case in cases:
         folder = output / case
         folder.mkdir()
-        row = {"case_id": case, "run": str(folder.relative_to(ROOT)), "process_returncode": None,
+        row = {"case_id": case, "split": split, "method": method, "run": str(folder.relative_to(ROOT)), "process_returncode": None,
                "runtime_status": None, "runtime_checks": [], "gold_fields_passed": None, "gold_fields_total": None,
                "report_passed": None, "passed": False, "errors": [], "usage_may_be_incomplete": True,
                **dict.fromkeys(STAT_FIELDS)}
@@ -82,8 +92,8 @@ def run_batch(cases, output):
         process_started = time.perf_counter()
         try:
             with (folder / "console.log").open("w", encoding="utf-8") as log:
-                process = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "single_agent.py"),
-                                          "--case", case, "--output", str(folder)], cwd=ROOT,
+                process = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / f"{method}.py"),
+                                          "--case", case, "--split", split, "--output", str(folder)], cwd=ROOT,
                                          stdout=log, stderr=subprocess.STDOUT, check=False)
             row["process_returncode"] = process.returncode
         except Exception as error:
@@ -105,7 +115,7 @@ def run_batch(cases, output):
         gold = None
         if result is not None:
             try:
-                gold = evaluate_case(case, folder)  # Only after this solver process exits.
+                gold = evaluate_case(case, folder, split=split)  # Only after this solver process exits.
                 row.update(gold_fields_passed=gold["gold_fields_passed"], gold_fields_total=gold["gold_fields_total"])
             except Exception as error:
                 row["errors"].append({"stage": "gold", "error": f"{type(error).__name__}: {error}"})
@@ -118,7 +128,7 @@ def run_batch(cases, output):
                          and bool(gold and gold["acceptance_passed"]) and row["report_passed"] is True)
         write_json(folder / "batch_case.json", row)
         rows.append(row)
-        summary = save_summary(output, cases, rows, started)
+        summary = save_summary(output, cases, rows, started, split=split, method=method)
         print(f"[batch] {case}: status={row['runtime_status']}, gold={row['gold_fields_passed']}/{row['gold_fields_total']}, "
               f"report={row['report_passed']}, passed={row['passed']}.", flush=True)
     print(f"[batch] Finished {len(rows)} cases; {summary['fully_passed']} fully passed. Summary: {output / 'summary.md'}", flush=True)
@@ -127,9 +137,11 @@ def run_batch(cases, output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--cases", nargs="+", default=DEFAULT_CASES)
+    parser.add_argument("--cases", nargs="+")
+    parser.add_argument("--split", choices=("train", "test"), default="train")
+    parser.add_argument("--method", choices=("single_agent", "sql_playbook"), default="single_agent")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     output = args.output or ROOT / "runs/batch" / (datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ_") + uuid4().hex[:8])
-    summary = run_batch(args.cases, output)
-    raise SystemExit(0 if summary["fully_passed"] == len(args.cases) else 1)
+    summary = run_batch(args.cases, output, split=args.split, method=args.method)
+    raise SystemExit(0 if summary["fully_passed"] == len(summary["cases"]) else 1)

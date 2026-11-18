@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "errors": [],
+  "calendar": {
+    "scope_validated": true,
+    "country": "China",
+    "matched_events": [
+      {
+        "name": "China Double-11 pre-sale",
+        "country": "China",
+        "start": "2026-10-26",
+        "end": "2026-11-01",
+        "overlapping_periods": [
+          "comparison_period",
+          "baseline"
+        ]
+      }
+    ]
+  },
+  "contribution": null,
+  "statements": [
+    "Documented event matching China: China Double-11 pre-sale (2026-10-26 to 2026-11-01; comparison_period, baseline). A scope/time match alone does not establish causation."
+  ],
+  "question_target": {
+    "metric": "orders",
+    "country": "China",
+    "department": null
+  },
+  "scope": "Country/time-matched calendar statements, code-generated channel contributions, controlled prose and report rendering; not unrestricted semantic judging."
+}

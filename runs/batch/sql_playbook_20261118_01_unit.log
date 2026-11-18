@@ -1,0 +1,40 @@
+test_complete_orders_run_needs_no_credentials_model_or_gold (test_sql_playbook.PlaybookBoundaryTests.test_complete_orders_run_needs_no_credentials_model_or_gold) ... {"status": "completed", "tool_calls": 3, "max_tool_calls": 15, "model_calls": 0, "input_tokens": 0, "output_tokens": 0, "total_tokens": 0, "usage_available": true, "seconds": 0.26, "output": "C:\\Users\\win\\AppData\\Local\\Temp\\tmpzj_1ehdp\\run"}
+ok
+test_shared_fifteen_call_budget_cannot_be_bypassed (test_sql_playbook.PlaybookBoundaryTests.test_shared_fifteen_call_budget_cannot_be_bypassed) ... ok
+test_revenue_factors_and_category_members_come_from_query_values (test_sql_playbook.PlaybookRulesTests.test_revenue_factors_and_category_members_come_from_query_values) ... ok
+test_traffic_direction_and_browser_conversion_are_evidence_driven (test_sql_playbook.PlaybookRulesTests.test_traffic_direction_and_browser_conversion_are_evidence_driven) ... ok
+test_unknown_mechanism_is_not_forced_into_traffic (test_sql_playbook.PlaybookRulesTests.test_unknown_mechanism_is_not_forced_into_traffic) ... ok
+test_duplicates_and_existing_output_cannot_launch_or_overwrite (test_batch.BatchTests.test_duplicates_and_existing_output_cannot_launch_or_overwrite) ... ok
+test_failed_and_missing_results_continue_once_in_order_with_unknown_cost (test_batch.BatchTests.test_failed_and_missing_results_continue_once_in_order_with_unknown_cost) ... [batch] Starting C01 (one execution).
+[batch] C01: status=failed_checks, gold=6/9, report=True, passed=False.
+[batch] Starting C06 (one execution).
+[batch] C06: status=None, gold=None/None, report=None, passed=False.
+[batch] Starting C07 (one execution).
+[batch] C07: status=completed, gold=9/9, report=True, passed=True.
+[batch] Finished 3 cases; 1 fully passed. Summary: D:\OneDrive\文档\A UTAustin\26 fall\agentic\DA_group project 2\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\tmp968dad69\batch\summary.md
+ok
+test_gold_exception_does_not_skip_report_or_next_case (test_batch.BatchTests.test_gold_exception_does_not_skip_report_or_next_case) ... [batch] Starting C06 (one execution).
+[batch] C06: status=completed, gold=None/None, report=True, passed=False.
+[batch] Starting C07 (one execution).
+[batch] C07: status=completed, gold=9/9, report=False, passed=False.
+[batch] Finished 2 cases; 0 fully passed. Summary: D:\OneDrive\文档\A UTAustin\26 fall\agentic\DA_group project 2\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\tmpdasuffqg\batch\summary.md
+ok
+test_invalid_or_wrong_split_cannot_launch (test_batch.BatchTests.test_invalid_or_wrong_split_cannot_launch) ... ok
+test_playbook_uses_its_own_entry_and_the_existing_evaluators (test_batch.BatchTests.test_playbook_uses_its_own_entry_and_the_existing_evaluators) ... [batch] Starting C07 (one execution).
+[batch] C07: status=completed, gold=9/9, report=True, passed=True.
+[batch] Starting C11 (one execution).
+[batch] C11: status=completed, gold=9/9, report=True, passed=True.
+[batch] Finished 2 cases; 2 fully passed. Summary: D:\OneDrive\文档\A UTAustin\26 fall\agentic\DA_group project 2\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\tmpqoqq1g0o\batch\summary.md
+ok
+test_test_split_propagates_once_using_only_synthetic_public_cases (test_batch.BatchTests.test_test_split_propagates_once_using_only_synthetic_public_cases) ... [batch] Starting C90 (one execution).
+[batch] C90: status=completed, gold=9/9, report=True, passed=True.
+[batch] Starting C91 (one execution).
+[batch] C91: status=completed, gold=9/9, report=True, passed=True.
+[batch] Finished 2 cases; 2 fully passed. Summary: D:\OneDrive\文档\A UTAustin\26 fall\agentic\DA_group project 2\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\tmpb0hq7ydm\batch\summary.md
+ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.386s
+
+OK
+Offline access audit: {'hidden_reads': 0, 'external_requests': 0}

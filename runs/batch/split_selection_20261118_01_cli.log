@@ -1,0 +1,2 @@
+Offline CLI checks: 3 help screens expose --split {train,test}; all 3 reject invalid splits before execution.
+No Agent or evaluator execution performed.

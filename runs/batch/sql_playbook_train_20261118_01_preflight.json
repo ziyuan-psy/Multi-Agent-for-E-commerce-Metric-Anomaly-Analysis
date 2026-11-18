@@ -1,0 +1,51 @@
+{
+  "method": "sql_playbook",
+  "split": "train",
+  "cases": [
+    "C01",
+    "C06",
+    "C07",
+    "C11",
+    "C18",
+    "C21",
+    "C26",
+    "C31",
+    "C36",
+    "C41",
+    "C46",
+    "C51"
+  ],
+  "code_commit": "c39bd5aa763ad082d148410cd96d8f7113fa72d7",
+  "source_sha256": {
+    "sql_playbook.py": "c1c7fe3845dfca78e35dbf69073f7fa045941824070e3b3de2f66cb6e9ac634f",
+    "single_agent.py": "cb25579ba2a9019199841af49eab3af89b55a818946cbf99b8da6992ae63f246",
+    "agent_tools.py": "5994cf0516e44567453361897d66d0168518b81b2c1fe82a7b8473e2d955c63f",
+    "reporting.py": "dc9eb6db7ec513e3330fdb5b569b17c0dafb3062c450dbf6d7c3ac4c43774263",
+    "request_logging.py": "7bb3d6c2cff85b8497e01d81feea1b85e76c6f23aa1a5a241b7dec351c163665",
+    "scripts/run_batch.py": "1f4f615873b978a647dd9b09a4c2cadfb973ce273b00f2df8c12d44055b50ecd",
+    "scripts/build_cases.py": "2e59e017a837852836c43ae9ae68142990a972b72aeabbc6965b0fa9f8781a54",
+    "scripts/evaluate_case.py": "413d02ceb647bdd571d5e583995d5ce3730134ff112419841568d31e32e8f9f5",
+    "scripts/compare_c06_effort.py": "3335adcc0d854b5b3867832e23552a43ad5614875b1e60f745198c50b96fd252",
+    "scripts/check_report.py": "0ff6fc52bfc4ec4034019ef0a26edb61a081deba7a2b63c882ae0967ac10e6fe",
+    "config/metric_dictionary.yaml": "a0178e70cf76e5124440de0bd2d8574be2aa49551a1744e1cd2819e13097e08d",
+    "config/business_calendar.yaml": "273dd14d2e9d2bc4af0283c0d1d7520c16664bf93949f216d3d0d55ee6e0aa80"
+  },
+  "database_sha256": {
+    "C01": "d0bdce75cdf4eaaca6e023d29c15fabb06192d63e95910597181f8d8053d021d",
+    "C06": "f907e236db51b990694190c5eae1b6fb82ce08f5bbd2f4ae4442aab01d26c9fa",
+    "C07": "a59e23e240d80ed9b72d97095f5826b5eeb512ba0cbe8388fadf4169f3cb70a7",
+    "C11": "7f3816f66314a34179c44ad0be3ea869e8dabf7127fc8165949233abc74e5a75",
+    "C18": "73c7890d226e71639e7527b428d1e1f07a71696ca6024621867eb4a0161241a7",
+    "C21": "7cf075395b7641d788eeb12c5a4575f562578c2a1da53985667ff72cca455ebd",
+    "C26": "ab04ddec7ec8c051c5137d0fcabf945a9f47f63e8663e2f77991d6b49e74d877",
+    "C31": "47aed074869fdcf8d0ae0842bc33718edcc55f1a9428b5e46c3fa1c2925804b8",
+    "C36": "90bddfac5c752a23d48a05cb03aecdda3149a312b98e709e8e389354d6136fde",
+    "C41": "42d42c318b8300987b5ee09db66206b9c30c61024ef05eb8ce5514cc16087dbf",
+    "C46": "1ef987a756f936befaef7daa1b02eec04a5da99150bf9c635e2bc1bbad04dcbb",
+    "C51": "ba904002a3dcced7be8c8b459d084d1174296cf5dc22225d915778b74310d322"
+  },
+  "solver_guard_source": "\nimport json,os,runpy,sys\nfrom pathlib import Path\nroot=Path.cwd()\naudit={'hidden_or_gold_reads':0,'network_calls':0,'model_imports':0}\ndef guard(event,args):\n    if event=='open' and isinstance(args[0],(str,bytes,os.PathLike)):\n        p=Path(os.fsdecode(args[0])).resolve()\n        if ((p.is_relative_to(root/'gold') and p!=root/'gold/train/cases_public.jsonl') or p in (root/'config/cases_train.yaml',root/'config/cases_test.yaml',root/'.env')):\n            audit['hidden_or_gold_reads']+=1\n            raise AssertionError('Solver cannot read gold, hidden definitions, held-out files or credentials')\n    if event in ('socket.connect','socket.connect_ex','socket.getaddrinfo'):\n        audit['network_calls']+=1\n        raise AssertionError('The SQL playbook cannot call an external service')\n    if event=='import' and (args[0]=='litellm' or args[0].startswith('google.adk')):\n        audit['model_imports']+=1\n        raise AssertionError('No LLM/ADK model imports in the SQL playbook')\nsys.addaudithook(guard)\nscript=sys.argv.pop(1)\nsys.argv[0]=script\nsys.path.insert(0,str(Path(script).parent))\nfolder=Path(sys.argv[sys.argv.index('--output')+1])\ncode=1\ntry:\n    runpy.run_path(script,run_name='__main__')\nexcept SystemExit as e:\n    code=e.code\nfinally:\n    folder.mkdir(parents=True,exist_ok=True)\n    (folder/'solver_access_audit.json').write_text(json.dumps(audit,indent=2)+'\\n',encoding='utf-8')\n    print('Solver access audit:',json.dumps(audit),flush=True)\nraise SystemExit(code if not any(audit.values()) else 1)\n",
+  "full_runs_per_case": 1,
+  "automatic_reruns": 0,
+  "automatic_repairs": 0
+}

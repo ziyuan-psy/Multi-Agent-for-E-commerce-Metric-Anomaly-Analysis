@@ -25,9 +25,11 @@ Run a train case after restoring its snapshot and configuring `.env`:
 ```
 
 The run writes `result.json`, `queries.json`, `events.json`, `requests.jsonl`,
-`report.md`, and `report_check.json`. `result.json.verifier_reviews` and the
-events log show the review decision and requested correction. Gold scoring is
-an offline step after the solver exits:
+`report.md`, `chart.svg`, `state.json`, and `report_check.json`.
+`result.json.verifier_reviews` and the events log show the review decision and
+requested correction. `state.json` lists the hypotheses, evidence references,
+review decisions, errors, and combined budget. Gold scoring is an offline step
+after the solver exits:
 
 ```powershell
 .\.venv\Scripts\python.exe scripts\evaluate_case.py --case C23 --run runs\C23\<run_id>
@@ -35,3 +37,40 @@ an offline step after the solver exits:
 
 For a train batch, use `scripts/run_batch.py --method multi_agent --cases ...`.
 Do not run the held-out test split while developing or tuning the workflow.
+
+## Other proposal components
+
+- The original fixed calendar and metric dictionary remain the source of KPI,
+  period, and expected-pattern context. The overall KPI check acts as the
+  detector; the Investigator chooses follow-up SQL based on the returned data.
+- `QueryTools` runs on a read-only DuckDB connection with external access
+  disabled and private columns removed. Its multi-agent per-run SQL cache avoids
+  repeating identical successful SQL, but every cache hit still consumes one of
+  the shared 15 tool calls. SQL errors and rejected calls also count.
+- Each two-agent run has a fresh ADK session. A successful train run appends a
+  compact record to the local, ignored `runs/memory/train.jsonl` audit log.
+  These model conclusions are **never** read back into a prompt. Only human-
+  approved entries in `config/approved_memory.yaml` may be retrieved, and only
+  when metric, country, snapshot, and validity dates match. This retrieval is
+  disabled for the held-out split. The existing business-calendar patterns are
+  also visible as curated context. The Verifier always sees only the question,
+  draft, and aggregate query trace.
+- If a question omits the KPI or requests a period outside the fixed complete-
+  week calendar, the two-agent entry point writes `needs_clarification` with
+  zero model/tool calls. A failed or unresolved run writes `handoff.md` with
+  saved evidence IDs and open issues for a human analyst. Neither is scored as
+  a successful answer.
+- The report includes a code-generated SVG chart of the checked overall KPI:
+  eight-week mean, previous week, and current week. No model-generated numbers
+  enter the chart.
+
+For an ad-hoc question on an existing DuckDB snapshot:
+
+```powershell
+.\.venv\Scripts\python.exe multi_agent.py --question "Why did revenue fall this week?" --database snap23.duckdb
+```
+
+The case CLI and batch runner are unchanged for evaluation. Ad-hoc questions
+are not given a case gold answer. The current calendar supports its named
+complete weeks, not arbitrary date-range calculation. The workflow asks for
+clarification rather than silently analyzing an unsupported period.

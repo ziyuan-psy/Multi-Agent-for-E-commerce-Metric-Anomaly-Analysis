@@ -16,3 +16,6 @@ __pycache__/
 .env
 .env.*
 !.env.example
+
+# Local audit memory. It is not trusted prompt context or source code.
+runs/memory/

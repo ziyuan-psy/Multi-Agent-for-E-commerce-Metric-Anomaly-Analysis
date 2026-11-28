@@ -1,7 +1,9 @@
 """Local read-only tools for the Week 7-style single-agent baseline."""
 from __future__ import annotations
 
+from copy import deepcopy
 from datetime import date, datetime, timedelta
+import json
 from pathlib import Path
 from threading import Timer
 
@@ -22,7 +24,7 @@ class BudgetExceeded(RuntimeError):
 
 
 class QueryTools:
-    def __init__(self, database: Path):
+    def __init__(self, database: Path, enable_cache: bool = False):
         self.con = duckdb.connect(str(database), read_only=True, config={
             "enable_external_access": False, "threads": 1, "memory_limit": "256MB",
         })
@@ -40,6 +42,7 @@ class QueryTools:
                              f'FROM "{catalog}".main."{table}"')
         self.calls = 0
         self.trace = []
+        self._sql_cache = {} if enable_cache else None  # No change to existing baselines.
 
     def _reserve(self):
         if self.calls >= MAX_TOOL_CALLS:
@@ -474,6 +477,13 @@ FROM rates ORDER BY member"""
         record = {"tool": tool, "evidence_id": f"Q{self.calls}", "query": query}
         if parameters is not None:
             record["parameters"] = parameters
+        cache_key = (query, json.dumps(parameters, sort_keys=True, default=str))
+        if self._sql_cache is not None and cache_key in self._sql_cache:
+            cached = deepcopy(self._sql_cache[cache_key])
+            record.update({key: cached[key] for key in ("ok", "rows", "truncated")})
+            record["cached_from"] = cached["evidence_id"]
+            self.trace.append(record)
+            return {**record, "remaining_calls": MAX_TOOL_CALLS - self.calls}
         timer = Timer(15, self.con.interrupt)
         try:
             statements = self.con.extract_statements(query)
@@ -499,6 +509,8 @@ FROM rates ORDER BY member"""
             rows = [{name: value.isoformat() if isinstance(value, (date, datetime)) else value
                      for name, value in zip(names, row)} for row in raw[:100]]
             record.update(ok=True, rows=rows, truncated=len(raw) > 100)
+            if self._sql_cache is not None:
+                self._sql_cache[cache_key] = deepcopy(record)
             if not rows:
                 record["hint"] = "No rows matched. Check literal filters against get_schema's glossary; inspect DISTINCT dimension values before retrying."
         except (duckdb.Error, ValueError, sqlglot.errors.ParseError) as error:

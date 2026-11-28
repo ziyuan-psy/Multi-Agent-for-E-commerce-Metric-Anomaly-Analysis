@@ -668,7 +668,7 @@ def report_view(prediction, trace):
             "hypothesis_check": {**hypothesis, "evidence": evidence}}
 
 
-def check_report(question, status, prediction, trace, calendar, dictionary, report_text=None, runtime_errors=()):
+def check_report(question, status, prediction, trace, calendar, dictionary, report_text=None, runtime_errors=(), method="single_agent"):
     """Targeted report acceptance, independent of gold and model calls."""
     if not isinstance(prediction, dict):
         return {"passed": False, "errors": ["No valid prediction for report acceptance."], "statements": [],
@@ -777,7 +777,7 @@ def check_report(question, status, prediction, trace, calendar, dictionary, repo
                           f"({decomposition['evidence_id']}). Baseline facts average weekly values; "
                           "factor-change references use ratios of eight-week totals to preserve the multiplicative identity.")
     if report_text is not None:
-        expected = render_report(question, status, prediction, facts, runtime_errors, statements, trace=trace)
+        expected = render_report(question, status, prediction, facts, runtime_errors, statements, trace=trace, method=method)
         if report_text != expected:
             errors.append("Published report differs from the checked prose, calendar statements, contribution statements or numeric facts.")
     return {"passed": not errors, "errors": errors, "calendar": context, "contribution": contribution,
@@ -912,7 +912,36 @@ def report_facts(prediction, trace, calendar, dictionary):
     return facts
 
 
-def render_report(question, status, prediction, facts, errors, statements=(), trace=()):
+def render_summary_chart(facts):
+    """Draw the checked overall KPI values without asking a model to invent numbers."""
+    from html import escape
+    fact = next((row for row in facts if row.get("scope") == "Overall question population"
+                 and all(isinstance(row.get(key), (int, float)) for key in ("current", "comparison", "baseline"))), None)
+    if fact is None:
+        return None
+    values = [("Eight-week mean", fact["baseline"], "#6b7280"),
+              ("Previous week", fact["comparison"], "#2563eb"),
+              ("Current week", fact["current"], "#c45a00")]
+    top = max(value for _, value, _ in values) or 1
+    unit = fact["unit"]
+    scale = 100 if unit in ("%", "pp") else 1
+    suffix = "%" if unit in ("%", "pp") else ""
+    parts = ['<svg xmlns="http://www.w3.org/2000/svg" width="720" height="250" viewBox="0 0 720 250" role="img" aria-label="Overall KPI comparison">',
+             '<rect width="720" height="250" fill="white"/>',
+             f'<text x="25" y="32" font-family="Arial" font-size="18" fill="#1f2937">{escape(fact["metric"])}: checked overall values</text>']
+    for index, (label, value, color) in enumerate(values):
+        y = 59 + index * 59
+        width = max(0, round(405 * value / top))
+        shown = f"{value * scale:,.2f}{suffix}"
+        parts += [f'<text x="25" y="{y + 20}" font-family="Arial" font-size="14" fill="#374151">{label}</text>',
+                  f'<rect x="155" y="{y}" width="{width}" height="27" fill="{color}"/>',
+                  f'<text x="{min(570, 165 + width)}" y="{y + 20}" font-family="Arial" font-size="14" fill="#111827">{shown}</text>']
+    parts += [f'<text x="25" y="240" font-family="Arial" font-size="11" fill="#6b7280">Evidence: {escape(str(fact["evidence_id"]))} · unit: {escape(unit)}</text>',
+              '</svg>']
+    return "\n".join(parts) + "\n"
+
+
+def render_report(question, status, prediction, facts, errors, statements=(), trace=(), method="single_agent"):
     def number(value, unit):
         if value is None:
             return "N/A"
@@ -921,13 +950,16 @@ def render_report(question, status, prediction, facts, errors, statements=(), tr
         return f"{value:,.2f}" if unit == "money" else f"{value:,.2f}".rstrip("0").rstrip(".")
     view = report_view(prediction, trace)
     prose = view if not explanation_errors(view) else {}
-    title = "Fixed SQL playbook investigation" if prediction.get("method") == "sql_playbook" else "Single-agent investigation"
+    title = ("Fixed SQL playbook investigation" if prediction.get("method") == "sql_playbook"
+             else "Two-agent investigation" if method == "multi_agent" else "Single-agent investigation")
     lines = [f"# {title}", "", f"Status: {status}", "", question, "",
              "## Explanation", "", prose.get("conclusion", "Explanation requires revision."), "",
              prose.get("hypothesis_check", {}).get("evidence", ""), "",
              prose.get("uncertainty", ""), ""]
     if statements:
         lines += ["## Checked context and contribution", "", "\n\n".join(statements), ""]
+    if method == "multi_agent" and render_summary_chart(facts) is not None:
+        lines += ["## KPI comparison", "", "![Checked overall KPI comparison](chart.svg)", ""]
     lines += ["## Verified numeric facts", "",
              ("Revenue uses the dictionary's money unit; a currency is not specified in that dictionary."
               if any(fact["unit"] == "money" for fact in facts) else "Rates with unit % are displayed as percentages."), "",

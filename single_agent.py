@@ -20,7 +20,9 @@ from dotenv import dotenv_values
 import yaml
 
 from agent_tools import BudgetExceeded, MAX_TOOL_CALLS, QueryTools
-from reporting import bind_headline_values, cancel_evidence_errors, category_price_feedback, check_report, conversion_evidence_errors, explanation_errors, explicit_hypothesis, named_channel_hypothesis, orders_evidence_errors, orders_stable_question, question_target, render_report, report_facts, report_view, return_evidence_errors, revenue_evidence_errors, shipping_evidence_errors, traffic_loss_question
+from investigation_support import (ClarificationNeeded, append_history, memory_context,
+                                   clarification_issue, handoff_report, investigation_state)
+from reporting import bind_headline_values, cancel_evidence_errors, category_price_feedback, check_report, conversion_evidence_errors, explanation_errors, explicit_hypothesis, named_channel_hypothesis, orders_evidence_errors, orders_stable_question, question_target, render_report, render_summary_chart, report_facts, report_view, return_evidence_errors, revenue_evidence_errors, shipping_evidence_errors, traffic_loss_question
 
 ROOT = Path(__file__).resolve().parent
 MODEL = "@30875-fall26-openai/gpt-5-nano"
@@ -515,13 +517,16 @@ def markdown_table(rows):
                       *("| " + " | ".join(cell(row[c]) for c in columns) + " |" for row in rows)])
 
 
-async def investigate(case_id, database, output, split="train", verifier_enabled=False):
+async def investigate(case_id, database, output, split="train", verifier_enabled=False, question=None):
     if split not in ("train", "test"):
         raise ValueError("split must be train or test.")
-    public = [json.loads(line) for line in (ROOT / f"gold/{split}/cases_public.jsonl").read_text(encoding="utf-8").splitlines()]
-    case = next((row for row in public if row["case_id"] == case_id), None)
-    if case is None:
-        raise ValueError(f"Unknown {split} case: {case_id}.")
+    if question is None:
+        public = [json.loads(line) for line in (ROOT / f"gold/{split}/cases_public.jsonl").read_text(encoding="utf-8").splitlines()]
+        case = next((row for row in public if row["case_id"] == case_id), None)
+        if case is None:
+            raise ValueError(f"Unknown {split} case: {case_id}.")
+    else:
+        case = {"case_id": case_id, "snapshot_id": database.stem, "question": question}
     # Same imports and construction as the instructor's Week 7 notebook.
     import litellm
     from google.adk import Agent
@@ -622,7 +627,14 @@ async def investigate(case_id, database, output, split="train", verifier_enabled
     context = "\n\n".join((ROOT / "config" / name).read_text(encoding="utf-8")
                              for name in ("metric_dictionary.yaml", "business_calendar.yaml"))
     calendar = yaml.safe_load((ROOT / "config/business_calendar.yaml").read_text(encoding="utf-8"))
-    tools = QueryTools(database)
+    if verifier_enabled:
+        patterns = memory_context(ROOT / "config/approved_memory.yaml", split=split,
+            snapshot_id=case["snapshot_id"], metric=target["metric"], country=target["country"],
+            as_of_date=str(calendar["as_of_date"]))
+        if patterns:
+            context += "\n\nHuman-approved historical patterns (context, not proof for this case):\n" + "\n".join(
+                "- " + pattern for pattern in patterns)
+    tools = QueryTools(database, enable_cache=verifier_enabled)
     def get_revenue() -> dict:
         """Query overall/channel revenue in the original fixed product department and country."""
         return tools.get_revenue(target["country"] or "", target["department"] or "")
@@ -735,7 +747,8 @@ async def investigate(case_id, database, output, split="train", verifier_enabled
                     allowed_openai_params=["reasoning_effort", "max_completion_tokens", "parallel_tool_calls", "response_format", "tool_choice"])
     # A provider preserves literal YAML/SQL braces (e.g. {time_column}); a plain
     # instruction string would make ADK interpret these as session placeholders.
-    agent = Agent(name="investigator", model=model, instruction=lambda ctx: INSTRUCTION + "\n\n" + context + "\n\n" + task,
+    investigator_instruction = INSTRUCTION.replace("sole e-commerce", "e-commerce") if verifier_enabled else INSTRUCTION
+    agent = Agent(name="investigator", model=model, instruction=lambda ctx: investigator_instruction + "\n\n" + context + "\n\n" + task,
                   tools=analysis_tools, before_model_callback=before_model)
     service = InMemorySessionService()
     runner = Runner(agent=agent, app_name="ecommerce_single_agent", session_service=service)
@@ -782,7 +795,13 @@ async def investigate(case_id, database, output, split="train", verifier_enabled
     message = original_question  # No case ID, gold, injection labels or README enter the prompt.
     prediction, model_prediction, final_text, errors, status = None, None, "", [], "incomplete"
     reviews = []
+    drafts = []
     try:
+        if verifier_enabled:
+            issue = clarification_issue(original_question, target,
+                str(calendar["periods"]["current_period"]["end"]), dictionary)
+            if issue:
+                raise ClarificationNeeded(issue)
         async with asyncio.timeout(600):
             for attempt in range(2 if verifier_enabled else 3):
                 model_prediction = None
@@ -813,13 +832,16 @@ async def investigate(case_id, database, output, split="train", verifier_enabled
                     await stream.aclose()
                 try:
                     model_prediction = json.loads(final_text.strip().removeprefix("```json").removesuffix("```").strip())
+                    if verifier_enabled and isinstance(model_prediction, dict):
+                        drafts.append(model_prediction)
                     if model_prediction.get("metric") == "revenue" and not any(
                             q.get("tool") == "get_revenue" and q.get("ok") and q.get("rows") for q in tools.trace):
                         raise ValueError("Missing validated revenue evidence. Call get_revenue(country) now for the original "
                                          "country; code supplies both overall and channel eight-week means. Do not rewrite revenue SQL.")
                     prediction = bind_headline_values(model_prediction, tools.trace)
                     errors = check_prediction(prediction, tools.trace, original_question)
-                    report_check = check_report(original_question, "draft", prediction, tools.trace, calendar, dictionary)
+                    report_check = check_report(original_question, "draft", prediction, tools.trace, calendar, dictionary,
+                                                method="multi_agent" if verifier_enabled else "single_agent")
                     errors += [error for error in report_check["errors"] if error not in errors]
                 except (ValueError, TypeError) as error:
                     errors = [f"Invalid final JSON: {error}"]
@@ -939,6 +961,9 @@ async def investigate(case_id, database, output, split="train", verifier_enabled
                     print("[check] Revision requested from the same investigator.", flush=True)
             if errors:
                 status = "failed_checks"
+    except ClarificationNeeded as error:
+        status = "needs_clarification"
+        errors = [str(error)]
     except Exception as error:
         status = "stopped"
         errors = [f"{type(error).__name__}: {str(error).replace(api_key, '[REDACTED]')}"]
@@ -951,15 +976,32 @@ async def investigate(case_id, database, output, split="train", verifier_enabled
                   "prediction": prediction, "model_prediction": model_prediction, "final_text": final_text,
                   "packages": {p: version(p) for p in ("google-adk", "litellm", "duckdb", "sqlglot")}}
         if verifier_enabled:
+            result["method"] = "multi_agent"
             result["verifier_reviews"] = reviews
+            state = investigation_state(original_question, target, tools.trace, drafts, reviews, stats, status, errors, events_log)
+            (output / "state.json").write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            if status != "completed":
+                (output / "handoff.md").write_text(handoff_report(state), encoding="utf-8")
         facts = report_facts(prediction, tools.trace, calendar, dictionary) if prediction else []
         (output / "report_facts.json").write_text(json.dumps(facts, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        report_check = check_report(original_question, status, prediction, tools.trace, calendar, dictionary)
-        report = render_report(case["question"], status, prediction or {}, facts, errors, report_check["statements"], trace=tools.trace)
+        if verifier_enabled and (chart := render_summary_chart(facts)):
+            (output / "chart.svg").write_text(chart, encoding="utf-8")
+        report_check = check_report(original_question, status, prediction, tools.trace, calendar, dictionary,
+                                    method="multi_agent" if verifier_enabled else "single_agent")
+        report = render_report(case["question"], status, prediction or {}, facts, errors, report_check["statements"],
+                               trace=tools.trace, method="multi_agent" if verifier_enabled else "single_agent")
         (output / "report.md").write_text(report.replace(api_key, "[REDACTED]"), encoding="utf-8")
         report_check = check_report(original_question, status, prediction, tools.trace, calendar, dictionary,
-                                    report_text=report, runtime_errors=errors)
+                                    report_text=report, runtime_errors=errors,
+                                    method="multi_agent" if verifier_enabled else "single_agent")
         result["report_consistency_passed"] = report_check["passed"]
+        if verifier_enabled and status == "completed" and report_check["passed"] and split == "train" and question is None:
+            try:
+                append_history(ROOT / "runs/memory/train.jsonl", case_id=case_id,
+                    snapshot_id=case["snapshot_id"], target=target,
+                    prediction=prediction or {}, trace=tools.trace)
+            except OSError as error:
+                result["memory_write_error"] = str(error)
         view = report_view(prediction, tools.trace) if prediction else {}
         result["report_prose"] = {"conclusion": view.get("conclusion", ""),
                                   "hypothesis_evidence": view.get("hypothesis_check", {}).get("evidence", ""),

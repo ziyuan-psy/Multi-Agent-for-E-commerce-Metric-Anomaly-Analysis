@@ -76,7 +76,8 @@ def memory_context(path: Path, *, split: str, snapshot_id: str, metric: str | No
 
 def investigation_state(question: str, target: dict, trace: list[dict],
                         drafts: list[dict], reviews: list[dict], stats: dict,
-                        status: str, issues: list[str], events: list[dict] = ()) -> dict:
+                        status: str, issues: list[str], events: list[dict] = (),
+                        loaded_patterns: list[str] = ()) -> dict:
     hypotheses = []
     for index, draft in enumerate(drafts, 1):
         check = draft.get("hypothesis_check") or {}
@@ -88,7 +89,8 @@ def investigation_state(question: str, target: dict, trace: list[dict],
             "queries": [{key: query.get(key) for key in ("evidence_id", "tool", "ok", "error",
                         "headline_check", "factor_changes", "dominant_member", "cached_from")
                          if key in query} for query in trace],
-            "reviews": reviews, "feedback": [event["code_feedback"] for event in events
+            "reviews": reviews, "approved_memory_loaded": list(loaded_patterns),
+            "feedback": [event["code_feedback"] for event in events
                                            if "code_feedback" in event], "issues": issues,
             "budget": {"tool_calls": stats["tool_calls"], "max_tool_calls": stats["max_tool_calls"],
                        "model_calls": stats["model_calls"], "total_tokens": stats["total_tokens"]}}

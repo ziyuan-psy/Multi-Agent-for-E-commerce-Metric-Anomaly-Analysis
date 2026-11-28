@@ -59,6 +59,7 @@ class InvestigationSupportTest(unittest.TestCase):
             {"tool_calls": 2, "max_tool_calls": 15, "model_calls": 3, "total_tokens": 100},
             "failed_checks", ["Missing price evidence"])
         self.assertEqual(state["queries"][0]["headline_check"], {"anomaly_exists": True})
+        self.assertEqual(state["approved_memory_loaded"], [])
         self.assertIn("Q1: get_revenue", handoff_report(state))
         self.assertIn("Missing price evidence", handoff_report(state))
 

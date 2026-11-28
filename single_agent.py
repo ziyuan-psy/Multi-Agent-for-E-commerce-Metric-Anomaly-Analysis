@@ -627,6 +627,7 @@ async def investigate(case_id, database, output, split="train", verifier_enabled
     context = "\n\n".join((ROOT / "config" / name).read_text(encoding="utf-8")
                              for name in ("metric_dictionary.yaml", "business_calendar.yaml"))
     calendar = yaml.safe_load((ROOT / "config/business_calendar.yaml").read_text(encoding="utf-8"))
+    patterns = []
     if verifier_enabled:
         patterns = memory_context(ROOT / "config/approved_memory.yaml", split=split,
             snapshot_id=case["snapshot_id"], metric=target["metric"], country=target["country"],
@@ -978,7 +979,8 @@ async def investigate(case_id, database, output, split="train", verifier_enabled
         if verifier_enabled:
             result["method"] = "multi_agent"
             result["verifier_reviews"] = reviews
-            state = investigation_state(original_question, target, tools.trace, drafts, reviews, stats, status, errors, events_log)
+            state = investigation_state(original_question, target, tools.trace, drafts, reviews, stats,
+                                        status, errors, events_log, patterns)
             (output / "state.json").write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             if status != "completed":
                 (output / "handoff.md").write_text(handoff_report(state), encoding="utf-8")

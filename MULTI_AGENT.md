@@ -53,7 +53,9 @@ Do not run the held-out test split while developing or tuning the workflow.
   approved entries in `config/approved_memory.yaml` may be retrieved, and only
   when metric, country, snapshot, and validity dates match. This retrieval is
   disabled for the held-out split. The existing business-calendar patterns are
-  also visible as curated context. The Verifier always sees only the question,
+  also visible as curated context. `state.json.approved_memory_loaded` records
+  exactly which additional approved patterns entered the Investigator's context;
+  an empty list means none. The Verifier always sees only the question,
   draft, and aggregate query trace.
 - If a question omits the KPI or requests a period outside the fixed complete-
   week calendar, the two-agent entry point writes `needs_clarification` with

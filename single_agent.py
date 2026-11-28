@@ -515,7 +515,7 @@ def markdown_table(rows):
                       *("| " + " | ".join(cell(row[c]) for c in columns) + " |" for row in rows)])
 
 
-async def investigate(case_id, database, output, split="train"):
+async def investigate(case_id, database, output, split="train", verifier_enabled=False):
     if split not in ("train", "test"):
         raise ValueError("split must be train or test.")
     public = [json.loads(line) for line in (ROOT / f"gold/{split}/cases_public.jsonl").read_text(encoding="utf-8").splitlines()]
@@ -531,6 +531,8 @@ async def investigate(case_id, database, output, split="train"):
     from google.adk.sessions import InMemorySessionService
     from google.genai import types
     from request_logging import LoggedLiteLLMClient
+    if verifier_enabled:
+        from verifier import REVIEW_FORMAT, REVIEW_INSTRUCTION, discard_completed_queries, require_revenue_identity, review_message, validate_review
 
     settings = dotenv_values(ROOT / ".env")  # Project credentials, not unrelated inherited keys.
     api_key = settings.get("OPENAI_API_KEY")
@@ -702,6 +704,10 @@ async def investigate(case_id, database, output, split="train"):
         analysis_tools = [tools.get_schema, tools.run_sql, get_revenue, get_revenue_decomposition, get_category_revenue, tools.get_sessions]
     else:
         analysis_tools = [tools.get_schema, tools.run_sql, tools.get_revenue, tools.get_revenue_decomposition, tools.get_sessions]
+    if verifier_enabled:
+        task += (" Keep model prose factual and short. Never use ranking or dominance words such as "
+                 "majority, main, primary, largest, dominant, most, or sole in conclusion or hypothesis evidence. "
+                 "State observed movements only; code writes ranked and numeric attribution.")
     stats = {"model_calls": 0, "input_tokens": 0, "output_tokens": 0, "total_tokens": 0,
              "usage_available": True}
     events_log = []
@@ -719,8 +725,9 @@ async def investigate(case_id, database, output, split="train"):
                 function_calling_config=types.FunctionCallingConfig(mode=next_tool_mode))
             next_tool_mode = None  # Apply once, then inspect the returned result.
 
+    logged_client = LoggedLiteLLMClient(output / "requests.jsonl", api_key)
     model = LiteLlm(model=model_name, api_key=api_key, custom_llm_provider="openai",
-                    llm_client=LoggedLiteLLMClient(output / "requests.jsonl", api_key),
+                    llm_client=logged_client,
                     api_base="https://api.portkey.ai/v1", num_retries=0, timeout=120,
                     _skip_mcp_handler=True, max_completion_tokens=16384,
                     reasoning_effort="low", parallel_tool_calls=False,
@@ -733,11 +740,52 @@ async def investigate(case_id, database, output, split="train"):
     service = InMemorySessionService()
     runner = Runner(agent=agent, app_name="ecommerce_single_agent", session_service=service)
     session = await service.create_session(app_name="ecommerce_single_agent", user_id="analyst")
+    verifier_runner = None
+    if verifier_enabled:
+        verifier_model = LiteLlm(model=model_name, api_key=api_key, custom_llm_provider="openai",
+            llm_client=logged_client,
+            api_base="https://api.portkey.ai/v1", num_retries=0, timeout=120,
+            _skip_mcp_handler=True, max_completion_tokens=2048, reasoning_effort="low",
+            response_format=REVIEW_FORMAT,
+            allowed_openai_params=["reasoning_effort", "max_completion_tokens", "response_format"])
+        verifier_agent = Agent(name="verifier", model=verifier_model,
+                               instruction=REVIEW_INSTRUCTION, tools=[],
+                               before_model_callback=before_model)
+        verifier_runner = Runner(agent=verifier_agent, app_name="ecommerce_verifier", session_service=service)
+
+    async def review_draft(draft):
+        # A fresh session prevents an earlier draft or review from contaminating this review.
+        verifier_session = await service.create_session(app_name="ecommerce_verifier", user_id="analyst")
+        stream = verifier_runner.run_async(user_id="analyst", session_id=verifier_session.id,
+            new_message=types.Content(role="user", parts=[types.Part(text=review_message(original_question, draft, tools.trace))]),
+            run_config=RunConfig(max_llm_calls=2))
+        response = ""
+        try:
+            async for event in stream:
+                usage = event.usage_metadata
+                if usage:
+                    for field, source in (("input_tokens", "prompt_token_count"),
+                                          ("output_tokens", "candidates_token_count"),
+                                          ("total_tokens", "total_token_count")):
+                        stats[field] += getattr(usage, source, 0) or 0
+                elif event.content and event.content.role == "model":
+                    stats["usage_available"] = False
+                if event.is_final_response():
+                    response = "\n".join(part.text for part in event.content.parts or [] if part.text and not part.thought)
+        finally:
+            await stream.aclose()
+        review = json.loads(response.strip().removeprefix("```json").removesuffix("```").strip())
+        review = validate_review(discard_completed_queries(
+            review, tools.trace, {tool.__name__ for tool in analysis_tools}))
+        return require_revenue_identity(review, original_question, draft, tools.trace)
+
     message = original_question  # No case ID, gold, injection labels or README enter the prompt.
     prediction, model_prediction, final_text, errors, status = None, None, "", [], "incomplete"
+    reviews = []
     try:
         async with asyncio.timeout(600):
-            for attempt in range(3):  # At most two code-feedback revisions, same agent/session/budget.
+            for attempt in range(2 if verifier_enabled else 3):
+                model_prediction = None
                 stream = runner.run_async(user_id="analyst", session_id=session.id,
                     new_message=types.Content(role="user", parts=[types.Part(text=message)]),
                     run_config=RunConfig(max_llm_calls=18))
@@ -775,6 +823,13 @@ async def investigate(case_id, database, output, split="train"):
                     errors += [error for error in report_check["errors"] if error not in errors]
                 except (ValueError, TypeError) as error:
                     errors = [f"Invalid final JSON: {error}"]
+                review = None
+                if verifier_enabled and isinstance(model_prediction, dict):
+                    review = await review_draft(model_prediction)
+                    reviews.append(review)
+                    events_log.append({"verifier_review": review})
+                    if review["decision"] == "revise":
+                        errors += ["Verifier: " + issue for issue in review["issues"]]
                 if not errors:
                     status = "completed"
                     break
@@ -832,15 +887,55 @@ async def investigate(case_id, database, output, split="train"):
                     message += "Return corrected JSON directly using existing data. Keep prose short: only observed sessions/conversion movements, without channel ranking, contribution or calendar claims."
                     message += " Update root_cause_type AND both main_driver fields to match the corrected explanation: browser conversion loss is funnel_conversion_drop with dimension=browser and the observed browser name. Do not keep an old traffic/channel label after changing the explanation."
                 required_queries = missing_query_actions(model_prediction or {"metric": target["metric"]}, tools.trace, original_question)
+                if review:
+                    names = {q.get("tool") for q in tools.trace if q.get("ok") and q.get("rows")}
+                    available = {tool.__name__ for tool in analysis_tools}
+                    for name in review["required_queries"]:
+                        if name not in names and name in available:
+                            args = "()" if target["department"] or name not in ("get_revenue", "get_revenue_decomposition", "get_sessions") else "(country)"
+                            required_queries.append(name + args)
+                    required_queries = list(dict.fromkeys(required_queries))
                 next_tool_mode = revision_tool_mode(required_queries, tools.calls)
                 if next_tool_mode == "ANY":
                     message += " Required missing query results: " + "; ".join(required_queries) + ". Use the original question population."
                 else:
                     message += (" No required query result is missing or the tool budget is exhausted. "
                                 "Revise only the JSON/text using the existing results; tool calls are disabled for this revision.")
+                if verifier_enabled:
+                    feedback = [f"ORIGINAL QUESTION: {original_question}",
+                                "Make one focused revision to the JSON. Address every issue below:",
+                                *["- " + error for error in errors]]
+                    if headline_check:
+                        feedback.append(f"Verified overall {headline_check['metric']} change versus the eight-week mean: "
+                                        f"{headline_check['change_vs_eight_week_mean']:+.2%}; "
+                                        f"anomaly_exists={str(headline_check['anomaly_exists']).lower()}.")
+                        if not headline_check["anomaly_exists"]:
+                            feedback.append("This is NOT an anomaly. Set root_cause_type='no_anomaly' and "
+                                            "main_driver=null. Do not attribute the overall change to any channel "
+                                            "or compare channel importance. Test the user's named-channel concern "
+                                            "separately against that channel's own baseline.")
+                    if decomposition and decomposition.get("factor_changes"):
+                        factors = decomposition["factor_changes"]
+                        choose = min if headline_check and headline_check["change_vs_eight_week_mean"] < 0 else max
+                        observed = choose(factors, key=factors.get)
+                        feedback.append("Saved revenue decomposition: " + "; ".join(
+                            f"{name}={change:+.2%}" for name, change in factors.items()) +
+                            f". Largest same-direction component: {observed}. If selecting a basket/price "
+                            "mechanism, use main_driver.dimension='revenue_decomposition' and "
+                            f"main_driver.value='{observed}', not the derived AOV label.")
+                    if target["metric"] == "revenue":
+                        feedback.append("In model prose, do not say a component accounts for the majority, is "
+                                        "the primary/main/largest driver, or compare its importance. "
+                                        "State only that units per order or unit price changed as observed; "
+                                        "code writes the quantitative contribution.")
+                    if next_tool_mode == "ANY":
+                        feedback.append("Run the missing query before answering: " + "; ".join(required_queries))
+                    else:
+                        feedback.append("Use only the saved query results; no more tool calls are needed.")
+                    message = "\n".join(feedback)
                 events_log.append({"code_feedback": message, "required_queries": required_queries,
                                    "revision_tool_mode": next_tool_mode})
-                if attempt < 2:
+                if attempt < (1 if verifier_enabled else 2):
                     print("[check] Revision requested from the same investigator.", flush=True)
             if errors:
                 status = "failed_checks"
@@ -855,6 +950,8 @@ async def investigate(case_id, database, output, split="train"):
                   "model": model_name, "status": status, "checks": errors, "stats": stats, "question_target": target,
                   "prediction": prediction, "model_prediction": model_prediction, "final_text": final_text,
                   "packages": {p: version(p) for p in ("google-adk", "litellm", "duckdb", "sqlglot")}}
+        if verifier_enabled:
+            result["verifier_reviews"] = reviews
         facts = report_facts(prediction, tools.trace, calendar, dictionary) if prediction else []
         (output / "report_facts.json").write_text(json.dumps(facts, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         report_check = check_report(original_question, status, prediction, tools.trace, calendar, dictionary)

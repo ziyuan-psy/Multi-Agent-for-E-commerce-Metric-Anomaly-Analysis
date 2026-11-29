@@ -22,6 +22,7 @@ import yaml
 from agent_tools import BudgetExceeded, MAX_TOOL_CALLS, QueryTools
 from investigation_support import (ClarificationNeeded, append_history, memory_context,
                                    clarification_issue, handoff_report, investigation_state)
+from memory_review import create_candidate
 from reporting import bind_headline_values, cancel_evidence_errors, category_price_feedback, check_report, conversion_evidence_errors, explanation_errors, explicit_hypothesis, named_channel_hypothesis, orders_evidence_errors, orders_stable_question, question_target, render_report, render_summary_chart, report_facts, report_view, return_evidence_errors, revenue_evidence_errors, shipping_evidence_errors, traffic_loss_question
 
 ROOT = Path(__file__).resolve().parent
@@ -997,11 +998,19 @@ async def investigate(case_id, database, output, split="train", verifier_enabled
                                     report_text=report, runtime_errors=errors,
                                     method="multi_agent" if verifier_enabled else "single_agent")
         result["report_consistency_passed"] = report_check["passed"]
-        if verifier_enabled and status == "completed" and report_check["passed"] and split == "train" and question is None:
+        if verifier_enabled and status == "completed" and report_check["passed"] and split == "train":
             try:
                 append_history(ROOT / "runs/memory/train.jsonl", case_id=case_id,
                     snapshot_id=case["snapshot_id"], target=target,
                     prediction=prediction or {}, trace=tools.trace)
+            except OSError as error:
+                result["memory_write_error"] = str(error)
+            try:
+                candidate = create_candidate(ROOT / "runs/memory/candidates", case_id=case_id,
+                    snapshot_id=case["snapshot_id"], question=original_question, target=target,
+                    prediction=prediction or {}, trace=tools.trace, source_run=output,
+                    as_of_date=str(calendar["as_of_date"]))
+                result["memory_candidate_id"] = candidate["id"]
             except OSError as error:
                 result["memory_write_error"] = str(error)
         view = report_view(prediction, tools.trace) if prediction else {}

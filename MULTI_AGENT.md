@@ -49,7 +49,11 @@ Do not run the held-out test split while developing or tuning the workflow.
   the shared 15 tool calls. SQL errors and rejected calls also count.
 - Each two-agent run has a fresh ADK session. A successful train run appends a
   compact record to the local, ignored `runs/memory/train.jsonl` audit log.
-  These model conclusions are **never** read back into a prompt. Only human-
+  It also creates a **pending** candidate in `runs/memory/candidates/` with the
+  source run, case, scope, draft conclusion, and SQL evidence IDs. These model
+  conclusions are **never** read back into a prompt. A reviewer must inspect
+  `source_run/queries.json`, write a reusable pattern in their own words, and
+  approve or reject the candidate with `scripts/review_memory.py`. Only human-
   approved entries in `config/approved_memory.yaml` may be retrieved, and only
   when metric, country, snapshot, and validity dates match. This retrieval is
   disabled for the held-out split. The existing business-calendar patterns are
@@ -60,7 +64,8 @@ Do not run the held-out test split while developing or tuning the workflow.
 - If a question omits the KPI or requests a period outside the fixed complete-
   week calendar, the two-agent entry point writes `needs_clarification` with
   zero model/tool calls. A failed or unresolved run writes `handoff.md` with
-  saved evidence IDs and open issues for a human analyst. Neither is scored as
+  saved evidence IDs, draft hypotheses, verifier issues, tool errors, and
+  suggested follow-up queries for a human analyst. Neither is scored as
   a successful answer.
 - The report includes a code-generated SVG chart of the checked overall KPI:
   eight-week mean, previous week, and current week. No model-generated numbers
@@ -71,6 +76,31 @@ For an ad-hoc question on an existing DuckDB snapshot:
 ```powershell
 .\.venv\Scripts\python.exe multi_agent.py --question "Why did revenue fall this week?" --database snap23.duckdb
 ```
+
+For a terminal conversation, add `--interactive`. A missing KPI prompts for
+the KPI; the program then continues with the clarified question. A more complex
+ambiguity asks for a full revised question. Enter `cancel` to stop without a run:
+
+```powershell
+.\.venv\Scripts\python.exe multi_agent.py --question "Why did it drop?" --database snap23.duckdb --interactive
+```
+
+To review the local memory queue after a successful **train** run:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\review_memory.py list
+.\.venv\Scripts\python.exe scripts\review_memory.py show CANDIDATE_ID
+.\.venv\Scripts\python.exe scripts\review_memory.py approve CANDIDATE_ID --reviewer "Your Name" --until 2026-12-31 --scope snapshot --text "Check basket size and unit price separately before attributing a revenue decline."
+.\.venv\Scripts\python.exe scripts\review_memory.py reject CANDIDATE_ID --reviewer "Your Name" --reason "Not a reusable pattern"
+```
+
+Replace `CANDIDATE_ID` with the 12-character ID shown by `list`.
+`snapshot` is the safest approval scope and the default. `metric-country`,
+`metric`, and `global` broaden reuse; use them only for a genuinely general
+rule. Approval writes a tracked YAML change for team review, but does not
+commit or push it. The candidate queue stays local and ignored by Git. No
+candidate is automatically approved, and held-out runs neither create nor read
+investigation-memory candidates.
 
 The case CLI and batch runner are unchanged for evaluation. Ad-hoc questions
 are not given a case gold answer. The current calendar supports its named

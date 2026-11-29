@@ -6,7 +6,7 @@ import unittest
 import duckdb
 
 from agent_tools import QueryTools
-from investigation_support import (approved_memory, clarification_issue, memory_context,
+from investigation_support import (approved_memory, clarification_issue, clarify_in_terminal, memory_context,
                                    handoff_report, investigation_state)
 from reporting import render_report, render_summary_chart
 
@@ -49,6 +49,19 @@ class InvestigationSupportTest(unittest.TestCase):
         self.assertIsNone(clarification_issue("Why did revenue fall this week?", {
             "metric": "revenue"}, "2026-11-08"))
 
+    def test_terminal_clarification_continues_after_kpi_answer(self):
+        parse = lambda question, dictionary: {"metric": "revenue" if "revenue" in question.lower() else None}
+        clarified = clarify_in_terminal("Why did it drop?", {}, "2026-11-08", parse,
+                                        ask=lambda prompt: "revenue")
+        self.assertEqual(clarified, "Why did revenue drop?")
+        self.assertIsNone(clarification_issue(clarified, parse(clarified, {}), "2026-11-08"))
+        supporting = "Why did it fall this week while orders held up? Did we cut prices?"
+        self.assertIsNotNone(clarification_issue(supporting, {"metric": "orders"}, "2026-11-08"))
+        self.assertTrue(clarify_in_terminal(supporting, {}, "2026-11-08", parse,
+                        ask=lambda prompt: "revenue").startswith("Why did revenue fall"))
+        self.assertIsNone(clarify_in_terminal("Why did it drop?", {}, "2026-11-08", parse,
+                                             ask=lambda prompt: "cancel"))
+
     def test_state_and_handoff_keep_unresolved_evidence(self):
         state = investigation_state("Why did revenue fall?", {"metric": "revenue"},
             [{"tool": "get_revenue", "evidence_id": "Q1", "ok": True,
@@ -62,6 +75,7 @@ class InvestigationSupportTest(unittest.TestCase):
         self.assertEqual(state["approved_memory_loaded"], [])
         self.assertIn("Q1: get_revenue", handoff_report(state))
         self.assertIn("Missing price evidence", handoff_report(state))
+        self.assertIn("Draft hypotheses (unverified)", handoff_report(state))
 
     def test_cache_avoids_repeat_sql_but_counts_tool_budget(self):
         with TemporaryDirectory() as folder:

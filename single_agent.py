@@ -459,12 +459,18 @@ def general_why_question(question):
             and not re.search(r"\b(because|due to|caused by|suspect|hypothes\w*|problem with|issue with)\b", question, re.I))
 
 
-def output_format(metric_names, question=""):
+def output_format(metric_names, question="", strict_causes=False):
     """Use the gateway's native JSON schema, avoiding format-only repair calls."""
     fields = {name: {"type": "string"} for name in ("conclusion", "metric", "root_cause_type", "uncertainty")}
     fields["metric"]["enum"] = list(metric_names)
     fields["metric"]["description"] = "The metric asked in the original question; supporting session/conversion queries do not change it."
     fields["root_cause_type"]["description"] = "When anomaly_exists=false, use no_anomaly; use no_anomaly_calendar_effect only for a documented calendar explanation. Do not force an anomaly cause."
+    if strict_causes:
+        fields["root_cause_type"]["enum"] = [
+            "category_return_spike", "channel_traffic_spike", "channel_traffic_drop",
+            "funnel_conversion_drop", "aov_drop_basket_size", "price_drop",
+            "fulfillment_delay_dc", "country_cancel_spike", "mix_shift",
+            "no_anomaly", "no_anomaly_calendar_effect"]
     fields["anomaly_exists"] = {"type": "boolean"}
     for name in ("conclusion", "uncertainty"):
         fields[name]["description"] = "Qualitative mechanism explanation only; no numerals, calendar claims, channel-contribution or dominance/ranking statements. Code supplies those checked facts."
@@ -538,7 +544,7 @@ async def investigate(case_id, database, output, split="train", verifier_enabled
     from google.genai import types
     from request_logging import LoggedLiteLLMClient
     if verifier_enabled:
-        from verifier import REVIEW_FORMAT, REVIEW_INSTRUCTION, discard_completed_queries, require_revenue_identity, review_message, validate_review
+        from verifier import REVIEW_FORMAT, REVIEW_INSTRUCTION, discard_completed_queries, require_revenue_identity, revenue_identity_question, selected_revenue_component, review_message, validate_review
 
     settings = dotenv_values(ROOT / ".env")  # Project credentials, not unrelated inherited keys.
     api_key = settings.get("OPENAI_API_KEY")
@@ -579,6 +585,13 @@ async def investigate(case_id, database, output, split="train", verifier_enabled
     task += (" Revenue decomposition is optional supporting evidence for basket-size or price changes. "
              "An orders change must not replace a channel/browser cause supported by session evidence.")
     task += f" ORIGINAL TARGET: metric={target['metric']}; overall scope={target['country'] or 'all countries'}. Never change this target in a revision."
+    if verifier_enabled and target["metric"] == "revenue" and revenue_identity_question(original_question):
+        task += (" This question concerns prices or stable orders. Call get_revenue first for "
+                 "the overall headline, then get_revenue_decomposition before the first final JSON. "
+                 "Read orders, units_per_order, and avg_unit_price. "
+                 "If units_per_order falls while unit price stays flat, use "
+                 "root_cause_type='aov_drop_basket_size' and main_driver.value='units_per_order'. "
+                 "Do not use a factor name as root_cause_type.")
     if target["department"]:
         task += (f" Product department is fixed to {target['department']!r} via products.department, not users.gender. "
                  "Call get_revenue(), get_revenue_decomposition() and get_category_revenue() without arguments: code binds ALL to the original department and country. "
@@ -745,7 +758,8 @@ async def investigate(case_id, database, output, split="train", verifier_enabled
                     api_base="https://api.portkey.ai/v1", num_retries=0, timeout=120,
                     _skip_mcp_handler=True, max_completion_tokens=16384,
                     reasoning_effort="low", parallel_tool_calls=False,
-                    response_format=output_format(yaml.safe_load((ROOT / "config/metric_dictionary.yaml").read_text(encoding="utf-8"))["metrics"], original_question),
+                    response_format=output_format(yaml.safe_load((ROOT / "config/metric_dictionary.yaml").read_text(encoding="utf-8"))["metrics"], original_question,
+                                                  strict_causes=verifier_enabled),
                     allowed_openai_params=["reasoning_effort", "max_completion_tokens", "parallel_tool_calls", "response_format", "tool_choice"])
     # A provider preserves literal YAML/SQL braces (e.g. {time_column}); a plain
     # instruction string would make ADK interpret these as session placeholders.
@@ -940,13 +954,17 @@ async def investigate(case_id, database, output, split="train", verifier_enabled
                                             "separately against that channel's own baseline.")
                     if decomposition and decomposition.get("factor_changes"):
                         factors = decomposition["factor_changes"]
-                        choose = min if headline_check and headline_check["change_vs_eight_week_mean"] < 0 else max
-                        observed = choose(factors, key=factors.get)
+                        observed = selected_revenue_component(decomposition, headline_check)
+                        mapped_cause = {"units_per_order": "aov_drop_basket_size", "avg_unit_price": "price_drop"}.get(observed)
                         feedback.append("Saved revenue decomposition: " + "; ".join(
                             f"{name}={change:+.2%}" for name, change in factors.items()) +
                             f". Largest same-direction component: {observed}. If selecting a basket/price "
                             "mechanism, use main_driver.dimension='revenue_decomposition' and "
                             f"main_driver.value='{observed}', not the derived AOV label.")
+                        if mapped_cause:
+                            feedback.append(f"For this observed component, the categorical root_cause_type is "
+                                            f"'{mapped_cause}', not '{observed}'. Keep the cause type and "
+                                            "main_driver.value as separate fields.")
                     if target["metric"] == "revenue":
                         feedback.append("In model prose, do not say a component accounts for the majority, is "
                                         "the primary/main/largest driver, or compare its importance. "

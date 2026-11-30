@@ -5,12 +5,35 @@ import json
 import re
 
 
+def revenue_identity_question(question):
+    """A price or stable-order question requires the revenue identity evidence."""
+    return bool(re.search(r"\b(pric\w*|orders?\s+(?:held up|stable|flat|unchanged))\b", question, re.I))
+
+
+def selected_revenue_component(decomposition, headline=None):
+    """Use the tool's checked component even before the headline query arrives."""
+    factors = decomposition.get("factor_changes") or {}
+    if decomposition.get("dominant_component") in factors:
+        return decomposition["dominant_component"]
+    period = (decomposition.get("period_summary") or {}).get("revenue") or {}
+    current, baseline = period.get("current"), period.get("baseline")
+    if current is not None and baseline is not None:
+        declining = current < baseline
+    elif headline and headline.get("change_vs_eight_week_mean") is not None:
+        declining = headline["change_vs_eight_week_mean"] < 0
+    else:
+        return None
+    return (min if declining else max)(factors, key=factors.get) if factors else None
+
+
 REVIEW_INSTRUCTION = """You are the independent Verifier for an e-commerce metric investigation.
 Review ONLY the original question, the Investigator's draft, and the recorded SQL tool results.
 You have no database tools, gold answer, injection rule, or access to past cases.
 Return pass only when the stated anomaly, main cause, and user-hypothesis verdict are
 supported by the observed results. Check original metric/scope, the eight-week baseline,
 contradictory evidence, and whether the claimed mechanism was actually tested.
+For a basket-size mechanism, root_cause_type must be aov_drop_basket_size;
+units_per_order is the observed factor/main_driver.value, not a cause type.
 For revenue decline with stable orders, or a question about price cuts, require
 get_revenue_decomposition before approving a cause: compare orders, units_per_order,
 and avg_unit_price. A channel revenue shortfall alone does not prove traffic loss;
@@ -79,7 +102,7 @@ def require_revenue_identity(review, question, draft, trace):
     """Do not accept an untested price/basket explanation, even if the LLM overlooks it."""
     if draft.get("metric") != "revenue":
         return review
-    needs_identity = (re.search(r"\b(pric\w*|orders?\s+(?:held up|stable|flat|unchanged))\b", question, re.I)
+    needs_identity = (revenue_identity_question(question)
                       or draft.get("root_cause_type") in ("aov_drop_basket_size", "price_drop"))
     if needs_identity and not any(q.get("tool") == "get_revenue_decomposition" and q.get("ok")
                                   and q.get("rows") for q in trace):
@@ -90,15 +113,26 @@ def require_revenue_identity(review, question, draft, trace):
     decomposition = next((q for q in reversed(trace) if q.get("tool") == "get_revenue_decomposition"
                           and q.get("ok") and q.get("factor_changes")), None)
     driver = draft.get("main_driver") or {}
+    if (decomposition and draft.get("root_cause_type") == "aov_drop_basket_size"
+            and driver.get("dimension") != "revenue_decomposition"):
+        issue = ("A basket-size explanation supported by get_revenue_decomposition requires "
+                 "main_driver.dimension='revenue_decomposition', with the observed factor in "
+                 "main_driver.value.")
+        review = {"decision": "revise", "issues": list(dict.fromkeys([*review["issues"], issue])),
+                  "required_queries": review["required_queries"]}
     if decomposition and driver.get("dimension") == "revenue_decomposition":
         headline = next((q.get("headline_check") for q in reversed(trace) if q.get("headline_check")), None)
-        if headline and headline.get("change_vs_eight_week_mean") is not None:
-            factors = decomposition["factor_changes"]
-            choose = min if headline["change_vs_eight_week_mean"] < 0 else max
-            observed = choose(factors, key=factors.get)
-            if driver.get("value") != observed:
-                issue = (f"The saved revenue decomposition selects {observed!r} as the largest "
-                         "same-direction component. Correct main_driver.value using that SQL result.")
-                review = {"decision": "revise", "issues": list(dict.fromkeys([*review["issues"], issue])),
-                          "required_queries": review["required_queries"]}
+        observed = selected_revenue_component(decomposition, headline)
+        if observed and driver.get("value") != observed:
+            issue = (f"The saved revenue decomposition selects {observed!r} as the largest "
+                     "same-direction component. Correct main_driver.value using that SQL result.")
+            review = {"decision": "revise", "issues": list(dict.fromkeys([*review["issues"], issue])),
+                      "required_queries": review["required_queries"]}
+        expected_cause = {"units_per_order": "aov_drop_basket_size",
+                          "avg_unit_price": "price_drop"}.get(observed)
+        if expected_cause and draft.get("root_cause_type") != expected_cause:
+            issue = (f"The observed {observed!r} component requires root_cause_type="
+                     f"{expected_cause!r}; keep the factor in main_driver.value.")
+            review = {"decision": "revise", "issues": list(dict.fromkeys([*review["issues"], issue])),
+                      "required_queries": review["required_queries"]}
     return review

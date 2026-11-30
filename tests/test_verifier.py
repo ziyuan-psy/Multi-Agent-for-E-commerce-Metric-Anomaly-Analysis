@@ -3,7 +3,10 @@ import json
 from pathlib import Path
 import unittest
 
-from verifier import discard_completed_queries, evidence_view, require_revenue_identity, review_message, validate_review
+from single_agent import output_format
+from verifier import (discard_completed_queries, evidence_view, require_revenue_identity,
+                      revenue_identity_question, selected_revenue_component,
+                      review_message, validate_review)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -11,6 +14,53 @@ RUN = ROOT / "runs/batch/train_extension_19cbca0_20261118_01/C23_single_agent/C2
 
 
 class VerifierContractTest(unittest.TestCase):
+    def test_revenue_price_question_and_cause_schema(self):
+        self.assertTrue(revenue_identity_question("Why did revenue fall while orders held up? Did we cut prices?"))
+        strict = output_format(["revenue"], "Did prices fall?", strict_causes=True)
+        causes = strict["json_schema"]["schema"]["properties"]["root_cause_type"]["enum"]
+        self.assertIn("aov_drop_basket_size", causes)
+        self.assertNotIn("units_per_order", causes)
+        baseline = output_format(["revenue"], "Did prices fall?")
+        self.assertNotIn("enum", baseline["json_schema"]["schema"]["properties"]["root_cause_type"])
+
+    def test_decomposition_direction_is_available_before_headline(self):
+        decomposition = {"tool": "get_revenue_decomposition", "ok": True, "rows": [{}],
+            "factor_changes": {"orders": -0.004, "units_per_order": -0.129,
+                               "avg_unit_price": -0.00005},
+            "dominant_component": "units_per_order",
+            "period_summary": {"revenue": {"current": 159791, "baseline": 184217}}}
+        self.assertEqual(selected_revenue_component(decomposition), "units_per_order")
+        review = require_revenue_identity({"decision": "pass", "issues": [], "required_queries": []},
+            "Did we cut prices?", {"metric": "revenue", "root_cause_type": "price_drop",
+            "main_driver": {"dimension": "revenue_decomposition", "value": "avg_unit_price"}},
+            [decomposition])
+        self.assertEqual(review["decision"], "revise")
+        self.assertIn("units_per_order", " ".join(review["issues"]))
+
+    def test_verifier_rejects_factor_as_cause_type(self):
+        decomposition = {"tool": "get_revenue_decomposition", "ok": True, "rows": [{}],
+            "factor_changes": {"orders": -0.004, "units_per_order": -0.129,
+                               "avg_unit_price": -0.00005},
+            "dominant_component": "units_per_order"}
+        review = require_revenue_identity({"decision": "pass", "issues": [], "required_queries": []},
+            "Did we cut prices?", {"metric": "revenue", "root_cause_type": "units_per_order",
+            "main_driver": {"dimension": "revenue_decomposition", "value": "units_per_order"}},
+            [decomposition])
+        self.assertEqual(review["decision"], "revise")
+        self.assertIn("aov_drop_basket_size", " ".join(review["issues"]))
+
+    def test_verifier_rejects_item_count_as_basket_driver_dimension(self):
+        decomposition = {"tool": "get_revenue_decomposition", "ok": True, "rows": [{}],
+            "factor_changes": {"orders": -0.004, "units_per_order": -0.129,
+                               "avg_unit_price": -0.00005},
+            "dominant_component": "units_per_order"}
+        review = require_revenue_identity({"decision": "pass", "issues": [], "required_queries": []},
+            "Did we cut prices?", {"metric": "revenue", "root_cause_type": "aov_drop_basket_size",
+            "main_driver": {"dimension": "num_of_item", "value": "units_per_order"}},
+            [decomposition])
+        self.assertEqual(review["decision"], "revise")
+        self.assertIn("revenue_decomposition", " ".join(review["issues"]))
+
     def test_c23_requires_missing_revenue_decomposition(self):
         result = json.loads((RUN / "result.json").read_text(encoding="utf-8"))
         trace = json.loads((RUN / "queries.json").read_text(encoding="utf-8"))

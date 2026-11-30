@@ -32,11 +32,11 @@ def save_summary(output, cases, rows, started, split="train", method="single_age
                "usage_may_be_incomplete_cases": [row["case_id"] for row in rows if row["usage_may_be_incomplete"]],
                "rows": rows}
     write_json(output / "summary.json", summary)
-    lines = ["# Single-agent serial batch", "",
+    lines = [f"# {method.replace('_', ' ').title()} serial batch", "",
              f"Split: {split}.", "",
              f"Method: {method}.", "",
              f"Finished: {len(rows)}/{len(cases)}. Original completed: {summary['completed']}. Full acceptance: {summary['fully_passed']}.", "",
-             "One process per case, in the requested order. No batch repair or retry; existing Agent settings and same-session revisions are unchanged.", "",
+             "One process per case, in the requested order. No batch repair or retry. Each solver uses its own revision limit.", "",
              "| Case | Original status | Gold | Report | Tools | Model calls | Input tokens | Output tokens | Total tokens | Seconds | Full pass |",
              "| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |"]
     for row in rows:
@@ -61,8 +61,8 @@ def run_batch(cases, output, split="train", method="single_agent"):
     """Isolate each execution in a process; a failure never triggers a rerun."""
     if split not in ("train", "test"):
         raise ValueError("split must be train or test.")
-    if method not in ("single_agent", "sql_playbook"):
-        raise ValueError("method must be single_agent or sql_playbook.")
+    if method not in ("single_agent", "multi_agent", "sql_playbook"):
+        raise ValueError("method must be single_agent, multi_agent or sql_playbook.")
     public = [json.loads(line) for line in (ROOT / f"gold/{split}/cases_public.jsonl").read_text(encoding="utf-8").splitlines()]
     if cases is None:
         cases = DEFAULT_CASES if split == "train" else [row["case_id"] for row in public]
@@ -77,6 +77,8 @@ def run_batch(cases, output, split="train", method="single_agent"):
              "config/metric_dictionary.yaml", "config/business_calendar.yaml"]
     if method == "sql_playbook":
         files += ["sql_playbook.py", "scripts/build_cases.py"]
+    if method == "multi_agent":
+        files += ["multi_agent.py", "verifier.py"]
     write_json(output / "manifest.json", {"created_at_utc": datetime.now(timezone.utc).isoformat(), "method": method, "split": split, "cases": cases,
                "python": sys.executable, "source_sha256": {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in files}})
     started, rows = time.perf_counter(), []
@@ -139,7 +141,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cases", nargs="+")
     parser.add_argument("--split", choices=("train", "test"), default="train")
-    parser.add_argument("--method", choices=("single_agent", "sql_playbook"), default="single_agent")
+    parser.add_argument("--method", choices=("single_agent", "multi_agent", "sql_playbook"), default="single_agent")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     output = args.output or ROOT / "runs/batch" / (datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ_") + uuid4().hex[:8])

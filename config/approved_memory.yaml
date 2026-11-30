@@ -1,0 +1,4 @@
+# Human-reviewed patterns only. Historical model conclusions are never loaded here automatically.
+# Optional fields per entry: snapshot_id, metric, country, valid_from, valid_until.
+# A pattern must have approved: true and text before an investigator can see it.
+patterns: []

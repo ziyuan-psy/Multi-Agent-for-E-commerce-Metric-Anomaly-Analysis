@@ -12,6 +12,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from single_agent import check_prediction  # noqa: E402
+from multi_investigator import check_prediction as check_multi_prediction  # noqa: E402
 
 
 def lookup(record, path):
@@ -53,7 +54,8 @@ def assess(folder, gold):
     sql = [q for q in trace if "query" in q]
     assessment = {"folder": str(folder.relative_to(ROOT)), "runtime_status": result["status"],
         "runtime_checks": result["checks"], "prediction_present": prediction_present,
-        "rechecked_with_current_validator": check_prediction(prediction, trace, result.get("question", "")) if prediction_present else None,
+        "rechecked_with_current_validator": (check_multi_prediction if result.get("method") == "multi_agent" else check_prediction)(
+            prediction, trace, result.get("question", "")) if prediction_present else None,
         "gold_fields_passed": sum(c["passed"] for c in checks) if prediction_present else None, "gold_fields_total": len(checks),
         "gold_checks": checks, "stats": result["stats"], "prediction": prediction,
         "sql_successes": sum(bool(q.get("ok")) for q in sql),

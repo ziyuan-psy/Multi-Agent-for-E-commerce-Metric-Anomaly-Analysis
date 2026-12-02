@@ -26,6 +26,7 @@ class VerifierContractTest(unittest.TestCase):
 
     def test_revenue_price_question_and_cause_schema(self):
         self.assertTrue(revenue_identity_question("Why did revenue fall while orders held up? Did we cut prices?"))
+        self.assertTrue(revenue_identity_question("Why is total revenue down when units sold look normal?"))
         strict = output_format(["revenue"], "Did prices fall?", strict_causes=True)
         causes = strict["json_schema"]["schema"]["properties"]["root_cause_type"]["enum"]
         self.assertIn("aov_drop_basket_size", causes)

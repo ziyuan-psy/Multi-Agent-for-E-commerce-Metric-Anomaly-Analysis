@@ -7,7 +7,10 @@ import re
 
 def revenue_identity_question(question):
     """A price or stable-order question requires the revenue identity evidence."""
-    return bool(re.search(r"\b(pric\w*|orders?\s+(?:held up|stable|flat|unchanged))\b", question, re.I))
+    return bool(re.search(
+        r"\b(pric\w*|orders?\s+(?:held up|stable|flat|unchanged)|"
+        r"units?(?:\s+sold)?\s+(?:look\w*|seem\w*|are|were|remain\w*|stay\w*)\s+"
+        r"(?:roughly\s+|about\s+)?(?:normal|stable|flat|unchanged))\b", question, re.I))
 
 
 def selected_revenue_component(decomposition, headline=None):
@@ -57,7 +60,7 @@ REVIEW_FORMAT = {"type": "json_schema", "json_schema": {"name": "verification", 
             "required_queries": {"type": "array", "items": {"type": "string", "enum": [
                 "get_revenue", "get_revenue_decomposition", "get_category_revenue", "get_sessions",
                 "get_return_rates", "get_conversion_rates", "get_shipping_times", "get_cancel_rates", "get_orders",
-                "get_units", "get_aov", "get_delivery_times"]}},
+                "get_units", "get_aov", "get_delivery_times", "get_session_counts"]}},
         }, "required": ["decision", "issues", "required_queries"]}}}
 
 

@@ -8,9 +8,9 @@ import unittest
 import duckdb
 import yaml
 
-from agent_tools import QueryTools
-from reporting import bind_headline_values, category_price_feedback, check_report, explanation_errors, question_target, render_report, report_facts, report_view
-from single_agent import check_prediction, missing_query_actions
+from multi_agent_tools import QueryTools
+from multi_reporting import bind_headline_values, category_price_feedback, check_report, explanation_errors, question_target, render_report, report_facts, report_view
+from multi_investigator import check_prediction, missing_query_actions
 
 
 class DepartmentScopeTests(unittest.TestCase):
@@ -46,7 +46,8 @@ class DepartmentScopeTests(unittest.TestCase):
                                  ("womenswear", "Women"), ("women's", "Women"), ("garments", None)]:
             with self.subTest(phrase=phrase):
                 target = question_target(f"Why did {phrase} revenue fall?", self.dictionary)
-                self.assertEqual(target, {"metric": "revenue", "country": None, "department": expected})
+                self.assertEqual(target, {"metric": "revenue", "country": None, "department": expected,
+                                          "traffic_source": None})
 
     def test_scoped_identity_reconciles_and_country_is_optional_or_intersected(self):
         for country, current, baseline in [("", 70, 120), ("Brazil", 50, 100)]:

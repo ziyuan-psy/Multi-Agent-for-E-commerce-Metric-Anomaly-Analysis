@@ -7,8 +7,8 @@ from uuid import uuid4
 import yaml
 
 from investigation_support import clarify_in_terminal
-from reporting import question_target
-from single_agent import ROOT, investigate
+from multi_reporting import question_target
+from multi_investigator import ROOT, investigate
 
 
 if __name__ == "__main__":

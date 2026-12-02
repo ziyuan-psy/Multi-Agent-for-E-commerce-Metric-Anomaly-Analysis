@@ -1,0 +1,73 @@
+{
+  "case_id": "C09",
+  "snapshot_id": "snapshot_09",
+  "question": "Total revenue grew strongly this week. Is China the reason?",
+  "split": "test",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "model_calls": 5,
+    "input_tokens": 53149,
+    "output_tokens": 2169,
+    "total_tokens": 55318,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 16.19
+  },
+  "question_target": {
+    "metric": "revenue",
+    "country": "China",
+    "department": null
+  },
+  "prediction": {
+    "conclusion": "Revenue rose this week and within China the growth is driven by a single channel that increased compared to its own baseline. China participates in the rise but is not the sole reason; the main mechanism is a channel-specific surge rather than a country-wide spike.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_spike",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Display"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Is China the reason?",
+      "evidence": "The Display channel in China shows an uptick against its own eight-week baseline, while other channels remain near or below their baselines, indicating channel-driven growth within China rather than a country-wide surge.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 67862.05999999997,
+    "comparison_period_value": 67689.88999999996,
+    "baseline_8p_mean": 62682.32125000001
+  },
+  "model_prediction": {
+    "conclusion": "Revenue rose this week and within China the growth is driven by a single channel that increased compared to its own baseline. China participates in the rise but is not the sole reason; the main mechanism is a channel-specific surge rather than a country-wide spike.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_spike",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Display"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Is China the reason?",
+      "evidence": "The Display channel in China shows an uptick against its own eight-week baseline, while other channels remain near or below their baselines, indicating channel-driven growth within China rather than a country-wide surge.",
+      "verdict": "rejected"
+    }
+  },
+  "final_text": "{\"conclusion\":\"Revenue rose this week and within China the growth is driven by a single channel that increased compared to its own baseline. China participates in the rise but is not the sole reason; the main mechanism is a channel-specific surge rather than a country-wide spike.\",\"metric\":\"revenue\",\"root_cause_type\":\"channel_traffic_spike\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"traffic_source\",\"value\":\"Display\"},\"hypothesis_check\":{\"hypothesis\":\"Is China the reason?\",\"evidence\":\"The Display channel in China shows an uptick against its own eight-week baseline, while other channels remain near or below their baselines, indicating channel-driven growth within China rather than a country-wide surge.\",\"verdict\":\"rejected\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": true,
+  "report_prose": {
+    "conclusion": "Display's revenue was above its eight-week baseline. Display's session volume was above its eight-week baseline. Display's own conversion rate remained near its eight-week baseline.",
+    "hypothesis_evidence": "The Display channel in China shows an uptick against its own eight-week baseline, while other channels remain near or below their baselines, indicating channel-driven growth within China rather than a country-wide surge.",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prose_checks": []
+}

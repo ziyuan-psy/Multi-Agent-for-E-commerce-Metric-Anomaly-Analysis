@@ -1,0 +1,86 @@
+{
+  "folder": "runs\\final_holdout_20261130\\sql_playbook\\C55",
+  "runtime_status": "stopped",
+  "runtime_checks": [
+    "ValueError: The fixed hypothesis rules do not cover the explicit user concern."
+  ],
+  "prediction_present": false,
+  "rechecked_with_current_validator": null,
+  "gold_fields_passed": null,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": null,
+      "gold": "units",
+      "passed": null
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": null,
+      "gold": false,
+      "passed": null
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": null,
+      "gold": 1071.5,
+      "passed": null
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": null,
+      "gold": 1158,
+      "passed": null
+    },
+    {
+      "field": "current_period_value",
+      "actual": null,
+      "gold": 1045,
+      "passed": null
+    },
+    {
+      "field": "root_cause_type",
+      "actual": null,
+      "gold": "no_anomaly_calendar_effect",
+      "passed": null
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": null,
+      "gold": null,
+      "passed": null
+    },
+    {
+      "field": "main_driver.value",
+      "actual": null,
+      "gold": null,
+      "passed": null
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": null,
+      "gold": "rejected",
+      "passed": null
+    }
+  ],
+  "stats": {
+    "tool_calls": 2,
+    "max_tool_calls": 15,
+    "model_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "usage_available": true,
+    "seconds": 0.22
+  },
+  "prediction": null,
+  "sql_successes": 1,
+  "sql_errors": 0,
+  "case_id": "C55",
+  "snapshot_id": "snapshot_55",
+  "split": "test",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

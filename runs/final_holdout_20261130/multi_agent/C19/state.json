@@ -1,0 +1,68 @@
+{
+  "question": "Why did Brazil's order count fall this week?",
+  "target": {
+    "metric": "orders",
+    "country": "Brasil",
+    "department": null
+  },
+  "status": "failed_checks",
+  "hypotheses": [],
+  "queries": [
+    {
+      "tool": "get_schema",
+      "ok": true
+    },
+    {
+      "evidence_id": "Q2",
+      "tool": "get_orders",
+      "ok": true,
+      "headline_check": {
+        "metric": "orders",
+        "change_vs_eight_week_mean": -0.11250983477576715,
+        "threshold": 0.05,
+        "anomaly_exists": true
+      }
+    },
+    {
+      "evidence_id": "Q3",
+      "tool": "run_sql",
+      "ok": false,
+      "error": "Use get_sessions(country) for session/conversion evidence; its SQL is executed by code."
+    },
+    {
+      "tool": "get_schema",
+      "ok": true
+    }
+  ],
+  "reviews": [
+    {
+      "decision": "revise",
+      "issues": [
+        "Missing get_sessions(country) results to support channel_traffic_drop hypothesis; cannot confirm channel contribution without session/conversion evidence."
+      ],
+      "required_queries": []
+    },
+    {
+      "decision": "revise",
+      "issues": [
+        "Missing session-level traffic evidence to confirm channel-traffic drop (requires get_sessions for Brasil). The recorded results include get_orders but the corresponding get_sessions data is not available due to the failure/absence of a successful get_sessions query."
+      ],
+      "required_queries": []
+    }
+  ],
+  "approved_memory_loaded": [],
+  "feedback": [
+    "ORIGINAL QUESTION: Why did Brazil's order count fall this week?\nMake one focused revision to the JSON. Address every issue below:\n- A channel traffic cause needs current/comparison session and conversion evidence from events for session_source=None, with week_start; country totals are insufficient.\n- Verifier: Missing get_sessions(country) results to support channel_traffic_drop hypothesis; cannot confirm channel contribution without session/conversion evidence.\nVerified overall orders change versus the eight-week mean: -11.25%; anomaly_exists=true.\nUse only the saved query results; no more tool calls are needed.",
+    "ORIGINAL QUESTION: Why did Brazil's order count fall this week?\nMake one focused revision to the JSON. Address every issue below:\n- A channel traffic cause needs current/comparison session and conversion evidence from events for session_source='None', with week_start; country totals are insufficient.\n- Verifier: Missing session-level traffic evidence to confirm channel-traffic drop (requires get_sessions for Brasil). The recorded results include get_orders but the corresponding get_sessions data is not available due to the failure/absence of a successful get_sessions query.\nVerified overall orders change versus the eight-week mean: -11.25%; anomaly_exists=true.\nUse only the saved query results; no more tool calls are needed."
+  ],
+  "issues": [
+    "A channel traffic cause needs current/comparison session and conversion evidence from events for session_source='None', with week_start; country totals are insufficient.",
+    "Verifier: Missing session-level traffic evidence to confirm channel-traffic drop (requires get_sessions for Brasil). The recorded results include get_orders but the corresponding get_sessions data is not available due to the failure/absence of a successful get_sessions query."
+  ],
+  "budget": {
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "model_calls": 8,
+    "total_tokens": 67467
+  }
+}

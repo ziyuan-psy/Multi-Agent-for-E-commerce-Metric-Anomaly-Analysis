@@ -1,0 +1,7 @@
+[
+  {
+    "author": "investigator",
+    "text": "{\"conclusion\":\"The women’s department return rate rose because a category-specific increase in returns within that department stood out against its own eight-week baseline, with Swim showing the strongest uptick in returned items. While the overall return rate is anomalous, the evidence points to a concentrated spike in a named category as the driver rather than a broad, uniform change across all categories or channels.\",\"metric\":\"return_rate\",\"root_cause_type\":\"category_return_spike\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\" ,\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"category\",\"value\":\"Swim\"},\"hypothesis_check\":{\"hypothesis\":\"\",\"evidence\":\"\",\"verdict\":\"not_applicable\"} }",
+    "final": true
+  }
+]

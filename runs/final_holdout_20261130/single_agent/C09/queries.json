@@ -1,0 +1,466 @@
+[
+  {
+    "tool": "get_schema",
+    "ok": true
+  },
+  {
+    "tool": "get_revenue",
+    "evidence_id": "Q2",
+    "query": "WITH weekly AS (\n  SELECT DATE_TRUNC('week', oi.created_at) AS week_start, u.traffic_source,\n         SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue\n  FROM order_items oi JOIN users u ON u.id = oi.user_id\n  WHERE u.country = ?\n    AND oi.created_at >= TIMESTAMP '2026-09-07'\n    AND oi.created_at < TIMESTAMP '2026-11-09'\n  GROUP BY 1, 2\n), channels AS (\n  SELECT traffic_source,\n         COALESCE(SUM(revenue) FILTER (WHERE week_start = TIMESTAMP '2026-11-02'), 0) AS current_revenue,\n         COALESCE(SUM(revenue) FILTER (WHERE week_start = TIMESTAMP '2026-10-26'), 0) AS comparison_revenue,\n         COALESCE(SUM(revenue) FILTER (WHERE week_start < TIMESTAMP '2026-11-02'), 0)\n           / 8.0 AS baseline_revenue\n  FROM weekly GROUP BY traffic_source\n)\nSELECT traffic_source, current_revenue, comparison_revenue, baseline_revenue,\n       current_revenue - baseline_revenue AS revenue_delta,\n       (current_revenue - baseline_revenue)\n         / NULLIF(SUM(current_revenue - baseline_revenue) OVER (), 0) AS contribution_share,\n       SUM(current_revenue) OVER () AS current_value,\n       SUM(comparison_revenue) OVER () AS comparison_value,\n       SUM(baseline_revenue) OVER () AS baseline_8p_mean\nFROM channels ORDER BY revenue_delta DESC",
+    "parameters": [
+      "China"
+    ],
+    "ok": true,
+    "rows": [
+      {
+        "traffic_source": "Display",
+        "current_revenue": 9158.27999999999,
+        "comparison_revenue": 3395.1699999999996,
+        "baseline_revenue": 3128.759999999999,
+        "revenue_delta": 6029.519999999991,
+        "contribution_share": 1.1640587085593908,
+        "current_value": 67862.05999999997,
+        "comparison_value": 67689.88999999996,
+        "baseline_8p_mean": 62682.32125000001
+      },
+      {
+        "traffic_source": "Email",
+        "current_revenue": 4327.639999999997,
+        "comparison_revenue": 4774.679999999996,
+        "baseline_revenue": 4369.898749999998,
+        "revenue_delta": -42.25875000000087,
+        "contribution_share": -0.008158471312863253,
+        "current_value": 67862.05999999997,
+        "comparison_value": 67689.88999999996,
+        "baseline_8p_mean": 62682.32125000001
+      },
+      {
+        "traffic_source": "Facebook",
+        "current_revenue": 3045.589999999999,
+        "comparison_revenue": 3318.7999999999993,
+        "baseline_revenue": 3139.418749999999,
+        "revenue_delta": -93.82875000000013,
+        "contribution_share": -0.01811457189805196,
+        "current_value": 67862.05999999997,
+        "comparison_value": 67689.88999999996,
+        "baseline_8p_mean": 62682.32125000001
+      },
+      {
+        "traffic_source": "Organic",
+        "current_revenue": 10454.909999999994,
+        "comparison_revenue": 11576.829999999996,
+        "baseline_revenue": 10659.058749999993,
+        "revenue_delta": -204.14874999999847,
+        "contribution_share": -0.039412943365145565,
+        "current_value": 67862.05999999997,
+        "comparison_value": 67689.88999999996,
+        "baseline_8p_mean": 62682.32125000001
+      },
+      {
+        "traffic_source": "Search",
+        "current_revenue": 40875.63999999999,
+        "comparison_revenue": 44624.409999999974,
+        "baseline_revenue": 41385.18500000002,
+        "revenue_delta": -509.54500000002736,
+        "contribution_share": -0.09837272198332993,
+        "current_value": 67862.05999999997,
+        "comparison_value": 67689.88999999996,
+        "baseline_8p_mean": 62682.32125000001
+      }
+    ],
+    "truncated": false,
+    "scope_country": "China",
+    "scope_department": null,
+    "headline_check": {
+      "metric": "revenue",
+      "change_vs_eight_week_mean": 0.08263476282796334,
+      "threshold": 0.05,
+      "anomaly_exists": true
+    }
+  },
+  {
+    "tool": "get_sessions",
+    "evidence_id": "Q3",
+    "query": "SELECT DATE_TRUNC('week', s.session_start) AS week_start,\n       s.session_source, COUNT(*) AS sessions,\n       SUM(s.has_purchase) AS purchase_sessions,\n       SUM(s.has_purchase) * 1.0 / NULLIF(COUNT(*), 0) AS conversion_rate\nFROM (SELECT session_id,\n        MIN(created_at) AS session_start,\n        ANY_VALUE(user_id) AS user_id,\n        ANY_VALUE(browser) AS browser,\n        ANY_VALUE(traffic_source) AS session_source,\n        MAX(CASE WHEN event_type = 'cart' THEN 1 ELSE 0 END) AS has_cart,\n        MAX(CASE WHEN event_type = 'purchase' THEN 1 ELSE 0 END) AS has_purchase\n   FROM events\n  GROUP BY session_id) s\n  LEFT JOIN users u ON u.id = s.user_id\nWHERE u.country = ?\n  AND s.session_start >= TIMESTAMP '2026-09-07'\n  AND s.session_start < TIMESTAMP '2026-11-09'\nGROUP BY 1, 2\nORDER BY 1, 2",
+    "parameters": [
+      "China"
+    ],
+    "ok": true,
+    "rows": [
+      {
+        "week_start": "2026-09-07T00:00:00",
+        "session_source": "Adwords",
+        "sessions": 1797,
+        "purchase_sessions": 539,
+        "conversion_rate": 0.29994435169727324
+      },
+      {
+        "week_start": "2026-09-07T00:00:00",
+        "session_source": "Email",
+        "sessions": 145,
+        "purchase_sessions": 58,
+        "conversion_rate": 0.4
+      },
+      {
+        "week_start": "2026-09-07T00:00:00",
+        "session_source": "Facebook",
+        "sessions": 168,
+        "purchase_sessions": 42,
+        "conversion_rate": 0.25
+      },
+      {
+        "week_start": "2026-09-07T00:00:00",
+        "session_source": "Organic",
+        "sessions": 403,
+        "purchase_sessions": 141,
+        "conversion_rate": 0.34987593052109184
+      },
+      {
+        "week_start": "2026-09-07T00:00:00",
+        "session_source": "YouTube",
+        "sessions": 342,
+        "purchase_sessions": 41,
+        "conversion_rate": 0.11988304093567251
+      },
+      {
+        "week_start": "2026-09-14T00:00:00",
+        "session_source": "Adwords",
+        "sessions": 1803,
+        "purchase_sessions": 541,
+        "conversion_rate": 0.3000554631170272
+      },
+      {
+        "week_start": "2026-09-14T00:00:00",
+        "session_source": "Email",
+        "sessions": 143,
+        "purchase_sessions": 57,
+        "conversion_rate": 0.3986013986013986
+      },
+      {
+        "week_start": "2026-09-14T00:00:00",
+        "session_source": "Facebook",
+        "sessions": 164,
+        "purchase_sessions": 41,
+        "conversion_rate": 0.25
+      },
+      {
+        "week_start": "2026-09-14T00:00:00",
+        "session_source": "Organic",
+        "sessions": 400,
+        "purchase_sessions": 140,
+        "conversion_rate": 0.35
+      },
+      {
+        "week_start": "2026-09-14T00:00:00",
+        "session_source": "YouTube",
+        "sessions": 342,
+        "purchase_sessions": 41,
+        "conversion_rate": 0.11988304093567251
+      },
+      {
+        "week_start": "2026-09-21T00:00:00",
+        "session_source": "Adwords",
+        "sessions": 1840,
+        "purchase_sessions": 552,
+        "conversion_rate": 0.3
+      },
+      {
+        "week_start": "2026-09-21T00:00:00",
+        "session_source": "Email",
+        "sessions": 145,
+        "purchase_sessions": 58,
+        "conversion_rate": 0.4
+      },
+      {
+        "week_start": "2026-09-21T00:00:00",
+        "session_source": "Facebook",
+        "sessions": 168,
+        "purchase_sessions": 42,
+        "conversion_rate": 0.25
+      },
+      {
+        "week_start": "2026-09-21T00:00:00",
+        "session_source": "Organic",
+        "sessions": 403,
+        "purchase_sessions": 141,
+        "conversion_rate": 0.34987593052109184
+      },
+      {
+        "week_start": "2026-09-21T00:00:00",
+        "session_source": "YouTube",
+        "sessions": 350,
+        "purchase_sessions": 42,
+        "conversion_rate": 0.12
+      },
+      {
+        "week_start": "2026-09-28T00:00:00",
+        "session_source": "Adwords",
+        "sessions": 1827,
+        "purchase_sessions": 548,
+        "conversion_rate": 0.2999452654625068
+      },
+      {
+        "week_start": "2026-09-28T00:00:00",
+        "session_source": "Email",
+        "sessions": 143,
+        "purchase_sessions": 57,
+        "conversion_rate": 0.3986013986013986
+      },
+      {
+        "week_start": "2026-09-28T00:00:00",
+        "session_source": "Facebook",
+        "sessions": 168,
+        "purchase_sessions": 42,
+        "conversion_rate": 0.25
+      },
+      {
+        "week_start": "2026-09-28T00:00:00",
+        "session_source": "Organic",
+        "sessions": 403,
+        "purchase_sessions": 141,
+        "conversion_rate": 0.34987593052109184
+      },
+      {
+        "week_start": "2026-09-28T00:00:00",
+        "session_source": "YouTube",
+        "sessions": 342,
+        "purchase_sessions": 41,
+        "conversion_rate": 0.11988304093567251
+      },
+      {
+        "week_start": "2026-10-05T00:00:00",
+        "session_source": "Adwords",
+        "sessions": 1833,
+        "purchase_sessions": 550,
+        "conversion_rate": 0.3000545553737043
+      },
+      {
+        "week_start": "2026-10-05T00:00:00",
+        "session_source": "Email",
+        "sessions": 145,
+        "purchase_sessions": 58,
+        "conversion_rate": 0.4
+      },
+      {
+        "week_start": "2026-10-05T00:00:00",
+        "session_source": "Facebook",
+        "sessions": 164,
+        "purchase_sessions": 41,
+        "conversion_rate": 0.25
+      },
+      {
+        "week_start": "2026-10-05T00:00:00",
+        "session_source": "Organic",
+        "sessions": 403,
+        "purchase_sessions": 141,
+        "conversion_rate": 0.34987593052109184
+      },
+      {
+        "week_start": "2026-10-05T00:00:00",
+        "session_source": "YouTube",
+        "sessions": 350,
+        "purchase_sessions": 42,
+        "conversion_rate": 0.12
+      },
+      {
+        "week_start": "2026-10-12T00:00:00",
+        "session_source": "Adwords",
+        "sessions": 1847,
+        "purchase_sessions": 554,
+        "conversion_rate": 0.2999458581483487
+      },
+      {
+        "week_start": "2026-10-12T00:00:00",
+        "session_source": "Email",
+        "sessions": 147,
+        "purchase_sessions": 59,
+        "conversion_rate": 0.4013605442176871
+      },
+      {
+        "week_start": "2026-10-12T00:00:00",
+        "session_source": "Facebook",
+        "sessions": 164,
+        "purchase_sessions": 41,
+        "conversion_rate": 0.25
+      },
+      {
+        "week_start": "2026-10-12T00:00:00",
+        "session_source": "Organic",
+        "sessions": 406,
+        "purchase_sessions": 142,
+        "conversion_rate": 0.3497536945812808
+      },
+      {
+        "week_start": "2026-10-12T00:00:00",
+        "session_source": "YouTube",
+        "sessions": 342,
+        "purchase_sessions": 41,
+        "conversion_rate": 0.11988304093567251
+      },
+      {
+        "week_start": "2026-10-19T00:00:00",
+        "session_source": "Adwords",
+        "sessions": 1833,
+        "purchase_sessions": 550,
+        "conversion_rate": 0.3000545553737043
+      },
+      {
+        "week_start": "2026-10-19T00:00:00",
+        "session_source": "Email",
+        "sessions": 147,
+        "purchase_sessions": 59,
+        "conversion_rate": 0.4013605442176871
+      },
+      {
+        "week_start": "2026-10-19T00:00:00",
+        "session_source": "Facebook",
+        "sessions": 168,
+        "purchase_sessions": 42,
+        "conversion_rate": 0.25
+      },
+      {
+        "week_start": "2026-10-19T00:00:00",
+        "session_source": "Organic",
+        "sessions": 406,
+        "purchase_sessions": 142,
+        "conversion_rate": 0.3497536945812808
+      },
+      {
+        "week_start": "2026-10-19T00:00:00",
+        "session_source": "YouTube",
+        "sessions": 350,
+        "purchase_sessions": 42,
+        "conversion_rate": 0.12
+      },
+      {
+        "week_start": "2026-10-26T00:00:00",
+        "session_source": "Adwords",
+        "sessions": 1993,
+        "purchase_sessions": 598,
+        "conversion_rate": 0.3000501756146513
+      },
+      {
+        "week_start": "2026-10-26T00:00:00",
+        "session_source": "Email",
+        "sessions": 160,
+        "purchase_sessions": 64,
+        "conversion_rate": 0.4
+      },
+      {
+        "week_start": "2026-10-26T00:00:00",
+        "session_source": "Facebook",
+        "sessions": 180,
+        "purchase_sessions": 45,
+        "conversion_rate": 0.25
+      },
+      {
+        "week_start": "2026-10-26T00:00:00",
+        "session_source": "Organic",
+        "sessions": 440,
+        "purchase_sessions": 154,
+        "conversion_rate": 0.35
+      },
+      {
+        "week_start": "2026-10-26T00:00:00",
+        "session_source": "YouTube",
+        "sessions": 375,
+        "purchase_sessions": 45,
+        "conversion_rate": 0.12
+      },
+      {
+        "week_start": "2026-11-02T00:00:00",
+        "session_source": "Adwords",
+        "sessions": 1823,
+        "purchase_sessions": 547,
+        "conversion_rate": 0.3000548546352167
+      },
+      {
+        "week_start": "2026-11-02T00:00:00",
+        "session_source": "Email",
+        "sessions": 145,
+        "purchase_sessions": 58,
+        "conversion_rate": 0.4
+      },
+      {
+        "week_start": "2026-11-02T00:00:00",
+        "session_source": "Facebook",
+        "sessions": 164,
+        "purchase_sessions": 41,
+        "conversion_rate": 0.25
+      },
+      {
+        "week_start": "2026-11-02T00:00:00",
+        "session_source": "Organic",
+        "sessions": 400,
+        "purchase_sessions": 140,
+        "conversion_rate": 0.35
+      },
+      {
+        "week_start": "2026-11-02T00:00:00",
+        "session_source": "YouTube",
+        "sessions": 1050,
+        "purchase_sessions": 126,
+        "conversion_rate": 0.12
+      }
+    ],
+    "truncated": false,
+    "scope_country": "China",
+    "period_summary": [
+      {
+        "session_source": "Adwords",
+        "current_sessions": 1823,
+        "comparison_sessions": 1993,
+        "baseline_sessions": 1846.625,
+        "sessions_change_vs_baseline": -0.012793609964123709,
+        "current_conversion_rate": 0.3000548546352167,
+        "comparison_conversion_rate": 0.3000501756146513,
+        "baseline_conversion_rate": 0.30000627809840197,
+        "conversion_rate_change_vs_baseline": 0.00016191840091694942
+      },
+      {
+        "session_source": "Email",
+        "current_sessions": 145,
+        "comparison_sessions": 160,
+        "baseline_sessions": 146.875,
+        "sessions_change_vs_baseline": -0.012765957446808529,
+        "current_conversion_rate": 0.4,
+        "comparison_conversion_rate": 0.4,
+        "baseline_conversion_rate": 0.3999904857047714,
+        "conversion_rate_change_vs_baseline": 2.37863038463626e-05
+      },
+      {
+        "session_source": "Facebook",
+        "current_sessions": 164,
+        "comparison_sessions": 180,
+        "baseline_sessions": 168.0,
+        "sessions_change_vs_baseline": -0.023809523809523836,
+        "current_conversion_rate": 0.25,
+        "comparison_conversion_rate": 0.25,
+        "baseline_conversion_rate": 0.25,
+        "conversion_rate_change_vs_baseline": 0.0
+      },
+      {
+        "session_source": "Organic",
+        "current_sessions": 400,
+        "comparison_sessions": 440,
+        "baseline_sessions": 408.0,
+        "sessions_change_vs_baseline": -0.019607843137254943,
+        "current_conversion_rate": 0.35,
+        "comparison_conversion_rate": 0.35,
+        "baseline_conversion_rate": 0.34987638890586614,
+        "conversion_rate_change_vs_baseline": 0.0003532993310020327
+      },
+      {
+        "session_source": "YouTube",
+        "current_sessions": 1050,
+        "comparison_sessions": 375,
+        "baseline_sessions": 349.125,
+        "sessions_change_vs_baseline": 2.007518796992481,
+        "current_conversion_rate": 0.12,
+        "comparison_conversion_rate": 0.12,
+        "baseline_conversion_rate": 0.11994152046783625,
+        "conversion_rate_change_vs_baseline": 0.0004875670404680399
+      }
+    ]
+  }
+]

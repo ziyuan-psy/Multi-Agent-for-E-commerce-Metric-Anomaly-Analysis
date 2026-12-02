@@ -1,0 +1,26 @@
+{
+  "case_id": "C49",
+  "snapshot_id": "snapshot_49",
+  "split": "test",
+  "question": "Belgium's return rate jumped this week. Is the site-wide return rate abnormal?",
+  "method": "sql_playbook",
+  "model": null,
+  "status": "stopped",
+  "checks": [
+    "ValueError: The fixed hypothesis rules do not cover the explicit user concern."
+  ],
+  "stats": {
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "model_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "usage_available": true,
+    "seconds": 0.3
+  },
+  "question_target": null,
+  "prediction": null,
+  "model_prediction": null,
+  "report_consistency_passed": false
+}

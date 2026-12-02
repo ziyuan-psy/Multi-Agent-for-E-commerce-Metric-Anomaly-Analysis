@@ -1,0 +1,75 @@
+{
+  "case_id": "C05",
+  "snapshot_id": "snapshot_05",
+  "question": "Returns went up this week. Is Brazil behind the higher return rate?",
+  "split": "test",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "model_calls": 4,
+    "input_tokens": 26708,
+    "output_tokens": 1530,
+    "total_tokens": 28238,
+    "usage_available": true,
+    "tool_calls": 2,
+    "max_tool_calls": 15,
+    "seconds": 12.57
+  },
+  "question_target": {
+    "metric": "return_rate",
+    "country": "Brasil",
+    "department": null
+  },
+  "prediction": {
+    "conclusion": "Brazil does not show a Brazil-specific spike in return rate in this week; the small uptick is within the historically observed range and does not meet the anomaly threshold.",
+    "metric": "return_rate",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "Brazil is behind the higher return rate",
+      "evidence": "The overall return-rate movement for Brasil is near its eight-week mean and does not exceed the anomaly threshold. A Brazil-specific driver is not evident from the current aggregate results.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 0.08207343412526998,
+    "comparison_period_value": 0.07625272331154684,
+    "baseline_8p_mean": 0.08188006652431133
+  },
+  "model_prediction": {
+    "conclusion": "Brazil does not show a Brazil-specific spike in return rate in this week; the small uptick is within the historically observed range and does not meet the anomaly threshold.",
+    "metric": "return_rate",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "Brazil is behind the higher return rate",
+      "evidence": "The overall return-rate movement for Brasil is near its eight-week mean and does not exceed the anomaly threshold. A Brazil-specific driver is not evident from the current aggregate results.",
+      "verdict": "rejected"
+    }
+  },
+  "final_text": "{\n  \"conclusion\": \"Brazil does not show a Brazil-specific spike in return rate in this week; the small uptick is within the historically observed range and does not meet the anomaly threshold.\",\n  \"metric\": \"return_rate\",\n  \"root_cause_type\": \"no_anomaly\",\n  \"uncertainty\": \"The observed data support this pattern; the underlying operational trigger is not established.\",\n  \"anomaly_exists\": false,\n  \"main_driver\": null,\n  \"hypothesis_check\": {\n    \"hypothesis\": \"Brazil is behind the higher return rate\",\n    \"evidence\": \"The overall return-rate movement for Brasil is near its eight-week mean and does not exceed the anomaly threshold. A Brazil-specific driver is not evident from the current aggregate results.\",\n    \"verdict\": \"rejected\"\n  }\n}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "method": "multi_agent",
+  "verifier_reviews": [
+    {
+      "decision": "pass",
+      "issues": [],
+      "required_queries": []
+    }
+  ],
+  "report_consistency_passed": true,
+  "report_prose": {
+    "conclusion": "Brazil does not show a Brazil-specific spike in return rate in this week; the small uptick is within the historically observed range and does not meet the anomaly threshold.",
+    "hypothesis_evidence": "The overall return-rate movement for Brasil is near its eight-week mean and does not exceed the anomaly threshold. A Brazil-specific driver is not evident from the current aggregate results.",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prose_checks": []
+}

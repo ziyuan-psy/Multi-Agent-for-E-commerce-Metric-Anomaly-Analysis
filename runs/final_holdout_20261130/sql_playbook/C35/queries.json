@@ -1,0 +1,25 @@
+[
+  {
+    "tool": "get_schema",
+    "ok": true
+  },
+  {
+    "tool": "playbook_series",
+    "evidence_id": "Q2",
+    "query": "-- avg_delivery_days | scope: {\"country\": \"China\"} | current 2026-W45 vs comparison 2026-W44 vs mean of 8 prior weeks\nWITH weekly AS (\n  SELECT CAST(date_trunc('week', oi.created_at) AS DATE) AS week_start,\n         SUM(CASE WHEN oi.delivered_at IS NOT NULL THEN date_diff('second', oi.created_at, oi.delivered_at) END) / 86400.0 AS num,\n         COUNT(oi.delivered_at) AS den\n  FROM order_items oi\n    JOIN users u ON u.id = oi.user_id\n    JOIN products p ON p.id = oi.product_id\n    JOIN distribution_centers dc ON dc.id = p.distribution_center_id\n  WHERE oi.created_at >= TIMESTAMP '2026-09-07'\n    AND oi.created_at < TIMESTAMP '2026-11-09'\n    AND u.country = 'China'\n  GROUP BY ALL\n), w AS (\n  SELECT week_start, num / NULLIF(den, 0) AS value FROM weekly\n), agg AS (\n  SELECT\n    MAX(value) FILTER (WHERE week_start = DATE '2026-11-02') AS current_value,\n    MAX(value) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_value,\n    AVG(value) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean,\n    COUNT(*)  FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_periods\n  FROM w\n)\nSELECT current_value,\n       comparison_value,\n       baseline_8p_mean,\n       baseline_periods,\n       current_value / comparison_value - 1 AS change_vs_comparison,\n       current_value / baseline_8p_mean - 1 AS change_vs_baseline,\n       ABS(current_value / baseline_8p_mean - 1) > 0.05 AS anomaly_exists\nFROM agg",
+    "ok": true,
+    "rows": [
+      {
+        "current_value": 4.396092016657806,
+        "comparison_value": 3.9996116388409133,
+        "baseline_8p_mean": 4.001217894117273,
+        "baseline_periods": 8,
+        "change_vs_comparison": 0.09912971898736478,
+        "change_vs_baseline": 0.09868848260453156,
+        "anomaly_exists": true
+      }
+    ],
+    "truncated": false,
+    "metric": "avg_delivery_days"
+  }
+]

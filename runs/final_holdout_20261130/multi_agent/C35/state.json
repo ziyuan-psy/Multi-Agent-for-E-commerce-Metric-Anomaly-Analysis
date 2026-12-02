@@ -1,0 +1,50 @@
+{
+  "question": "Why did China's average delivery time increase this week?",
+  "target": {
+    "metric": "avg_delivery_days",
+    "country": "China",
+    "department": null
+  },
+  "status": "failed_checks",
+  "hypotheses": [],
+  "queries": [
+    {
+      "evidence_id": "Q1",
+      "tool": "get_sessions",
+      "ok": true
+    }
+  ],
+  "reviews": [
+    {
+      "decision": "revise",
+      "issues": [
+        "Missing tool results to verify delivery-time drivers. Please run get_shipping_times (delivery/fulfillment timing) and supported checks (get_orders, get_sessions) to confirm whether the increase in avg_delivery_days in China is due to fulfillment delays vs. traffic/traffic-mix effects."
+      ],
+      "required_queries": [
+        "get_sessions"
+      ]
+    },
+    {
+      "decision": "revise",
+      "issues": [
+        "Missing tool to validate delivery-time hypothesis: please run get_shipping_times to obtain shipping/delivery metrics and confirm if fulfillment delays align with the observed increase."
+      ],
+      "required_queries": []
+    }
+  ],
+  "approved_memory_loaded": [],
+  "feedback": [
+    "ORIGINAL QUESTION: Why did China's average delivery time increase this week?\nMake one focused revision to the JSON. Address every issue below:\n- Invalid final JSON: Missing overall headline evidence: query current_value/current_revenue, comparison_value/comparison_revenue and baseline_8p_mean before explaining the result.\n- Verifier: Missing tool results to verify delivery-time drivers. Please run get_shipping_times (delivery/fulfillment timing) and supported checks (get_orders, get_sessions) to confirm whether the increase in avg_delivery_days in China is due to fulfillment delays vs. traffic/traffic-mix effects.\nRun the missing query before answering: get_sessions(country)",
+    "ORIGINAL QUESTION: Why did China's average delivery time increase this week?\nMake one focused revision to the JSON. Address every issue below:\n- Invalid final JSON: Missing overall headline evidence: query current_value/current_revenue, comparison_value/comparison_revenue and baseline_8p_mean before explaining the result.\n- Verifier: Missing tool to validate delivery-time hypothesis: please run get_shipping_times to obtain shipping/delivery metrics and confirm if fulfillment delays align with the observed increase.\nUse only the saved query results; no more tool calls are needed."
+  ],
+  "issues": [
+    "Invalid final JSON: Missing overall headline evidence: query current_value/current_revenue, comparison_value/comparison_revenue and baseline_8p_mean before explaining the result.",
+    "Verifier: Missing tool to validate delivery-time hypothesis: please run get_shipping_times to obtain shipping/delivery metrics and confirm if fulfillment delays align with the observed increase."
+  ],
+  "budget": {
+    "tool_calls": 1,
+    "max_tool_calls": 15,
+    "model_calls": 5,
+    "total_tokens": 31139
+  }
+}

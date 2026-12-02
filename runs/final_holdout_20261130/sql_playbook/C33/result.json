@@ -1,0 +1,44 @@
+{
+  "case_id": "C33",
+  "snapshot_id": "snapshot_33",
+  "split": "test",
+  "question": "Why are US orders taking longer to ship this week?",
+  "method": "sql_playbook",
+  "model": null,
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "model_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "usage_available": true,
+    "seconds": 0.33
+  },
+  "question_target": {
+    "metric": "orders",
+    "country": "United States",
+    "department": null
+  },
+  "prediction": {
+    "method": "sql_playbook",
+    "metric": "orders",
+    "anomaly_exists": false,
+    "current_period_value": 488,
+    "comparison_period_value": 496,
+    "baseline_8p_mean": 489.75,
+    "root_cause_type": "no_anomaly",
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "",
+      "verdict": "not_applicable",
+      "evidence": ""
+    },
+    "conclusion": "The target metric remained within the expected baseline range.",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prediction": null,
+  "report_consistency_passed": true
+}

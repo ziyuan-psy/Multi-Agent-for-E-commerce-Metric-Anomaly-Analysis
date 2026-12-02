@@ -1,0 +1,50 @@
+{
+  "question": "Returns went up this week. Is Brazil behind the higher return rate?",
+  "target": {
+    "metric": "return_rate",
+    "country": "Brasil",
+    "department": null
+  },
+  "status": "completed",
+  "hypotheses": [
+    {
+      "draft": 1,
+      "hypothesis": "Brazil is behind the higher return rate",
+      "verdict": "rejected",
+      "evidence": "The overall return-rate movement for Brasil is near its eight-week mean and does not exceed the anomaly threshold. A Brazil-specific driver is not evident from the current aggregate results."
+    }
+  ],
+  "queries": [
+    {
+      "tool": "get_schema",
+      "ok": true
+    },
+    {
+      "evidence_id": "Q2",
+      "tool": "get_return_rates",
+      "ok": true,
+      "headline_check": {
+        "metric": "return_rate",
+        "change_vs_eight_week_mean": 0.002361595552700546,
+        "threshold": 0.05,
+        "anomaly_exists": false
+      }
+    }
+  ],
+  "reviews": [
+    {
+      "decision": "pass",
+      "issues": [],
+      "required_queries": []
+    }
+  ],
+  "approved_memory_loaded": [],
+  "feedback": [],
+  "issues": [],
+  "budget": {
+    "tool_calls": 2,
+    "max_tool_calls": 15,
+    "model_calls": 4,
+    "total_tokens": 28238
+  }
+}

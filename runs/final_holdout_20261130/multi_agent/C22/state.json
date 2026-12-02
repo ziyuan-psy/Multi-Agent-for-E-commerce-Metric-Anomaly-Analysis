@@ -1,0 +1,61 @@
+{
+  "question": "Why did the average order value in the US drop this week?",
+  "target": {
+    "metric": "aov",
+    "country": "United States",
+    "department": null
+  },
+  "status": "failed_checks",
+  "hypotheses": [],
+  "queries": [
+    {
+      "tool": "get_schema",
+      "ok": true
+    },
+    {
+      "evidence_id": "Q2",
+      "tool": "run_sql",
+      "ok": true
+    },
+    {
+      "evidence_id": "Q3",
+      "tool": "get_revenue_decomposition",
+      "ok": true,
+      "factor_changes": {
+        "orders": -0.0035732516590096797,
+        "units_per_order": -0.18769888152051117,
+        "avg_unit_price": 0.0023776529721111217
+      }
+    }
+  ],
+  "reviews": [
+    {
+      "decision": "revise",
+      "issues": [
+        "The provided results do not include a get_revenue_decomposition analysis, which is required to confirm whether the AOV drop was driven by units_per_order (basket size) vs. price or mix. Without decomposing revenue into orders, units_per_order, and avg_unit_price, we cannot validate the root_cause_type aov_drop_basket_size or confirm alignment with the eight-week baseline."
+      ],
+      "required_queries": [
+        "get_revenue_decomposition"
+      ]
+    },
+    {
+      "decision": "pass",
+      "issues": [],
+      "required_queries": []
+    }
+  ],
+  "approved_memory_loaded": [],
+  "feedback": [
+    "ORIGINAL QUESTION: Why did the average order value in the US drop this week?\nMake one focused revision to the JSON. Address every issue below:\n- Invalid final JSON: Missing overall headline evidence: query current_value/current_revenue, comparison_value/comparison_revenue and baseline_8p_mean before explaining the result.\n- Verifier: The provided results do not include a get_revenue_decomposition analysis, which is required to confirm whether the AOV drop was driven by units_per_order (basket size) vs. price or mix. Without decomposing revenue into orders, units_per_order, and avg_unit_price, we cannot validate the root_cause_type aov_drop_basket_size or confirm alignment with the eight-week baseline.\nRun the missing query before answering: get_revenue_decomposition(country)",
+    "ORIGINAL QUESTION: Why did the average order value in the US drop this week?\nMake one focused revision to the JSON. Address every issue below:\n- Invalid final JSON: Missing overall headline evidence: query current_value/current_revenue, comparison_value/comparison_revenue and baseline_8p_mean before explaining the result.\nSaved revenue decomposition: orders=-0.36%; units_per_order=-18.77%; avg_unit_price=+0.24%. Largest same-direction component: units_per_order. If selecting a basket/price mechanism, use main_driver.dimension='revenue_decomposition' and main_driver.value='units_per_order', not the derived AOV label.\nFor this observed component, the categorical root_cause_type is 'aov_drop_basket_size', not 'units_per_order'. Keep the cause type and main_driver.value as separate fields.\nUse only the saved query results; no more tool calls are needed."
+  ],
+  "issues": [
+    "Invalid final JSON: Missing overall headline evidence: query current_value/current_revenue, comparison_value/comparison_revenue and baseline_8p_mean before explaining the result."
+  ],
+  "budget": {
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "model_calls": 7,
+    "total_tokens": 55280
+  }
+}

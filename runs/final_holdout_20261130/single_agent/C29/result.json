@@ -1,0 +1,73 @@
+{
+  "case_id": "C29",
+  "snapshot_id": "snapshot_29",
+  "question": "Why did US revenue fall this week?",
+  "split": "test",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "model_calls": 7,
+    "input_tokens": 85942,
+    "output_tokens": 2635,
+    "total_tokens": 88577,
+    "usage_available": true,
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "seconds": 21.77
+  },
+  "question_target": {
+    "metric": "revenue",
+    "country": "United States",
+    "department": null
+  },
+  "prediction": {
+    "conclusion": "US revenue fell this week due to an overall conversion deterioration, with browser-level evidence indicating a funnel drop. The browser IE shows a notable drop in conversion compared with its eight-week baseline, which helps explain the reduced revenue even when traffic levels appear stable. The pattern is consistent with a conversion slowdown rather than a broad traffic collapse.",
+    "metric": "revenue",
+    "root_cause_type": "funnel_conversion_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "browser",
+      "value": "IE"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 38007.15000000002,
+    "comparison_period_value": 42195.440000000046,
+    "baseline_8p_mean": 41619.68625000006
+  },
+  "model_prediction": {
+    "conclusion": "US revenue fell this week due to an overall conversion deterioration, with browser-level evidence indicating a funnel drop. The browser IE shows a notable drop in conversion compared with its eight-week baseline, which helps explain the reduced revenue even when traffic levels appear stable. The pattern is consistent with a conversion slowdown rather than a broad traffic collapse.",
+    "metric": "revenue",
+    "root_cause_type": "funnel_conversion_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "browser",
+      "value": "IE"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    }
+  },
+  "final_text": "{\"conclusion\":\"US revenue fell this week due to an overall conversion deterioration, with browser-level evidence indicating a funnel drop. The browser IE shows a notable drop in conversion compared with its eight-week baseline, which helps explain the reduced revenue even when traffic levels appear stable. The pattern is consistent with a conversion slowdown rather than a broad traffic collapse.\",\"metric\":\"revenue\",\"root_cause_type\":\"funnel_conversion_drop\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"browser\",\"value\":\"IE\"},\"hypothesis_check\":{\"hypothesis\":\"\",\"evidence\":\"\",\"verdict\":\"not_applicable\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": true,
+  "report_prose": {
+    "conclusion": "IE's session volume remained near its eight-week baseline. IE's own conversion rate was below its eight-week baseline.",
+    "hypothesis_evidence": "",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prose_checks": []
+}

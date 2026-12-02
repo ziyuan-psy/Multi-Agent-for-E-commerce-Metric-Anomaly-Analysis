@@ -1,0 +1,1 @@
+{"status": "stopped", "tool_calls": 2, "max_tool_calls": 15, "model_calls": 0, "input_tokens": 0, "output_tokens": 0, "total_tokens": 0, "usage_available": true, "seconds": 0.23, "output": "D:\\OneDrive\\文档\\A UTAustin\\26 fall\\agentic\\DA_group project 2\\final_eval_7f30efe\\runs\\final_holdout_20261130\\sql_playbook\\C22"}

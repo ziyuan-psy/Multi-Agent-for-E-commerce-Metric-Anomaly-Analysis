@@ -1,0 +1,207 @@
+[
+  {
+    "tool": "get_schema",
+    "ok": true
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q2",
+    "query": "WITH weekly AS (\n  SELECT DATE_TRUNC('week', oi.created_at) AS week_start,\n         SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue,\n         COUNT(DISTINCT CASE WHEN oi.status <> 'Cancelled' THEN oi.order_id END) AS orders\n  FROM order_items oi JOIN users u ON u.id = oi.user_id\n  WHERE u.country = 'United States' AND oi.created_at >= TIMESTAMP '2026-09-07' AND oi.created_at < TIMESTAMP '2026-11-09'\n  GROUP BY 1\n)\nSELECT week_start, revenue, orders, CASE WHEN orders>0 THEN revenue*1.0/orders END AS aov\nFROM weekly\nORDER BY week_start;",
+    "ok": true,
+    "rows": [
+      {
+        "week_start": "2026-09-07T00:00:00",
+        "revenue": 41376.01000000006,
+        "orders": 487,
+        "aov": 84.96100616016439
+      },
+      {
+        "week_start": "2026-09-14T00:00:00",
+        "revenue": 41372.80000000004,
+        "orders": 487,
+        "aov": 84.95441478439433
+      },
+      {
+        "week_start": "2026-09-21T00:00:00",
+        "revenue": 41254.45000000004,
+        "orders": 485,
+        "aov": 85.06072164948462
+      },
+      {
+        "week_start": "2026-09-28T00:00:00",
+        "revenue": 42068.140000000036,
+        "orders": 495,
+        "aov": 84.98614141414149
+      },
+      {
+        "week_start": "2026-10-05T00:00:00",
+        "revenue": 41152.77,
+        "orders": 484,
+        "aov": 85.02638429752065
+      },
+      {
+        "week_start": "2026-10-12T00:00:00",
+        "revenue": 41633.72,
+        "orders": 491,
+        "aov": 84.79372708757637
+      },
+      {
+        "week_start": "2026-10-19T00:00:00",
+        "revenue": 41904.159999999974,
+        "orders": 493,
+        "aov": 84.99829614604457
+      },
+      {
+        "week_start": "2026-10-26T00:00:00",
+        "revenue": 42195.43999999998,
+        "orders": 496,
+        "aov": 85.07145161290319
+      },
+      {
+        "week_start": "2026-11-02T00:00:00",
+        "revenue": 33767.010000000075,
+        "orders": 488,
+        "aov": 69.19469262295097
+      }
+    ],
+    "truncated": false
+  },
+  {
+    "tool": "get_revenue_decomposition",
+    "evidence_id": "Q3",
+    "query": "WITH weekly AS (\n  SELECT DATE_TRUNC('week', oi.created_at) AS week_start,\n         COUNT(DISTINCT CASE WHEN oi.status <> 'Cancelled' THEN oi.order_id END) AS orders,\n         COUNT(CASE WHEN oi.status <> 'Cancelled' THEN 1 END) AS units,\n         SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue\n  FROM order_items oi JOIN users u ON u.id = oi.user_id\n  WHERE u.country = ? AND oi.created_at >= TIMESTAMP '2026-09-07'\n    AND oi.created_at < TIMESTAMP '2026-11-09'\n  GROUP BY 1\n)\nSELECT *, units * 1.0 / NULLIF(orders, 0) AS units_per_order,\n       revenue / NULLIF(units, 0) AS avg_unit_price,\n       revenue / NULLIF(orders, 0) AS aov\nFROM weekly ORDER BY week_start",
+    "parameters": [
+      "United States"
+    ],
+    "ok": true,
+    "rows": [
+      {
+        "week_start": "2026-09-07T00:00:00",
+        "orders": 487,
+        "units": 704,
+        "revenue": 41376.01000000006,
+        "units_per_order": 1.4455852156057496,
+        "avg_unit_price": 58.77274147727281,
+        "aov": 84.96100616016439
+      },
+      {
+        "week_start": "2026-09-14T00:00:00",
+        "orders": 487,
+        "units": 707,
+        "revenue": 41372.80000000004,
+        "units_per_order": 1.4517453798767967,
+        "avg_unit_price": 58.51881188118818,
+        "aov": 84.95441478439433
+      },
+      {
+        "week_start": "2026-09-21T00:00:00",
+        "orders": 485,
+        "units": 701,
+        "revenue": 41254.45000000004,
+        "units_per_order": 1.445360824742268,
+        "avg_unit_price": 58.85085592011418,
+        "aov": 85.06072164948462
+      },
+      {
+        "week_start": "2026-09-28T00:00:00",
+        "orders": 495,
+        "units": 726,
+        "revenue": 42068.140000000036,
+        "units_per_order": 1.4666666666666666,
+        "avg_unit_price": 57.94509641873283,
+        "aov": 84.98614141414149
+      },
+      {
+        "week_start": "2026-10-05T00:00:00",
+        "orders": 484,
+        "units": 703,
+        "revenue": 41152.77,
+        "units_per_order": 1.4524793388429753,
+        "avg_unit_price": 58.53879089615931,
+        "aov": 85.02638429752065
+      },
+      {
+        "week_start": "2026-10-12T00:00:00",
+        "orders": 491,
+        "units": 722,
+        "revenue": 41633.72,
+        "units_per_order": 1.4704684317718941,
+        "avg_unit_price": 57.66443213296399,
+        "aov": 84.79372708757637
+      },
+      {
+        "week_start": "2026-10-19T00:00:00",
+        "orders": 493,
+        "units": 720,
+        "revenue": 41904.159999999974,
+        "units_per_order": 1.460446247464503,
+        "avg_unit_price": 58.20022222222219,
+        "aov": 84.99829614604457
+      },
+      {
+        "week_start": "2026-10-26T00:00:00",
+        "orders": 496,
+        "units": 720,
+        "revenue": 42195.43999999998,
+        "units_per_order": 1.4516129032258065,
+        "avg_unit_price": 58.60477777777775,
+        "aov": 85.07145161290319
+      },
+      {
+        "week_start": "2026-11-02T00:00:00",
+        "orders": 488,
+        "units": 577,
+        "revenue": 33767.010000000075,
+        "units_per_order": 1.1823770491803278,
+        "avg_unit_price": 58.52168110918557,
+        "aov": 69.19469262295097
+      }
+    ],
+    "truncated": false,
+    "scope_country": "United States",
+    "scope_department": null,
+    "period_summary": {
+      "revenue": {
+        "current": 33767.010000000075,
+        "comparison": 42195.43999999998,
+        "baseline": 41619.68625000001
+      },
+      "orders": {
+        "current": 488,
+        "comparison": 496,
+        "baseline": 489.75
+      },
+      "units": {
+        "current": 577,
+        "comparison": 720,
+        "baseline": 712.875
+      },
+      "units_per_order": {
+        "current": 1.1823770491803278,
+        "comparison": 1.4516129032258065,
+        "baseline": 1.4555456260245825
+      },
+      "avg_unit_price": {
+        "current": 58.52168110918557,
+        "comparison": 58.60477777777775,
+        "baseline": 58.3869660908039
+      },
+      "aov": {
+        "current": 69.19469262295097,
+        "comparison": 85.07145161290319,
+        "baseline": 84.9815178940287
+      }
+    },
+    "identity_reference": {
+      "orders": 489.75,
+      "units_per_order": 1.4555895865237365,
+      "avg_unit_price": 58.38286691215152
+    },
+    "factor_changes": {
+      "orders": -0.0035732516590096797,
+      "units_per_order": -0.18769888152051117,
+      "avg_unit_price": 0.0023776529721111217
+    },
+    "dominant_component": "units_per_order"
+  }
+]

@@ -1,0 +1,102 @@
+{
+  "folder": "runs\\final_holdout_20261130\\multi_agent\\C33",
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Verifier: Missing shipping-time data to test the proposed mechanism: get_shipping_times tool result is not present in the recorded results."
+  ],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [],
+  "gold_fields_passed": 1,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "orders",
+      "gold": "avg_ship_days",
+      "passed": false
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": false,
+      "gold": true,
+      "passed": false
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 489.75,
+      "gold": 1.501836,
+      "passed": false
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 496,
+      "gold": 1.501418,
+      "passed": false
+    },
+    {
+      "field": "current_period_value",
+      "actual": 488,
+      "gold": 1.7583,
+      "passed": false
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "no_anomaly",
+      "gold": "fulfillment_delay_dc",
+      "passed": false
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": null,
+      "gold": "distribution_center",
+      "passed": false
+    },
+    {
+      "field": "main_driver.value",
+      "actual": null,
+      "gold": "Chicago IL",
+      "passed": false
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "not_applicable",
+      "gold": null,
+      "passed": true,
+      "comparison_note": "Gold hypothesis_check=null means no user hypothesis; accept only not_applicable with empty hypothesis text."
+    }
+  ],
+  "stats": {
+    "model_calls": 6,
+    "input_tokens": 37932,
+    "output_tokens": 1839,
+    "total_tokens": 39771,
+    "usage_available": true,
+    "tool_calls": 2,
+    "max_tool_calls": 15,
+    "seconds": 17.61
+  },
+  "prediction": {
+    "conclusion": "No anomaly in US orders and no confirmed shipping-time mechanism can be established from the saved results alone. Shipping-time data were not observed in this revision, so delays cannot be tied to order-volume signals, and the named-channel concern remains untested here.",
+    "metric": "orders",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "No further mechanism is supported by the available query results.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 488,
+    "comparison_period_value": 496,
+    "baseline_8p_mean": 489.75
+  },
+  "sql_successes": 1,
+  "sql_errors": 0,
+  "case_id": "C33",
+  "snapshot_id": "snapshot_33",
+  "split": "test",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

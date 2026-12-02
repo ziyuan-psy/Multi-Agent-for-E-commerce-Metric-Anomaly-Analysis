@@ -1,0 +1,57 @@
+{
+  "case_id": "C22",
+  "snapshot_id": "snapshot_22",
+  "question": "Why did the average order value in the US drop this week?",
+  "split": "test",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "failed_checks",
+  "checks": [
+    "Invalid final JSON: Missing overall headline evidence: query current_value/current_revenue, comparison_value/comparison_revenue and baseline_8p_mean before explaining the result."
+  ],
+  "stats": {
+    "model_calls": 5,
+    "input_tokens": 47662,
+    "output_tokens": 2644,
+    "total_tokens": 50306,
+    "usage_available": true,
+    "tool_calls": 2,
+    "max_tool_calls": 15,
+    "seconds": 18.2
+  },
+  "question_target": {
+    "metric": "aov",
+    "country": "United States",
+    "department": null
+  },
+  "prediction": null,
+  "model_prediction": {
+    "conclusion": "The drop in average order value in the United States this week is best explained by a change in the relative contribution of channels to weekly revenue, i.e., a mix-shift. The channel mix moved toward those channels that historically generated less value per order, and the overall value did not fully compensate for the shift. The exact trigger behind this channel mix change is not confirmed from the available evidence, and additional session-level detail would help confirm whether conversion dynamics within channels also contributed beyond the mix effect.",
+    "metric": "aov",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Search"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    }
+  },
+  "final_text": "{\"conclusion\":\"The drop in average order value in the United States this week is best explained by a change in the relative contribution of channels to weekly revenue, i.e., a mix-shift. The channel mix moved toward those channels that historically generated less value per order, and the overall value did not fully compensate for the shift. The exact trigger behind this channel mix change is not confirmed from the available evidence, and additional session-level detail would help confirm whether conversion dynamics within channels also contributed beyond the mix effect.\",\"metric\":\"aov\",\"root_cause_type\":\"mix_shift\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"traffic_source\",\"value\":\"Search\"},\"hypothesis_check\":{\"hypothesis\":\"\",\"evidence\":\"\",\"verdict\":\"not_applicable\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": false,
+  "report_prose": {
+    "conclusion": "",
+    "hypothesis_evidence": "",
+    "uncertainty": ""
+  },
+  "model_prose_checks": []
+}

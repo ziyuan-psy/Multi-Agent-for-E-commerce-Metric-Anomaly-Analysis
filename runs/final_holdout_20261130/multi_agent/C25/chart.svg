@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="250" viewBox="0 0 720 250" role="img" aria-label="Overall KPI comparison">
+<rect width="720" height="250" fill="white"/>
+<text x="25" y="32" font-family="Arial" font-size="18" fill="#1f2937">revenue: checked overall values</text>
+<text x="25" y="79" font-family="Arial" font-size="14" fill="#374151">Eight-week mean</text>
+<rect x="155" y="59" width="400" height="27" fill="#6b7280"/>
+<text x="565" y="79" font-family="Arial" font-size="14" fill="#111827">27,004.91</text>
+<text x="25" y="138" font-family="Arial" font-size="14" fill="#374151">Previous week</text>
+<rect x="155" y="118" width="405" height="27" fill="#2563eb"/>
+<text x="570" y="138" font-family="Arial" font-size="14" fill="#111827">27,319.89</text>
+<text x="25" y="197" font-family="Arial" font-size="14" fill="#374151">Current week</text>
+<rect x="155" y="177" width="343" height="27" fill="#c45a00"/>
+<text x="508" y="197" font-family="Arial" font-size="14" fill="#111827">23,154.01</text>
+<text x="25" y="240" font-family="Arial" font-size="11" fill="#6b7280">Evidence: Q2 · unit: money</text>
+</svg>

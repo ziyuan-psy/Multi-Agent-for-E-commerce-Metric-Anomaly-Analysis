@@ -1,0 +1,26 @@
+{
+  "case_id": "C35",
+  "snapshot_id": "snapshot_35",
+  "split": "test",
+  "question": "Why did China's average delivery time increase this week?",
+  "method": "sql_playbook",
+  "model": null,
+  "status": "stopped",
+  "checks": [
+    "ValueError: Fixed attribution is not implemented for metric 'avg_delivery_days'."
+  ],
+  "stats": {
+    "tool_calls": 2,
+    "max_tool_calls": 15,
+    "model_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "usage_available": true,
+    "seconds": 0.19
+  },
+  "question_target": null,
+  "prediction": null,
+  "model_prediction": null,
+  "report_consistency_passed": false
+}

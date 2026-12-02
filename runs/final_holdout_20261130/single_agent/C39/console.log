@@ -1,0 +1,5 @@
+[tool] get_schema
+[tool] get_cancel_rates
+[tool] run_sql
+[tool] get_cancel_rates
+{"status": "completed", "model_calls": 5, "input_tokens": 48128, "output_tokens": 1874, "total_tokens": 50002, "usage_available": true, "tool_calls": 4, "max_tool_calls": 15, "seconds": 16.06, "output": "D:\\OneDrive\\文档\\A UTAustin\\26 fall\\agentic\\DA_group project 2\\final_eval_7f30efe\\runs\\final_holdout_20261130\\single_agent\\C39"}

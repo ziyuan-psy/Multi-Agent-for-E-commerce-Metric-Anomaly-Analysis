@@ -1,0 +1,24 @@
+{
+  "case_id": "C55",
+  "split": "test",
+  "method": "sql_playbook",
+  "run": "runs\\final_holdout_20261130\\sql_playbook\\C55",
+  "process_returncode": 1,
+  "runtime_status": "stopped",
+  "runtime_checks": [
+    "ValueError: The fixed hypothesis rules do not cover the explicit user concern."
+  ],
+  "gold_fields_passed": null,
+  "gold_fields_total": 9,
+  "report_passed": false,
+  "passed": false,
+  "errors": [],
+  "usage_may_be_incomplete": false,
+  "tool_calls": 2,
+  "model_calls": 0,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "total_tokens": 0,
+  "seconds": 0.22,
+  "process_seconds": 2.13
+}

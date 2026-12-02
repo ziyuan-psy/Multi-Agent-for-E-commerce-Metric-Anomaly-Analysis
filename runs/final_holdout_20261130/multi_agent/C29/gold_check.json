@@ -1,0 +1,107 @@
+{
+  "folder": "runs\\final_holdout_20261130\\multi_agent\\C29",
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ],
+  "gold_fields_passed": 7,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 41619.68625000006,
+      "gold": 41619.68625,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 42195.440000000046,
+      "gold": 42195.44,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 38007.15000000002,
+      "gold": 38007.15,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "price_drop",
+      "gold": "price_drop",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "revenue_decomposition",
+      "gold": "category",
+      "passed": false
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "avg_unit_price",
+      "gold": "Outerwear & Coats",
+      "passed": false
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "not_applicable",
+      "gold": null,
+      "passed": true,
+      "comparison_note": "Gold hypothesis_check=null means no user hypothesis; accept only not_applicable with empty hypothesis text."
+    }
+  ],
+  "stats": {
+    "model_calls": 9,
+    "input_tokens": 85304,
+    "output_tokens": 3122,
+    "total_tokens": 88426,
+    "usage_available": true,
+    "tool_calls": 5,
+    "max_tool_calls": 15,
+    "seconds": 27.5
+  },
+  "prediction": {
+    "conclusion": "US revenue fell this week, with evidence from Adwords sessions showing a small drop versus the prior week, and the revenue decomposition pointing to a lower average unit price as the observed mechanism behind the drop. The combination of slightly weaker session activity in a named channel and a decline in unit price explains the week’s revenue movement without asserting a single channel dominance.",
+    "metric": "revenue",
+    "root_cause_type": "price_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "revenue_decomposition",
+      "value": "avg_unit_price"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 38007.15000000002,
+    "comparison_period_value": 42195.440000000046,
+    "baseline_8p_mean": 41619.68625000006
+  },
+  "sql_successes": 4,
+  "sql_errors": 0,
+  "case_id": "C29",
+  "snapshot_id": "snapshot_29",
+  "split": "test",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

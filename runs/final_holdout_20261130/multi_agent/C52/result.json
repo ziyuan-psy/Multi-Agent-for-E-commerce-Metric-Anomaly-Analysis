@@ -1,0 +1,88 @@
+{
+  "case_id": "C52",
+  "snapshot_id": "snapshot_52",
+  "question": "China's revenue dropped sharply versus last week. What went wrong?",
+  "split": "test",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "failed_checks",
+  "checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ],
+  "stats": {
+    "model_calls": 7,
+    "input_tokens": 53389,
+    "output_tokens": 3175,
+    "total_tokens": 56564,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 24.93
+  },
+  "question_target": {
+    "metric": "revenue",
+    "country": "China",
+    "department": null
+  },
+  "prediction": {
+    "conclusion": "The revenue change is not an anomaly. The decomposition shows revenue moved with a modest, mixed change in orders and order metrics, with observed shifts in both units per order and price per unit contributing to the decline without a single dominant channel explanation. The named-channel concern should be evaluated against that channel’s own baseline in a separate check.",
+    "metric": "revenue",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "What went wrong?",
+      "evidence": "Revenue decline occurred alongside a small decrease in orders and modest changes in units_per_order and avg_unit_price, with no single channel driving the drop. Units_per_order and avg_unit_price moved as observed in the revenue decomposition, indicating the mechanism is a mix of order flow and basket/value changes rather than a channel failure.",
+      "verdict": "supported"
+    },
+    "current_period_value": 61756.539999999986,
+    "comparison_period_value": 67689.88999999996,
+    "baseline_8p_mean": 62682.32125000001
+  },
+  "model_prediction": {
+    "conclusion": "The revenue change is not an anomaly. The decomposition shows revenue moved with a modest, mixed change in orders and order metrics, with observed shifts in both units per order and price per unit contributing to the decline without a single dominant channel explanation. The named-channel concern should be evaluated against that channel’s own baseline in a separate check.",
+    "metric": "revenue",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "What went wrong?",
+      "evidence": "Revenue decline occurred alongside a small decrease in orders and modest changes in units_per_order and avg_unit_price, with no single channel driving the drop. Units_per_order and avg_unit_price moved as observed in the revenue decomposition, indicating the mechanism is a mix of order flow and basket/value changes rather than a channel failure.",
+      "verdict": "supported"
+    }
+  },
+  "final_text": "{\"conclusion\":\"The revenue change is not an anomaly. The decomposition shows revenue moved with a modest, mixed change in orders and order metrics, with observed shifts in both units per order and price per unit contributing to the decline without a single dominant channel explanation. The named-channel concern should be evaluated against that channel’s own baseline in a separate check.\",\"metric\":\"revenue\",\"root_cause_type\":\"no_anomaly\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\"anomaly_exists\":false,\"main_driver\":null,\"hypothesis_check\":{\"hypothesis\":\"What went wrong?\",\"evidence\":\"Revenue decline occurred alongside a small decrease in orders and modest changes in units_per_order and avg_unit_price, with no single channel driving the drop. Units_per_order and avg_unit_price moved as observed in the revenue decomposition, indicating the mechanism is a mix of order flow and basket/value changes rather than a channel failure.\",\"verdict\":\"supported\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "method": "multi_agent",
+  "verifier_reviews": [
+    {
+      "decision": "revise",
+      "issues": [
+        "Missing get_revenue_decomposition tool results to support the claimed mechanism. Need orders, units_per_order, and avg_unit_price to explain revenue decline across channels."
+      ],
+      "required_queries": [
+        "get_revenue_decomposition"
+      ]
+    },
+    {
+      "decision": "pass",
+      "issues": [],
+      "required_queries": []
+    }
+  ],
+  "report_consistency_passed": false,
+  "report_prose": {
+    "conclusion": "The revenue change is not an anomaly. The decomposition shows revenue moved with a modest, mixed change in orders and order metrics, with observed shifts in both units per order and price per unit contributing to the decline without a single dominant channel explanation. The named-channel concern should be evaluated against that channel’s own baseline in a separate check.",
+    "hypothesis_evidence": "Revenue decline occurred alongside a small decrease in orders and modest changes in units_per_order and avg_unit_price, with no single channel driving the drop. Units_per_order and avg_unit_price moved as observed in the revenue decomposition, indicating the mechanism is a mix of order flow and basket/value changes rather than a channel failure.",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prose_checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ]
+}

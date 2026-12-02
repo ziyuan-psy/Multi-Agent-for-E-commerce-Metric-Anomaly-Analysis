@@ -1,0 +1,7 @@
+[tool] get_schema
+[tool] get_revenue
+[tool] get_sessions
+[check] Revision requested from the same investigator.
+[check] Revision requested from the same investigator.
+[tool] get_sessions
+{"status": "completed", "model_calls": 7, "input_tokens": 85942, "output_tokens": 2635, "total_tokens": 88577, "usage_available": true, "tool_calls": 4, "max_tool_calls": 15, "seconds": 21.77, "output": "D:\\OneDrive\\文档\\A UTAustin\\26 fall\\agentic\\DA_group project 2\\final_eval_7f30efe\\runs\\final_holdout_20261130\\single_agent\\C29"}

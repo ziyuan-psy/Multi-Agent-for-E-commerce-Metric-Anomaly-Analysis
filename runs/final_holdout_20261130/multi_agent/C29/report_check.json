@@ -1,0 +1,29 @@
+{
+  "passed": false,
+  "errors": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ],
+  "calendar": {
+    "scope_validated": true,
+    "country": "United States",
+    "matched_events": []
+  },
+  "contribution": {
+    "member": "Search",
+    "share": 0.6743454823463736,
+    "delta": -2436.0975000000326,
+    "basis": "eight-week mean",
+    "evidence_id": "Q2"
+  },
+  "statements": [
+    "No documented calendar event matches the overall United States scope and analysis periods; no calendar attribution is made.",
+    "Search has the largest same-direction revenue contribution versus the eight-week mean: 67.43% of the overall change (Q2).",
+    "Revenue = orders × units per order × average unit price is verified per week (Q5). Baseline facts average weekly values; factor-change references use ratios of eight-week totals to preserve the multiplicative identity."
+  ],
+  "question_target": {
+    "metric": "revenue",
+    "country": "United States",
+    "department": null
+  },
+  "scope": "Country/time-matched calendar statements, code-generated channel contributions, controlled prose and report rendering; not unrestricted semantic judging."
+}

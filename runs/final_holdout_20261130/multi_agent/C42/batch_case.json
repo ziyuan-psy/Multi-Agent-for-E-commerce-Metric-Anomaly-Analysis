@@ -1,0 +1,22 @@
+{
+  "case_id": "C42",
+  "split": "test",
+  "method": "multi_agent",
+  "run": "runs\\final_holdout_20261130\\multi_agent\\C42",
+  "process_returncode": 0,
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "report_passed": true,
+  "passed": true,
+  "errors": [],
+  "usage_may_be_incomplete": false,
+  "tool_calls": 3,
+  "model_calls": 5,
+  "input_tokens": 41112,
+  "output_tokens": 1058,
+  "total_tokens": 42170,
+  "seconds": 13.22,
+  "process_seconds": 25.96
+}

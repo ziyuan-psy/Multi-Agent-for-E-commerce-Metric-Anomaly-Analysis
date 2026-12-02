@@ -1,0 +1,86 @@
+{
+  "case_id": "C33",
+  "snapshot_id": "snapshot_33",
+  "question": "Why are US orders taking longer to ship this week?",
+  "split": "test",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "failed_checks",
+  "checks": [
+    "Verifier: Missing shipping-time data to test the proposed mechanism: get_shipping_times tool result is not present in the recorded results."
+  ],
+  "stats": {
+    "model_calls": 6,
+    "input_tokens": 37932,
+    "output_tokens": 1839,
+    "total_tokens": 39771,
+    "usage_available": true,
+    "tool_calls": 2,
+    "max_tool_calls": 15,
+    "seconds": 17.61
+  },
+  "question_target": {
+    "metric": "orders",
+    "country": "United States",
+    "department": null
+  },
+  "prediction": {
+    "conclusion": "No anomaly in US orders and no confirmed shipping-time mechanism can be established from the saved results alone. Shipping-time data were not observed in this revision, so delays cannot be tied to order-volume signals, and the named-channel concern remains untested here.",
+    "metric": "orders",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "No further mechanism is supported by the available query results.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 488,
+    "comparison_period_value": 496,
+    "baseline_8p_mean": 489.75
+  },
+  "model_prediction": {
+    "conclusion": "No anomaly in US orders and no confirmed shipping-time mechanism can be established from the saved results alone. Shipping-time data were not observed in this revision, so delays cannot be tied to order-volume signals, and the named-channel concern remains untested here.",
+    "metric": "orders",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "No further mechanism is supported by the available query results.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    }
+  },
+  "final_text": "{\"conclusion\":\"No anomaly in US orders and no confirmed shipping-time mechanism can be established from the saved results alone. Shipping-time data were not observed in this revision, so delays cannot be tied to order-volume signals, and the named-channel concern remains untested here.\",\"metric\":\"orders\",\"root_cause_type\":\"no_anomaly\",\"uncertainty\":\"No further mechanism is supported by the available query results.\",\"anomaly_exists\":false,\"main_driver\":null,\"hypothesis_check\":{\"hypothesis\":\"\",\"evidence\":\"\",\"verdict\":\"not_applicable\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "method": "multi_agent",
+  "verifier_reviews": [
+    {
+      "decision": "revise",
+      "issues": [
+        "Missing analysis of shipping times; need get_shipping_times tool results to confirm if delays correlate with order volumes or other factors."
+      ],
+      "required_queries": []
+    },
+    {
+      "decision": "revise",
+      "issues": [
+        "Missing shipping-time data to test the proposed mechanism: get_shipping_times tool result is not present in the recorded results."
+      ],
+      "required_queries": []
+    }
+  ],
+  "report_consistency_passed": true,
+  "report_prose": {
+    "conclusion": "United States's non-cancelled order count was within the normal range relative to its eight-week baseline. Its count was below the comparison week.",
+    "hypothesis_evidence": "",
+    "uncertainty": "No further mechanism is supported by the available query results."
+  },
+  "model_prose_checks": []
+}

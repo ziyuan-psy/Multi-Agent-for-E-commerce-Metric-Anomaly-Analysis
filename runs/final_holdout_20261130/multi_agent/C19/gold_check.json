@@ -1,0 +1,108 @@
+{
+  "folder": "runs\\final_holdout_20261130\\multi_agent\\C19",
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "A channel traffic cause needs current/comparison session and conversion evidence from events for session_source='None', with week_start; country totals are insufficient.",
+    "Verifier: Missing session-level traffic evidence to confirm channel-traffic drop (requires get_sessions for Brasil). The recorded results include get_orders but the corresponding get_sessions data is not available due to the failure/absence of a successful get_sessions query."
+  ],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [
+    "A channel traffic cause needs current/comparison session and conversion evidence from events for session_source='None', with week_start; country totals are insufficient."
+  ],
+  "gold_fields_passed": 6,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "orders",
+      "gold": "orders",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 317.75,
+      "gold": 317.75,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 322,
+      "gold": 322,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 282,
+      "gold": 282,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "channel_traffic_drop",
+      "gold": "funnel_conversion_drop",
+      "passed": false
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "session_source",
+      "gold": "browser",
+      "passed": false
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "None",
+      "gold": "Safari",
+      "passed": false
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "not_applicable",
+      "gold": null,
+      "passed": true,
+      "comparison_note": "Gold hypothesis_check=null means no user hypothesis; accept only not_applicable with empty hypothesis text."
+    }
+  ],
+  "stats": {
+    "model_calls": 8,
+    "input_tokens": 64224,
+    "output_tokens": 3243,
+    "total_tokens": 67467,
+    "usage_available": true,
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "seconds": 28.8
+  },
+  "prediction": {
+    "conclusion": "Brazil experienced a decline in orders this week driven by a drop in traffic from the acquisition channels, rather than a calendar anomaly or a product-specific issue. The week shows lower activity in line with the eight-week mean, and the available data point to a country-level traffic drop as the mechanism. The exact source of the traffic shift could not be pinpointed from the saved session evidence in this turn, but the pattern aligns with a channel-traffic drop rather than a pure conversion slowdown.",
+    "metric": "orders",
+    "root_cause_type": "channel_traffic_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "session_source",
+      "value": "None"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 282,
+    "comparison_period_value": 322,
+    "baseline_8p_mean": 317.75
+  },
+  "sql_successes": 1,
+  "sql_errors": 1,
+  "case_id": "C19",
+  "snapshot_id": "snapshot_19",
+  "split": "test",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

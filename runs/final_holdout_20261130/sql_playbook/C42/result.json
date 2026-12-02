@@ -1,0 +1,47 @@
+{
+  "case_id": "C42",
+  "snapshot_id": "snapshot_42",
+  "split": "test",
+  "question": "Why did the US conversion rate fall this week?",
+  "method": "sql_playbook",
+  "model": null,
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "model_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "usage_available": true,
+    "seconds": 0.51
+  },
+  "question_target": {
+    "metric": "conversion_rate",
+    "country": "United States",
+    "department": null
+  },
+  "prediction": {
+    "method": "sql_playbook",
+    "metric": "conversion_rate",
+    "anomaly_exists": true,
+    "current_period_value": 0.24110522331566994,
+    "comparison_period_value": 0.2851365015166835,
+    "baseline_8p_mean": 0.28498273219582154,
+    "root_cause_type": "mix_shift",
+    "main_driver": {
+      "dimension": "session_source",
+      "value": "YouTube"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "verdict": "not_applicable",
+      "evidence": ""
+    },
+    "conclusion": "The fixed SQL rules found a change outside the expected baseline range.",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prediction": null,
+  "report_consistency_passed": true
+}

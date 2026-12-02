@@ -1,0 +1,28 @@
+{
+  "passed": false,
+  "errors": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ],
+  "calendar": {
+    "scope_validated": true,
+    "country": "Brasil",
+    "matched_events": []
+  },
+  "contribution": {
+    "member": "Facebook",
+    "share": 1.0040060955213856,
+    "delta": -3530.6037499999948,
+    "basis": "eight-week mean",
+    "evidence_id": "Q2"
+  },
+  "statements": [
+    "No documented calendar event matches the overall Brasil scope and analysis periods; no calendar attribution is made.",
+    "Facebook has the largest same-direction revenue contribution versus the eight-week mean: 100.40% of the overall change (Q2)."
+  ],
+  "question_target": {
+    "metric": "revenue",
+    "country": "Brasil",
+    "department": null
+  },
+  "scope": "Country/time-matched calendar statements, code-generated channel contributions, controlled prose and report rendering; not unrestricted semantic judging."
+}

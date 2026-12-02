@@ -1,0 +1,86 @@
+{
+  "folder": "runs\\final_holdout_20261130\\multi_agent\\C22",
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Invalid final JSON: Missing overall headline evidence: query current_value/current_revenue, comparison_value/comparison_revenue and baseline_8p_mean before explaining the result."
+  ],
+  "prediction_present": false,
+  "rechecked_with_current_validator": null,
+  "gold_fields_passed": null,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": null,
+      "gold": "aov",
+      "passed": null
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": null,
+      "gold": true,
+      "passed": null
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": null,
+      "gold": 84.981518,
+      "passed": null
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": null,
+      "gold": 85.071452,
+      "passed": null
+    },
+    {
+      "field": "current_period_value",
+      "actual": null,
+      "gold": 69.194693,
+      "passed": null
+    },
+    {
+      "field": "root_cause_type",
+      "actual": null,
+      "gold": "aov_drop_basket_size",
+      "passed": null
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": null,
+      "gold": "revenue_decomposition",
+      "passed": null
+    },
+    {
+      "field": "main_driver.value",
+      "actual": null,
+      "gold": "units_per_order",
+      "passed": null
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": null,
+      "gold": null,
+      "passed": null
+    }
+  ],
+  "stats": {
+    "model_calls": 7,
+    "input_tokens": 51068,
+    "output_tokens": 4212,
+    "total_tokens": 55280,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 31.87
+  },
+  "prediction": null,
+  "sql_successes": 2,
+  "sql_errors": 0,
+  "case_id": "C22",
+  "snapshot_id": "snapshot_22",
+  "split": "test",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

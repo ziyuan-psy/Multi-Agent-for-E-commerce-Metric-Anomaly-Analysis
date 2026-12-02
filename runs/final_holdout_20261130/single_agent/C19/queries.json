@@ -1,0 +1,97 @@
+[
+  {
+    "tool": "get_schema",
+    "ok": true
+  },
+  {
+    "tool": "get_orders",
+    "evidence_id": "Q2",
+    "query": "WITH weekly AS (\n  SELECT DATE_TRUNC('week', o.created_at) AS week_start,\n    COUNT(CASE WHEN o.status <> 'Cancelled' THEN 1 END) AS orders\n  FROM orders o\n  JOIN users u ON u.id = o.user_id\n  WHERE o.created_at >= TIMESTAMP '2026-09-07'\n    AND o.created_at < TIMESTAMP '2026-11-09'\n    AND u.country = ?\n  GROUP BY 1\n), weeks(week_start) AS (VALUES (DATE '2026-09-07'), (DATE '2026-09-14'), (DATE '2026-09-21'), (DATE '2026-09-28'), (DATE '2026-10-05'), (DATE '2026-10-12'), (DATE '2026-10-19'), (DATE '2026-10-26'), (DATE '2026-11-02')), grid AS (\n  SELECT w.week_start, COALESCE(x.orders, 0) AS orders FROM weeks w LEFT JOIN weekly x USING (week_start)\n)\nSELECT week_start, orders,\n  MAX(orders) FILTER (WHERE week_start = DATE '2026-11-02') OVER () AS current_value,\n  MAX(orders) FILTER (WHERE week_start = DATE '2026-10-26') OVER () AS comparison_value,\n  AVG(orders) FILTER (WHERE week_start < DATE '2026-11-02') OVER () AS baseline_8p_mean\nFROM grid ORDER BY week_start",
+    "parameters": [
+      "Brasil"
+    ],
+    "ok": true,
+    "rows": [
+      {
+        "week_start": "2026-09-07",
+        "orders": 318,
+        "current_value": 282,
+        "comparison_value": 322,
+        "baseline_8p_mean": 317.75
+      },
+      {
+        "week_start": "2026-09-14",
+        "orders": 315,
+        "current_value": 282,
+        "comparison_value": 322,
+        "baseline_8p_mean": 317.75
+      },
+      {
+        "week_start": "2026-09-21",
+        "orders": 318,
+        "current_value": 282,
+        "comparison_value": 322,
+        "baseline_8p_mean": 317.75
+      },
+      {
+        "week_start": "2026-09-28",
+        "orders": 320,
+        "current_value": 282,
+        "comparison_value": 322,
+        "baseline_8p_mean": 317.75
+      },
+      {
+        "week_start": "2026-10-05",
+        "orders": 317,
+        "current_value": 282,
+        "comparison_value": 322,
+        "baseline_8p_mean": 317.75
+      },
+      {
+        "week_start": "2026-10-12",
+        "orders": 315,
+        "current_value": 282,
+        "comparison_value": 322,
+        "baseline_8p_mean": 317.75
+      },
+      {
+        "week_start": "2026-10-19",
+        "orders": 317,
+        "current_value": 282,
+        "comparison_value": 322,
+        "baseline_8p_mean": 317.75
+      },
+      {
+        "week_start": "2026-10-26",
+        "orders": 322,
+        "current_value": 282,
+        "comparison_value": 322,
+        "baseline_8p_mean": 317.75
+      },
+      {
+        "week_start": "2026-11-02",
+        "orders": 282,
+        "current_value": 282,
+        "comparison_value": 322,
+        "baseline_8p_mean": 317.75
+      }
+    ],
+    "truncated": false,
+    "metric": "orders",
+    "scope_country": "Brasil",
+    "dimension": "overall",
+    "headline_check": {
+      "metric": "orders",
+      "change_vs_eight_week_mean": -0.11250983477576715,
+      "threshold": 0.05,
+      "anomaly_exists": true
+    }
+  },
+  {
+    "tool": "run_sql",
+    "evidence_id": "Q3",
+    "query": "-- placeholder; we will call get_sessions via dedicated tool function if available",
+    "ok": false,
+    "error": "Only one SELECT/CTE statement is allowed."
+  }
+]

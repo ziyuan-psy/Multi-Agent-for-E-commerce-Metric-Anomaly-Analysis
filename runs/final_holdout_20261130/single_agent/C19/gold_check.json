@@ -1,0 +1,106 @@
+{
+  "folder": "runs\\final_holdout_20261130\\single_agent\\C19",
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "An anomaly report needs a main driver supported by a dimension breakdown; continue investigating.",
+    "A channel traffic cause needs current/comparison session and conversion evidence from events for session_source=None, with week_start; country totals are insufficient."
+  ],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [
+    "An anomaly report needs a main driver supported by a dimension breakdown; continue investigating.",
+    "A channel traffic cause needs current/comparison session and conversion evidence from events for session_source=None, with week_start; country totals are insufficient."
+  ],
+  "gold_fields_passed": 6,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "orders",
+      "gold": "orders",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 317.75,
+      "gold": 317.75,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 322,
+      "gold": 322,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 282,
+      "gold": 282,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "channel_traffic_drop",
+      "gold": "funnel_conversion_drop",
+      "passed": false
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": null,
+      "gold": "browser",
+      "passed": false
+    },
+    {
+      "field": "main_driver.value",
+      "actual": null,
+      "gold": "Safari",
+      "passed": false
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "not_applicable",
+      "gold": null,
+      "passed": true,
+      "comparison_note": "Gold hypothesis_check=null means no user hypothesis; accept only not_applicable with empty hypothesis text."
+    }
+  ],
+  "stats": {
+    "model_calls": 6,
+    "input_tokens": 56358,
+    "output_tokens": 1706,
+    "total_tokens": 58064,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 16.24
+  },
+  "prediction": {
+    "conclusion": "There is an anomaly in Brazil's order count this week, but the available information at hand does not pinpoint a single confirmed mechanism. The decline could reflect changes in traffic, conversion, or other factors, and a definitive driver could not be established from the current view alone. Additional session-level evidence would be needed to attribute the drop to a specific channel or browser behavior.",
+    "metric": "orders",
+    "root_cause_type": "channel_traffic_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 282,
+    "comparison_period_value": 322,
+    "baseline_8p_mean": 317.75
+  },
+  "sql_successes": 1,
+  "sql_errors": 1,
+  "case_id": "C19",
+  "snapshot_id": "snapshot_19",
+  "split": "test",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

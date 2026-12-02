@@ -1,0 +1,14 @@
+[
+  {
+    "author": "investigator",
+    "text": "{\"conclusion\":\"The women's department return rate rose this week primarily driven by a higher rate in the Swim category, which shows a notable uptick against its eight-week baseline. This category-level increase contributed to the overall rise in return rate even though other categories did not move in the same direction. The overall change is captured as a category-return spike, with no clear evidence that traffic or mix shifts alone explain the move. There is uncertainty about the exact operational trigger behind Swim’s higher returns, and no definitive calendar-based explanation is asserted here.\", \"metric\":\"return_rate\", \"root_cause_type\":\"category_return_spike\", \"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\", \"anomaly_exists\":true, \"main_driver\":{\"dimension\":\"category\",\"value\":\"Swim\"}, \"hypothesis_check\":{\"hypothesis\":\"\",\"evidence\":\"\",\"verdict\":\"not_applicable\"}}",
+    "final": true
+  },
+  {
+    "verifier_review": {
+      "decision": "pass",
+      "issues": [],
+      "required_queries": []
+    }
+  }
+]

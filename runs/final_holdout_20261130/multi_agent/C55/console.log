@@ -1,0 +1,5 @@
+[tool] get_schema
+[tool] get_sessions
+[check] Revision requested from the same investigator.
+{"status": "failed_checks", "model_calls": 6, "input_tokens": 47603, "output_tokens": 3338, "total_tokens": 50941, "usage_available": true, "tool_calls": 2, "max_tool_calls": 15, "seconds": 23.81, "output": "D:\\OneDrive\\文档\\A UTAustin\\26 fall\\agentic\\DA_group project 2\\final_eval_7f30efe\\runs\\final_holdout_20261130\\multi_agent\\C55"}
+Invalid final JSON: Missing overall headline evidence: query current_value/current_revenue, comparison_value/comparison_revenue and baseline_8p_mean before explaining the result.

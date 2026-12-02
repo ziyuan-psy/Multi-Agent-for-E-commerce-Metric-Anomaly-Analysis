@@ -1,0 +1,108 @@
+{
+  "folder": "runs\\final_holdout_20261130\\multi_agent\\C15",
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "A channel traffic cause needs current/comparison session and conversion evidence from events for session_source='None', with week_start; country totals are insufficient.",
+    "Verifier: Missing session-level evidence to distinguish traffic vs. conversion. The recorded results do not include get_sessions(country) for United Kingdom; you need session-level data (sessions, purchase_sessions, conversion_rate) by week to support the proposed mechanism."
+  ],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [
+    "A channel traffic cause needs current/comparison session and conversion evidence from events for session_source='None', with week_start; country totals are insufficient."
+  ],
+  "gold_fields_passed": 7,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "orders",
+      "gold": "orders",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 97.5,
+      "gold": 97.5,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 99,
+      "gold": 99,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 80,
+      "gold": 80,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "channel_traffic_drop",
+      "gold": "channel_traffic_drop",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "session_source",
+      "gold": "traffic_source",
+      "passed": false
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "None",
+      "gold": "Search",
+      "passed": false
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "not_applicable",
+      "gold": null,
+      "passed": true,
+      "comparison_note": "Gold hypothesis_check=null means no user hypothesis; accept only not_applicable with empty hypothesis text."
+    }
+  ],
+  "stats": {
+    "model_calls": 7,
+    "input_tokens": 48861,
+    "output_tokens": 2841,
+    "total_tokens": 51702,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 22.72
+  },
+  "prediction": {
+    "conclusion": "The UK order count fell this week relative to the eight‑week mean, and the anomaly is confirmed. To move from a general signal to a precise mechanism, we need session-level evidence to distinguish whether the drop came from lower traffic or weaker conversion within sessions. The current data are not yet enough to attribute the drop to traffic versus conversion without a session-level confirmation.",
+    "metric": "orders",
+    "root_cause_type": "channel_traffic_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "session_source",
+      "value": "None"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 80,
+    "comparison_period_value": 99,
+    "baseline_8p_mean": 97.5
+  },
+  "sql_successes": 1,
+  "sql_errors": 1,
+  "case_id": "C15",
+  "snapshot_id": "snapshot_15",
+  "split": "test",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

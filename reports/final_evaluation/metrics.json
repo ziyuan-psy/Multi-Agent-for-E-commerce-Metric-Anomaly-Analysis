@@ -1,0 +1,854 @@
+{
+  "rubric": "post_run_content_v2",
+  "frozen_commit": "7f30efe2fc2b7407f7869e04438a5dc1fd1c4cdd",
+  "content_metrics": {
+    "sql_playbook": {
+      "n": 17,
+      "positive_cases": 14,
+      "normal_controls": 3,
+      "diagnostic_objects": {
+        "numerator": 4,
+        "denominator": 17,
+        "rate": 0.23529411764705882
+      },
+      "prediction_source_counts": {
+        "none": 13,
+        "prediction": 4
+      },
+      "unpublished_draft_cases": [],
+      "fields": {
+        "metric": {
+          "numerator": 3,
+          "denominator": 17,
+          "rate": 0.17647058823529413
+        },
+        "anomaly_exists": {
+          "numerator": 3,
+          "denominator": 17,
+          "rate": 0.17647058823529413
+        },
+        "current_period_value": {
+          "numerator": 3,
+          "denominator": 17,
+          "rate": 0.17647058823529413
+        },
+        "comparison_period_value": {
+          "numerator": 3,
+          "denominator": 17,
+          "rate": 0.17647058823529413
+        },
+        "baseline_8p_mean": {
+          "numerator": 3,
+          "denominator": 17,
+          "rate": 0.17647058823529413
+        },
+        "root_cause_type": {
+          "numerator": 3,
+          "denominator": 17,
+          "rate": 0.17647058823529413
+        },
+        "main_driver.dimension": {
+          "numerator": 2,
+          "denominator": 17,
+          "rate": 0.11764705882352941
+        },
+        "main_driver.value": {
+          "numerator": 2,
+          "denominator": 17,
+          "rate": 0.11764705882352941
+        },
+        "hypothesis_check.verdict": {
+          "numerator": 1,
+          "denominator": 5,
+          "rate": 0.2
+        }
+      },
+      "confusion": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 1,
+        "TN": 0,
+        "U+": 10,
+        "U-": 3
+      },
+      "flag_accuracy": {
+        "numerator": 3,
+        "denominator": 17,
+        "rate": 0.17647058823529413
+      },
+      "precision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1.0
+      },
+      "recall": {
+        "numerator": 3,
+        "denominator": 14,
+        "rate": 0.21428571428571427
+      },
+      "normal_control_flag_coverage": {
+        "numerator": 0,
+        "denominator": 3,
+        "rate": 0.0
+      },
+      "false_alarm_rate_answered": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "observed_false_alarms_all_controls": {
+        "numerator": 0,
+        "denominator": 3,
+        "rate": 0.0
+      },
+      "cause_type": {
+        "numerator": 3,
+        "denominator": 14,
+        "rate": 0.21428571428571427
+      },
+      "driver": {
+        "numerator": 2,
+        "denominator": 14,
+        "rate": 0.14285714285714285
+      },
+      "cause_and_driver": {
+        "numerator": 2,
+        "denominator": 14,
+        "rate": 0.14285714285714285
+      },
+      "all_kpi": {
+        "numerator": 3,
+        "denominator": 17,
+        "rate": 0.17647058823529413
+      },
+      "hypothesis": {
+        "numerator": 1,
+        "denominator": 5,
+        "rate": 0.2
+      },
+      "sql_attempt_success": {
+        "numerator": 46,
+        "denominator": 46,
+        "rate": 1.0
+      },
+      "required_coverage_reference": {
+        "numerator": 2,
+        "denominator": 17,
+        "rate": 0.11764705882352941
+      },
+      "required_coverage_cases": [
+        "C42",
+        "C45"
+      ],
+      "ignored_extra_hypothesis_cases": [],
+      "categorical_contradiction_cases": []
+    },
+    "single_agent": {
+      "n": 17,
+      "positive_cases": 14,
+      "normal_controls": 3,
+      "diagnostic_objects": {
+        "numerator": 17,
+        "denominator": 17,
+        "rate": 1.0
+      },
+      "prediction_source_counts": {
+        "prediction": 14,
+        "model_prediction": 3
+      },
+      "unpublished_draft_cases": [
+        "C12",
+        "C15",
+        "C19",
+        "C22",
+        "C25",
+        "C35",
+        "C55"
+      ],
+      "fields": {
+        "metric": {
+          "numerator": 16,
+          "denominator": 17,
+          "rate": 0.9411764705882353
+        },
+        "anomaly_exists": {
+          "numerator": 13,
+          "denominator": 17,
+          "rate": 0.7647058823529411
+        },
+        "current_period_value": {
+          "numerator": 9,
+          "denominator": 17,
+          "rate": 0.5294117647058824
+        },
+        "comparison_period_value": {
+          "numerator": 11,
+          "denominator": 17,
+          "rate": 0.6470588235294118
+        },
+        "baseline_8p_mean": {
+          "numerator": 11,
+          "denominator": 17,
+          "rate": 0.6470588235294118
+        },
+        "root_cause_type": {
+          "numerator": 7,
+          "denominator": 17,
+          "rate": 0.4117647058823529
+        },
+        "main_driver.dimension": {
+          "numerator": 8,
+          "denominator": 17,
+          "rate": 0.47058823529411764
+        },
+        "main_driver.value": {
+          "numerator": 8,
+          "denominator": 17,
+          "rate": 0.47058823529411764
+        },
+        "hypothesis_check.verdict": {
+          "numerator": 3,
+          "denominator": 5,
+          "rate": 0.6
+        }
+      },
+      "confusion": {
+        "TP": 11,
+        "FP": 1,
+        "FN": 3,
+        "TN": 2,
+        "U+": 0,
+        "U-": 0
+      },
+      "flag_accuracy": {
+        "numerator": 13,
+        "denominator": 17,
+        "rate": 0.7647058823529411
+      },
+      "precision": {
+        "numerator": 11,
+        "denominator": 12,
+        "rate": 0.9166666666666666
+      },
+      "recall": {
+        "numerator": 11,
+        "denominator": 14,
+        "rate": 0.7857142857142857
+      },
+      "normal_control_flag_coverage": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1.0
+      },
+      "false_alarm_rate_answered": {
+        "numerator": 1,
+        "denominator": 3,
+        "rate": 0.3333333333333333
+      },
+      "observed_false_alarms_all_controls": {
+        "numerator": 1,
+        "denominator": 3,
+        "rate": 0.3333333333333333
+      },
+      "cause_type": {
+        "numerator": 7,
+        "denominator": 14,
+        "rate": 0.5
+      },
+      "driver": {
+        "numerator": 6,
+        "denominator": 14,
+        "rate": 0.42857142857142855
+      },
+      "cause_and_driver": {
+        "numerator": 6,
+        "denominator": 14,
+        "rate": 0.42857142857142855
+      },
+      "all_kpi": {
+        "numerator": 9,
+        "denominator": 17,
+        "rate": 0.5294117647058824
+      },
+      "hypothesis": {
+        "numerator": 3,
+        "denominator": 5,
+        "rate": 0.6
+      },
+      "sql_attempt_success": {
+        "numerator": 31,
+        "denominator": 35,
+        "rate": 0.8857142857142857
+      },
+      "required_coverage_reference": {
+        "numerator": 3,
+        "denominator": 17,
+        "rate": 0.17647058823529413
+      },
+      "required_coverage_cases": [
+        "C39",
+        "C42",
+        "C45"
+      ],
+      "ignored_extra_hypothesis_cases": [
+        "C25",
+        "C49",
+        "C52"
+      ],
+      "categorical_contradiction_cases": []
+    },
+    "multi_agent": {
+      "n": 17,
+      "positive_cases": 14,
+      "normal_controls": 3,
+      "diagnostic_objects": {
+        "numerator": 17,
+        "denominator": 17,
+        "rate": 1.0
+      },
+      "prediction_source_counts": {
+        "prediction": 14,
+        "model_prediction": 3
+      },
+      "unpublished_draft_cases": [
+        "C09",
+        "C15",
+        "C19",
+        "C22",
+        "C29",
+        "C33",
+        "C35",
+        "C39",
+        "C49",
+        "C52",
+        "C55"
+      ],
+      "fields": {
+        "metric": {
+          "numerator": 16,
+          "denominator": 17,
+          "rate": 0.9411764705882353
+        },
+        "anomaly_exists": {
+          "numerator": 13,
+          "denominator": 17,
+          "rate": 0.7647058823529411
+        },
+        "current_period_value": {
+          "numerator": 9,
+          "denominator": 17,
+          "rate": 0.5294117647058824
+        },
+        "comparison_period_value": {
+          "numerator": 11,
+          "denominator": 17,
+          "rate": 0.6470588235294118
+        },
+        "baseline_8p_mean": {
+          "numerator": 11,
+          "denominator": 17,
+          "rate": 0.6470588235294118
+        },
+        "root_cause_type": {
+          "numerator": 8,
+          "denominator": 17,
+          "rate": 0.47058823529411764
+        },
+        "main_driver.dimension": {
+          "numerator": 9,
+          "denominator": 17,
+          "rate": 0.5294117647058824
+        },
+        "main_driver.value": {
+          "numerator": 9,
+          "denominator": 17,
+          "rate": 0.5294117647058824
+        },
+        "hypothesis_check.verdict": {
+          "numerator": 4,
+          "denominator": 5,
+          "rate": 0.8
+        }
+      },
+      "confusion": {
+        "TP": 11,
+        "FP": 1,
+        "FN": 3,
+        "TN": 2,
+        "U+": 0,
+        "U-": 0
+      },
+      "flag_accuracy": {
+        "numerator": 13,
+        "denominator": 17,
+        "rate": 0.7647058823529411
+      },
+      "precision": {
+        "numerator": 11,
+        "denominator": 12,
+        "rate": 0.9166666666666666
+      },
+      "recall": {
+        "numerator": 11,
+        "denominator": 14,
+        "rate": 0.7857142857142857
+      },
+      "normal_control_flag_coverage": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1.0
+      },
+      "false_alarm_rate_answered": {
+        "numerator": 1,
+        "denominator": 3,
+        "rate": 0.3333333333333333
+      },
+      "observed_false_alarms_all_controls": {
+        "numerator": 1,
+        "denominator": 3,
+        "rate": 0.3333333333333333
+      },
+      "cause_type": {
+        "numerator": 8,
+        "denominator": 14,
+        "rate": 0.5714285714285714
+      },
+      "driver": {
+        "numerator": 7,
+        "denominator": 14,
+        "rate": 0.5
+      },
+      "cause_and_driver": {
+        "numerator": 6,
+        "denominator": 14,
+        "rate": 0.42857142857142855
+      },
+      "all_kpi": {
+        "numerator": 9,
+        "denominator": 17,
+        "rate": 0.5294117647058824
+      },
+      "hypothesis": {
+        "numerator": 4,
+        "denominator": 5,
+        "rate": 0.8
+      },
+      "sql_attempt_success": {
+        "numerator": 31,
+        "denominator": 33,
+        "rate": 0.9393939393939394
+      },
+      "required_coverage_reference": {
+        "numerator": 4,
+        "denominator": 17,
+        "rate": 0.23529411764705882
+      },
+      "required_coverage_cases": [
+        "C12",
+        "C25",
+        "C42",
+        "C45"
+      ],
+      "ignored_extra_hypothesis_cases": [
+        "C25",
+        "C52"
+      ],
+      "categorical_contradiction_cases": [
+        "C09"
+      ]
+    }
+  },
+  "legacy_end_to_end_metrics": {
+    "sql_playbook": {
+      "n": 17,
+      "positives": 14,
+      "negatives": 3,
+      "confusion": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 1,
+        "TN": 0,
+        "U+": 10,
+        "U-": 3
+      },
+      "completed": {
+        "numerator": 4,
+        "denominator": 17,
+        "rate": 0.23529411764705882
+      },
+      "answer_coverage": {
+        "numerator": 4,
+        "denominator": 17,
+        "rate": 0.23529411764705882
+      },
+      "full_success": {
+        "numerator": 2,
+        "denominator": 17,
+        "rate": 0.11764705882352941
+      },
+      "precision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1.0
+      },
+      "recall_answered": {
+        "numerator": 3,
+        "denominator": 4,
+        "rate": 0.75
+      },
+      "recall_end_to_end": {
+        "numerator": 3,
+        "denominator": 14,
+        "rate": 0.21428571428571427
+      },
+      "missed_or_undelivered_anomalies": {
+        "numerator": 11,
+        "denominator": 14,
+        "rate": 0.7857142857142857
+      },
+      "false_alarm_rate": {
+        "numerator": 0,
+        "denominator": 3,
+        "rate": 0.0
+      },
+      "false_alarm_rate_answered": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "normal_control_coverage": {
+        "numerator": 0,
+        "denominator": 3,
+        "rate": 0.0
+      },
+      "root_cause_type": {
+        "numerator": 3,
+        "denominator": 14,
+        "rate": 0.21428571428571427
+      },
+      "root_cause_top1": {
+        "numerator": 2,
+        "denominator": 14,
+        "rate": 0.14285714285714285
+      },
+      "kpi_correct": {
+        "numerator": 3,
+        "denominator": 17,
+        "rate": 0.17647058823529413
+      },
+      "evidence_consistent": {
+        "numerator": 4,
+        "denominator": 17,
+        "rate": 0.23529411764705882
+      },
+      "hypothesis_correct": {
+        "numerator": 1,
+        "denominator": 5,
+        "rate": 0.2
+      },
+      "sql_attempt_success": {
+        "numerator": 46,
+        "denominator": 46,
+        "rate": 1.0
+      },
+      "recorded_totals": {
+        "tool_calls": 61,
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "stats_present_cases": 17,
+      "mean_recorded_tool_calls": 3.588235294117647,
+      "mean_process_seconds": 2.487058823529412,
+      "process_seconds_cases": 17,
+      "total_process_seconds": 42.28,
+      "usage_may_be_incomplete_cases": [],
+      "status_counts": {
+        "stopped": 13,
+        "completed": 4
+      },
+      "failure_categories": {
+        "unsupported question/mechanism": 10,
+        "stopped/other": 3,
+        "root cause/driver mismatch": 1,
+        "wrong target metric": 1
+      }
+    },
+    "single_agent": {
+      "n": 17,
+      "positives": 14,
+      "negatives": 3,
+      "confusion": {
+        "TP": 6,
+        "FP": 1,
+        "FN": 2,
+        "TN": 1,
+        "U+": 6,
+        "U-": 1
+      },
+      "completed": {
+        "numerator": 10,
+        "denominator": 17,
+        "rate": 0.5882352941176471
+      },
+      "answer_coverage": {
+        "numerator": 10,
+        "denominator": 17,
+        "rate": 0.5882352941176471
+      },
+      "full_success": {
+        "numerator": 3,
+        "denominator": 17,
+        "rate": 0.17647058823529413
+      },
+      "precision": {
+        "numerator": 6,
+        "denominator": 7,
+        "rate": 0.8571428571428571
+      },
+      "recall_answered": {
+        "numerator": 6,
+        "denominator": 8,
+        "rate": 0.75
+      },
+      "recall_end_to_end": {
+        "numerator": 6,
+        "denominator": 14,
+        "rate": 0.42857142857142855
+      },
+      "missed_or_undelivered_anomalies": {
+        "numerator": 8,
+        "denominator": 14,
+        "rate": 0.5714285714285714
+      },
+      "false_alarm_rate": {
+        "numerator": 1,
+        "denominator": 3,
+        "rate": 0.3333333333333333
+      },
+      "false_alarm_rate_answered": {
+        "numerator": 1,
+        "denominator": 2,
+        "rate": 0.5
+      },
+      "normal_control_coverage": {
+        "numerator": 2,
+        "denominator": 3,
+        "rate": 0.6666666666666666
+      },
+      "root_cause_type": {
+        "numerator": 5,
+        "denominator": 14,
+        "rate": 0.35714285714285715
+      },
+      "root_cause_top1": {
+        "numerator": 5,
+        "denominator": 14,
+        "rate": 0.35714285714285715
+      },
+      "kpi_correct": {
+        "numerator": 5,
+        "denominator": 17,
+        "rate": 0.29411764705882354
+      },
+      "evidence_consistent": {
+        "numerator": 10,
+        "denominator": 17,
+        "rate": 0.5882352941176471
+      },
+      "hypothesis_correct": {
+        "numerator": 3,
+        "denominator": 5,
+        "rate": 0.6
+      },
+      "sql_attempt_success": {
+        "numerator": 31,
+        "denominator": 35,
+        "rate": 0.8857142857142857
+      },
+      "recorded_totals": {
+        "tool_calls": 52,
+        "model_calls": 89,
+        "input_tokens": 928478,
+        "output_tokens": 35460,
+        "total_tokens": 963938
+      },
+      "stats_present_cases": 17,
+      "mean_recorded_tool_calls": 3.0588235294117645,
+      "mean_process_seconds": 31.204117647058826,
+      "process_seconds_cases": 17,
+      "total_process_seconds": 530.47,
+      "usage_may_be_incomplete_cases": [],
+      "status_counts": {
+        "completed": 10,
+        "failed_checks": 7
+      },
+      "failure_categories": {
+        "KPI/population mismatch": 2,
+        "root cause/driver mismatch": 4,
+        "unresolved validation/verifier checks": 7,
+        "wrong target metric": 1
+      }
+    },
+    "multi_agent": {
+      "n": 17,
+      "positives": 14,
+      "negatives": 3,
+      "confusion": {
+        "TP": 5,
+        "FP": 0,
+        "FN": 1,
+        "TN": 0,
+        "U+": 8,
+        "U-": 3
+      },
+      "completed": {
+        "numerator": 6,
+        "denominator": 17,
+        "rate": 0.35294117647058826
+      },
+      "answer_coverage": {
+        "numerator": 6,
+        "denominator": 17,
+        "rate": 0.35294117647058826
+      },
+      "full_success": {
+        "numerator": 3,
+        "denominator": 17,
+        "rate": 0.17647058823529413
+      },
+      "precision": {
+        "numerator": 5,
+        "denominator": 5,
+        "rate": 1.0
+      },
+      "recall_answered": {
+        "numerator": 5,
+        "denominator": 6,
+        "rate": 0.8333333333333334
+      },
+      "recall_end_to_end": {
+        "numerator": 5,
+        "denominator": 14,
+        "rate": 0.35714285714285715
+      },
+      "missed_or_undelivered_anomalies": {
+        "numerator": 9,
+        "denominator": 14,
+        "rate": 0.6428571428571429
+      },
+      "false_alarm_rate": {
+        "numerator": 0,
+        "denominator": 3,
+        "rate": 0.0
+      },
+      "false_alarm_rate_answered": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "normal_control_coverage": {
+        "numerator": 0,
+        "denominator": 3,
+        "rate": 0.0
+      },
+      "root_cause_type": {
+        "numerator": 5,
+        "denominator": 14,
+        "rate": 0.35714285714285715
+      },
+      "root_cause_top1": {
+        "numerator": 5,
+        "denominator": 14,
+        "rate": 0.35714285714285715
+      },
+      "kpi_correct": {
+        "numerator": 4,
+        "denominator": 17,
+        "rate": 0.23529411764705882
+      },
+      "evidence_consistent": {
+        "numerator": 6,
+        "denominator": 17,
+        "rate": 0.35294117647058826
+      },
+      "hypothesis_correct": {
+        "numerator": 3,
+        "denominator": 5,
+        "rate": 0.6
+      },
+      "sql_attempt_success": {
+        "numerator": 31,
+        "denominator": 33,
+        "rate": 0.9393939393939394
+      },
+      "recorded_totals": {
+        "tool_calls": 50,
+        "model_calls": 110,
+        "input_tokens": 875580,
+        "output_tokens": 44448,
+        "total_tokens": 920028
+      },
+      "stats_present_cases": 17,
+      "mean_recorded_tool_calls": 2.9411764705882355,
+      "mean_process_seconds": 35.180588235294124,
+      "process_seconds_cases": 17,
+      "total_process_seconds": 598.07,
+      "usage_may_be_incomplete_cases": [],
+      "status_counts": {
+        "completed": 6,
+        "failed_checks": 11
+      },
+      "failure_categories": {
+        "KPI/population mismatch": 1,
+        "root cause/driver mismatch": 1,
+        "unresolved validation/verifier checks": 11,
+        "completed with gold mismatch": 1
+      }
+    }
+  },
+  "definitions": {
+    "version": "post_run_content_v2",
+    "created_at_utc": "2026-11-30T21:39:13.036663+00:00",
+    "frozen_commit": "7f30efe2fc2b7407f7869e04438a5dc1fd1c4cdd",
+    "methods": [
+      "sql_playbook",
+      "single_agent",
+      "multi_agent"
+    ],
+    "cases": [
+      "C03",
+      "C05",
+      "C09",
+      "C12",
+      "C15",
+      "C19",
+      "C22",
+      "C25",
+      "C29",
+      "C33",
+      "C35",
+      "C39",
+      "C42",
+      "C45",
+      "C49",
+      "C52",
+      "C55"
+    ],
+    "timing": "Component rubric adopted after review of the initial holdout results; supplementary offline rescoring of the same frozen outputs.",
+    "selection": "Use saved result.prediction when it is a dict; otherwise use saved final model_prediction when it is a dict; otherwise no diagnostic object. Never select an earlier/best draft or merge fields across objects.",
+    "publication_gate": "None for content metrics: completed/report-pass/exit-code are not prerequisites. Original delivery metrics are retained separately.",
+    "fields": "Required applicable fields are scored independently. Extra keys and unsolicited hypotheses on gold-null-hypothesis cases do not reduce content scores.",
+    "missing": "Missing requested values fail their own field checks. Do not calculate or insert KPI values from SQL traces, decomposition summaries, prose or snapshots.",
+    "numeric_tolerance": "Unchanged per-case expected_values.tolerance from frozen gold.",
+    "detection": "Compare saved anomaly_exists flag directly with gold. Report missing flags as U+/U-, not normal. The flag comparison does not validate metric/population/evidence; show those limitations alongside it.",
+    "cause_type": "Exact root_cause_type on the 14 true-anomaly cases, denominator includes missing predictions.",
+    "driver": "Exact driver dimension AND value on the 14 true-anomaly cases. Cause + driver is reported separately.",
+    "kpi": "Each KPI independently, plus all three values jointly, over all 17 cases.",
+    "hypothesis": "Only the 5 cases with a gold user hypothesis enter the verdict denominator; no-hypothesis cases are not silently counted as correct.",
+    "coverage_reference": "Secondary reference only: all applicable requested fields correct, ignoring extra keys and gold-null-hypothesis content; no publication gate. Not the primary content metric.",
+    "consistency": "Recorded runtime/report failures and simple categorical contradictions remain visible; they do not zero otherwise correct fields.",
+    "no_execution": "No model calls, database queries, solver imports, source modifications or case reruns."
+  }
+}

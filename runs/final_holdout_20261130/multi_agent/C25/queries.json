@@ -1,0 +1,219 @@
+[
+  {
+    "tool": "get_schema",
+    "ok": true
+  },
+  {
+    "tool": "get_revenue",
+    "evidence_id": "Q2",
+    "query": "WITH weekly AS (\n  SELECT DATE_TRUNC('week', oi.created_at) AS week_start, u.traffic_source,\n         SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue\n  FROM order_items oi JOIN users u ON u.id = oi.user_id\n  WHERE u.country = ?\n    AND oi.created_at >= TIMESTAMP '2026-09-07'\n    AND oi.created_at < TIMESTAMP '2026-11-09'\n  GROUP BY 1, 2\n), channels AS (\n  SELECT traffic_source,\n         COALESCE(SUM(revenue) FILTER (WHERE week_start = TIMESTAMP '2026-11-02'), 0) AS current_revenue,\n         COALESCE(SUM(revenue) FILTER (WHERE week_start = TIMESTAMP '2026-10-26'), 0) AS comparison_revenue,\n         COALESCE(SUM(revenue) FILTER (WHERE week_start < TIMESTAMP '2026-11-02'), 0)\n           / 8.0 AS baseline_revenue\n  FROM weekly GROUP BY traffic_source\n)\nSELECT traffic_source, current_revenue, comparison_revenue, baseline_revenue,\n       current_revenue - baseline_revenue AS revenue_delta,\n       (current_revenue - baseline_revenue)\n         / NULLIF(SUM(current_revenue - baseline_revenue) OVER (), 0) AS contribution_share,\n       SUM(current_revenue) OVER () AS current_value,\n       SUM(comparison_revenue) OVER () AS comparison_value,\n       SUM(baseline_revenue) OVER () AS baseline_8p_mean\nFROM channels ORDER BY revenue_delta DESC",
+    "parameters": [
+      "Brasil"
+    ],
+    "ok": true,
+    "rows": [
+      {
+        "traffic_source": "Display",
+        "current_revenue": 1521.7600000000002,
+        "comparison_revenue": 1853.45,
+        "baseline_revenue": 1880.4637500000001,
+        "revenue_delta": -358.7037499999999,
+        "contribution_share": 0.09314812103805707,
+        "current_value": 23154.00999999998,
+        "comparison_value": 27319.889999999985,
+        "baseline_8p_mean": 27004.906249999978
+      },
+      {
+        "traffic_source": "Email",
+        "current_revenue": 2033.5900000000001,
+        "comparison_revenue": 2445.7599999999993,
+        "baseline_revenue": 2428.7912499999998,
+        "revenue_delta": -395.2012499999996,
+        "contribution_share": 0.10262578484164558,
+        "current_value": 23154.00999999998,
+        "comparison_value": 27319.889999999985,
+        "baseline_8p_mean": 27004.906249999978
+      },
+      {
+        "traffic_source": "Organic",
+        "current_revenue": 3248.6399999999994,
+        "comparison_revenue": 3716.3499999999985,
+        "baseline_revenue": 3781.746249999998,
+        "revenue_delta": -533.1062499999985,
+        "contribution_share": 0.13843692880585884,
+        "current_value": 23154.00999999998,
+        "comparison_value": 27319.889999999985,
+        "baseline_8p_mean": 27004.906249999978
+      },
+      {
+        "traffic_source": "Facebook",
+        "current_revenue": 6038.069999999996,
+        "comparison_revenue": 6875.809999999992,
+        "baseline_revenue": 6689.703749999993,
+        "revenue_delta": -651.6337499999972,
+        "contribution_share": 0.1692161272846542,
+        "current_value": 23154.00999999998,
+        "comparison_value": 27319.889999999985,
+        "baseline_8p_mean": 27004.906249999978
+      },
+      {
+        "traffic_source": "Search",
+        "current_revenue": 10311.949999999988,
+        "comparison_revenue": 12428.519999999993,
+        "baseline_revenue": 12224.201249999991,
+        "revenue_delta": -1912.251250000003,
+        "contribution_share": 0.49657303802978436,
+        "current_value": 23154.00999999998,
+        "comparison_value": 27319.889999999985,
+        "baseline_8p_mean": 27004.906249999978
+      }
+    ],
+    "truncated": false,
+    "scope_country": "Brasil",
+    "scope_department": null,
+    "headline_check": {
+      "metric": "revenue",
+      "change_vs_eight_week_mean": -0.14259987479127056,
+      "threshold": 0.05,
+      "anomaly_exists": true
+    }
+  },
+  {
+    "tool": "get_revenue_decomposition",
+    "evidence_id": "Q3",
+    "query": "WITH weekly AS (\n  SELECT DATE_TRUNC('week', oi.created_at) AS week_start,\n         COUNT(DISTINCT CASE WHEN oi.status <> 'Cancelled' THEN oi.order_id END) AS orders,\n         COUNT(CASE WHEN oi.status <> 'Cancelled' THEN 1 END) AS units,\n         SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue\n  FROM order_items oi JOIN users u ON u.id = oi.user_id\n  WHERE u.country = ? AND oi.created_at >= TIMESTAMP '2026-09-07'\n    AND oi.created_at < TIMESTAMP '2026-11-09'\n  GROUP BY 1\n)\nSELECT *, units * 1.0 / NULLIF(orders, 0) AS units_per_order,\n       revenue / NULLIF(units, 0) AS avg_unit_price,\n       revenue / NULLIF(orders, 0) AS aov\nFROM weekly ORDER BY week_start",
+    "parameters": [
+      "Brasil"
+    ],
+    "ok": true,
+    "rows": [
+      {
+        "week_start": "2026-09-07T00:00:00",
+        "orders": 318,
+        "units": 468,
+        "revenue": 27020.910000000065,
+        "units_per_order": 1.471698113207547,
+        "avg_unit_price": 57.73698717948732,
+        "aov": 84.97141509433983
+      },
+      {
+        "week_start": "2026-09-14T00:00:00",
+        "orders": 315,
+        "units": 458,
+        "revenue": 26772.670000000053,
+        "units_per_order": 1.453968253968254,
+        "avg_unit_price": 58.45561135371191,
+        "aov": 84.99260317460335
+      },
+      {
+        "week_start": "2026-09-21T00:00:00",
+        "orders": 318,
+        "units": 454,
+        "revenue": 27049.470000000063,
+        "units_per_order": 1.4276729559748427,
+        "avg_unit_price": 59.58033039647591,
+        "aov": 85.06122641509454
+      },
+      {
+        "week_start": "2026-09-28T00:00:00",
+        "orders": 320,
+        "units": 466,
+        "revenue": 27234.42000000009,
+        "units_per_order": 1.45625,
+        "avg_unit_price": 58.44296137339075,
+        "aov": 85.10756250000028
+      },
+      {
+        "week_start": "2026-10-05T00:00:00",
+        "orders": 317,
+        "units": 458,
+        "revenue": 26951.000000000062,
+        "units_per_order": 1.444794952681388,
+        "avg_unit_price": 58.844978165939,
+        "aov": 85.01892744479515
+      },
+      {
+        "week_start": "2026-10-12T00:00:00",
+        "orders": 315,
+        "units": 463,
+        "revenue": 26749.980000000058,
+        "units_per_order": 1.46984126984127,
+        "avg_unit_price": 57.77533477321827,
+        "aov": 84.9205714285716
+      },
+      {
+        "week_start": "2026-10-19T00:00:00",
+        "orders": 317,
+        "units": 451,
+        "revenue": 26940.91000000006,
+        "units_per_order": 1.4227129337539433,
+        "avg_unit_price": 59.73594235033273,
+        "aov": 84.9870977917983
+      },
+      {
+        "week_start": "2026-10-26T00:00:00",
+        "orders": 322,
+        "units": 459,
+        "revenue": 27319.890000000065,
+        "units_per_order": 1.4254658385093169,
+        "avg_unit_price": 59.52045751634001,
+        "aov": 84.84437888198778
+      },
+      {
+        "week_start": "2026-11-02T00:00:00",
+        "orders": 319,
+        "units": 394,
+        "revenue": 23154.010000000046,
+        "units_per_order": 1.2351097178683386,
+        "avg_unit_price": 58.76652284263971,
+        "aov": 72.583103448276
+      }
+    ],
+    "truncated": false,
+    "scope_country": "Brasil",
+    "scope_department": null,
+    "period_summary": {
+      "revenue": {
+        "current": 23154.010000000046,
+        "comparison": 27319.890000000065,
+        "baseline": 27004.906250000065
+      },
+      "orders": {
+        "current": 319,
+        "comparison": 322,
+        "baseline": 317.75
+      },
+      "units": {
+        "current": 394,
+        "comparison": 459,
+        "baseline": 459.625
+      },
+      "units_per_order": {
+        "current": 1.2351097178683386,
+        "comparison": 1.4254658385093169,
+        "baseline": 1.4465505397420702
+      },
+      "avg_unit_price": {
+        "current": 58.76652284263971,
+        "comparison": 59.52045751634001,
+        "baseline": 58.76157538861199
+      },
+      "aov": {
+        "current": 72.583103448276,
+        "comparison": 84.84437888198778,
+        "baseline": 84.98797284139886
+      }
+    },
+    "identity_reference": {
+      "orders": 317.75,
+      "units_per_order": 1.446498819826908,
+      "avg_unit_price": 58.754215392983554
+    },
+    "factor_changes": {
+      "orders": 0.003933910306844979,
+      "units_per_order": -0.1461384544951546,
+      "avg_unit_price": 0.00020947347477684453
+    },
+    "dominant_component": "units_per_order"
+  }
+]

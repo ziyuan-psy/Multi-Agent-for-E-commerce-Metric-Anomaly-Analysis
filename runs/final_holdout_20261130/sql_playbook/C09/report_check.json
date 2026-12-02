@@ -1,0 +1,10 @@
+{
+  "passed": false,
+  "errors": [
+    "No valid prediction for report acceptance."
+  ],
+  "statements": [],
+  "calendar": null,
+  "contribution": null,
+  "scope": "Targeted report consistency checks."
+}

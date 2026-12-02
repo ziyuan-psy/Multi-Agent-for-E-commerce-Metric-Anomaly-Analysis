@@ -1,0 +1,7 @@
+[
+  {
+    "author": "investigator",
+    "text": "{\n  \"conclusion\": \"The cancellation rate is abnormal this week, driven by an increase in cancellations in Japan. The rise appears to be a rate-driven spike rather than a shift in overall traffic, with Japan contributing the majority of the change through its own higher cancellation rate compared to its eight‑week baseline.\",\n  \"metric\": \"cancel_rate\",\n  \"root_cause_type\": \"country_cancel_spike\",\n  \"uncertainty\": \"The observed data support this pattern; the underlying operational trigger is not established.\",\n  \"anomaly_exists\": true,\n  \"main_driver\": {\n    \"dimension\": \"country\",\n    \"value\": \"Japan\"\n  },\n  \"hypothesis_check\": {\n    \"hypothesis\": \"\",\n    \"evidence\": \"\",\n    \"verdict\": \"not_applicable\"\n  }\n}",
+    "final": true
+  }
+]

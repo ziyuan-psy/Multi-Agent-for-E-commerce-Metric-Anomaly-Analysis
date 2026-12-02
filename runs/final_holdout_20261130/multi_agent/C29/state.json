@@ -1,0 +1,77 @@
+{
+  "question": "Why did US revenue fall this week?",
+  "target": {
+    "metric": "revenue",
+    "country": "United States",
+    "department": null
+  },
+  "status": "failed_checks",
+  "hypotheses": [],
+  "queries": [
+    {
+      "tool": "get_schema",
+      "ok": true
+    },
+    {
+      "evidence_id": "Q2",
+      "tool": "get_revenue",
+      "ok": true,
+      "headline_check": {
+        "metric": "revenue",
+        "change_vs_eight_week_mean": -0.08679873818126216,
+        "threshold": 0.05,
+        "anomaly_exists": true
+      }
+    },
+    {
+      "evidence_id": "Q3",
+      "tool": "run_sql",
+      "ok": true
+    },
+    {
+      "evidence_id": "Q4",
+      "tool": "get_sessions",
+      "ok": true
+    },
+    {
+      "evidence_id": "Q5",
+      "tool": "get_revenue_decomposition",
+      "ok": true,
+      "factor_changes": {
+        "orders": -0.0035732516590096797,
+        "units_per_order": 0.00516984158467082,
+        "avg_unit_price": -0.08823760571563921
+      }
+    }
+  ],
+  "reviews": [
+    {
+      "decision": "revise",
+      "issues": [
+        "Missing get_revenue_decomposition tool results needed to confirm the mechanism (orders, units_per_order, avg_unit_price) behind the revenue drop."
+      ],
+      "required_queries": [
+        "get_revenue_decomposition"
+      ]
+    },
+    {
+      "decision": "pass",
+      "issues": [],
+      "required_queries": []
+    }
+  ],
+  "approved_memory_loaded": [],
+  "feedback": [
+    "ORIGINAL QUESTION: Why did US revenue fall this week?\nMake one focused revision to the JSON. Address every issue below:\n- A channel traffic cause needs current/comparison session and conversion evidence from events for session_source='Adwords', with week_start; country totals are insufficient.\n- Verifier: Missing get_revenue_decomposition tool results needed to confirm the mechanism (orders, units_per_order, avg_unit_price) behind the revenue drop.\nVerified overall revenue change versus the eight-week mean: -8.68%; anomaly_exists=true.\nIn model prose, do not say a component accounts for the majority, is the primary/main/largest driver, or compare its importance. State only that units per order or unit price changed as observed; code writes the quantitative contribution.\nRun the missing query before answering: get_sessions(country, dimension='session_source'); get_revenue_decomposition(country)",
+    "ORIGINAL QUESTION: Why did US revenue fall this week?\nMake one focused revision to the JSON. Address every issue below:\n- Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.\nVerified overall revenue change versus the eight-week mean: -8.68%; anomaly_exists=true.\nSaved revenue decomposition: orders=-0.36%; units_per_order=+0.52%; avg_unit_price=-8.82%. Largest same-direction component: avg_unit_price. If selecting a basket/price mechanism, use main_driver.dimension='revenue_decomposition' and main_driver.value='avg_unit_price', not the derived AOV label.\nFor this observed component, the categorical root_cause_type is 'price_drop', not 'avg_unit_price'. Keep the cause type and main_driver.value as separate fields.\nIn model prose, do not say a component accounts for the majority, is the primary/main/largest driver, or compare its importance. State only that units per order or unit price changed as observed; code writes the quantitative contribution.\nUse only the saved query results; no more tool calls are needed."
+  ],
+  "issues": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ],
+  "budget": {
+    "tool_calls": 5,
+    "max_tool_calls": 15,
+    "model_calls": 9,
+    "total_tokens": 88426
+  }
+}

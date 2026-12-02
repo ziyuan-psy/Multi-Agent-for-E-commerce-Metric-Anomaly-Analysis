@@ -1,0 +1,72 @@
+{
+  "question": "Brazil's revenue fell this week. Is it because conversion got worse?",
+  "target": {
+    "metric": "revenue",
+    "country": "Brasil",
+    "department": null
+  },
+  "status": "completed",
+  "hypotheses": [
+    {
+      "draft": 1,
+      "hypothesis": "Is it because conversion got worse?",
+      "verdict": "rejected",
+      "evidence": "Channel-level revenue evidence shows Facebook revenue moved markedly downward relative to its eight-week baseline, while other channels did not exhibit the same magnitude of decline. Without per-channel conversion-rate data in this step, we cannot confirm a site-wide conversion deterioration as the root cause. The observed channel decline is the more plausible driver given the channel-specific revenue signal."
+    },
+    {
+      "draft": 2,
+      "hypothesis": "Is it because conversion got worse?",
+      "verdict": "rejected",
+      "evidence": "Session evidence by channel shows Facebook sessions were lower versus baseline in the current window, and the per-channel conversion rate change for Facebook is small negative but not large enough to fully explain the revenue drop by itself. This supports a traffic-drop mechanism rather than a pure conversion decline across the board."
+    }
+  ],
+  "queries": [
+    {
+      "tool": "get_schema",
+      "ok": true
+    },
+    {
+      "evidence_id": "Q2",
+      "tool": "get_revenue",
+      "ok": true,
+      "headline_check": {
+        "metric": "revenue",
+        "change_vs_eight_week_mean": -0.13021768035206538,
+        "threshold": 0.05,
+        "anomaly_exists": true
+      }
+    },
+    {
+      "evidence_id": "Q3",
+      "tool": "get_sessions",
+      "ok": true
+    }
+  ],
+  "reviews": [
+    {
+      "decision": "revise",
+      "issues": [
+        "Missing channel-level session data to confirm traffic drop (need get_sessions to pair revenue with sessions). The current results show per-channel revenue changes but do not prove a traffic/attribution drop without sessions data."
+      ],
+      "required_queries": [
+        "get_sessions"
+      ]
+    },
+    {
+      "decision": "pass",
+      "issues": [],
+      "required_queries": []
+    }
+  ],
+  "approved_memory_loaded": [],
+  "feedback": [
+    "ORIGINAL QUESTION: Brazil's revenue fell this week. Is it because conversion got worse?\nMake one focused revision to the JSON. Address every issue below:\n- A channel traffic cause needs current/comparison session and conversion evidence from events for session_source='Facebook', with week_start; country totals are insufficient.\n- Verifier: Missing channel-level session data to confirm traffic drop (need get_sessions to pair revenue with sessions). The current results show per-channel revenue changes but do not prove a traffic/attribution drop without sessions data.\nVerified overall revenue change versus the eight-week mean: -13.02%; anomaly_exists=true.\nIn model prose, do not say a component accounts for the majority, is the primary/main/largest driver, or compare its importance. State only that units per order or unit price changed as observed; code writes the quantitative contribution.\nRun the missing query before answering: get_sessions(country, dimension='session_source'); get_sessions(country)"
+  ],
+  "issues": [],
+  "budget": {
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "model_calls": 7,
+    "total_tokens": 60168
+  }
+}

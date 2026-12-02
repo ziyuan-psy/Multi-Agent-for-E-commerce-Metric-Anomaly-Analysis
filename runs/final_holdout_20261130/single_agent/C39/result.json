@@ -1,0 +1,75 @@
+{
+  "case_id": "C39",
+  "snapshot_id": "snapshot_39",
+  "question": "Is the cancellation rate abnormal this week? If so, where is it coming from?",
+  "split": "test",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "model_calls": 5,
+    "input_tokens": 48128,
+    "output_tokens": 1874,
+    "total_tokens": 50002,
+    "usage_available": true,
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "seconds": 16.06
+  },
+  "question_target": {
+    "metric": "cancel_rate",
+    "country": null,
+    "department": null
+  },
+  "prediction": {
+    "conclusion": "The cancellation rate is abnormal this week, driven by an increase in cancellations in Japan. The rise appears to be a rate-driven spike rather than a shift in overall traffic, with Japan contributing the majority of the change through its own higher cancellation rate compared to its eight‑week baseline.",
+    "metric": "cancel_rate",
+    "root_cause_type": "country_cancel_spike",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "country",
+      "value": "Japan"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 0.13192182410423453,
+    "comparison_period_value": 0.11981205951448708,
+    "baseline_8p_mean": 0.11990495938878162
+  },
+  "model_prediction": {
+    "conclusion": "The cancellation rate is abnormal this week, driven by an increase in cancellations in Japan. The rise appears to be a rate-driven spike rather than a shift in overall traffic, with Japan contributing the majority of the change through its own higher cancellation rate compared to its eight‑week baseline.",
+    "metric": "cancel_rate",
+    "root_cause_type": "country_cancel_spike",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "country",
+      "value": "Japan"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    }
+  },
+  "final_text": "{\n  \"conclusion\": \"The cancellation rate is abnormal this week, driven by an increase in cancellations in Japan. The rise appears to be a rate-driven spike rather than a shift in overall traffic, with Japan contributing the majority of the change through its own higher cancellation rate compared to its eight‑week baseline.\",\n  \"metric\": \"cancel_rate\",\n  \"root_cause_type\": \"country_cancel_spike\",\n  \"uncertainty\": \"The observed data support this pattern; the underlying operational trigger is not established.\",\n  \"anomaly_exists\": true,\n  \"main_driver\": {\n    \"dimension\": \"country\",\n    \"value\": \"Japan\"\n  },\n  \"hypothesis_check\": {\n    \"hypothesis\": \"\",\n    \"evidence\": \"\",\n    \"verdict\": \"not_applicable\"\n  }\n}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": true,
+  "report_prose": {
+    "conclusion": "Japan's own order cancellation rate was above its eight-week baseline.",
+    "hypothesis_evidence": "",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prose_checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ]
+}

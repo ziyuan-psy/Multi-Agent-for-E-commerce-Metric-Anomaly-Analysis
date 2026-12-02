@@ -2,6 +2,10 @@
 
 English | [中文](README.zh-CN.md)
 
+**Final evaluation:** [results, scoring rules and offline reproduction](reports/final_evaluation/README.md) ·
+[pre-ready tables](reports/final_evaluation/pre_results_table.md) ·
+[original end-to-end results](reports/final_evaluation_legacy_end_to_end/README.md).
+
 Evaluation data for *An Agent for E-commerce Metric Anomaly Analysis*. It uses the schema of the 7 tables in BigQuery
 `bigquery-public-data.thelook_ecommerce`, generates a local CSV dataset, injects **11 anomaly types × 5 cases = 55 cases**,
 and produces gold outputs automatically with SQL (conclusion + detailed markdown tables + SQL + SQL results + structured labels).
@@ -249,3 +253,25 @@ Hypothesis types: `member_change` (a member moved > 5% vs its mean), `series_cha
 - `users.traffic_source` (Search/Organic/Facebook/Email/Display) and the session source `events.traffic_source`
   (Adwords/Organic/Facebook/Email/YouTube) map one to one; Google = Search = Adwords.
 - `reference/geo.csv` cleans a few dirty values (e.g. empty city names, truncated Polish postal codes).
+
+## Final held-out evaluation
+
+The final experiment used frozen commit `7f30efe2fc2b7407f7869e04438a5dc1fd1c4cdd`:
+fixed SQL, single agent and Investigator + Verifier each ran the same 17 held-out cases once (51 runs).
+All saved [traces and outcomes](runs/final_holdout_20261130/README.md), including unsuccessful cases, are retained.
+
+The [current report](reports/final_evaluation/evaluation_report.md) separates diagnostic content from delivery.
+Component scoring was added **after reviewing the initial results**, using the same saved outputs and including
+unpublished drafts. It does not replace the [original implementation-level acceptance results](reports/final_evaluation_legacy_end_to_end/evaluation_report.md).
+The proposal listed separate measures; it did not specify the strict nine-field joint acceptance criterion.
+No model-assisted narrative judge or additional guardrail experiment was run for this final evaluation.
+
+Reproduce or verify these reports without model calls, an API key, `.env`, DuckDB or restored snapshots:
+
+```bash
+python scripts/score_saved_outputs.py --check  # verify the committed metrics without writing files
+python scripts/score_saved_outputs.py          # rebuild reports from the saved runs and gold
+```
+
+The offline script needs Python 3.10+ and PyYAML (the existing requirement is `PyYAML==6.0.3`).
+Paths are resolved relative to this repository, so the script also works when invoked from another directory.

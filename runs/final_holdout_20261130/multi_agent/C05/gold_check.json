@@ -1,0 +1,99 @@
+{
+  "folder": "runs\\final_holdout_20261130\\multi_agent\\C05",
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [],
+  "gold_fields_passed": 4,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "return_rate",
+      "gold": "return_rate",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": false,
+      "gold": true,
+      "passed": false
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 0.08188006652431133,
+      "gold": 0.082226,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 0.07625272331154684,
+      "gold": 0.078371,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 0.08207343412526998,
+      "gold": 0.091605,
+      "passed": false
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "no_anomaly",
+      "gold": "category_return_spike",
+      "passed": false
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": null,
+      "gold": "category",
+      "passed": false
+    },
+    {
+      "field": "main_driver.value",
+      "actual": null,
+      "gold": "Outerwear & Coats",
+      "passed": false
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "rejected",
+      "gold": "rejected",
+      "passed": true
+    }
+  ],
+  "stats": {
+    "model_calls": 4,
+    "input_tokens": 26708,
+    "output_tokens": 1530,
+    "total_tokens": 28238,
+    "usage_available": true,
+    "tool_calls": 2,
+    "max_tool_calls": 15,
+    "seconds": 12.57
+  },
+  "prediction": {
+    "conclusion": "Brazil does not show a Brazil-specific spike in return rate in this week; the small uptick is within the historically observed range and does not meet the anomaly threshold.",
+    "metric": "return_rate",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "Brazil is behind the higher return rate",
+      "evidence": "The overall return-rate movement for Brasil is near its eight-week mean and does not exceed the anomaly threshold. A Brazil-specific driver is not evident from the current aggregate results.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 0.08207343412526998,
+    "comparison_period_value": 0.07625272331154684,
+    "baseline_8p_mean": 0.08188006652431133
+  },
+  "sql_successes": 1,
+  "sql_errors": 0,
+  "case_id": "C05",
+  "snapshot_id": "snapshot_05",
+  "split": "test",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

@@ -23,7 +23,7 @@ from agent_tools import BudgetExceeded, MAX_TOOL_CALLS, QueryTools
 from investigation_support import (ClarificationNeeded, append_history, memory_context,
                                    clarification_issue, handoff_report, investigation_state)
 from memory_review import create_candidate
-from reporting import bind_headline_values, cancel_evidence_errors, category_price_feedback, check_report, conversion_evidence_errors, explanation_errors, explicit_hypothesis, named_channel_hypothesis, orders_evidence_errors, orders_stable_question, question_target, render_report, render_summary_chart, report_facts, report_view, return_evidence_errors, revenue_evidence_errors, shipping_evidence_errors, traffic_loss_question
+from reporting import bind_headline_values, calendar_context, cancel_evidence_errors, category_price_feedback, check_report, conversion_evidence_errors, explanation_errors, explicit_hypothesis, named_channel_hypothesis, orders_evidence_errors, orders_stable_question, question_target, render_report, render_summary_chart, report_facts, report_view, return_evidence_errors, revenue_evidence_errors, shipping_evidence_errors, traffic_loss_question
 
 ROOT = Path(__file__).resolve().parent
 MODEL = "@30875-fall26-openai/gpt-5-nano"
@@ -400,6 +400,22 @@ def missing_query_actions(prediction, trace, question=""):
     if metric == "orders":
         if not has("get_orders"):
             requests.append("get_orders()")
+        if has("get_orders") and prediction.get("anomaly_exists") is True:
+            for dimension in ("session_source", "browser"):
+                if not has("get_sessions", dimension):
+                    requests.append(f"get_sessions(dimension='{dimension}')")
+    elif metric == "units":
+        if not has("get_units"):
+            requests.append("get_units()")
+    elif metric == "aov":
+        if not has("get_aov"):
+            requests.append("get_aov()")
+        if prediction.get("anomaly_exists") is True and not has("get_revenue_decomposition"):
+            requests.append("get_revenue_decomposition()")
+    elif metric == "avg_delivery_days":
+        for dimension in ("overall", "distribution_center"):
+            if not has("get_delivery_times", dimension):
+                requests.append(f"get_delivery_times(dimension='{dimension}')")
     elif metric == "cancel_rate":
         for dimension in ("overall", "country"):
             if not has("get_cancel_rates", dimension):
@@ -581,6 +597,8 @@ async def investigate(case_id, database, output, split="train", verifier_enabled
         task += (" Revenue channel main drivers use traffic_source and the revenue label; Search maps to Adwords only for supporting session queries. "
                  "Select the overall revenue driver by its current-minus-eight-week-mean contribution. Test the user's original hypothesis separately "
                  "against the named channel's own baseline; rejecting Google growth does not make Google the revenue driver. "
+                 "For a named-channel problem hypothesis, compare that channel's own revenue, sessions and conversion with their eight-week means. "
+                 "Set hypothesis_check.verdict='rejected' when each change stays within the dictionary threshold, even if revenue fell compared with last week. "
                  "A small channel decline within the dictionary threshold does not establish a channel problem. Do not rewrite the hypothesis as a causal claim.")
     task += (" Revenue decomposition is optional supporting evidence for basket-size or price changes. "
              "An orders change must not replace a channel/browser cause supported by session evidence.")
@@ -592,7 +610,7 @@ async def investigate(case_id, database, output, split="train", verifier_enabled
                  "If units_per_order falls while unit price stays flat, use "
                  "root_cause_type='aov_drop_basket_size' and main_driver.value='units_per_order'. "
                  "Do not use a factor name as root_cause_type.")
-    if target["department"]:
+    if target["department"] and target["metric"] == "revenue":
         task += (f" Product department is fixed to {target['department']!r} via products.department, not users.gender. "
                  "Call get_revenue(), get_revenue_decomposition() and get_category_revenue() without arguments: code binds ALL to the original department and country. "
                  "Inspect this same-population revenue identity before choosing the mechanism. "
@@ -605,6 +623,8 @@ async def investigate(case_id, database, output, split="train", verifier_enabled
         task += (" This is a RETURN-RATE task. Call get_return_rates for overall, category and country views. "
                  "The tool fixes the original scope. Do not use revenue/session tools or invent a country. "
                  "Code fills return-rate headline values and report percentages from this evidence.")
+        if target["department"]:
+            task += f" Every return-rate view is restricted to the {target['department']} product department."
     if target["metric"] == "conversion_rate":
         task += (" This is a CONVERSION-RATE task. Use get_conversion_rates for overall and session_source views. "
                  "The tool fixes the original population, including all countries for a site-wide question. "
@@ -632,10 +652,24 @@ async def investigate(case_id, database, output, split="train", verifier_enabled
     if target["metric"] == "orders":
         task += (" This is an ORDER COUNT task. Call get_orders() without arguments; code fixes the ORIGINAL country and counts non-cancelled orders by order creation week. "
                  "Use the eight prior weekly mean to decide anomaly_exists; week-over-week changes are descriptive only. Do not substitute sessions or revenue. "
+                 "For an anomalous order decline, query get_sessions() by session_source and browser to separate traffic loss from conversion loss before assigning a cause. "
+                 "For a channel traffic cause, report main_driver.dimension='traffic_source' with the matching users.traffic_source label from the glossary mapping (Adwords maps to Search); browser conversion causes use dimension='browser'. "
                  "When orders are within the baseline threshold, keep main_driver=null. If the count fell from the comparison week and a documented event matches "
                  "the original country and comparison week, but not the current week, use no_anomaly_calendar_effect; otherwise use no_anomaly. "
                  "A calendar event does not override a true baseline anomaly. Code supplies count facts and country/time-matched calendar statements. "
                  "Keep model prose qualitative and omit calendar statements, dates, numeric and ranking claims.")
+    if target["metric"] == "units":
+        task += (" This is a UNITS SOLD task. Call get_units() for the original country and compare its eight-week baseline. "
+                 "Use get_sessions() only as supporting traffic/conversion evidence; never replace the units headline with revenue.")
+    if target["metric"] == "aov":
+        task += (" This is an AVERAGE ORDER VALUE task. Call get_aov() for the headline and "
+                 "get_revenue_decomposition() to distinguish units_per_order from avg_unit_price. "
+                 "Keep metric='aov' and use the observed component as main_driver.value.")
+    if target["metric"] == "avg_delivery_days":
+        task += (" This is a DELIVERY TIME task. Call get_delivery_times() for overall and distribution_center views. "
+                 "Use delivered_at and created_at item timestamps; never replace delivery time with order count or shipping time. "
+                 "If the selected center's own delivery time rose beyond the threshold and its rate_effect exceeds its mix_effect, choose root_cause_type='fulfillment_delay_dc'. "
+                 "Use mix_shift only when the summed denominator-mix effect dominates the own-rate effect.")
     if not database.is_file():
         raise FileNotFoundError(f"Snapshot database not found: {database}")
     context = "\n\n".join((ROOT / "config" / name).read_text(encoding="utf-8")
@@ -674,7 +708,28 @@ async def investigate(case_id, database, output, split="train", verifier_enabled
 
         Code applies the original country, or all countries when none was asked.
         """
-        return tools.get_return_rates(dimension, target["country"] or "")
+        return tools.get_return_rates(dimension, target["country"] or "", target["department"] or "")
+
+    def get_sessions(country: str = "", dimension: str = "session_source") -> dict:
+        """Query weekly sessions in the original fixed country; country input is ignored.
+
+        Args:
+            country: Optional; the original question's country is always used.
+            dimension: session_source or browser.
+        """
+        return tools.get_sessions(target["country"] or "", dimension)
+
+    def get_aov() -> dict:
+        """Query average order value in the original fixed country population."""
+        return tools.get_aov(target["country"] or "")
+
+    def get_units() -> dict:
+        """Query sold units in the original fixed country population."""
+        return tools.get_units(target["country"] or "")
+
+    def get_delivery_times(dimension: str = "overall") -> dict:
+        """Query order-to-delivery days in the fixed country, overall or by distribution_center."""
+        return tools.get_delivery_times(dimension, target["country"] or "")
 
     def get_conversion_rates(dimension: str = "overall") -> dict:
         """Query conversion and traffic in the original question's fixed population.
@@ -718,7 +773,13 @@ async def investigate(case_id, database, output, split="train", verifier_enabled
         return tools.get_orders(target["country"] or "")
 
     if target["metric"] == "orders":
-        analysis_tools = [tools.get_schema, get_orders, tools.run_sql]
+        analysis_tools = [tools.get_schema, get_orders, get_sessions, tools.run_sql]
+    elif target["metric"] == "units":
+        analysis_tools = [tools.get_schema, get_units, get_sessions, tools.run_sql]
+    elif target["metric"] == "aov":
+        analysis_tools = [tools.get_schema, get_aov, get_revenue_decomposition, tools.run_sql]
+    elif target["metric"] == "avg_delivery_days":
+        analysis_tools = [tools.get_schema, get_delivery_times, tools.run_sql]
     elif target["metric"] == "cancel_rate":
         analysis_tools = [tools.get_schema, get_cancel_rates, tools.run_sql]
     elif target["metric"] == "avg_ship_days":
@@ -728,9 +789,9 @@ async def investigate(case_id, database, output, split="train", verifier_enabled
     elif target["metric"] == "conversion_rate":
         analysis_tools = [tools.get_schema, get_conversion_rates, tools.run_sql]
     elif target["metric"] == "revenue" and target["department"]:
-        analysis_tools = [tools.get_schema, tools.run_sql, get_revenue, get_revenue_decomposition, get_category_revenue, tools.get_sessions]
+        analysis_tools = [tools.get_schema, tools.run_sql, get_revenue, get_revenue_decomposition, get_category_revenue, get_sessions]
     else:
-        analysis_tools = [tools.get_schema, tools.run_sql, tools.get_revenue, tools.get_revenue_decomposition, tools.get_sessions]
+        analysis_tools = [tools.get_schema, tools.run_sql, tools.get_revenue, tools.get_revenue_decomposition, get_sessions]
     if verifier_enabled:
         task += (" Keep model prose factual and short. Never use ranking or dominance words such as "
                  "majority, main, primary, largest, dominant, most, or sole in conclusion or hypothesis evidence. "
@@ -948,7 +1009,16 @@ async def investigate(case_id, database, output, split="train", verifier_enabled
                                         f"{headline_check['change_vs_eight_week_mean']:+.2%}; "
                                         f"anomaly_exists={str(headline_check['anomaly_exists']).lower()}.")
                         if not headline_check["anomaly_exists"]:
-                            feedback.append("This is NOT an anomaly. Set root_cause_type='no_anomaly' and "
+                            expected_no_anomaly = "no_anomaly"
+                            if target["metric"] == "orders":
+                                events = calendar_context(tools.trace, calendar, "orders")["matched_events"]
+                                prior_event = any("comparison_period" in e["overlapping_periods"] and
+                                                  "current_period" not in e["overlapping_periods"] for e in events)
+                                current_orders = (prediction or model_prediction or {}).get("current_period_value")
+                                comparison_orders = (prediction or model_prediction or {}).get("comparison_period_value")
+                                if prior_event and current_orders is not None and comparison_orders is not None and current_orders < comparison_orders:
+                                    expected_no_anomaly = "no_anomaly_calendar_effect"
+                            feedback.append(f"This is NOT an anomaly. Set root_cause_type='{expected_no_anomaly}' and "
                                             "main_driver=null. Do not attribute the overall change to any channel "
                                             "or compare channel importance. Test the user's named-channel concern "
                                             "separately against that channel's own baseline.")

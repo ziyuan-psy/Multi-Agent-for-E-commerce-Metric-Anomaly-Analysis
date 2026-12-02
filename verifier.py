@@ -38,6 +38,9 @@ For revenue decline with stable orders, or a question about price cuts, require
 get_revenue_decomposition before approving a cause: compare orders, units_per_order,
 and avg_unit_price. A channel revenue shortfall alone does not prove traffic loss;
 the matching session series must support the claimed direction and magnitude.
+When the draft says there is no anomaly, has no main driver, and makes no basket or
+price mechanism claim, do not require revenue decomposition merely to explain a
+small week-over-week change. Review the named-channel hypothesis separately.
 If evidence is missing, return revise with a short, actionable issue and the exact
 missing tool name. Do not guess a new cause or use case-specific knowledge.
 On pass, issues and required_queries must both be empty arrays. List a query in
@@ -53,7 +56,8 @@ REVIEW_FORMAT = {"type": "json_schema", "json_schema": {"name": "verification", 
             "issues": {"type": "array", "items": {"type": "string"}},
             "required_queries": {"type": "array", "items": {"type": "string", "enum": [
                 "get_revenue", "get_revenue_decomposition", "get_category_revenue", "get_sessions",
-                "get_return_rates", "get_conversion_rates", "get_shipping_times", "get_cancel_rates", "get_orders"]}},
+                "get_return_rates", "get_conversion_rates", "get_shipping_times", "get_cancel_rates", "get_orders",
+                "get_units", "get_aov", "get_delivery_times"]}},
         }, "required": ["decision", "issues", "required_queries"]}}}
 
 
@@ -102,7 +106,18 @@ def require_revenue_identity(review, question, draft, trace):
     """Do not accept an untested price/basket explanation, even if the LLM overlooks it."""
     if draft.get("metric") != "revenue":
         return review
-    needs_identity = (revenue_identity_question(question)
+    prose = " ".join(str(value) for value in (draft.get("conclusion", ""),
+                         (draft.get("hypothesis_check") or {}).get("evidence", "")))
+    component_claim = bool(re.search(r"\b(pric\w*|basket|units_per_order|unit[ -]price|decompos\w*)\b", prose, re.I))
+    if (draft.get("anomaly_exists") is False and draft.get("main_driver") is None
+            and not revenue_identity_question(question) and not component_claim):
+        issues = [issue for issue in review["issues"] if not (
+            re.search(r"get_revenue_decomposition|revenue decomposition", issue, re.I)
+            and not re.search(r"\b(scope|metric|hypothesis|country|calendar|contradict\w*)\b", issue, re.I))]
+        queries = [name for name in review["required_queries"] if name != "get_revenue_decomposition"]
+        review = {**review, "issues": issues, "required_queries": queries,
+                  "decision": "revise" if issues or queries else "pass"}
+    needs_identity = (revenue_identity_question(question) or component_claim
                       or draft.get("root_cause_type") in ("aov_drop_basket_size", "price_drop"))
     if needs_identity and not any(q.get("tool") == "get_revenue_decomposition" and q.get("ok")
                                   and q.get("rows") for q in trace):

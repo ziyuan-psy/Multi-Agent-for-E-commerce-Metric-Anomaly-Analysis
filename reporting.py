@@ -174,23 +174,42 @@ def question_target(question, dictionary):
     for words, metric in dictionary.get("glossary", {}).get("metrics", {}).items():
         if metric in dictionary["metrics"]:
             aliases.update({word.strip(): metric for word in words.split(" / ")})
-    matches = [(match.start(), -len(word), metric) for word, metric in aliases.items()
-               if (match := re.search(r"(?<!\w)" + re.escape(word) + r"(?!\w)", question, re.I))]
-    metric = min(matches)[2] if matches else None
+    def metric_in(text):
+        # Interpret the operation on an order before the generic noun "orders".
+        for pattern, key in (
+            (r"\b(?:deliver\w*|delivery)\b.{0,35}\b(?:time|days?|longer|slow\w*|delay\w*)\b", "avg_delivery_days"),
+            (r"\b(?:ship\w*|shipping)\b.{0,35}\b(?:time|days?|longer|slow\w*|delay\w*)\b", "avg_ship_days"),
+            (r"\b(?:longer\s+to\s+ship|shipping\s+got\s+slower)\b", "avg_ship_days"),
+            (r"\b(?:cancelled|canceled)\s+orders?\b|\borders?\b.{0,24}\b(?:cancelled|canceled)\b", "cancel_rate"),
+            (r"\breturns?\b.{0,35}\b(?:went\s+up|rose|rise|risen|increas\w*|jump\w*)\b", "return_rate"),
+        ):
+            if re.search(pattern, text, re.I):
+                return key
+        matches = [(match.start(), -len(word), key) for word, key in aliases.items()
+                   if (match := re.search(r"(?<!\w)" + re.escape(word) + r"(?!\w)", text, re.I))]
+        return min(matches)[2] if matches else None
+
+    clauses = re.split(r"(?<=[.!?])\s+", question.strip())
+    target_clause = next((part for part in clauses if metric_in(part)), question)
+    metric = metric_in(target_clause)
     countries = {}
     for words, country in dictionary.get("glossary", {}).get("countries", {}).get("aliases", {}).items():
         countries[country] = country
         countries.update({word.strip(): country for word in words.split(" / ")})
-    country_matches = [(match.start(), country) for word, country in countries.items()
-                       if (match := re.search(r"(?<!\w)" + re.escape(word) + r"(?!\w)", question,
-                                              0 if word == "US" else re.I))]
     departments = {}
     for words, department in dictionary.get("glossary", {}).get("departments", {}).items():
         departments[department] = department
         departments.update({word.strip(): department for word in words.split(" / ")})
     department_matches = [(match.start(), department) for word, department in departments.items()
-                          if (match := re.search(r"(?<!\w)" + re.escape(word) + r"(?!\w)", question, re.I))]
-    return {"metric": metric, "country": min(country_matches)[1] if country_matches else None,
+                          if (match := re.search(r"(?<!\w)" + re.escape(word) + r"(?!\w)", target_clause, re.I))]
+    # A named country in a separate causal hypothesis is a candidate driver,
+    # while "site-wide/overall/total <metric>" explicitly fixes the population.
+    overall = bool(re.search(r"\b(?:site-wide|overall)\b", question, re.I)
+                   or re.search(r"\btotal\s+(?:revenue|sales|orders?|return\s+rate|conversion\s+rate|sessions|traffic)\b", question, re.I))
+    scoped_country = [(match.start(), country) for word, country in countries.items()
+                      if (match := re.search(r"(?<!\w)" + re.escape(word) + r"(?!\w)", target_clause,
+                                             0 if word == "US" else re.I))]
+    return {"metric": metric, "country": None if overall else min(scoped_country)[1] if scoped_country else None,
             "department": min(department_matches)[1] if department_matches else None}
 
 
@@ -202,6 +221,9 @@ def headline_query(trace, metric=None):
         (q.get("tool") == "get_return_rates" and q.get("dimension") == "overall" and metric in (None, "return_rate")) or
         (q.get("tool") == "get_conversion_rates" and q.get("dimension") == "overall" and metric in (None, "conversion_rate")) or
         (q.get("tool") == "get_shipping_times" and q.get("dimension") == "overall" and metric in (None, "avg_ship_days")) or
+        (q.get("tool") == "get_delivery_times" and q.get("dimension") == "overall" and metric in (None, "avg_delivery_days")) or
+        (q.get("tool") == "get_aov" and metric in (None, "aov")) or
+        (q.get("tool") == "get_units" and metric in (None, "units")) or
         (q.get("tool") == "get_cancel_rates" and q.get("dimension") == "overall" and metric in (None, "cancel_rate")) or
         (q.get("tool") == "get_orders" and metric in (None, "orders")))]
     if validated:
@@ -243,6 +265,10 @@ def bind_headline_values(prediction, trace):
     if prediction.get("metric") == "avg_ship_days" and not any(q.get("tool") == "get_shipping_times"
             and q.get("ok") and q.get("rows") and q.get("dimension") == "overall" for q in trace):
         raise ValueError("Missing overall shipping-time evidence. Call get_shipping_times(dimension='overall') for the original population; code supplies current/comparison/eight-week means in days.")
+    for metric, tool in (("avg_delivery_days", "get_delivery_times"), ("aov", "get_aov"), ("units", "get_units")):
+        if prediction.get("metric") == metric and not any(q.get("tool") == tool and q.get("ok")
+                and q.get("rows") and q.get("dimension") == "overall" for q in trace):
+            raise ValueError(f"Missing original-population {metric} headline evidence. Call {tool}() before explaining the result.")
     if prediction.get("metric") == "conversion_rate" and not any(q.get("tool") == "get_conversion_rates"
             and q.get("ok") and q.get("rows") and q.get("dimension") == "overall" for q in trace):
         raise ValueError("Missing overall conversion-rate evidence. Call get_conversion_rates(dimension='overall') "
@@ -327,7 +353,7 @@ def calendar_context(trace, calendar, metric=None):
         sources = set(headline.get("headline_sources", {"all": headline["evidence_id"]}).values())
         for source in sources:
             query = next((q for q in trace if q.get("evidence_id") == source), {})
-            if query.get("tool") in ("get_return_rates", "get_conversion_rates", "get_shipping_times", "get_cancel_rates", "get_orders"):
+            if query.get("tool") in ("get_return_rates", "get_conversion_rates", "get_shipping_times", "get_delivery_times", "get_aov", "get_cancel_rates", "get_orders", "get_units"):
                 scopes.append(query["scope_country"])
                 continue
             if query.get("tool") == "get_revenue" and "scope_country" in query:
@@ -428,6 +454,32 @@ def orders_evidence_errors(question, prediction, trace, calendar, dictionary):
         anomaly = abs(current / baseline - 1) > dictionary["anomaly_definition"]["threshold"]
         if prediction.get("anomaly_exists") is not anomaly:
             errors.append(f"Order anomaly_exists must be {str(anomaly).lower()} from its eight-week baseline; week-over-week decline alone is insufficient.")
+        if anomaly and current < baseline:
+            sessions = {dimension: next((q for q in reversed(trace) if q.get("tool") == "get_sessions"
+                        and q.get("ok") and q.get("rows") and dimension in q["rows"][0]), None)
+                        for dimension in ("session_source", "browser")}
+            for dimension, evidence in sessions.items():
+                if evidence is None:
+                    errors.append(f"An anomalous order decline requires get_sessions(dimension='{dimension}') to separate traffic volume from conversion.")
+            source_evidence = sessions["session_source"]
+            if traffic_loss_question(question) and source_evidence:
+                members = source_evidence.get("period_summary", [])
+                current_sessions = sum(r["current_sessions"] for r in members if r.get("current_sessions") is not None)
+                baseline_sessions = sum(r["baseline_sessions"] for r in members if r.get("baseline_sessions") is not None)
+                if baseline_sessions > 0:
+                    change = current_sessions / baseline_sessions - 1
+                    expected_verdict = "supported" if change < -dictionary["anomaly_definition"]["threshold"] else "rejected"
+                    if prediction.get("hypothesis_check", {}).get("verdict") != expected_verdict:
+                        errors.append(f"The traffic-loss hypothesis concerns total session volume, which changed {change:+.2%} versus its eight-week baseline; set hypothesis_check.verdict={expected_verdict!r}.")
+            driver = prediction.get("main_driver") or {}
+            if prediction.get("root_cause_type") == "channel_traffic_drop" and sessions["session_source"]:
+                source = min((r for r in sessions["session_source"].get("period_summary", [])
+                              if r.get("current_sessions") is not None and r.get("baseline_sessions") is not None),
+                             key=lambda r: r["current_sessions"] - r["baseline_sessions"], default=None)
+                reverse = {value: key for key, value in dictionary["glossary"]["channels"]["mapping"].items()}
+                expected_driver = reverse.get(source["session_source"]) if source else None
+                if expected_driver and driver != {"dimension": "traffic_source", "value": expected_driver}:
+                    errors.append(f"Order acquisition-channel attribution uses traffic_source={expected_driver!r} from the queried session_source={source['session_source']!r}; revise main_driver.dimension and value.")
         if not anomaly:
             events = calendar_context(trace, calendar, "orders")["matched_events"]
             prior_event = any("comparison_period" in e["overlapping_periods"] and "current_period" not in e["overlapping_periods"] for e in events)
@@ -473,12 +525,15 @@ def cancel_evidence_errors(question, prediction, trace, dictionary):
 
 def shipping_evidence_errors(question, prediction, trace, dictionary):
     """Validate item-grain shipping evidence and observed center attribution, without gold."""
-    if prediction.get("metric") != "avg_ship_days":
+    metric = prediction.get("metric")
+    if metric not in ("avg_ship_days", "avg_delivery_days"):
         return []
-    views = {q.get("dimension"): q for q in trace if q.get("tool") == "get_shipping_times" and q.get("ok") and q.get("rows")}
-    missing = [f"get_shipping_times(dimension='{dimension}')" for dimension in ("overall", "distribution_center") if dimension not in views]
+    tool = "get_delivery_times" if metric == "avg_delivery_days" else "get_shipping_times"
+    views = {q.get("dimension"): q for q in trace if q.get("tool") == tool and q.get("ok") and q.get("rows")}
+    missing = [f"{tool}(dimension='{dimension}')" for dimension in ("overall", "distribution_center") if dimension not in views]
     if missing:
-        return ["Missing shipping-time evidence. Call " + "; ".join(missing) + " in the original population."]
+        measure = "delivery" if metric == "avg_delivery_days" else "shipping"
+        return [f"Missing {measure}-time evidence. Call " + "; ".join(missing) + " in the original population."]
     errors = []
     target = question_target(question, dictionary)
     if any(q.get("scope_country") != target["country"] for q in views.values()):
@@ -499,7 +554,8 @@ def shipping_evidence_errors(question, prediction, trace, dictionary):
         if member and member["baseline_8p_mean"] and member["current_value"] is not None:
             increase = member["current_value"] / member["baseline_8p_mean"] - 1 > dictionary["anomaly_definition"]["threshold"]
             if increase and member["rate_effect"] > abs(member["mix_effect"]) and prediction.get("root_cause_type") != "fulfillment_delay_dc":
-                errors.append("The observed center's own shipping-time increase dominates its mix effect; use fulfillment_delay_dc with the observed center.")
+                measure = "delivery" if metric == "avg_delivery_days" else "shipping"
+                errors.append(f"The observed center's own {measure}-time increase dominates its mix effect; set root_cause_type='fulfillment_delay_dc' and keep the observed center.")
             if not increase and prediction.get("root_cause_type") == "fulfillment_delay_dc":
                 errors.append("The selected center does not show an own shipping-time increase beyond the threshold; revise the mechanism/member using existing results.")
     return list(dict.fromkeys(errors))
@@ -584,6 +640,11 @@ def report_view(prediction, trace):
             evidence = ""
         if evidence != hypothesis.get("evidence", ""):
             prediction = {**prediction, "hypothesis_check": {**hypothesis, "evidence": evidence}}
+        if prediction.get("anomaly_exists") is False:
+            headline = next((q for q in reversed(trace) if q.get("tool") == "get_revenue"
+                             and q.get("ok") and q.get("headline_check", {}).get("anomaly_exists") is False), None)
+            if headline:
+                prediction = {**prediction, "conclusion": "Revenue in the original question population remained within its normal eight-week baseline range."}
     if prediction.get("metric") == "revenue" and driver.get("dimension") == "category":
         member = next((row for q in reversed(trace) if q.get("tool") == "get_category_revenue" and q.get("ok")
                        for row in q.get("rows", []) if row.get("category") == driver.get("value")), None)
@@ -623,12 +684,14 @@ def report_view(prediction, trace):
         if member and member["current_value"] is not None and member["baseline_8p_mean"] is not None:
             movement = "above" if member["current_value"] > member["baseline_8p_mean"] else "below" if member["current_value"] < member["baseline_8p_mean"] else "at"
             return {**prediction, "conclusion": f"{driver['value']}'s own order cancellation rate was {movement} its eight-week baseline."}
-    if prediction.get("metric") == "avg_ship_days" and driver.get("dimension") == "distribution_center":
-        member = next((row for q in reversed(trace) if q.get("tool") == "get_shipping_times" and q.get("ok")
+    if prediction.get("metric") in ("avg_ship_days", "avg_delivery_days") and driver.get("dimension") == "distribution_center":
+        tool = "get_delivery_times" if prediction["metric"] == "avg_delivery_days" else "get_shipping_times"
+        member = next((row for q in reversed(trace) if q.get("tool") == tool and q.get("ok")
                        for row in q.get("rows", []) if row.get("distribution_center") == driver.get("value")), None)
         if member and member["current_value"] is not None and member["baseline_8p_mean"] is not None:
             movement = "above" if member["current_value"] > member["baseline_8p_mean"] else "below" if member["current_value"] < member["baseline_8p_mean"] else "at"
-            return {**prediction, "conclusion": f"{driver['value']}'s own average shipping time was {movement} its eight-week baseline."}
+            measure = "delivery" if prediction["metric"] == "avg_delivery_days" else "shipping"
+            return {**prediction, "conclusion": f"{driver['value']}'s own average {measure} time was {movement} its eight-week baseline."}
     if prediction.get("metric") == "return_rate":
         query = next((q for q in reversed(trace) if q.get("tool") == "get_return_rates"
                       and q.get("dimension") == driver.get("dimension") and q.get("ok")), None)
@@ -691,6 +754,9 @@ def check_report(question, status, prediction, trace, calendar, dictionary, repo
     if target["metric"] == "return_rate" and any(q.get("tool") == "get_return_rates" and q.get("ok")
             and q.get("scope_country") != target["country"] for q in trace):
         errors.append("Return-rate breakdown scope differs from the original question population.")
+    if target["metric"] == "return_rate" and any(q.get("tool") == "get_return_rates" and q.get("ok")
+            and q.get("scope_department") != target["department"] for q in trace):
+        errors.append("Return-rate breakdown department differs from the original question population.")
     if target["metric"] == "conversion_rate" and any(q.get("tool") == "get_conversion_rates" and q.get("ok")
             and q.get("scope_country") != target["country"] for q in trace):
         errors.append("Conversion-rate breakdown scope differs from the original question population.")
@@ -699,6 +765,8 @@ def check_report(question, status, prediction, trace, calendar, dictionary, repo
         statements.append("Cancellation rate uses Cancelled orders / all orders, bucketed by order creation week. Baselines average eight complete prior weekly rates; country cancelled/all-order counts are checked against the original overall population.")
     if target["metric"] == "avg_ship_days":
         statements.append("Shipping time uses shipped order items: seconds from item creation to item shipment / 86400, in days. Baselines average the eight complete prior weekly values; center counts and total shipping days are checked against the original overall population.")
+    if target["metric"] == "avg_delivery_days":
+        statements.append("Delivery time uses delivered order items: seconds from item creation to item delivery / 86400, in days. Baselines average the eight complete prior weekly values; center counts and total delivery days are checked against the original population.")
     if target["department"]:
         statements.append(f"Original question population: product department {target['department']}; {target['country'] or 'all countries'}.")
         if any(q.get("tool") == "get_category_revenue" and q.get("ok") and q.get("rows") for q in trace):
@@ -831,15 +899,16 @@ def report_facts(prediction, trace, calendar, dictionary):
                 for measure, field in (("cancelled_orders", "numerator"), ("all_orders", "denominator")):
                     facts.append({"scope": scope, "metric": measure, "unit": "count",
                                   **{period: row[f"{period}_{field}"] for period in ("current", "comparison", "baseline")}, "evidence_id": query["evidence_id"]})
-    if metric == "avg_ship_days":
+    if metric in ("avg_ship_days", "avg_delivery_days"):
+        tool = "get_delivery_times" if metric == "avg_delivery_days" else "get_shipping_times"
         for dimension in ("overall", "distribution_center"):
-            query = next((q for q in reversed(queries) if q.get("tool") == "get_shipping_times" and q.get("dimension") == dimension), None)
+            query = next((q for q in reversed(queries) if q.get("tool") == tool and q.get("dimension") == dimension), None)
             for row in query["rows"] if query else []:
                 scope = "Overall question population" if dimension == "overall" else f"Distribution center {row['distribution_center']}"
                 if dimension != "overall":
-                    facts.append({"scope": scope, "metric": "avg_ship_days", "unit": "days", "current": row["current_value"],
+                    facts.append({"scope": scope, "metric": metric, "unit": "days", "current": row["current_value"],
                                   "comparison": row["comparison_value"], "baseline": row["baseline_8p_mean"], "evidence_id": query["evidence_id"]})
-                facts.append({"scope": scope, "metric": "shipped_items", "unit": "count",
+                facts.append({"scope": scope, "metric": "delivered_items" if metric == "avg_delivery_days" else "shipped_items", "unit": "count",
                               **{period: row[f"{period}_denominator"] for period in ("current", "comparison", "baseline")}, "evidence_id": query["evidence_id"]})
     if metric == "return_rate":
         for dimension, label in (("overall", "Overall question population"), ("category", "Category"), ("country", "Country")):

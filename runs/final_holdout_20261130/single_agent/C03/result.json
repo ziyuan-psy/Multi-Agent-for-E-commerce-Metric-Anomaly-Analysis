@@ -1,0 +1,73 @@
+{
+  "case_id": "C03",
+  "snapshot_id": "snapshot_03",
+  "question": "Why did the women's department return rate go up this week?",
+  "split": "test",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "model_calls": 6,
+    "input_tokens": 79051,
+    "output_tokens": 1958,
+    "total_tokens": 81009,
+    "usage_available": true,
+    "tool_calls": 5,
+    "max_tool_calls": 15,
+    "seconds": 23.18
+  },
+  "question_target": {
+    "metric": "return_rate",
+    "country": null,
+    "department": "Women"
+  },
+  "prediction": {
+    "conclusion": "The women’s department return rate rose because a category-specific increase in returns within that department stood out against its own eight-week baseline, with Swim showing the strongest uptick in returned items. While the overall return rate is anomalous, the evidence points to a concentrated spike in a named category as the driver rather than a broad, uniform change across all categories or channels.",
+    "metric": "return_rate",
+    "root_cause_type": "category_return_spike",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "category",
+      "value": "Swim"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 0.08873284391956592,
+    "comparison_period_value": 0.07837087318728787,
+    "baseline_8p_mean": 0.08222568099903642
+  },
+  "model_prediction": {
+    "conclusion": "The women’s department return rate rose because a category-specific increase in returns within that department stood out against its own eight-week baseline, with Swim showing the strongest uptick in returned items. While the overall return rate is anomalous, the evidence points to a concentrated spike in a named category as the driver rather than a broad, uniform change across all categories or channels.",
+    "metric": "return_rate",
+    "root_cause_type": "category_return_spike",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "category",
+      "value": "Swim"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    }
+  },
+  "final_text": "{\"conclusion\":\"The women’s department return rate rose because a category-specific increase in returns within that department stood out against its own eight-week baseline, with Swim showing the strongest uptick in returned items. While the overall return rate is anomalous, the evidence points to a concentrated spike in a named category as the driver rather than a broad, uniform change across all categories or channels.\",\"metric\":\"return_rate\",\"root_cause_type\":\"category_return_spike\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\" ,\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"category\",\"value\":\"Swim\"},\"hypothesis_check\":{\"hypothesis\":\"\",\"evidence\":\"\",\"verdict\":\"not_applicable\"} }",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": true,
+  "report_prose": {
+    "conclusion": "Swim's own return rate was above its eight-week baseline.",
+    "hypothesis_evidence": "",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prose_checks": []
+}

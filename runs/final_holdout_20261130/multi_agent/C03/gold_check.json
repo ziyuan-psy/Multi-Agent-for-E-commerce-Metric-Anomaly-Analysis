@@ -1,0 +1,103 @@
+{
+  "folder": "runs\\final_holdout_20261130\\multi_agent\\C03",
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [],
+  "gold_fields_passed": 8,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "return_rate",
+      "gold": "return_rate",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 0.08222568099903642,
+      "gold": 0.083709,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 0.07837087318728787,
+      "gold": 0.080704,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 0.08873284391956592,
+      "gold": 0.096362,
+      "passed": false
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "category_return_spike",
+      "gold": "category_return_spike",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "category",
+      "gold": "category",
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "Swim",
+      "gold": "Swim",
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "not_applicable",
+      "gold": null,
+      "passed": true,
+      "comparison_note": "Gold hypothesis_check=null means no user hypothesis; accept only not_applicable with empty hypothesis text."
+    }
+  ],
+  "stats": {
+    "model_calls": 5,
+    "input_tokens": 48300,
+    "output_tokens": 2016,
+    "total_tokens": 50316,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 15.85
+  },
+  "prediction": {
+    "conclusion": "The women's department return rate rose this week primarily driven by a higher rate in the Swim category, which shows a notable uptick against its eight-week baseline. This category-level increase contributed to the overall rise in return rate even though other categories did not move in the same direction. The overall change is captured as a category-return spike, with no clear evidence that traffic or mix shifts alone explain the move. There is uncertainty about the exact operational trigger behind Swim’s higher returns, and no definitive calendar-based explanation is asserted here.",
+    "metric": "return_rate",
+    "root_cause_type": "category_return_spike",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "category",
+      "value": "Swim"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 0.08873284391956592,
+    "comparison_period_value": 0.07837087318728787,
+    "baseline_8p_mean": 0.08222568099903642
+  },
+  "sql_successes": 2,
+  "sql_errors": 0,
+  "case_id": "C03",
+  "snapshot_id": "snapshot_03",
+  "split": "test",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

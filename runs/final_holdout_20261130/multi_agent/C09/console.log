@@ -1,0 +1,7 @@
+[tool] get_schema
+[tool] get_revenue
+[tool] get_sessions
+[check] Revision requested from the same investigator.
+{"status": "failed_checks", "model_calls": 7, "input_tokens": 62707, "output_tokens": 3597, "total_tokens": 66304, "usage_available": true, "tool_calls": 3, "max_tool_calls": 15, "seconds": 26.25, "output": "D:\\OneDrive\\文档\\A UTAustin\\26 fall\\agentic\\DA_group project 2\\final_eval_7f30efe\\runs\\final_holdout_20261130\\multi_agent\\C09"}
+Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion, hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.
+An anomalous metric cannot use a no_anomaly label. Select a mechanism supported by the observed session/conversion changes.

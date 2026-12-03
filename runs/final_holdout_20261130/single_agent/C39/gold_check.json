@@ -1,0 +1,103 @@
+{
+  "folder": "runs\\final_holdout_20261130\\single_agent\\C39",
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "cancel_rate",
+      "gold": "cancel_rate",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 0.11990495938878162,
+      "gold": 0.119905,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 0.11981205951448708,
+      "gold": 0.119812,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 0.13192182410423453,
+      "gold": 0.131922,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "country_cancel_spike",
+      "gold": "country_cancel_spike",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "country",
+      "gold": "country",
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "Japan",
+      "gold": "Japan",
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "not_applicable",
+      "gold": null,
+      "passed": true,
+      "comparison_note": "Gold hypothesis_check=null means no user hypothesis; accept only not_applicable with empty hypothesis text."
+    }
+  ],
+  "stats": {
+    "model_calls": 5,
+    "input_tokens": 48128,
+    "output_tokens": 1874,
+    "total_tokens": 50002,
+    "usage_available": true,
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "seconds": 16.06
+  },
+  "prediction": {
+    "conclusion": "The cancellation rate is abnormal this week, driven by an increase in cancellations in Japan. The rise appears to be a rate-driven spike rather than a shift in overall traffic, with Japan contributing the majority of the change through its own higher cancellation rate compared to its eight‑week baseline.",
+    "metric": "cancel_rate",
+    "root_cause_type": "country_cancel_spike",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "country",
+      "value": "Japan"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 0.13192182410423453,
+    "comparison_period_value": 0.11981205951448708,
+    "baseline_8p_mean": 0.11990495938878162
+  },
+  "sql_successes": 2,
+  "sql_errors": 1,
+  "case_id": "C39",
+  "snapshot_id": "snapshot_39",
+  "split": "test",
+  "acceptance_passed": true,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

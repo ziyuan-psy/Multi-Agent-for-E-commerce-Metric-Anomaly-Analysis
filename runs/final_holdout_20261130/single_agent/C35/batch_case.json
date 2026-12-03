@@ -1,0 +1,24 @@
+{
+  "case_id": "C35",
+  "split": "test",
+  "method": "single_agent",
+  "run": "runs\\final_holdout_20261130\\single_agent\\C35",
+  "process_returncode": 1,
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Invalid final JSON: Missing overall headline evidence: query current_value/current_revenue, comparison_value/comparison_revenue and baseline_8p_mean before explaining the result."
+  ],
+  "gold_fields_passed": null,
+  "gold_fields_total": 9,
+  "report_passed": false,
+  "passed": false,
+  "errors": [],
+  "usage_may_be_incomplete": false,
+  "tool_calls": 2,
+  "model_calls": 5,
+  "input_tokens": 53371,
+  "output_tokens": 2376,
+  "total_tokens": 55747,
+  "seconds": 18.5,
+  "process_seconds": 31.53
+}

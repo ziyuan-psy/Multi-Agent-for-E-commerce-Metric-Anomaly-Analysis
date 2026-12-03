@@ -1,0 +1,99 @@
+{
+  "folder": "runs\\final_holdout_20261130\\single_agent\\C05",
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [],
+  "gold_fields_passed": 4,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "return_rate",
+      "gold": "return_rate",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": false,
+      "gold": true,
+      "passed": false
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 0.08188006652431133,
+      "gold": 0.082226,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 0.07625272331154684,
+      "gold": 0.078371,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 0.08207343412526998,
+      "gold": 0.091605,
+      "passed": false
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "no_anomaly",
+      "gold": "category_return_spike",
+      "passed": false
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": null,
+      "gold": "category",
+      "passed": false
+    },
+    {
+      "field": "main_driver.value",
+      "actual": null,
+      "gold": "Outerwear & Coats",
+      "passed": false
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "rejected",
+      "gold": "rejected",
+      "passed": true
+    }
+  ],
+  "stats": {
+    "model_calls": 5,
+    "input_tokens": 47042,
+    "output_tokens": 1445,
+    "total_tokens": 48487,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 16.15
+  },
+  "prediction": {
+    "conclusion": "Brazil is not behind the higher return rate; Brazil’s own return rate is essentially in line with its eight-week baseline, and the overall uptick appears not driven by Brazil.",
+    "metric": "return_rate",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "Is Brazil behind the higher return rate?",
+      "evidence": "Brazil’s own return-rate behavior aligns with its own eight-week baseline, and there is no Brazil-specific driver evident in the session evidence. The observed overall increase is not attributable to Brazil based on the available evidence.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 0.08207343412526998,
+    "comparison_period_value": 0.07625272331154684,
+    "baseline_8p_mean": 0.08188006652431133
+  },
+  "sql_successes": 2,
+  "sql_errors": 0,
+  "case_id": "C05",
+  "snapshot_id": "snapshot_05",
+  "split": "test",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

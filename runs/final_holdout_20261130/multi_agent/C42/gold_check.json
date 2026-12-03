@@ -1,0 +1,103 @@
+{
+  "folder": "runs\\final_holdout_20261130\\multi_agent\\C42",
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "conversion_rate",
+      "gold": "conversion_rate",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 0.28498273219582154,
+      "gold": 0.284983,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 0.2851365015166835,
+      "gold": 0.285137,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 0.24110522331566994,
+      "gold": 0.241105,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "mix_shift",
+      "gold": "mix_shift",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "session_source",
+      "gold": "session_source",
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "YouTube",
+      "gold": "YouTube",
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "not_applicable",
+      "gold": null,
+      "passed": true,
+      "comparison_note": "Gold hypothesis_check=null means no user hypothesis; accept only not_applicable with empty hypothesis text."
+    }
+  ],
+  "stats": {
+    "model_calls": 5,
+    "input_tokens": 41112,
+    "output_tokens": 1058,
+    "total_tokens": 42170,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 13.22
+  },
+  "prediction": {
+    "conclusion": "The week-over-week fall in US conversion rate is explained by a mix_shift: the share of sessions coming from the YouTube channel increased relative to its baseline, while other channels moved in a way that drags the overall rate down. The YouTube channel’s own conversion rate is roughly unchanged, but its larger weight in the denominator tilts the total rate downward.",
+    "metric": "conversion_rate",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "session_source",
+      "value": "YouTube"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 0.24110522331566994,
+    "comparison_period_value": 0.2851365015166835,
+    "baseline_8p_mean": 0.28498273219582154
+  },
+  "sql_successes": 2,
+  "sql_errors": 0,
+  "case_id": "C42",
+  "snapshot_id": "snapshot_42",
+  "split": "test",
+  "acceptance_passed": true,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

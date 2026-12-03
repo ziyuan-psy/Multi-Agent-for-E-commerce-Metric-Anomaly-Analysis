@@ -1,0 +1,103 @@
+{
+  "folder": "runs\\final_holdout_20261130\\multi_agent\\C25",
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [],
+  "gold_fields_passed": 8,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 27004.906249999978,
+      "gold": 27004.90625,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 27319.889999999985,
+      "gold": 27319.89,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 23154.00999999998,
+      "gold": 23154.01,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "aov_drop_basket_size",
+      "gold": "aov_drop_basket_size",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "revenue_decomposition",
+      "gold": "revenue_decomposition",
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "units_per_order",
+      "gold": "units_per_order",
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "supported",
+      "gold": null,
+      "passed": false,
+      "comparison_note": "Gold hypothesis_check=null means no user hypothesis; accept only not_applicable with empty hypothesis text."
+    }
+  ],
+  "stats": {
+    "model_calls": 7,
+    "input_tokens": 53248,
+    "output_tokens": 2673,
+    "total_tokens": 55921,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 20.5
+  },
+  "prediction": {
+    "conclusion": "The revenue decline in Brazil this week is explained by a drop in units per order, with orders and average unit price comparatively stable. The observed decrease in basket size is the mechanism reflected in the revenue shortfall, rather than a channel mix or conversion-rate shift.",
+    "metric": "revenue",
+    "root_cause_type": "aov_drop_basket_size",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "revenue_decomposition",
+      "value": "units_per_order"
+    },
+    "hypothesis_check": {
+      "hypothesis": "What explains the decline in Brazil's revenue this week?",
+      "evidence": "Units per order declined this week relative to the eight-week baseline, while orders and average unit price show no equivalent decline.",
+      "verdict": "supported"
+    },
+    "current_period_value": 23154.00999999998,
+    "comparison_period_value": 27319.889999999985,
+    "baseline_8p_mean": 27004.906249999978
+  },
+  "sql_successes": 2,
+  "sql_errors": 0,
+  "case_id": "C25",
+  "snapshot_id": "snapshot_25",
+  "split": "test",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

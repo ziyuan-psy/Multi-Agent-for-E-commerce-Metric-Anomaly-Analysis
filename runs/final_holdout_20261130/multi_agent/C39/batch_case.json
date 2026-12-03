@@ -1,0 +1,24 @@
+{
+  "case_id": "C39",
+  "split": "test",
+  "method": "multi_agent",
+  "run": "runs\\final_holdout_20261130\\multi_agent\\C39",
+  "process_returncode": 1,
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "The observed country's own cancellation-rate increase dominates its mix effect; use country_cancel_spike with the observed country."
+  ],
+  "gold_fields_passed": 8,
+  "gold_fields_total": 9,
+  "report_passed": false,
+  "passed": false,
+  "errors": [],
+  "usage_may_be_incomplete": false,
+  "tool_calls": 3,
+  "model_calls": 7,
+  "input_tokens": 55317,
+  "output_tokens": 1819,
+  "total_tokens": 57136,
+  "seconds": 19.97,
+  "process_seconds": 33.25
+}

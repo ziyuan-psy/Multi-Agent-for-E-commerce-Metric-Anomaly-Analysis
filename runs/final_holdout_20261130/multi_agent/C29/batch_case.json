@@ -1,0 +1,24 @@
+{
+  "case_id": "C29",
+  "split": "test",
+  "method": "multi_agent",
+  "run": "runs\\final_holdout_20261130\\multi_agent\\C29",
+  "process_returncode": 1,
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ],
+  "gold_fields_passed": 7,
+  "gold_fields_total": 9,
+  "report_passed": false,
+  "passed": false,
+  "errors": [],
+  "usage_may_be_incomplete": false,
+  "tool_calls": 5,
+  "model_calls": 9,
+  "input_tokens": 85304,
+  "output_tokens": 3122,
+  "total_tokens": 88426,
+  "seconds": 27.5,
+  "process_seconds": 40.9
+}

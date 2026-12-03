@@ -1,0 +1,59 @@
+{
+  "question": "Is the cancellation rate abnormal this week? If so, where is it coming from?",
+  "target": {
+    "metric": "cancel_rate",
+    "country": null,
+    "department": null
+  },
+  "status": "failed_checks",
+  "hypotheses": [],
+  "queries": [
+    {
+      "tool": "get_schema",
+      "ok": true
+    },
+    {
+      "evidence_id": "Q2",
+      "tool": "get_cancel_rates",
+      "ok": true,
+      "headline_check": {
+        "metric": "cancel_rate",
+        "change_vs_eight_week_mean": 0.10021991397777996,
+        "threshold": 0.05,
+        "anomaly_exists": true
+      }
+    },
+    {
+      "evidence_id": "Q3",
+      "tool": "get_cancel_rates",
+      "ok": true,
+      "dominant_member": "Japan"
+    }
+  ],
+  "reviews": [
+    {
+      "decision": "pass",
+      "issues": [],
+      "required_queries": []
+    },
+    {
+      "decision": "pass",
+      "issues": [],
+      "required_queries": []
+    }
+  ],
+  "approved_memory_loaded": [],
+  "feedback": [
+    "ORIGINAL QUESTION: Is the cancellation rate abnormal this week? If so, where is it coming from?\nMake one focused revision to the JSON. Address every issue below:\n- Missing cancellation-rate evidence. Call get_cancel_rates(dimension='country') in the original population.\n- An anomaly report needs a main driver supported by a dimension breakdown; continue investigating.\n- An anomalous metric cannot use a no_anomaly label. Select a mechanism supported by the observed session/conversion changes.\nVerified overall cancel_rate change versus the eight-week mean: +10.02%; anomaly_exists=true.\nRun the missing query before answering: get_cancel_rates(dimension='country')",
+    "ORIGINAL QUESTION: Is the cancellation rate abnormal this week? If so, where is it coming from?\nMake one focused revision to the JSON. Address every issue below:\n- The observed country's own cancellation-rate increase dominates its mix effect; use country_cancel_spike with the observed country.\nVerified overall cancel_rate change versus the eight-week mean: +10.02%; anomaly_exists=true.\nUse only the saved query results; no more tool calls are needed."
+  ],
+  "issues": [
+    "The observed country's own cancellation-rate increase dominates its mix effect; use country_cancel_spike with the observed country."
+  ],
+  "budget": {
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "model_calls": 7,
+    "total_tokens": 57136
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "case_id": "C15",
+  "snapshot_id": "snapshot_15",
+  "question": "Why did the UK's order count fall this week?",
+  "split": "test",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "failed_checks",
+  "checks": [
+    "A channel traffic cause needs current/comparison session and conversion evidence from events for session_source='unknown', with week_start; country totals are insufficient."
+  ],
+  "stats": {
+    "model_calls": 6,
+    "input_tokens": 57879,
+    "output_tokens": 2554,
+    "total_tokens": 60433,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 20.2
+  },
+  "question_target": {
+    "metric": "orders",
+    "country": "United Kingdom",
+    "department": null
+  },
+  "prediction": {
+    "conclusion": "The UK order count fell this week, which constitutes an anomaly against the eight‑week baseline for the target population. The likely mechanism is reduced traffic leading to fewer orders, but confirmation from session-level evidence could not be obtained in this turn.",
+    "metric": "orders",
+    "root_cause_type": "channel_traffic_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "session_source",
+      "value": "unknown"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 80,
+    "comparison_period_value": 99,
+    "baseline_8p_mean": 97.5
+  },
+  "model_prediction": {
+    "conclusion": "The UK order count fell this week, which constitutes an anomaly against the eight‑week baseline for the target population. The likely mechanism is reduced traffic leading to fewer orders, but confirmation from session-level evidence could not be obtained in this turn.",
+    "metric": "orders",
+    "root_cause_type": "channel_traffic_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "session_source",
+      "value": "unknown"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "",
+      "verdict": "not_applicable"
+    }
+  },
+  "final_text": "{\"conclusion\":\"The UK order count fell this week, which constitutes an anomaly against the eight‑week baseline for the target population. The likely mechanism is reduced traffic leading to fewer orders, but confirmation from session-level evidence could not be obtained in this turn.\",\"metric\":\"orders\",\"root_cause_type\":\"channel_traffic_drop\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"session_source\",\"value\":\"unknown\"},\"hypothesis_check\":{\"hypothesis\":\"\",\"evidence\":\"\",\"verdict\":\"not_applicable\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": true,
+  "report_prose": {
+    "conclusion": "United Kingdom's non-cancelled order count was outside the normal range relative to its eight-week baseline. Its count was below the comparison week.",
+    "hypothesis_evidence": "",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prose_checks": []
+}

@@ -1,0 +1,47 @@
+{
+  "case_id": "C45",
+  "snapshot_id": "snapshot_45",
+  "split": "test",
+  "question": "China's conversion rate dropped this week. Did Google search (Adwords) conversion get worse?",
+  "method": "sql_playbook",
+  "model": null,
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "model_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "usage_available": true,
+    "seconds": 0.55
+  },
+  "question_target": {
+    "metric": "conversion_rate",
+    "country": "China",
+    "department": null
+  },
+  "prediction": {
+    "method": "sql_playbook",
+    "metric": "conversion_rate",
+    "anomaly_exists": true,
+    "current_period_value": 0.24853645556146886,
+    "comparison_period_value": 0.2878017789072427,
+    "baseline_8p_mean": 0.28759006125351205,
+    "root_cause_type": "mix_shift",
+    "main_driver": {
+      "dimension": "session_source",
+      "value": "YouTube"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did Google search (Adwords) conversion get worse?",
+      "verdict": "rejected",
+      "evidence": "The query evidence does not support the proposed explanation."
+    },
+    "conclusion": "The fixed SQL rules found a change outside the expected baseline range.",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prediction": null,
+  "report_consistency_passed": true
+}

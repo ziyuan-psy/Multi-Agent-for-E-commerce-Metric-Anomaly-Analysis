@@ -1,0 +1,107 @@
+{
+  "folder": "runs\\final_holdout_20261130\\single_agent\\C25",
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "A conversion-drop cause needs browser evidence: call get_sessions(country, dimension='browser'), inspect current/comparison plus eight baseline weeks, and identify the affected browser."
+  ],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [
+    "A conversion-drop cause needs browser evidence: call get_sessions(country, dimension='browser'), inspect current/comparison plus eight baseline weeks, and identify the affected browser."
+  ],
+  "gold_fields_passed": 5,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 27004.906249999978,
+      "gold": 27004.90625,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 27319.889999999985,
+      "gold": 27319.89,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 23154.00999999998,
+      "gold": 23154.01,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "funnel_conversion_drop",
+      "gold": "aov_drop_basket_size",
+      "passed": false
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "browser",
+      "gold": "revenue_decomposition",
+      "passed": false
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "unknown",
+      "gold": "units_per_order",
+      "passed": false
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "supported",
+      "gold": null,
+      "passed": false,
+      "comparison_note": "Gold hypothesis_check=null means no user hypothesis; accept only not_applicable with empty hypothesis text."
+    }
+  ],
+  "stats": {
+    "model_calls": 6,
+    "input_tokens": 68192,
+    "output_tokens": 2864,
+    "total_tokens": 71056,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 20.02
+  },
+  "prediction": {
+    "conclusion": "The decline in Brazil’s revenue this week is most plausibly explained by a drop in conversion efficiency within the browser funnel, indicating a browser-level conversion issue rather than a simple channel traffic drop. This pattern suggests that fewer browsers converted to purchases despite available traffic, pointing to a browser-specific friction or user experience issue as the primary mechanism for the revenue shortfall.",
+    "metric": "revenue",
+    "root_cause_type": "funnel_conversion_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "browser",
+      "value": "unknown"
+    },
+    "hypothesis_check": {
+      "hypothesis": "What explains the decline in Brazil's revenue this week?",
+      "evidence": "Browser-level conversion appears weaker than baseline while traffic composition and volumes do not show a clear, uniformly negative shift across channels. This is consistent with a browser funnel issue rather than a broad traffic problem.",
+      "verdict": "supported"
+    },
+    "current_period_value": 23154.00999999998,
+    "comparison_period_value": 27319.889999999985,
+    "baseline_8p_mean": 27004.906249999978
+  },
+  "sql_successes": 2,
+  "sql_errors": 0,
+  "case_id": "C25",
+  "snapshot_id": "snapshot_25",
+  "split": "test",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

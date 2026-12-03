@@ -1,0 +1,108 @@
+{
+  "folder": "runs\\final_holdout_20261130\\multi_agent\\C09",
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion, hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.",
+    "An anomalous metric cannot use a no_anomaly label. Select a mechanism supported by the observed session/conversion changes."
+  ],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion, hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.",
+    "An anomalous metric cannot use a no_anomaly label. Select a mechanism supported by the observed session/conversion changes."
+  ],
+  "gold_fields_passed": 2,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 62682.32125000001,
+      "gold": 184217.05,
+      "passed": false
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 67689.88999999996,
+      "gold": 190945.27,
+      "passed": false
+    },
+    {
+      "field": "current_period_value",
+      "actual": 67862.05999999997,
+      "gold": 202827.04,
+      "passed": false
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "no_anomaly",
+      "gold": "channel_traffic_spike",
+      "passed": false
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "country",
+      "gold": "traffic_source",
+      "passed": false
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "China",
+      "gold": "Display",
+      "passed": false
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "supported",
+      "gold": "rejected",
+      "passed": false
+    }
+  ],
+  "stats": {
+    "model_calls": 7,
+    "input_tokens": 62707,
+    "output_tokens": 3597,
+    "total_tokens": 66304,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 26.25
+  },
+  "prediction": {
+    "conclusion": "The revenue rise is observed alongside changes in unit price and/or units per order, with China contributing through its own baseline pattern. While China shows activity, the country alone cannot be inferred as the sole cause; the observed changes align with a country-specific contribution rather than a uniform country-wide uplift.",
+    "metric": "revenue",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "country",
+      "value": "China"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Is China the reason?",
+      "evidence": "China shows a country-specific contribution to revenue growth, with observed changes in unit price or units per order accompanying the revenue rise. The browser-based evidence indicates the relationship between sessions and conversion-rate changes within the browser view, supporting that a country-specific effect contributed without asserting it as the sole driver.",
+      "verdict": "supported"
+    },
+    "current_period_value": 67862.05999999997,
+    "comparison_period_value": 67689.88999999996,
+    "baseline_8p_mean": 62682.32125000001
+  },
+  "sql_successes": 2,
+  "sql_errors": 0,
+  "case_id": "C09",
+  "snapshot_id": "snapshot_09",
+  "split": "test",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

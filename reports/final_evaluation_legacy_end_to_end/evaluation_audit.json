@@ -1,0 +1,966 @@
+{
+  "unique_case_method_pairs": 51,
+  "planned_pairs": 51,
+  "source_unchanged": true,
+  "databases_unchanged": true,
+  "methods": {
+    "sql_playbook": {
+      "cases": 17,
+      "case_order_matches": true,
+      "full_success": 2,
+      "extra_case_folders": false
+    },
+    "single_agent": {
+      "cases": 17,
+      "case_order_matches": true,
+      "full_success": 3,
+      "extra_case_folders": false
+    },
+    "multi_agent": {
+      "cases": 17,
+      "case_order_matches": true,
+      "full_success": 3,
+      "extra_case_folders": false
+    }
+  },
+  "tool_budget_respected": true,
+  "model_call_budget_respected": true,
+  "request_usage_checks": [
+    {
+      "method": "sql_playbook",
+      "case_id": "C03",
+      "request_starts": 0,
+      "request_ends": 0,
+      "outcomes": {},
+      "request_log_totals": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "sql_playbook",
+      "case_id": "C05",
+      "request_starts": 0,
+      "request_ends": 0,
+      "outcomes": {},
+      "request_log_totals": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "sql_playbook",
+      "case_id": "C09",
+      "request_starts": 0,
+      "request_ends": 0,
+      "outcomes": {},
+      "request_log_totals": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "sql_playbook",
+      "case_id": "C12",
+      "request_starts": 0,
+      "request_ends": 0,
+      "outcomes": {},
+      "request_log_totals": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "sql_playbook",
+      "case_id": "C15",
+      "request_starts": 0,
+      "request_ends": 0,
+      "outcomes": {},
+      "request_log_totals": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "sql_playbook",
+      "case_id": "C19",
+      "request_starts": 0,
+      "request_ends": 0,
+      "outcomes": {},
+      "request_log_totals": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "sql_playbook",
+      "case_id": "C22",
+      "request_starts": 0,
+      "request_ends": 0,
+      "outcomes": {},
+      "request_log_totals": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "sql_playbook",
+      "case_id": "C25",
+      "request_starts": 0,
+      "request_ends": 0,
+      "outcomes": {},
+      "request_log_totals": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "sql_playbook",
+      "case_id": "C29",
+      "request_starts": 0,
+      "request_ends": 0,
+      "outcomes": {},
+      "request_log_totals": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "sql_playbook",
+      "case_id": "C33",
+      "request_starts": 0,
+      "request_ends": 0,
+      "outcomes": {},
+      "request_log_totals": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "sql_playbook",
+      "case_id": "C35",
+      "request_starts": 0,
+      "request_ends": 0,
+      "outcomes": {},
+      "request_log_totals": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "sql_playbook",
+      "case_id": "C39",
+      "request_starts": 0,
+      "request_ends": 0,
+      "outcomes": {},
+      "request_log_totals": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "sql_playbook",
+      "case_id": "C42",
+      "request_starts": 0,
+      "request_ends": 0,
+      "outcomes": {},
+      "request_log_totals": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "sql_playbook",
+      "case_id": "C45",
+      "request_starts": 0,
+      "request_ends": 0,
+      "outcomes": {},
+      "request_log_totals": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "sql_playbook",
+      "case_id": "C49",
+      "request_starts": 0,
+      "request_ends": 0,
+      "outcomes": {},
+      "request_log_totals": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "sql_playbook",
+      "case_id": "C52",
+      "request_starts": 0,
+      "request_ends": 0,
+      "outcomes": {},
+      "request_log_totals": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "sql_playbook",
+      "case_id": "C55",
+      "request_starts": 0,
+      "request_ends": 0,
+      "outcomes": {},
+      "request_log_totals": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "single_agent",
+      "case_id": "C03",
+      "request_starts": 6,
+      "request_ends": 6,
+      "outcomes": {
+        "response": 6
+      },
+      "request_log_totals": {
+        "input_tokens": 79051,
+        "output_tokens": 1958,
+        "total_tokens": 81009
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "single_agent",
+      "case_id": "C05",
+      "request_starts": 5,
+      "request_ends": 5,
+      "outcomes": {
+        "response": 5
+      },
+      "request_log_totals": {
+        "input_tokens": 47042,
+        "output_tokens": 1445,
+        "total_tokens": 48487
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "single_agent",
+      "case_id": "C09",
+      "request_starts": 5,
+      "request_ends": 5,
+      "outcomes": {
+        "response": 5
+      },
+      "request_log_totals": {
+        "input_tokens": 53149,
+        "output_tokens": 2169,
+        "total_tokens": 55318
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "single_agent",
+      "case_id": "C12",
+      "request_starts": 7,
+      "request_ends": 7,
+      "outcomes": {
+        "response": 7
+      },
+      "request_log_totals": {
+        "input_tokens": 78911,
+        "output_tokens": 3761,
+        "total_tokens": 82672
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "single_agent",
+      "case_id": "C15",
+      "request_starts": 6,
+      "request_ends": 6,
+      "outcomes": {
+        "response": 6
+      },
+      "request_log_totals": {
+        "input_tokens": 57879,
+        "output_tokens": 2554,
+        "total_tokens": 60433
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "single_agent",
+      "case_id": "C19",
+      "request_starts": 6,
+      "request_ends": 6,
+      "outcomes": {
+        "response": 6
+      },
+      "request_log_totals": {
+        "input_tokens": 56358,
+        "output_tokens": 1706,
+        "total_tokens": 58064
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "single_agent",
+      "case_id": "C22",
+      "request_starts": 5,
+      "request_ends": 5,
+      "outcomes": {
+        "response": 5
+      },
+      "request_log_totals": {
+        "input_tokens": 47662,
+        "output_tokens": 2644,
+        "total_tokens": 50306
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "single_agent",
+      "case_id": "C25",
+      "request_starts": 6,
+      "request_ends": 6,
+      "outcomes": {
+        "response": 6
+      },
+      "request_log_totals": {
+        "input_tokens": 68192,
+        "output_tokens": 2864,
+        "total_tokens": 71056
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "single_agent",
+      "case_id": "C29",
+      "request_starts": 7,
+      "request_ends": 7,
+      "outcomes": {
+        "response": 7
+      },
+      "request_log_totals": {
+        "input_tokens": 85942,
+        "output_tokens": 2635,
+        "total_tokens": 88577
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "single_agent",
+      "case_id": "C33",
+      "request_starts": 3,
+      "request_ends": 3,
+      "outcomes": {
+        "response": 3
+      },
+      "request_log_totals": {
+        "input_tokens": 24866,
+        "output_tokens": 656,
+        "total_tokens": 25522
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "single_agent",
+      "case_id": "C35",
+      "request_starts": 5,
+      "request_ends": 5,
+      "outcomes": {
+        "response": 5
+      },
+      "request_log_totals": {
+        "input_tokens": 53371,
+        "output_tokens": 2376,
+        "total_tokens": 55747
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "single_agent",
+      "case_id": "C39",
+      "request_starts": 5,
+      "request_ends": 5,
+      "outcomes": {
+        "response": 5
+      },
+      "request_log_totals": {
+        "input_tokens": 48128,
+        "output_tokens": 1874,
+        "total_tokens": 50002
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "single_agent",
+      "case_id": "C42",
+      "request_starts": 4,
+      "request_ends": 4,
+      "outcomes": {
+        "response": 4
+      },
+      "request_log_totals": {
+        "input_tokens": 37222,
+        "output_tokens": 1014,
+        "total_tokens": 38236
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "single_agent",
+      "case_id": "C45",
+      "request_starts": 4,
+      "request_ends": 4,
+      "outcomes": {
+        "response": 4
+      },
+      "request_log_totals": {
+        "input_tokens": 37136,
+        "output_tokens": 1266,
+        "total_tokens": 38402
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "single_agent",
+      "case_id": "C49",
+      "request_starts": 6,
+      "request_ends": 6,
+      "outcomes": {
+        "response": 6
+      },
+      "request_log_totals": {
+        "input_tokens": 63606,
+        "output_tokens": 2068,
+        "total_tokens": 65674
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "single_agent",
+      "case_id": "C52",
+      "request_starts": 4,
+      "request_ends": 4,
+      "outcomes": {
+        "response": 4
+      },
+      "request_log_totals": {
+        "input_tokens": 36681,
+        "output_tokens": 1660,
+        "total_tokens": 38341
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "single_agent",
+      "case_id": "C55",
+      "request_starts": 5,
+      "request_ends": 5,
+      "outcomes": {
+        "response": 5
+      },
+      "request_log_totals": {
+        "input_tokens": 53282,
+        "output_tokens": 2810,
+        "total_tokens": 56092
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "multi_agent",
+      "case_id": "C03",
+      "request_starts": 5,
+      "request_ends": 5,
+      "outcomes": {
+        "response": 5
+      },
+      "request_log_totals": {
+        "input_tokens": 48300,
+        "output_tokens": 2016,
+        "total_tokens": 50316
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "multi_agent",
+      "case_id": "C05",
+      "request_starts": 4,
+      "request_ends": 4,
+      "outcomes": {
+        "response": 4
+      },
+      "request_log_totals": {
+        "input_tokens": 26708,
+        "output_tokens": 1530,
+        "total_tokens": 28238
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "multi_agent",
+      "case_id": "C09",
+      "request_starts": 7,
+      "request_ends": 7,
+      "outcomes": {
+        "response": 7
+      },
+      "request_log_totals": {
+        "input_tokens": 62707,
+        "output_tokens": 3597,
+        "total_tokens": 66304
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "multi_agent",
+      "case_id": "C12",
+      "request_starts": 7,
+      "request_ends": 7,
+      "outcomes": {
+        "response": 7
+      },
+      "request_log_totals": {
+        "input_tokens": 57100,
+        "output_tokens": 3068,
+        "total_tokens": 60168
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "multi_agent",
+      "case_id": "C15",
+      "request_starts": 7,
+      "request_ends": 7,
+      "outcomes": {
+        "response": 7
+      },
+      "request_log_totals": {
+        "input_tokens": 48861,
+        "output_tokens": 2841,
+        "total_tokens": 51702
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "multi_agent",
+      "case_id": "C19",
+      "request_starts": 8,
+      "request_ends": 8,
+      "outcomes": {
+        "response": 8
+      },
+      "request_log_totals": {
+        "input_tokens": 64224,
+        "output_tokens": 3243,
+        "total_tokens": 67467
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "multi_agent",
+      "case_id": "C22",
+      "request_starts": 7,
+      "request_ends": 7,
+      "outcomes": {
+        "response": 7
+      },
+      "request_log_totals": {
+        "input_tokens": 51068,
+        "output_tokens": 4212,
+        "total_tokens": 55280
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "multi_agent",
+      "case_id": "C25",
+      "request_starts": 7,
+      "request_ends": 7,
+      "outcomes": {
+        "response": 7
+      },
+      "request_log_totals": {
+        "input_tokens": 53248,
+        "output_tokens": 2673,
+        "total_tokens": 55921
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "multi_agent",
+      "case_id": "C29",
+      "request_starts": 9,
+      "request_ends": 9,
+      "outcomes": {
+        "response": 9
+      },
+      "request_log_totals": {
+        "input_tokens": 85304,
+        "output_tokens": 3122,
+        "total_tokens": 88426
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "multi_agent",
+      "case_id": "C33",
+      "request_starts": 6,
+      "request_ends": 6,
+      "outcomes": {
+        "response": 6
+      },
+      "request_log_totals": {
+        "input_tokens": 37932,
+        "output_tokens": 1839,
+        "total_tokens": 39771
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "multi_agent",
+      "case_id": "C35",
+      "request_starts": 5,
+      "request_ends": 5,
+      "outcomes": {
+        "response": 5
+      },
+      "request_log_totals": {
+        "input_tokens": 28208,
+        "output_tokens": 2931,
+        "total_tokens": 31139
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "multi_agent",
+      "case_id": "C39",
+      "request_starts": 7,
+      "request_ends": 7,
+      "outcomes": {
+        "response": 7
+      },
+      "request_log_totals": {
+        "input_tokens": 55317,
+        "output_tokens": 1819,
+        "total_tokens": 57136
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "multi_agent",
+      "case_id": "C42",
+      "request_starts": 5,
+      "request_ends": 5,
+      "outcomes": {
+        "response": 5
+      },
+      "request_log_totals": {
+        "input_tokens": 41112,
+        "output_tokens": 1058,
+        "total_tokens": 42170
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "multi_agent",
+      "case_id": "C45",
+      "request_starts": 5,
+      "request_ends": 5,
+      "outcomes": {
+        "response": 5
+      },
+      "request_log_totals": {
+        "input_tokens": 41038,
+        "output_tokens": 1164,
+        "total_tokens": 42202
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "multi_agent",
+      "case_id": "C49",
+      "request_starts": 8,
+      "request_ends": 8,
+      "outcomes": {
+        "response": 8
+      },
+      "request_log_totals": {
+        "input_tokens": 73461,
+        "output_tokens": 2822,
+        "total_tokens": 76283
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "multi_agent",
+      "case_id": "C52",
+      "request_starts": 7,
+      "request_ends": 7,
+      "outcomes": {
+        "response": 7
+      },
+      "request_log_totals": {
+        "input_tokens": 53389,
+        "output_tokens": 3175,
+        "total_tokens": 56564
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    },
+    {
+      "method": "multi_agent",
+      "case_id": "C55",
+      "request_starts": 6,
+      "request_ends": 6,
+      "outcomes": {
+        "response": 6
+      },
+      "request_log_totals": {
+        "input_tokens": 47603,
+        "output_tokens": 3338,
+        "total_tokens": 50941
+      },
+      "matches_result_stats": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "total_tokens": true
+      }
+    }
+  ],
+  "token_discrepancies": []
+}

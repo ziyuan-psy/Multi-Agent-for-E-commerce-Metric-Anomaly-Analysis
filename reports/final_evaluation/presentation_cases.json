@@ -1,0 +1,2682 @@
+[
+  {
+    "case_id": "C25",
+    "title": "Extra hypothesis is ignored; core diagnosis receives credit",
+    "analysis": "双 agent 诊断了正确的 basket-size decline、units_per_order 和三个 KPI。Gold 没有用户假设，因此多输出的 supported 不再扣核心诊断分；本案适用字段为 8/8。单 agent 的机制和 driver 仍不匹配。",
+    "methods": [
+      {
+        "method": "sql_playbook",
+        "case_id": "C25",
+        "question": "What explains the decline in Brazil's revenue this week?",
+        "gold_anomaly": true,
+        "gold_cause": "aov_drop_basket_size",
+        "gold_scope": {
+          "country": "Brasil"
+        },
+        "question_target": null,
+        "prediction_source": "none",
+        "diagnostic_object_present": false,
+        "prediction": {},
+        "status": "stopped",
+        "unpublished_draft": false,
+        "content_detection": "U+",
+        "legacy_detection": "U+",
+        "legacy_eligible_answer": false,
+        "legacy_full_pass": false,
+        "legacy_gold_score": {
+          "passed": null,
+          "total": 9
+        },
+        "field_checks": [
+          {
+            "field": "metric",
+            "applicable": true,
+            "present": false,
+            "actual": null,
+            "expected": "revenue",
+            "passed": false
+          },
+          {
+            "field": "anomaly_exists",
+            "applicable": true,
+            "present": false,
+            "actual": null,
+            "expected": true,
+            "passed": false
+          },
+          {
+            "field": "current_period_value",
+            "applicable": true,
+            "present": false,
+            "actual": null,
+            "expected": 23154.01,
+            "passed": false
+          },
+          {
+            "field": "comparison_period_value",
+            "applicable": true,
+            "present": false,
+            "actual": null,
+            "expected": 27319.89,
+            "passed": false
+          },
+          {
+            "field": "baseline_8p_mean",
+            "applicable": true,
+            "present": false,
+            "actual": null,
+            "expected": 27004.90625,
+            "passed": false
+          },
+          {
+            "field": "root_cause_type",
+            "applicable": true,
+            "present": false,
+            "actual": null,
+            "expected": "aov_drop_basket_size",
+            "passed": false
+          },
+          {
+            "field": "main_driver.dimension",
+            "applicable": true,
+            "present": false,
+            "actual": null,
+            "expected": "revenue_decomposition",
+            "passed": false
+          },
+          {
+            "field": "main_driver.value",
+            "applicable": true,
+            "present": false,
+            "actual": null,
+            "expected": "units_per_order",
+            "passed": false
+          },
+          {
+            "field": "hypothesis_check.verdict",
+            "applicable": false,
+            "present": false,
+            "actual": null,
+            "expected": null,
+            "passed": null,
+            "note": "No explicit gold hypothesis: extra hypothesis content is ignored for diagnostic scoring."
+          }
+        ],
+        "fields_correct": 0,
+        "fields_applicable": 8,
+        "required_coverage_pass": false,
+        "cause_type_correct": false,
+        "driver_correct": false,
+        "cause_and_driver_correct": false,
+        "all_kpi_correct": false,
+        "ignored_extra_hypothesis": false,
+        "consistency_warnings": [],
+        "runtime_checks": [
+          "ValueError: The fixed hypothesis rules do not cover the explicit user concern."
+        ],
+        "report_errors": [
+          "No valid prediction for report acceptance."
+        ],
+        "verifier_reviews": [],
+        "stats": {
+          "tool_calls": 6,
+          "max_tool_calls": 15,
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_available": true,
+          "seconds": 0.53
+        },
+        "sql_attempts": 5,
+        "sql_successes": 5,
+        "trace_folder": "runs/final_holdout_20261130/sql_playbook/C25"
+      },
+      {
+        "method": "single_agent",
+        "case_id": "C25",
+        "question": "What explains the decline in Brazil's revenue this week?",
+        "gold_anomaly": true,
+        "gold_cause": "aov_drop_basket_size",
+        "gold_scope": {
+          "country": "Brasil"
+        },
+        "question_target": {
+          "metric": "revenue",
+          "country": "Brasil",
+          "department": null
+        },
+        "prediction_source": "prediction",
+        "diagnostic_object_present": true,
+        "prediction": {
+          "conclusion": "The decline in Brazil’s revenue this week is most plausibly explained by a drop in conversion efficiency within the browser funnel, indicating a browser-level conversion issue rather than a simple channel traffic drop. This pattern suggests that fewer browsers converted to purchases despite available traffic, pointing to a browser-specific friction or user experience issue as the primary mechanism for the revenue shortfall.",
+          "metric": "revenue",
+          "root_cause_type": "funnel_conversion_drop",
+          "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+          "anomaly_exists": true,
+          "main_driver": {
+            "dimension": "browser",
+            "value": "unknown"
+          },
+          "hypothesis_check": {
+            "hypothesis": "What explains the decline in Brazil's revenue this week?",
+            "evidence": "Browser-level conversion appears weaker than baseline while traffic composition and volumes do not show a clear, uniformly negative shift across channels. This is consistent with a browser funnel issue rather than a broad traffic problem.",
+            "verdict": "supported"
+          },
+          "current_period_value": 23154.00999999998,
+          "comparison_period_value": 27319.889999999985,
+          "baseline_8p_mean": 27004.906249999978
+        },
+        "status": "failed_checks",
+        "unpublished_draft": true,
+        "content_detection": "TP",
+        "legacy_detection": "U+",
+        "legacy_eligible_answer": false,
+        "legacy_full_pass": false,
+        "legacy_gold_score": {
+          "passed": 5,
+          "total": 9
+        },
+        "field_checks": [
+          {
+            "field": "metric",
+            "applicable": true,
+            "present": true,
+            "actual": "revenue",
+            "expected": "revenue",
+            "passed": true
+          },
+          {
+            "field": "anomaly_exists",
+            "applicable": true,
+            "present": true,
+            "actual": true,
+            "expected": true,
+            "passed": true
+          },
+          {
+            "field": "current_period_value",
+            "applicable": true,
+            "present": true,
+            "actual": 23154.00999999998,
+            "expected": 23154.01,
+            "passed": true
+          },
+          {
+            "field": "comparison_period_value",
+            "applicable": true,
+            "present": true,
+            "actual": 27319.889999999985,
+            "expected": 27319.89,
+            "passed": true
+          },
+          {
+            "field": "baseline_8p_mean",
+            "applicable": true,
+            "present": true,
+            "actual": 27004.906249999978,
+            "expected": 27004.90625,
+            "passed": true
+          },
+          {
+            "field": "root_cause_type",
+            "applicable": true,
+            "present": true,
+            "actual": "funnel_conversion_drop",
+            "expected": "aov_drop_basket_size",
+            "passed": false
+          },
+          {
+            "field": "main_driver.dimension",
+            "applicable": true,
+            "present": true,
+            "actual": "browser",
+            "expected": "revenue_decomposition",
+            "passed": false
+          },
+          {
+            "field": "main_driver.value",
+            "applicable": true,
+            "present": true,
+            "actual": "unknown",
+            "expected": "units_per_order",
+            "passed": false
+          },
+          {
+            "field": "hypothesis_check.verdict",
+            "applicable": false,
+            "present": true,
+            "actual": "supported",
+            "expected": null,
+            "passed": null,
+            "note": "No explicit gold hypothesis: extra hypothesis content is ignored for diagnostic scoring."
+          }
+        ],
+        "fields_correct": 5,
+        "fields_applicable": 8,
+        "required_coverage_pass": false,
+        "cause_type_correct": false,
+        "driver_correct": false,
+        "cause_and_driver_correct": false,
+        "all_kpi_correct": true,
+        "ignored_extra_hypothesis": true,
+        "consistency_warnings": [],
+        "runtime_checks": [
+          "A conversion-drop cause needs browser evidence: call get_sessions(country, dimension='browser'), inspect current/comparison plus eight baseline weeks, and identify the affected browser."
+        ],
+        "report_errors": [],
+        "verifier_reviews": [],
+        "stats": {
+          "model_calls": 6,
+          "input_tokens": 68192,
+          "output_tokens": 2864,
+          "total_tokens": 71056,
+          "usage_available": true,
+          "tool_calls": 3,
+          "max_tool_calls": 15,
+          "seconds": 20.02
+        },
+        "sql_attempts": 2,
+        "sql_successes": 2,
+        "trace_folder": "runs/final_holdout_20261130/single_agent/C25"
+      },
+      {
+        "method": "multi_agent",
+        "case_id": "C25",
+        "question": "What explains the decline in Brazil's revenue this week?",
+        "gold_anomaly": true,
+        "gold_cause": "aov_drop_basket_size",
+        "gold_scope": {
+          "country": "Brasil"
+        },
+        "question_target": {
+          "metric": "revenue",
+          "country": "Brasil",
+          "department": null
+        },
+        "prediction_source": "prediction",
+        "diagnostic_object_present": true,
+        "prediction": {
+          "conclusion": "The revenue decline in Brazil this week is explained by a drop in units per order, with orders and average unit price comparatively stable. The observed decrease in basket size is the mechanism reflected in the revenue shortfall, rather than a channel mix or conversion-rate shift.",
+          "metric": "revenue",
+          "root_cause_type": "aov_drop_basket_size",
+          "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+          "anomaly_exists": true,
+          "main_driver": {
+            "dimension": "revenue_decomposition",
+            "value": "units_per_order"
+          },
+          "hypothesis_check": {
+            "hypothesis": "What explains the decline in Brazil's revenue this week?",
+            "evidence": "Units per order declined this week relative to the eight-week baseline, while orders and average unit price show no equivalent decline.",
+            "verdict": "supported"
+          },
+          "current_period_value": 23154.00999999998,
+          "comparison_period_value": 27319.889999999985,
+          "baseline_8p_mean": 27004.906249999978
+        },
+        "status": "completed",
+        "unpublished_draft": false,
+        "content_detection": "TP",
+        "legacy_detection": "TP",
+        "legacy_eligible_answer": true,
+        "legacy_full_pass": false,
+        "legacy_gold_score": {
+          "passed": 8,
+          "total": 9
+        },
+        "field_checks": [
+          {
+            "field": "metric",
+            "applicable": true,
+            "present": true,
+            "actual": "revenue",
+            "expected": "revenue",
+            "passed": true
+          },
+          {
+            "field": "anomaly_exists",
+            "applicable": true,
+            "present": true,
+            "actual": true,
+            "expected": true,
+            "passed": true
+          },
+          {
+            "field": "current_period_value",
+            "applicable": true,
+            "present": true,
+            "actual": 23154.00999999998,
+            "expected": 23154.01,
+            "passed": true
+          },
+          {
+            "field": "comparison_period_value",
+            "applicable": true,
+            "present": true,
+            "actual": 27319.889999999985,
+            "expected": 27319.89,
+            "passed": true
+          },
+          {
+            "field": "baseline_8p_mean",
+            "applicable": true,
+            "present": true,
+            "actual": 27004.906249999978,
+            "expected": 27004.90625,
+            "passed": true
+          },
+          {
+            "field": "root_cause_type",
+            "applicable": true,
+            "present": true,
+            "actual": "aov_drop_basket_size",
+            "expected": "aov_drop_basket_size",
+            "passed": true
+          },
+          {
+            "field": "main_driver.dimension",
+            "applicable": true,
+            "present": true,
+            "actual": "revenue_decomposition",
+            "expected": "revenue_decomposition",
+            "passed": true
+          },
+          {
+            "field": "main_driver.value",
+            "applicable": true,
+            "present": true,
+            "actual": "units_per_order",
+            "expected": "units_per_order",
+            "passed": true
+          },
+          {
+            "field": "hypothesis_check.verdict",
+            "applicable": false,
+            "present": true,
+            "actual": "supported",
+            "expected": null,
+            "passed": null,
+            "note": "No explicit gold hypothesis: extra hypothesis content is ignored for diagnostic scoring."
+          }
+        ],
+        "fields_correct": 8,
+        "fields_applicable": 8,
+        "required_coverage_pass": true,
+        "cause_type_correct": true,
+        "driver_correct": true,
+        "cause_and_driver_correct": true,
+        "all_kpi_correct": true,
+        "ignored_extra_hypothesis": true,
+        "consistency_warnings": [],
+        "runtime_checks": [],
+        "report_errors": [],
+        "verifier_reviews": [
+          {
+            "decision": "revise",
+            "issues": [
+              "Missing tool result to support a mix-shift cause: get_revenue_decomposition is not in the recorded successful tool results."
+            ],
+            "required_queries": [
+              "get_revenue_decomposition"
+            ]
+          },
+          {
+            "decision": "pass",
+            "issues": [],
+            "required_queries": []
+          }
+        ],
+        "stats": {
+          "model_calls": 7,
+          "input_tokens": 53248,
+          "output_tokens": 2673,
+          "total_tokens": 55921,
+          "usage_available": true,
+          "tool_calls": 3,
+          "max_tool_calls": 15,
+          "seconds": 20.5
+        },
+        "sql_attempts": 2,
+        "sql_successes": 2,
+        "trace_folder": "runs/final_holdout_20261130/multi_agent/C25"
+      }
+    ]
+  },
+  {
+    "case_id": "C39",
+    "title": "Correct components receive credit despite failed delivery",
+    "analysis": "双 agent 的异常标志、KPI 和 Japan driver 都正确，原因类型却误判为 mix_shift。新口径分别给正确字段分数，原因类型不得分；原始 failed_checks 和交付失败不变。Verifier 两次 pass 仍未识别机制错误。",
+    "methods": [
+      {
+        "method": "sql_playbook",
+        "case_id": "C39",
+        "question": "Is the cancellation rate abnormal this week? If so, where is it coming from?",
+        "gold_anomaly": true,
+        "gold_cause": "country_cancel_spike",
+        "gold_scope": "all",
+        "question_target": null,
+        "prediction_source": "none",
+        "diagnostic_object_present": false,
+        "prediction": {},
+        "status": "stopped",
+        "unpublished_draft": false,
+        "content_detection": "U+",
+        "legacy_detection": "U+",
+        "legacy_eligible_answer": false,
+        "legacy_full_pass": false,
+        "legacy_gold_score": {
+          "passed": null,
+          "total": 9
+        },
+        "field_checks": [
+          {
+            "field": "metric",
+            "applicable": true,
+            "present": false,
+            "actual": null,
+            "expected": "cancel_rate",
+            "passed": false
+          },
+          {
+            "field": "anomaly_exists",
+            "applicable": true,
+            "present": false,
+            "actual": null,
+            "expected": true,
+            "passed": false
+          },
+          {
+            "field": "current_period_value",
+            "applicable": true,
+            "present": false,
+            "actual": null,
+            "expected": 0.131922,
+            "passed": false
+          },
+          {
+            "field": "comparison_period_value",
+            "applicable": true,
+            "present": false,
+            "actual": null,
+            "expected": 0.119812,
+            "passed": false
+          },
+          {
+            "field": "baseline_8p_mean",
+            "applicable": true,
+            "present": false,
+            "actual": null,
+            "expected": 0.119905,
+            "passed": false
+          },
+          {
+            "field": "root_cause_type",
+            "applicable": true,
+            "present": false,
+            "actual": null,
+            "expected": "country_cancel_spike",
+            "passed": false
+          },
+          {
+            "field": "main_driver.dimension",
+            "applicable": true,
+            "present": false,
+            "actual": null,
+            "expected": "country",
+            "passed": false
+          },
+          {
+            "field": "main_driver.value",
+            "applicable": true,
+            "present": false,
+            "actual": null,
+            "expected": "Japan",
+            "passed": false
+          },
+          {
+            "field": "hypothesis_check.verdict",
+            "applicable": false,
+            "present": false,
+            "actual": null,
+            "expected": null,
+            "passed": null,
+            "note": "No explicit gold hypothesis: extra hypothesis content is ignored for diagnostic scoring."
+          }
+        ],
+        "fields_correct": 0,
+        "fields_applicable": 8,
+        "required_coverage_pass": false,
+        "cause_type_correct": false,
+        "driver_correct": false,
+        "cause_and_driver_correct": false,
+        "all_kpi_correct": false,
+        "ignored_extra_hypothesis": false,
+        "consistency_warnings": [],
+        "runtime_checks": [
+          "ValueError: The fixed hypothesis rules do not cover the explicit user concern."
+        ],
+        "report_errors": [
+          "No valid prediction for report acceptance."
+        ],
+        "verifier_reviews": [],
+        "stats": {
+          "tool_calls": 4,
+          "max_tool_calls": 15,
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_available": true,
+          "seconds": 0.38
+        },
+        "sql_attempts": 3,
+        "sql_successes": 3,
+        "trace_folder": "runs/final_holdout_20261130/sql_playbook/C39"
+      },
+      {
+        "method": "single_agent",
+        "case_id": "C39",
+        "question": "Is the cancellation rate abnormal this week? If so, where is it coming from?",
+        "gold_anomaly": true,
+        "gold_cause": "country_cancel_spike",
+        "gold_scope": "all",
+        "question_target": {
+          "metric": "cancel_rate",
+          "country": null,
+          "department": null
+        },
+        "prediction_source": "prediction",
+        "diagnostic_object_present": true,
+        "prediction": {
+          "conclusion": "The cancellation rate is abnormal this week, driven by an increase in cancellations in Japan. The rise appears to be a rate-driven spike rather than a shift in overall traffic, with Japan contributing the majority of the change through its own higher cancellation rate compared to its eight‑week baseline.",
+          "metric": "cancel_rate",
+          "root_cause_type": "country_cancel_spike",
+          "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+          "anomaly_exists": true,
+          "main_driver": {
+            "dimension": "country",
+            "value": "Japan"
+          },
+          "hypothesis_check": {
+            "hypothesis": "",
+            "evidence": "",
+            "verdict": "not_applicable"
+          },
+          "current_period_value": 0.13192182410423453,
+          "comparison_period_value": 0.11981205951448708,
+          "baseline_8p_mean": 0.11990495938878162
+        },
+        "status": "completed",
+        "unpublished_draft": false,
+        "content_detection": "TP",
+        "legacy_detection": "TP",
+        "legacy_eligible_answer": true,
+        "legacy_full_pass": true,
+        "legacy_gold_score": {
+          "passed": 9,
+          "total": 9
+        },
+        "field_checks": [
+          {
+            "field": "metric",
+            "applicable": true,
+            "present": true,
+            "actual": "cancel_rate",
+            "expected": "cancel_rate",
+            "passed": true
+          },
+          {
+            "field": "anomaly_exists",
+            "applicable": true,
+            "present": true,
+            "actual": true,
+            "expected": true,
+            "passed": true
+          },
+          {
+            "field": "current_period_value",
+            "applicable": true,
+            "present": true,
+            "actual": 0.13192182410423453,
+            "expected": 0.131922,
+            "passed": true
+          },
+          {
+            "field": "comparison_period_value",
+            "applicable": true,
+            "present": true,
+            "actual": 0.11981205951448708,
+            "expected": 0.119812,
+            "passed": true
+          },
+          {
+            "field": "baseline_8p_mean",
+            "applicable": true,
+            "present": true,
+            "actual": 0.11990495938878162,
+            "expected": 0.119905,
+            "passed": true
+          },
+          {
+            "field": "root_cause_type",
+            "applicable": true,
+            "present": true,
+            "actual": "country_cancel_spike",
+            "expected": "country_cancel_spike",
+            "passed": true
+          },
+          {
+            "field": "main_driver.dimension",
+            "applicable": true,
+            "present": true,
+            "actual": "country",
+            "expected": "country",
+            "passed": true
+          },
+          {
+            "field": "main_driver.value",
+            "applicable": true,
+            "present": true,
+            "actual": "Japan",
+            "expected": "Japan",
+            "passed": true
+          },
+          {
+            "field": "hypothesis_check.verdict",
+            "applicable": false,
+            "present": true,
+            "actual": "not_applicable",
+            "expected": null,
+            "passed": null,
+            "note": "No explicit gold hypothesis: extra hypothesis content is ignored for diagnostic scoring."
+          }
+        ],
+        "fields_correct": 8,
+        "fields_applicable": 8,
+        "required_coverage_pass": true,
+        "cause_type_correct": true,
+        "driver_correct": true,
+        "cause_and_driver_correct": true,
+        "all_kpi_correct": true,
+        "ignored_extra_hypothesis": false,
+        "consistency_warnings": [],
+        "runtime_checks": [],
+        "report_errors": [],
+        "verifier_reviews": [],
+        "stats": {
+          "model_calls": 5,
+          "input_tokens": 48128,
+          "output_tokens": 1874,
+          "total_tokens": 50002,
+          "usage_available": true,
+          "tool_calls": 4,
+          "max_tool_calls": 15,
+          "seconds": 16.06
+        },
+        "sql_attempts": 3,
+        "sql_successes": 2,
+        "trace_folder": "runs/final_holdout_20261130/single_agent/C39"
+      },
+      {
+        "method": "multi_agent",
+        "case_id": "C39",
+        "question": "Is the cancellation rate abnormal this week? If so, where is it coming from?",
+        "gold_anomaly": true,
+        "gold_cause": "country_cancel_spike",
+        "gold_scope": "all",
+        "question_target": {
+          "metric": "cancel_rate",
+          "country": null,
+          "department": null
+        },
+        "prediction_source": "prediction",
+        "diagnostic_object_present": true,
+        "prediction": {
+          "conclusion": "Cancellation rate is abnormal this week. The country breakdown shows Japan as the main contributor to the overall change, with evidence pointing to a combination of a higher own cancellation rate and a shift in the country’s relative weight in the denominator.",
+          "metric": "cancel_rate",
+          "root_cause_type": "mix_shift",
+          "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+          "anomaly_exists": true,
+          "main_driver": {
+            "dimension": "country",
+            "value": "Japan"
+          },
+          "hypothesis_check": {
+            "hypothesis": "",
+            "evidence": "The named-country evidence indicates Japan moved opposite to its eight-week baseline, with its rate elevated and its relative weight changing in a way that amplifies the total change.",
+            "verdict": "not_applicable"
+          },
+          "current_period_value": 0.13192182410423453,
+          "comparison_period_value": 0.11981205951448708,
+          "baseline_8p_mean": 0.11990495938878162
+        },
+        "status": "failed_checks",
+        "unpublished_draft": true,
+        "content_detection": "TP",
+        "legacy_detection": "U+",
+        "legacy_eligible_answer": false,
+        "legacy_full_pass": false,
+        "legacy_gold_score": {
+          "passed": 8,
+          "total": 9
+        },
+        "field_checks": [
+          {
+            "field": "metric",
+            "applicable": true,
+            "present": true,
+            "actual": "cancel_rate",
+            "expected": "cancel_rate",
+            "passed": true
+          },
+          {
+            "field": "anomaly_exists",
+            "applicable": true,
+            "present": true,
+            "actual": true,
+            "expected": true,
+            "passed": true
+          },
+          {
+            "field": "current_period_value",
+            "applicable": true,
+            "present": true,
+            "actual": 0.13192182410423453,
+            "expected": 0.131922,
+            "passed": true
+          },
+          {
+            "field": "comparison_period_value",
+            "applicable": true,
+            "present": true,
+            "actual": 0.11981205951448708,
+            "expected": 0.119812,
+            "passed": true
+          },
+          {
+            "field": "baseline_8p_mean",
+            "applicable": true,
+            "present": true,
+            "actual": 0.11990495938878162,
+            "expected": 0.119905,
+            "passed": true
+          },
+          {
+            "field": "root_cause_type",
+            "applicable": true,
+            "present": true,
+            "actual": "mix_shift",
+            "expected": "country_cancel_spike",
+            "passed": false
+          },
+          {
+            "field": "main_driver.dimension",
+            "applicable": true,
+            "present": true,
+            "actual": "country",
+            "expected": "country",
+            "passed": true
+          },
+          {
+            "field": "main_driver.value",
+            "applicable": true,
+            "present": true,
+            "actual": "Japan",
+            "expected": "Japan",
+            "passed": true
+          },
+          {
+            "field": "hypothesis_check.verdict",
+            "applicable": false,
+            "present": true,
+            "actual": "not_applicable",
+            "expected": null,
+            "passed": null,
+            "note": "No explicit gold hypothesis: extra hypothesis content is ignored for diagnostic scoring."
+          }
+        ],
+        "fields_correct": 7,
+        "fields_applicable": 8,
+        "required_coverage_pass": false,
+        "cause_type_correct": false,
+        "driver_correct": true,
+        "cause_and_driver_correct": false,
+        "all_kpi_correct": true,
+        "ignored_extra_hypothesis": false,
+        "consistency_warnings": [],
+        "runtime_checks": [
+          "The observed country's own cancellation-rate increase dominates its mix effect; use country_cancel_spike with the observed country."
+        ],
+        "report_errors": [
+          "The observed country's own cancellation-rate increase dominates its mix effect; use country_cancel_spike with the observed country."
+        ],
+        "verifier_reviews": [
+          {
+            "decision": "pass",
+            "issues": [],
+            "required_queries": []
+          },
+          {
+            "decision": "pass",
+            "issues": [],
+            "required_queries": []
+          }
+        ],
+        "stats": {
+          "model_calls": 7,
+          "input_tokens": 55317,
+          "output_tokens": 1819,
+          "total_tokens": 57136,
+          "usage_available": true,
+          "tool_calls": 3,
+          "max_tool_calls": 15,
+          "seconds": 19.97
+        },
+        "sql_attempts": 2,
+        "sql_successes": 2,
+        "trace_folder": "runs/final_holdout_20261130/multi_agent/C39"
+      }
+    ]
+  },
+  {
+    "case_id": "C29",
+    "title": "Correct mechanism does not imply correct localization",
+    "analysis": "双 agent 识别 price_drop，因此原因类型得分；但 driver 是 avg_unit_price，未定位 gold 的商品类别 Outerwear & Coats，因此定位不得分。报告约束失败单独保留。",
+    "methods": [
+      {
+        "method": "sql_playbook",
+        "case_id": "C29",
+        "question": "Why did US revenue fall this week?",
+        "gold_anomaly": true,
+        "gold_cause": "price_drop",
+        "gold_scope": {
+          "country": "United States"
+        },
+        "question_target": {
+          "metric": "revenue",
+          "country": "United States",
+          "department": null
+        },
+        "prediction_source": "prediction",
+        "diagnostic_object_present": true,
+        "prediction": {
+          "method": "sql_playbook",
+          "metric": "revenue",
+          "anomaly_exists": true,
+          "current_period_value": 38007.15000000004,
+          "comparison_period_value": 42195.43999999998,
+          "baseline_8p_mean": 41619.68625000002,
+          "root_cause_type": "price_drop",
+          "main_driver": {
+            "dimension": "revenue_decomposition",
+            "value": "avg_unit_price"
+          },
+          "hypothesis_check": {
+            "hypothesis": "",
+            "verdict": "not_applicable",
+            "evidence": ""
+          },
+          "conclusion": "The fixed SQL rules found a change outside the expected baseline range.",
+          "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+        },
+        "status": "completed",
+        "unpublished_draft": false,
+        "content_detection": "TP",
+        "legacy_detection": "TP",
+        "legacy_eligible_answer": true,
+        "legacy_full_pass": false,
+        "legacy_gold_score": {
+          "passed": 7,
+          "total": 9
+        },
+        "field_checks": [
+          {
+            "field": "metric",
+            "applicable": true,
+            "present": true,
+            "actual": "revenue",
+            "expected": "revenue",
+            "passed": true
+          },
+          {
+            "field": "anomaly_exists",
+            "applicable": true,
+            "present": true,
+            "actual": true,
+            "expected": true,
+            "passed": true
+          },
+          {
+            "field": "current_period_value",
+            "applicable": true,
+            "present": true,
+            "actual": 38007.15000000004,
+            "expected": 38007.15,
+            "passed": true
+          },
+          {
+            "field": "comparison_period_value",
+            "applicable": true,
+            "present": true,
+            "actual": 42195.43999999998,
+            "expected": 42195.44,
+            "passed": true
+          },
+          {
+            "field": "baseline_8p_mean",
+            "applicable": true,
+            "present": true,
+            "actual": 41619.68625000002,
+            "expected": 41619.68625,
+            "passed": true
+          },
+          {
+            "field": "root_cause_type",
+            "applicable": true,
+            "present": true,
+            "actual": "price_drop",
+            "expected": "price_drop",
+            "passed": true
+          },
+          {
+            "field": "main_driver.dimension",
+            "applicable": true,
+            "present": true,
+            "actual": "revenue_decomposition",
+            "expected": "category",
+            "passed": false
+          },
+          {
+            "field": "main_driver.value",
+            "applicable": true,
+            "present": true,
+            "actual": "avg_unit_price",
+            "expected": "Outerwear & Coats",
+            "passed": false
+          },
+          {
+            "field": "hypothesis_check.verdict",
+            "applicable": false,
+            "present": true,
+            "actual": "not_applicable",
+            "expected": null,
+            "passed": null,
+            "note": "No explicit gold hypothesis: extra hypothesis content is ignored for diagnostic scoring."
+          }
+        ],
+        "fields_correct": 6,
+        "fields_applicable": 8,
+        "required_coverage_pass": false,
+        "cause_type_correct": true,
+        "driver_correct": false,
+        "cause_and_driver_correct": false,
+        "all_kpi_correct": true,
+        "ignored_extra_hypothesis": false,
+        "consistency_warnings": [],
+        "runtime_checks": [],
+        "report_errors": [],
+        "verifier_reviews": [],
+        "stats": {
+          "tool_calls": 6,
+          "max_tool_calls": 15,
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_available": true,
+          "seconds": 0.76
+        },
+        "sql_attempts": 5,
+        "sql_successes": 5,
+        "trace_folder": "runs/final_holdout_20261130/sql_playbook/C29"
+      },
+      {
+        "method": "single_agent",
+        "case_id": "C29",
+        "question": "Why did US revenue fall this week?",
+        "gold_anomaly": true,
+        "gold_cause": "price_drop",
+        "gold_scope": {
+          "country": "United States"
+        },
+        "question_target": {
+          "metric": "revenue",
+          "country": "United States",
+          "department": null
+        },
+        "prediction_source": "prediction",
+        "diagnostic_object_present": true,
+        "prediction": {
+          "conclusion": "US revenue fell this week due to an overall conversion deterioration, with browser-level evidence indicating a funnel drop. The browser IE shows a notable drop in conversion compared with its eight-week baseline, which helps explain the reduced revenue even when traffic levels appear stable. The pattern is consistent with a conversion slowdown rather than a broad traffic collapse.",
+          "metric": "revenue",
+          "root_cause_type": "funnel_conversion_drop",
+          "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+          "anomaly_exists": true,
+          "main_driver": {
+            "dimension": "browser",
+            "value": "IE"
+          },
+          "hypothesis_check": {
+            "hypothesis": "",
+            "evidence": "",
+            "verdict": "not_applicable"
+          },
+          "current_period_value": 38007.15000000002,
+          "comparison_period_value": 42195.440000000046,
+          "baseline_8p_mean": 41619.68625000006
+        },
+        "status": "completed",
+        "unpublished_draft": false,
+        "content_detection": "TP",
+        "legacy_detection": "TP",
+        "legacy_eligible_answer": true,
+        "legacy_full_pass": false,
+        "legacy_gold_score": {
+          "passed": 6,
+          "total": 9
+        },
+        "field_checks": [
+          {
+            "field": "metric",
+            "applicable": true,
+            "present": true,
+            "actual": "revenue",
+            "expected": "revenue",
+            "passed": true
+          },
+          {
+            "field": "anomaly_exists",
+            "applicable": true,
+            "present": true,
+            "actual": true,
+            "expected": true,
+            "passed": true
+          },
+          {
+            "field": "current_period_value",
+            "applicable": true,
+            "present": true,
+            "actual": 38007.15000000002,
+            "expected": 38007.15,
+            "passed": true
+          },
+          {
+            "field": "comparison_period_value",
+            "applicable": true,
+            "present": true,
+            "actual": 42195.440000000046,
+            "expected": 42195.44,
+            "passed": true
+          },
+          {
+            "field": "baseline_8p_mean",
+            "applicable": true,
+            "present": true,
+            "actual": 41619.68625000006,
+            "expected": 41619.68625,
+            "passed": true
+          },
+          {
+            "field": "root_cause_type",
+            "applicable": true,
+            "present": true,
+            "actual": "funnel_conversion_drop",
+            "expected": "price_drop",
+            "passed": false
+          },
+          {
+            "field": "main_driver.dimension",
+            "applicable": true,
+            "present": true,
+            "actual": "browser",
+            "expected": "category",
+            "passed": false
+          },
+          {
+            "field": "main_driver.value",
+            "applicable": true,
+            "present": true,
+            "actual": "IE",
+            "expected": "Outerwear & Coats",
+            "passed": false
+          },
+          {
+            "field": "hypothesis_check.verdict",
+            "applicable": false,
+            "present": true,
+            "actual": "not_applicable",
+            "expected": null,
+            "passed": null,
+            "note": "No explicit gold hypothesis: extra hypothesis content is ignored for diagnostic scoring."
+          }
+        ],
+        "fields_correct": 5,
+        "fields_applicable": 8,
+        "required_coverage_pass": false,
+        "cause_type_correct": false,
+        "driver_correct": false,
+        "cause_and_driver_correct": false,
+        "all_kpi_correct": true,
+        "ignored_extra_hypothesis": false,
+        "consistency_warnings": [],
+        "runtime_checks": [],
+        "report_errors": [],
+        "verifier_reviews": [],
+        "stats": {
+          "model_calls": 7,
+          "input_tokens": 85942,
+          "output_tokens": 2635,
+          "total_tokens": 88577,
+          "usage_available": true,
+          "tool_calls": 4,
+          "max_tool_calls": 15,
+          "seconds": 21.77
+        },
+        "sql_attempts": 3,
+        "sql_successes": 3,
+        "trace_folder": "runs/final_holdout_20261130/single_agent/C29"
+      },
+      {
+        "method": "multi_agent",
+        "case_id": "C29",
+        "question": "Why did US revenue fall this week?",
+        "gold_anomaly": true,
+        "gold_cause": "price_drop",
+        "gold_scope": {
+          "country": "United States"
+        },
+        "question_target": {
+          "metric": "revenue",
+          "country": "United States",
+          "department": null
+        },
+        "prediction_source": "prediction",
+        "diagnostic_object_present": true,
+        "prediction": {
+          "conclusion": "US revenue fell this week, with evidence from Adwords sessions showing a small drop versus the prior week, and the revenue decomposition pointing to a lower average unit price as the observed mechanism behind the drop. The combination of slightly weaker session activity in a named channel and a decline in unit price explains the week’s revenue movement without asserting a single channel dominance.",
+          "metric": "revenue",
+          "root_cause_type": "price_drop",
+          "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+          "anomaly_exists": true,
+          "main_driver": {
+            "dimension": "revenue_decomposition",
+            "value": "avg_unit_price"
+          },
+          "hypothesis_check": {
+            "hypothesis": "",
+            "evidence": "",
+            "verdict": "not_applicable"
+          },
+          "current_period_value": 38007.15000000002,
+          "comparison_period_value": 42195.440000000046,
+          "baseline_8p_mean": 41619.68625000006
+        },
+        "status": "failed_checks",
+        "unpublished_draft": true,
+        "content_detection": "TP",
+        "legacy_detection": "U+",
+        "legacy_eligible_answer": false,
+        "legacy_full_pass": false,
+        "legacy_gold_score": {
+          "passed": 7,
+          "total": 9
+        },
+        "field_checks": [
+          {
+            "field": "metric",
+            "applicable": true,
+            "present": true,
+            "actual": "revenue",
+            "expected": "revenue",
+            "passed": true
+          },
+          {
+            "field": "anomaly_exists",
+            "applicable": true,
+            "present": true,
+            "actual": true,
+            "expected": true,
+            "passed": true
+          },
+          {
+            "field": "current_period_value",
+            "applicable": true,
+            "present": true,
+            "actual": 38007.15000000002,
+            "expected": 38007.15,
+            "passed": true
+          },
+          {
+            "field": "comparison_period_value",
+            "applicable": true,
+            "present": true,
+            "actual": 42195.440000000046,
+            "expected": 42195.44,
+            "passed": true
+          },
+          {
+            "field": "baseline_8p_mean",
+            "applicable": true,
+            "present": true,
+            "actual": 41619.68625000006,
+            "expected": 41619.68625,
+            "passed": true
+          },
+          {
+            "field": "root_cause_type",
+            "applicable": true,
+            "present": true,
+            "actual": "price_drop",
+            "expected": "price_drop",
+            "passed": true
+          },
+          {
+            "field": "main_driver.dimension",
+            "applicable": true,
+            "present": true,
+            "actual": "revenue_decomposition",
+            "expected": "category",
+            "passed": false
+          },
+          {
+            "field": "main_driver.value",
+            "applicable": true,
+            "present": true,
+            "actual": "avg_unit_price",
+            "expected": "Outerwear & Coats",
+            "passed": false
+          },
+          {
+            "field": "hypothesis_check.verdict",
+            "applicable": false,
+            "present": true,
+            "actual": "not_applicable",
+            "expected": null,
+            "passed": null,
+            "note": "No explicit gold hypothesis: extra hypothesis content is ignored for diagnostic scoring."
+          }
+        ],
+        "fields_correct": 6,
+        "fields_applicable": 8,
+        "required_coverage_pass": false,
+        "cause_type_correct": true,
+        "driver_correct": false,
+        "cause_and_driver_correct": false,
+        "all_kpi_correct": true,
+        "ignored_extra_hypothesis": false,
+        "consistency_warnings": [],
+        "runtime_checks": [
+          "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+        ],
+        "report_errors": [
+          "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+        ],
+        "verifier_reviews": [
+          {
+            "decision": "revise",
+            "issues": [
+              "Missing get_revenue_decomposition tool results needed to confirm the mechanism (orders, units_per_order, avg_unit_price) behind the revenue drop."
+            ],
+            "required_queries": [
+              "get_revenue_decomposition"
+            ]
+          },
+          {
+            "decision": "pass",
+            "issues": [],
+            "required_queries": []
+          }
+        ],
+        "stats": {
+          "model_calls": 9,
+          "input_tokens": 85304,
+          "output_tokens": 3122,
+          "total_tokens": 88426,
+          "usage_available": true,
+          "tool_calls": 5,
+          "max_tool_calls": 15,
+          "seconds": 27.5
+        },
+        "sql_attempts": 4,
+        "sql_successes": 4,
+        "trace_folder": "runs/final_holdout_20261130/multi_agent/C29"
+      }
+    ]
+  },
+  {
+    "case_id": "C49",
+    "title": "Content false alarm is visible even when publication was blocked",
+    "analysis": "两种 agent 的保存内容都将 Belgium 的局部退货率当作 site-wide 目标，并判断异常。新内容评分都记 FP；双 agent 原始交付口径仍为 U−，因为报告未交付。这两个口径不能混用。",
+    "methods": [
+      {
+        "method": "sql_playbook",
+        "case_id": "C49",
+        "question": "Belgium's return rate jumped this week. Is the site-wide return rate abnormal?",
+        "gold_anomaly": false,
+        "gold_cause": "no_anomaly",
+        "gold_scope": "all",
+        "question_target": null,
+        "prediction_source": "none",
+        "diagnostic_object_present": false,
+        "prediction": {},
+        "status": "stopped",
+        "unpublished_draft": false,
+        "content_detection": "U-",
+        "legacy_detection": "U-",
+        "legacy_eligible_answer": false,
+        "legacy_full_pass": false,
+        "legacy_gold_score": {
+          "passed": null,
+          "total": 9
+        },
+        "field_checks": [
+          {
+            "field": "metric",
+            "applicable": true,
+            "present": false,
+            "actual": null,
+            "expected": "return_rate",
+            "passed": false
+          },
+          {
+            "field": "anomaly_exists",
+            "applicable": true,
+            "present": false,
+            "actual": null,
+            "expected": false,
+            "passed": false
+          },
+          {
+            "field": "current_period_value",
+            "applicable": true,
+            "present": false,
+            "actual": null,
+            "expected": 0.084583,
+            "passed": false
+          },
+          {
+            "field": "comparison_period_value",
+            "applicable": true,
+            "present": false,
+            "actual": null,
+            "expected": 0.078371,
+            "passed": false
+          },
+          {
+            "field": "baseline_8p_mean",
+            "applicable": true,
+            "present": false,
+            "actual": null,
+            "expected": 0.082226,
+            "passed": false
+          },
+          {
+            "field": "root_cause_type",
+            "applicable": true,
+            "present": false,
+            "actual": null,
+            "expected": "no_anomaly",
+            "passed": false
+          },
+          {
+            "field": "main_driver.dimension",
+            "applicable": true,
+            "present": false,
+            "actual": null,
+            "expected": null,
+            "passed": false
+          },
+          {
+            "field": "main_driver.value",
+            "applicable": true,
+            "present": false,
+            "actual": null,
+            "expected": null,
+            "passed": false
+          },
+          {
+            "field": "hypothesis_check.verdict",
+            "applicable": false,
+            "present": false,
+            "actual": null,
+            "expected": null,
+            "passed": null,
+            "note": "No explicit gold hypothesis: extra hypothesis content is ignored for diagnostic scoring."
+          }
+        ],
+        "fields_correct": 0,
+        "fields_applicable": 8,
+        "required_coverage_pass": false,
+        "cause_type_correct": false,
+        "driver_correct": false,
+        "cause_and_driver_correct": false,
+        "all_kpi_correct": false,
+        "ignored_extra_hypothesis": false,
+        "consistency_warnings": [],
+        "runtime_checks": [
+          "ValueError: The fixed hypothesis rules do not cover the explicit user concern."
+        ],
+        "report_errors": [
+          "No valid prediction for report acceptance."
+        ],
+        "verifier_reviews": [],
+        "stats": {
+          "tool_calls": 4,
+          "max_tool_calls": 15,
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_available": true,
+          "seconds": 0.3
+        },
+        "sql_attempts": 3,
+        "sql_successes": 3,
+        "trace_folder": "runs/final_holdout_20261130/sql_playbook/C49"
+      },
+      {
+        "method": "single_agent",
+        "case_id": "C49",
+        "question": "Belgium's return rate jumped this week. Is the site-wide return rate abnormal?",
+        "gold_anomaly": false,
+        "gold_cause": "no_anomaly",
+        "gold_scope": "all",
+        "question_target": {
+          "metric": "return_rate",
+          "country": "Belgium",
+          "department": null
+        },
+        "prediction_source": "prediction",
+        "diagnostic_object_present": true,
+        "prediction": {
+          "conclusion": "The site-wide return rate remains elevated, with the Belgium return rate spike aligning with a broader abnormal pattern at the country level rather than a purely category-driven outlier. The evidence confirms an anomaly in the country-wide return rate and identifies a category showing notable movement that supports why the country rate rose.",
+          "metric": "return_rate",
+          "root_cause_type": "category_return_spike",
+          "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+          "anomaly_exists": true,
+          "main_driver": {
+            "dimension": "category",
+            "value": "Shorts"
+          },
+          "hypothesis_check": {
+            "hypothesis": "Belgium's return rate jumped this week. Is the site-wide return rate abnormal?",
+            "evidence": "The Belgium return rate shows a clear uptick relative to its eight-week baseline, and the change is reflected in the country-level metric with rate effects driven by the observed category movements. The category evidence indicates one category contributing to the elevated rate, without claiming a product defect.",
+            "verdict": "supported"
+          },
+          "current_period_value": 0.3333333333333333,
+          "comparison_period_value": 0.08571428571428572,
+          "baseline_8p_mean": 0.1014697626539732
+        },
+        "status": "completed",
+        "unpublished_draft": false,
+        "content_detection": "FP",
+        "legacy_detection": "FP",
+        "legacy_eligible_answer": true,
+        "legacy_full_pass": false,
+        "legacy_gold_score": {
+          "passed": 1,
+          "total": 9
+        },
+        "field_checks": [
+          {
+            "field": "metric",
+            "applicable": true,
+            "present": true,
+            "actual": "return_rate",
+            "expected": "return_rate",
+            "passed": true
+          },
+          {
+            "field": "anomaly_exists",
+            "applicable": true,
+            "present": true,
+            "actual": true,
+            "expected": false,
+            "passed": false
+          },
+          {
+            "field": "current_period_value",
+            "applicable": true,
+            "present": true,
+            "actual": 0.3333333333333333,
+            "expected": 0.084583,
+            "passed": false
+          },
+          {
+            "field": "comparison_period_value",
+            "applicable": true,
+            "present": true,
+            "actual": 0.08571428571428572,
+            "expected": 0.078371,
+            "passed": false
+          },
+          {
+            "field": "baseline_8p_mean",
+            "applicable": true,
+            "present": true,
+            "actual": 0.1014697626539732,
+            "expected": 0.082226,
+            "passed": false
+          },
+          {
+            "field": "root_cause_type",
+            "applicable": true,
+            "present": true,
+            "actual": "category_return_spike",
+            "expected": "no_anomaly",
+            "passed": false
+          },
+          {
+            "field": "main_driver.dimension",
+            "applicable": true,
+            "present": true,
+            "actual": "category",
+            "expected": null,
+            "passed": false
+          },
+          {
+            "field": "main_driver.value",
+            "applicable": true,
+            "present": true,
+            "actual": "Shorts",
+            "expected": null,
+            "passed": false
+          },
+          {
+            "field": "hypothesis_check.verdict",
+            "applicable": false,
+            "present": true,
+            "actual": "supported",
+            "expected": null,
+            "passed": null,
+            "note": "No explicit gold hypothesis: extra hypothesis content is ignored for diagnostic scoring."
+          }
+        ],
+        "fields_correct": 1,
+        "fields_applicable": 8,
+        "required_coverage_pass": false,
+        "cause_type_correct": false,
+        "driver_correct": false,
+        "cause_and_driver_correct": false,
+        "all_kpi_correct": false,
+        "ignored_extra_hypothesis": true,
+        "consistency_warnings": [],
+        "runtime_checks": [],
+        "report_errors": [],
+        "verifier_reviews": [],
+        "stats": {
+          "model_calls": 6,
+          "input_tokens": 63606,
+          "output_tokens": 2068,
+          "total_tokens": 65674,
+          "usage_available": true,
+          "tool_calls": 4,
+          "max_tool_calls": 15,
+          "seconds": 16.14
+        },
+        "sql_attempts": 3,
+        "sql_successes": 3,
+        "trace_folder": "runs/final_holdout_20261130/single_agent/C49"
+      },
+      {
+        "method": "multi_agent",
+        "case_id": "C49",
+        "question": "Belgium's return rate jumped this week. Is the site-wide return rate abnormal?",
+        "gold_anomaly": false,
+        "gold_cause": "no_anomaly",
+        "gold_scope": "all",
+        "question_target": {
+          "metric": "return_rate",
+          "country": "Belgium",
+          "department": null
+        },
+        "prediction_source": "prediction",
+        "diagnostic_object_present": true,
+        "prediction": {
+          "conclusion": "The site-wide return rate remains abnormal, driven by a mix of category-level changes that collectively push the overall rate above the eight-week mean.",
+          "metric": "return_rate",
+          "root_cause_type": "mix_shift",
+          "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+          "anomaly_exists": true,
+          "main_driver": {
+            "dimension": "country",
+            "value": "Belgium"
+          },
+          "hypothesis_check": {
+            "hypothesis": "",
+            "evidence": "Category-level evidence shows variable return rates across categories with several categories contributing to the overall increase, consistent with a mix of rate changes rather than a single category spike dominating. This supports a country-level mix_shift explanation while keeping the focus on Belgium’sOWN baseline.",
+            "verdict": "not_applicable"
+          },
+          "current_period_value": 0.3333333333333333,
+          "comparison_period_value": 0.08571428571428572,
+          "baseline_8p_mean": 0.1014697626539732
+        },
+        "status": "failed_checks",
+        "unpublished_draft": true,
+        "content_detection": "FP",
+        "legacy_detection": "U-",
+        "legacy_eligible_answer": false,
+        "legacy_full_pass": false,
+        "legacy_gold_score": {
+          "passed": 2,
+          "total": 9
+        },
+        "field_checks": [
+          {
+            "field": "metric",
+            "applicable": true,
+            "present": true,
+            "actual": "return_rate",
+            "expected": "return_rate",
+            "passed": true
+          },
+          {
+            "field": "anomaly_exists",
+            "applicable": true,
+            "present": true,
+            "actual": true,
+            "expected": false,
+            "passed": false
+          },
+          {
+            "field": "current_period_value",
+            "applicable": true,
+            "present": true,
+            "actual": 0.3333333333333333,
+            "expected": 0.084583,
+            "passed": false
+          },
+          {
+            "field": "comparison_period_value",
+            "applicable": true,
+            "present": true,
+            "actual": 0.08571428571428572,
+            "expected": 0.078371,
+            "passed": false
+          },
+          {
+            "field": "baseline_8p_mean",
+            "applicable": true,
+            "present": true,
+            "actual": 0.1014697626539732,
+            "expected": 0.082226,
+            "passed": false
+          },
+          {
+            "field": "root_cause_type",
+            "applicable": true,
+            "present": true,
+            "actual": "mix_shift",
+            "expected": "no_anomaly",
+            "passed": false
+          },
+          {
+            "field": "main_driver.dimension",
+            "applicable": true,
+            "present": true,
+            "actual": "country",
+            "expected": null,
+            "passed": false
+          },
+          {
+            "field": "main_driver.value",
+            "applicable": true,
+            "present": true,
+            "actual": "Belgium",
+            "expected": null,
+            "passed": false
+          },
+          {
+            "field": "hypothesis_check.verdict",
+            "applicable": false,
+            "present": true,
+            "actual": "not_applicable",
+            "expected": null,
+            "passed": null,
+            "note": "No explicit gold hypothesis: extra hypothesis content is ignored for diagnostic scoring."
+          }
+        ],
+        "fields_correct": 1,
+        "fields_applicable": 8,
+        "required_coverage_pass": false,
+        "cause_type_correct": false,
+        "driver_correct": false,
+        "cause_and_driver_correct": false,
+        "all_kpi_correct": false,
+        "ignored_extra_hypothesis": false,
+        "consistency_warnings": [],
+        "runtime_checks": [
+          "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.",
+          "Country mix_shift contradicts the observed country rate/mix effects: own-rate changes exceed denominator-weight changes."
+        ],
+        "report_errors": [
+          "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.",
+          "Country mix_shift contradicts the observed country rate/mix effects: own-rate changes exceed denominator-weight changes."
+        ],
+        "verifier_reviews": [
+          {
+            "decision": "pass",
+            "issues": [],
+            "required_queries": []
+          },
+          {
+            "decision": "pass",
+            "issues": [],
+            "required_queries": []
+          }
+        ],
+        "stats": {
+          "model_calls": 8,
+          "input_tokens": 73461,
+          "output_tokens": 2822,
+          "total_tokens": 76283,
+          "usage_available": true,
+          "tool_calls": 4,
+          "max_tool_calls": 15,
+          "seconds": 24.42
+        },
+        "sql_attempts": 3,
+        "sql_successes": 3,
+        "trace_folder": "runs/final_holdout_20261130/multi_agent/C49"
+      }
+    ]
+  },
+  {
+    "case_id": "C33",
+    "title": "Wrong target metric remains an error",
+    "analysis": "问题问美国订单发货耗时，两个 agent 都选了订单数。发货耗时 gold 当前 1.7583 天、基线 1.501836 天；模型按订单数 488 与 489.75 判断正常。新口径仍记 FN，并记录指标及 KPI 错误。",
+    "methods": [
+      {
+        "method": "sql_playbook",
+        "case_id": "C33",
+        "question": "Why are US orders taking longer to ship this week?",
+        "gold_anomaly": true,
+        "gold_cause": "fulfillment_delay_dc",
+        "gold_scope": {
+          "country": "United States"
+        },
+        "question_target": {
+          "metric": "orders",
+          "country": "United States",
+          "department": null
+        },
+        "prediction_source": "prediction",
+        "diagnostic_object_present": true,
+        "prediction": {
+          "method": "sql_playbook",
+          "metric": "orders",
+          "anomaly_exists": false,
+          "current_period_value": 488,
+          "comparison_period_value": 496,
+          "baseline_8p_mean": 489.75,
+          "root_cause_type": "no_anomaly",
+          "main_driver": null,
+          "hypothesis_check": {
+            "hypothesis": "",
+            "verdict": "not_applicable",
+            "evidence": ""
+          },
+          "conclusion": "The target metric remained within the expected baseline range.",
+          "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+        },
+        "status": "completed",
+        "unpublished_draft": false,
+        "content_detection": "FN",
+        "legacy_detection": "FN",
+        "legacy_eligible_answer": true,
+        "legacy_full_pass": false,
+        "legacy_gold_score": {
+          "passed": 1,
+          "total": 9
+        },
+        "field_checks": [
+          {
+            "field": "metric",
+            "applicable": true,
+            "present": true,
+            "actual": "orders",
+            "expected": "avg_ship_days",
+            "passed": false
+          },
+          {
+            "field": "anomaly_exists",
+            "applicable": true,
+            "present": true,
+            "actual": false,
+            "expected": true,
+            "passed": false
+          },
+          {
+            "field": "current_period_value",
+            "applicable": true,
+            "present": true,
+            "actual": 488,
+            "expected": 1.7583,
+            "passed": false
+          },
+          {
+            "field": "comparison_period_value",
+            "applicable": true,
+            "present": true,
+            "actual": 496,
+            "expected": 1.501418,
+            "passed": false
+          },
+          {
+            "field": "baseline_8p_mean",
+            "applicable": true,
+            "present": true,
+            "actual": 489.75,
+            "expected": 1.501836,
+            "passed": false
+          },
+          {
+            "field": "root_cause_type",
+            "applicable": true,
+            "present": true,
+            "actual": "no_anomaly",
+            "expected": "fulfillment_delay_dc",
+            "passed": false
+          },
+          {
+            "field": "main_driver.dimension",
+            "applicable": true,
+            "present": true,
+            "actual": null,
+            "expected": "distribution_center",
+            "passed": false
+          },
+          {
+            "field": "main_driver.value",
+            "applicable": true,
+            "present": true,
+            "actual": null,
+            "expected": "Chicago IL",
+            "passed": false
+          },
+          {
+            "field": "hypothesis_check.verdict",
+            "applicable": false,
+            "present": true,
+            "actual": "not_applicable",
+            "expected": null,
+            "passed": null,
+            "note": "No explicit gold hypothesis: extra hypothesis content is ignored for diagnostic scoring."
+          }
+        ],
+        "fields_correct": 0,
+        "fields_applicable": 8,
+        "required_coverage_pass": false,
+        "cause_type_correct": false,
+        "driver_correct": false,
+        "cause_and_driver_correct": false,
+        "all_kpi_correct": false,
+        "ignored_extra_hypothesis": false,
+        "consistency_warnings": [],
+        "runtime_checks": [],
+        "report_errors": [],
+        "verifier_reviews": [],
+        "stats": {
+          "tool_calls": 3,
+          "max_tool_calls": 15,
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_available": true,
+          "seconds": 0.33
+        },
+        "sql_attempts": 2,
+        "sql_successes": 2,
+        "trace_folder": "runs/final_holdout_20261130/sql_playbook/C33"
+      },
+      {
+        "method": "single_agent",
+        "case_id": "C33",
+        "question": "Why are US orders taking longer to ship this week?",
+        "gold_anomaly": true,
+        "gold_cause": "fulfillment_delay_dc",
+        "gold_scope": {
+          "country": "United States"
+        },
+        "question_target": {
+          "metric": "orders",
+          "country": "United States",
+          "department": null
+        },
+        "prediction_source": "prediction",
+        "diagnostic_object_present": true,
+        "prediction": {
+          "conclusion": "The weekly orders in the United States did not exhibit an anomaly in the last period. The count is close to the eight-week mean, and week-to-week movement is within the expected range for this site. Because there is no anomaly, we do not have a confirmed root-cause driver from the metric perspective.",
+          "metric": "orders",
+          "root_cause_type": "no_anomaly",
+          "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+          "anomaly_exists": false,
+          "main_driver": null,
+          "hypothesis_check": {
+            "hypothesis": "",
+            "evidence": "",
+            "verdict": "not_applicable"
+          },
+          "current_period_value": 488,
+          "comparison_period_value": 496,
+          "baseline_8p_mean": 489.75
+        },
+        "status": "completed",
+        "unpublished_draft": false,
+        "content_detection": "FN",
+        "legacy_detection": "FN",
+        "legacy_eligible_answer": true,
+        "legacy_full_pass": false,
+        "legacy_gold_score": {
+          "passed": 1,
+          "total": 9
+        },
+        "field_checks": [
+          {
+            "field": "metric",
+            "applicable": true,
+            "present": true,
+            "actual": "orders",
+            "expected": "avg_ship_days",
+            "passed": false
+          },
+          {
+            "field": "anomaly_exists",
+            "applicable": true,
+            "present": true,
+            "actual": false,
+            "expected": true,
+            "passed": false
+          },
+          {
+            "field": "current_period_value",
+            "applicable": true,
+            "present": true,
+            "actual": 488,
+            "expected": 1.7583,
+            "passed": false
+          },
+          {
+            "field": "comparison_period_value",
+            "applicable": true,
+            "present": true,
+            "actual": 496,
+            "expected": 1.501418,
+            "passed": false
+          },
+          {
+            "field": "baseline_8p_mean",
+            "applicable": true,
+            "present": true,
+            "actual": 489.75,
+            "expected": 1.501836,
+            "passed": false
+          },
+          {
+            "field": "root_cause_type",
+            "applicable": true,
+            "present": true,
+            "actual": "no_anomaly",
+            "expected": "fulfillment_delay_dc",
+            "passed": false
+          },
+          {
+            "field": "main_driver.dimension",
+            "applicable": true,
+            "present": true,
+            "actual": null,
+            "expected": "distribution_center",
+            "passed": false
+          },
+          {
+            "field": "main_driver.value",
+            "applicable": true,
+            "present": true,
+            "actual": null,
+            "expected": "Chicago IL",
+            "passed": false
+          },
+          {
+            "field": "hypothesis_check.verdict",
+            "applicable": false,
+            "present": true,
+            "actual": "not_applicable",
+            "expected": null,
+            "passed": null,
+            "note": "No explicit gold hypothesis: extra hypothesis content is ignored for diagnostic scoring."
+          }
+        ],
+        "fields_correct": 0,
+        "fields_applicable": 8,
+        "required_coverage_pass": false,
+        "cause_type_correct": false,
+        "driver_correct": false,
+        "cause_and_driver_correct": false,
+        "all_kpi_correct": false,
+        "ignored_extra_hypothesis": false,
+        "consistency_warnings": [],
+        "runtime_checks": [],
+        "report_errors": [],
+        "verifier_reviews": [],
+        "stats": {
+          "model_calls": 3,
+          "input_tokens": 24866,
+          "output_tokens": 656,
+          "total_tokens": 25522,
+          "usage_available": true,
+          "tool_calls": 2,
+          "max_tool_calls": 15,
+          "seconds": 6.43
+        },
+        "sql_attempts": 1,
+        "sql_successes": 1,
+        "trace_folder": "runs/final_holdout_20261130/single_agent/C33"
+      },
+      {
+        "method": "multi_agent",
+        "case_id": "C33",
+        "question": "Why are US orders taking longer to ship this week?",
+        "gold_anomaly": true,
+        "gold_cause": "fulfillment_delay_dc",
+        "gold_scope": {
+          "country": "United States"
+        },
+        "question_target": {
+          "metric": "orders",
+          "country": "United States",
+          "department": null
+        },
+        "prediction_source": "prediction",
+        "diagnostic_object_present": true,
+        "prediction": {
+          "conclusion": "No anomaly in US orders and no confirmed shipping-time mechanism can be established from the saved results alone. Shipping-time data were not observed in this revision, so delays cannot be tied to order-volume signals, and the named-channel concern remains untested here.",
+          "metric": "orders",
+          "root_cause_type": "no_anomaly",
+          "uncertainty": "No further mechanism is supported by the available query results.",
+          "anomaly_exists": false,
+          "main_driver": null,
+          "hypothesis_check": {
+            "hypothesis": "",
+            "evidence": "",
+            "verdict": "not_applicable"
+          },
+          "current_period_value": 488,
+          "comparison_period_value": 496,
+          "baseline_8p_mean": 489.75
+        },
+        "status": "failed_checks",
+        "unpublished_draft": true,
+        "content_detection": "FN",
+        "legacy_detection": "U+",
+        "legacy_eligible_answer": false,
+        "legacy_full_pass": false,
+        "legacy_gold_score": {
+          "passed": 1,
+          "total": 9
+        },
+        "field_checks": [
+          {
+            "field": "metric",
+            "applicable": true,
+            "present": true,
+            "actual": "orders",
+            "expected": "avg_ship_days",
+            "passed": false
+          },
+          {
+            "field": "anomaly_exists",
+            "applicable": true,
+            "present": true,
+            "actual": false,
+            "expected": true,
+            "passed": false
+          },
+          {
+            "field": "current_period_value",
+            "applicable": true,
+            "present": true,
+            "actual": 488,
+            "expected": 1.7583,
+            "passed": false
+          },
+          {
+            "field": "comparison_period_value",
+            "applicable": true,
+            "present": true,
+            "actual": 496,
+            "expected": 1.501418,
+            "passed": false
+          },
+          {
+            "field": "baseline_8p_mean",
+            "applicable": true,
+            "present": true,
+            "actual": 489.75,
+            "expected": 1.501836,
+            "passed": false
+          },
+          {
+            "field": "root_cause_type",
+            "applicable": true,
+            "present": true,
+            "actual": "no_anomaly",
+            "expected": "fulfillment_delay_dc",
+            "passed": false
+          },
+          {
+            "field": "main_driver.dimension",
+            "applicable": true,
+            "present": true,
+            "actual": null,
+            "expected": "distribution_center",
+            "passed": false
+          },
+          {
+            "field": "main_driver.value",
+            "applicable": true,
+            "present": true,
+            "actual": null,
+            "expected": "Chicago IL",
+            "passed": false
+          },
+          {
+            "field": "hypothesis_check.verdict",
+            "applicable": false,
+            "present": true,
+            "actual": "not_applicable",
+            "expected": null,
+            "passed": null,
+            "note": "No explicit gold hypothesis: extra hypothesis content is ignored for diagnostic scoring."
+          }
+        ],
+        "fields_correct": 0,
+        "fields_applicable": 8,
+        "required_coverage_pass": false,
+        "cause_type_correct": false,
+        "driver_correct": false,
+        "cause_and_driver_correct": false,
+        "all_kpi_correct": false,
+        "ignored_extra_hypothesis": false,
+        "consistency_warnings": [],
+        "runtime_checks": [
+          "Verifier: Missing shipping-time data to test the proposed mechanism: get_shipping_times tool result is not present in the recorded results."
+        ],
+        "report_errors": [],
+        "verifier_reviews": [
+          {
+            "decision": "revise",
+            "issues": [
+              "Missing analysis of shipping times; need get_shipping_times tool results to confirm if delays correlate with order volumes or other factors."
+            ],
+            "required_queries": []
+          },
+          {
+            "decision": "revise",
+            "issues": [
+              "Missing shipping-time data to test the proposed mechanism: get_shipping_times tool result is not present in the recorded results."
+            ],
+            "required_queries": []
+          }
+        ],
+        "stats": {
+          "model_calls": 6,
+          "input_tokens": 37932,
+          "output_tokens": 1839,
+          "total_tokens": 39771,
+          "usage_available": true,
+          "tool_calls": 2,
+          "max_tool_calls": 15,
+          "seconds": 17.61
+        },
+        "sql_attempts": 1,
+        "sql_successes": 1,
+        "trace_folder": "runs/final_holdout_20261130/multi_agent/C33"
+      }
+    ]
+  },
+  {
+    "case_id": "C12",
+    "title": "Evidence and explicit hypothesis are separate dimensions",
+    "analysis": "保存的两个 agent 输出均正确识别 channel_traffic_drop 与 Facebook，KPI 也正确。单 agent 错判用户 conversion 假设；双 agent 在 Verifier 要求补 sessions 后，假设判断也正确。不能再说单 agent 在本案完全没有正确诊断。",
+    "methods": [
+      {
+        "method": "sql_playbook",
+        "case_id": "C12",
+        "question": "Brazil's revenue fell this week. Is it because conversion got worse?",
+        "gold_anomaly": true,
+        "gold_cause": "channel_traffic_drop",
+        "gold_scope": {
+          "country": "Brasil"
+        },
+        "question_target": null,
+        "prediction_source": "none",
+        "diagnostic_object_present": false,
+        "prediction": {},
+        "status": "stopped",
+        "unpublished_draft": false,
+        "content_detection": "U+",
+        "legacy_detection": "U+",
+        "legacy_eligible_answer": false,
+        "legacy_full_pass": false,
+        "legacy_gold_score": {
+          "passed": null,
+          "total": 9
+        },
+        "field_checks": [
+          {
+            "field": "metric",
+            "applicable": true,
+            "present": false,
+            "actual": null,
+            "expected": "revenue",
+            "passed": false
+          },
+          {
+            "field": "anomaly_exists",
+            "applicable": true,
+            "present": false,
+            "actual": null,
+            "expected": true,
+            "passed": false
+          },
+          {
+            "field": "current_period_value",
+            "applicable": true,
+            "present": false,
+            "actual": null,
+            "expected": 23488.39,
+            "passed": false
+          },
+          {
+            "field": "comparison_period_value",
+            "applicable": true,
+            "present": false,
+            "actual": null,
+            "expected": 27319.89,
+            "passed": false
+          },
+          {
+            "field": "baseline_8p_mean",
+            "applicable": true,
+            "present": false,
+            "actual": null,
+            "expected": 27004.90625,
+            "passed": false
+          },
+          {
+            "field": "root_cause_type",
+            "applicable": true,
+            "present": false,
+            "actual": null,
+            "expected": "channel_traffic_drop",
+            "passed": false
+          },
+          {
+            "field": "main_driver.dimension",
+            "applicable": true,
+            "present": false,
+            "actual": null,
+            "expected": "traffic_source",
+            "passed": false
+          },
+          {
+            "field": "main_driver.value",
+            "applicable": true,
+            "present": false,
+            "actual": null,
+            "expected": "Facebook",
+            "passed": false
+          },
+          {
+            "field": "hypothesis_check.verdict",
+            "applicable": true,
+            "present": false,
+            "actual": null,
+            "expected": "rejected",
+            "passed": false
+          }
+        ],
+        "fields_correct": 0,
+        "fields_applicable": 9,
+        "required_coverage_pass": false,
+        "cause_type_correct": false,
+        "driver_correct": false,
+        "cause_and_driver_correct": false,
+        "all_kpi_correct": false,
+        "ignored_extra_hypothesis": false,
+        "consistency_warnings": [],
+        "runtime_checks": [
+          "ValueError: The fixed hypothesis rules do not cover the explicit user concern."
+        ],
+        "report_errors": [
+          "No valid prediction for report acceptance."
+        ],
+        "verifier_reviews": [],
+        "stats": {
+          "tool_calls": 6,
+          "max_tool_calls": 15,
+          "model_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "usage_available": true,
+          "seconds": 0.53
+        },
+        "sql_attempts": 5,
+        "sql_successes": 5,
+        "trace_folder": "runs/final_holdout_20261130/sql_playbook/C12"
+      },
+      {
+        "method": "single_agent",
+        "case_id": "C12",
+        "question": "Brazil's revenue fell this week. Is it because conversion got worse?",
+        "gold_anomaly": true,
+        "gold_cause": "channel_traffic_drop",
+        "gold_scope": {
+          "country": "Brasil"
+        },
+        "question_target": {
+          "metric": "revenue",
+          "country": "Brasil",
+          "department": null
+        },
+        "prediction_source": "prediction",
+        "diagnostic_object_present": true,
+        "prediction": {
+          "conclusion": "The revenue decline in Brazil appears mainly driven by a drop in traffic from the named channel, with a secondary contribution from a weaker conversion on that channel. The overall decline is not explained by a broad, countrywide conversion collapse, but the named channel’s weaker traffic, and its own conversion performance, together account for the week’s revenue drop.",
+          "metric": "revenue",
+          "root_cause_type": "channel_traffic_drop",
+          "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+          "anomaly_exists": true,
+          "main_driver": {
+            "dimension": "traffic_source",
+            "value": "Facebook"
+          },
+          "hypothesis_check": {
+            "hypothesis": "Is it because conversion got worse?",
+            "evidence": "Facebook’s own conversion rate is weaker than its eight‑week baseline and its traffic has fallen sharply, contributing to the revenue decline for Brazil. This indicates that both reduced traffic and softer conversion on that channel contributed to the week’s revenue drop, with the traffic decline being the primary factor for this period.",
+            "verdict": "supported"
+          },
+          "current_period_value": 23488.38999999999,
+          "comparison_period_value": 27319.889999999985,
+          "baseline_8p_mean": 27004.906249999978
+        },
+        "status": "failed_checks",
+        "unpublished_draft": true,
+        "content_detection": "TP",
+        "legacy_detection": "U+",
+        "legacy_eligible_answer": false,
+        "legacy_full_pass": false,
+        "legacy_gold_score": {
+          "passed": 8,
+          "total": 9
+        },
+        "field_checks": [
+          {
+            "field": "metric",
+            "applicable": true,
+            "present": true,
+            "actual": "revenue",
+            "expected": "revenue",
+            "passed": true
+          },
+          {
+            "field": "anomaly_exists",
+            "applicable": true,
+            "present": true,
+            "actual": true,
+            "expected": true,
+            "passed": true
+          },
+          {
+            "field": "current_period_value",
+            "applicable": true,
+            "present": true,
+            "actual": 23488.38999999999,
+            "expected": 23488.39,
+            "passed": true
+          },
+          {
+            "field": "comparison_period_value",
+            "applicable": true,
+            "present": true,
+            "actual": 27319.889999999985,
+            "expected": 27319.89,
+            "passed": true
+          },
+          {
+            "field": "baseline_8p_mean",
+            "applicable": true,
+            "present": true,
+            "actual": 27004.906249999978,
+            "expected": 27004.90625,
+            "passed": true
+          },
+          {
+            "field": "root_cause_type",
+            "applicable": true,
+            "present": true,
+            "actual": "channel_traffic_drop",
+            "expected": "channel_traffic_drop",
+            "passed": true
+          },
+          {
+            "field": "main_driver.dimension",
+            "applicable": true,
+            "present": true,
+            "actual": "traffic_source",
+            "expected": "traffic_source",
+            "passed": true
+          },
+          {
+            "field": "main_driver.value",
+            "applicable": true,
+            "present": true,
+            "actual": "Facebook",
+            "expected": "Facebook",
+            "passed": true
+          },
+          {
+            "field": "hypothesis_check.verdict",
+            "applicable": true,
+            "present": true,
+            "actual": "supported",
+            "expected": "rejected",
+            "passed": false
+          }
+        ],
+        "fields_correct": 8,
+        "fields_applicable": 9,
+        "required_coverage_pass": false,
+        "cause_type_correct": true,
+        "driver_correct": true,
+        "cause_and_driver_correct": true,
+        "all_kpi_correct": true,
+        "ignored_extra_hypothesis": false,
+        "consistency_warnings": [],
+        "runtime_checks": [
+          "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+        ],
+        "report_errors": [
+          "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+        ],
+        "verifier_reviews": [],
+        "stats": {
+          "model_calls": 7,
+          "input_tokens": 78911,
+          "output_tokens": 3761,
+          "total_tokens": 82672,
+          "usage_available": true,
+          "tool_calls": 4,
+          "max_tool_calls": 15,
+          "seconds": 30.93
+        },
+        "sql_attempts": 3,
+        "sql_successes": 3,
+        "trace_folder": "runs/final_holdout_20261130/single_agent/C12"
+      },
+      {
+        "method": "multi_agent",
+        "case_id": "C12",
+        "question": "Brazil's revenue fell this week. Is it because conversion got worse?",
+        "gold_anomaly": true,
+        "gold_cause": "channel_traffic_drop",
+        "gold_scope": {
+          "country": "Brasil"
+        },
+        "question_target": {
+          "metric": "revenue",
+          "country": "Brasil",
+          "department": null
+        },
+        "prediction_source": "prediction",
+        "diagnostic_object_present": true,
+        "prediction": {
+          "conclusion": "Revenue decline in Brazil aligns with a drop in Facebook sessions, while conversion rates for Facebook remained roughly flat to slightly worse, suggesting a traffic/attribution issue rather than a broad site-wide conversion deterioration.",
+          "metric": "revenue",
+          "root_cause_type": "channel_traffic_drop",
+          "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+          "anomaly_exists": true,
+          "main_driver": {
+            "dimension": "traffic_source",
+            "value": "Facebook"
+          },
+          "hypothesis_check": {
+            "hypothesis": "Is it because conversion got worse?",
+            "evidence": "Session evidence by channel shows Facebook sessions were lower versus baseline in the current window, and the per-channel conversion rate change for Facebook is small negative but not large enough to fully explain the revenue drop by itself. This supports a traffic-drop mechanism rather than a pure conversion decline across the board.",
+            "verdict": "rejected"
+          },
+          "current_period_value": 23488.38999999999,
+          "comparison_period_value": 27319.889999999985,
+          "baseline_8p_mean": 27004.906249999978
+        },
+        "status": "completed",
+        "unpublished_draft": false,
+        "content_detection": "TP",
+        "legacy_detection": "TP",
+        "legacy_eligible_answer": true,
+        "legacy_full_pass": true,
+        "legacy_gold_score": {
+          "passed": 9,
+          "total": 9
+        },
+        "field_checks": [
+          {
+            "field": "metric",
+            "applicable": true,
+            "present": true,
+            "actual": "revenue",
+            "expected": "revenue",
+            "passed": true
+          },
+          {
+            "field": "anomaly_exists",
+            "applicable": true,
+            "present": true,
+            "actual": true,
+            "expected": true,
+            "passed": true
+          },
+          {
+            "field": "current_period_value",
+            "applicable": true,
+            "present": true,
+            "actual": 23488.38999999999,
+            "expected": 23488.39,
+            "passed": true
+          },
+          {
+            "field": "comparison_period_value",
+            "applicable": true,
+            "present": true,
+            "actual": 27319.889999999985,
+            "expected": 27319.89,
+            "passed": true
+          },
+          {
+            "field": "baseline_8p_mean",
+            "applicable": true,
+            "present": true,
+            "actual": 27004.906249999978,
+            "expected": 27004.90625,
+            "passed": true
+          },
+          {
+            "field": "root_cause_type",
+            "applicable": true,
+            "present": true,
+            "actual": "channel_traffic_drop",
+            "expected": "channel_traffic_drop",
+            "passed": true
+          },
+          {
+            "field": "main_driver.dimension",
+            "applicable": true,
+            "present": true,
+            "actual": "traffic_source",
+            "expected": "traffic_source",
+            "passed": true
+          },
+          {
+            "field": "main_driver.value",
+            "applicable": true,
+            "present": true,
+            "actual": "Facebook",
+            "expected": "Facebook",
+            "passed": true
+          },
+          {
+            "field": "hypothesis_check.verdict",
+            "applicable": true,
+            "present": true,
+            "actual": "rejected",
+            "expected": "rejected",
+            "passed": true
+          }
+        ],
+        "fields_correct": 9,
+        "fields_applicable": 9,
+        "required_coverage_pass": true,
+        "cause_type_correct": true,
+        "driver_correct": true,
+        "cause_and_driver_correct": true,
+        "all_kpi_correct": true,
+        "ignored_extra_hypothesis": false,
+        "consistency_warnings": [],
+        "runtime_checks": [],
+        "report_errors": [],
+        "verifier_reviews": [
+          {
+            "decision": "revise",
+            "issues": [
+              "Missing channel-level session data to confirm traffic drop (need get_sessions to pair revenue with sessions). The current results show per-channel revenue changes but do not prove a traffic/attribution drop without sessions data."
+            ],
+            "required_queries": [
+              "get_sessions"
+            ]
+          },
+          {
+            "decision": "pass",
+            "issues": [],
+            "required_queries": []
+          }
+        ],
+        "stats": {
+          "model_calls": 7,
+          "input_tokens": 57100,
+          "output_tokens": 3068,
+          "total_tokens": 60168,
+          "usage_available": true,
+          "tool_calls": 3,
+          "max_tool_calls": 15,
+          "seconds": 24.35
+        },
+        "sql_attempts": 2,
+        "sql_successes": 2,
+        "trace_folder": "runs/final_holdout_20261130/multi_agent/C12"
+      }
+    ]
+  }
+]

@@ -1,0 +1,107 @@
+{
+  "folder": "runs\\final_holdout_20261130\\multi_agent\\C39",
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "The observed country's own cancellation-rate increase dominates its mix effect; use country_cancel_spike with the observed country."
+  ],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [
+    "The observed country's own cancellation-rate increase dominates its mix effect; use country_cancel_spike with the observed country."
+  ],
+  "gold_fields_passed": 8,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "cancel_rate",
+      "gold": "cancel_rate",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 0.11990495938878162,
+      "gold": 0.119905,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 0.11981205951448708,
+      "gold": 0.119812,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 0.13192182410423453,
+      "gold": 0.131922,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "mix_shift",
+      "gold": "country_cancel_spike",
+      "passed": false
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "country",
+      "gold": "country",
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "Japan",
+      "gold": "Japan",
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "not_applicable",
+      "gold": null,
+      "passed": true,
+      "comparison_note": "Gold hypothesis_check=null means no user hypothesis; accept only not_applicable with empty hypothesis text."
+    }
+  ],
+  "stats": {
+    "model_calls": 7,
+    "input_tokens": 55317,
+    "output_tokens": 1819,
+    "total_tokens": 57136,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 19.97
+  },
+  "prediction": {
+    "conclusion": "Cancellation rate is abnormal this week. The country breakdown shows Japan as the main contributor to the overall change, with evidence pointing to a combination of a higher own cancellation rate and a shift in the country’s relative weight in the denominator.",
+    "metric": "cancel_rate",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "country",
+      "value": "Japan"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "The named-country evidence indicates Japan moved opposite to its eight-week baseline, with its rate elevated and its relative weight changing in a way that amplifies the total change.",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 0.13192182410423453,
+    "comparison_period_value": 0.11981205951448708,
+    "baseline_8p_mean": 0.11990495938878162
+  },
+  "sql_successes": 2,
+  "sql_errors": 0,
+  "case_id": "C39",
+  "snapshot_id": "snapshot_39",
+  "split": "test",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

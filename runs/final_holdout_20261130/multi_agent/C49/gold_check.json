@@ -1,0 +1,109 @@
+{
+  "folder": "runs\\final_holdout_20261130\\multi_agent\\C49",
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.",
+    "Country mix_shift contradicts the observed country rate/mix effects: own-rate changes exceed denominator-weight changes."
+  ],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.",
+    "Country mix_shift contradicts the observed country rate/mix effects: own-rate changes exceed denominator-weight changes."
+  ],
+  "gold_fields_passed": 2,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "return_rate",
+      "gold": "return_rate",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": false,
+      "passed": false
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 0.1014697626539732,
+      "gold": 0.082226,
+      "passed": false
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 0.08571428571428572,
+      "gold": 0.078371,
+      "passed": false
+    },
+    {
+      "field": "current_period_value",
+      "actual": 0.3333333333333333,
+      "gold": 0.084583,
+      "passed": false
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "mix_shift",
+      "gold": "no_anomaly",
+      "passed": false
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "country",
+      "gold": null,
+      "passed": false
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "Belgium",
+      "gold": null,
+      "passed": false
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "not_applicable",
+      "gold": null,
+      "passed": true,
+      "comparison_note": "Gold hypothesis_check=null means no user hypothesis; accept only not_applicable with empty hypothesis text."
+    }
+  ],
+  "stats": {
+    "model_calls": 8,
+    "input_tokens": 73461,
+    "output_tokens": 2822,
+    "total_tokens": 76283,
+    "usage_available": true,
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "seconds": 24.42
+  },
+  "prediction": {
+    "conclusion": "The site-wide return rate remains abnormal, driven by a mix of category-level changes that collectively push the overall rate above the eight-week mean.",
+    "metric": "return_rate",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "country",
+      "value": "Belgium"
+    },
+    "hypothesis_check": {
+      "hypothesis": "",
+      "evidence": "Category-level evidence shows variable return rates across categories with several categories contributing to the overall increase, consistent with a mix of rate changes rather than a single category spike dominating. This supports a country-level mix_shift explanation while keeping the focus on Belgium’sOWN baseline.",
+      "verdict": "not_applicable"
+    },
+    "current_period_value": 0.3333333333333333,
+    "comparison_period_value": 0.08571428571428572,
+    "baseline_8p_mean": 0.1014697626539732
+  },
+  "sql_successes": 3,
+  "sql_errors": 0,
+  "case_id": "C49",
+  "snapshot_id": "snapshot_49",
+  "split": "test",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

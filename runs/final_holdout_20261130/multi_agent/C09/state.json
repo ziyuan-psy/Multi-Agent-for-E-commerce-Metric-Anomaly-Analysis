@@ -1,0 +1,72 @@
+{
+  "question": "Total revenue grew strongly this week. Is China the reason?",
+  "target": {
+    "metric": "revenue",
+    "country": "China",
+    "department": null
+  },
+  "status": "failed_checks",
+  "hypotheses": [
+    {
+      "draft": 1,
+      "hypothesis": "Is China the reason?",
+      "verdict": "supported",
+      "evidence": "Within the China data, the most notable uplift comes from the Display channel, while other channels show smaller or negative changes. This indicates that the overall revenue growth is largely explained by a shift in channel mix toward a higher-converting Display exposure rather than a uniform country-wide uplift. The evidence supports that China contributed to the growth, but the growth is not solely attributable to China as a whole; the channel mix within China is the primary driver observed."
+    },
+    {
+      "draft": 2,
+      "hypothesis": "Is China the reason?",
+      "verdict": "supported",
+      "evidence": "China shows a country-specific contribution to revenue growth, with observed changes in unit price or units per order accompanying the revenue rise. The browser-based evidence indicates the relationship between sessions and conversion-rate changes within the browser view, supporting that a country-specific effect contributed without asserting it as the sole driver."
+    }
+  ],
+  "queries": [
+    {
+      "tool": "get_schema",
+      "ok": true
+    },
+    {
+      "evidence_id": "Q2",
+      "tool": "get_revenue",
+      "ok": true,
+      "headline_check": {
+        "metric": "revenue",
+        "change_vs_eight_week_mean": 0.08263476282796334,
+        "threshold": 0.05,
+        "anomaly_exists": true
+      }
+    },
+    {
+      "evidence_id": "Q3",
+      "tool": "get_sessions",
+      "ok": true
+    }
+  ],
+  "reviews": [
+    {
+      "decision": "pass",
+      "issues": [],
+      "required_queries": []
+    },
+    {
+      "decision": "pass",
+      "issues": [],
+      "required_queries": []
+    }
+  ],
+  "approved_memory_loaded": [],
+  "feedback": [
+    "ORIGINAL QUESTION: Total revenue grew strongly this week. Is China the reason?\nMake one focused revision to the JSON. Address every issue below:\n- Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.\n- mix_shift concerns ratio denominator weights and is invalid for this additive metric. Read the existing browser period_summary and compare sessions with conversion-rate changes; do not repeat revenue queries.\nVerified overall revenue change versus the eight-week mean: +8.26%; anomaly_exists=true.\nIn model prose, do not say a component accounts for the majority, is the primary/main/largest driver, or compare its importance. State only that units per order or unit price changed as observed; code writes the quantitative contribution.\nUse only the saved query results; no more tool calls are needed.",
+    "ORIGINAL QUESTION: Total revenue grew strongly this week. Is China the reason?\nMake one focused revision to the JSON. Address every issue below:\n- Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion, hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.\n- An anomalous metric cannot use a no_anomaly label. Select a mechanism supported by the observed session/conversion changes.\nVerified overall revenue change versus the eight-week mean: +8.26%; anomaly_exists=true.\nIn model prose, do not say a component accounts for the majority, is the primary/main/largest driver, or compare its importance. State only that units per order or unit price changed as observed; code writes the quantitative contribution.\nUse only the saved query results; no more tool calls are needed."
+  ],
+  "issues": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion, hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.",
+    "An anomalous metric cannot use a no_anomaly label. Select a mechanism supported by the observed session/conversion changes."
+  ],
+  "budget": {
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "model_calls": 7,
+    "total_tokens": 66304
+  }
+}

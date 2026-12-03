@@ -1,0 +1,39 @@
+{
+  "created_at_utc": "2026-11-30T20:16:04.809573+00:00",
+  "method": "sql_playbook",
+  "split": "test",
+  "cases": [
+    "C03",
+    "C05",
+    "C09",
+    "C12",
+    "C15",
+    "C19",
+    "C22",
+    "C25",
+    "C29",
+    "C33",
+    "C35",
+    "C39",
+    "C42",
+    "C45",
+    "C49",
+    "C52",
+    "C55"
+  ],
+  "python": "D:\\OneDrive\\文档\\A UTAustin\\26 fall\\agentic\\DA_group project 2\\Multi-Agent-for-E-commerce-Metric-Anomaly-Analysis\\.venv\\Scripts\\python.exe",
+  "source_sha256": {
+    "single_agent.py": "8076fd0165a171b81fecfbdd32c43e37d87650c49464da4a440857dda81575cc",
+    "agent_tools.py": "4248d51de65ff13fd45b7eca0d9d00f0abd7a39de5f26d5d7d059ffc7b63dc5b",
+    "reporting.py": "b55eabdff3d297bbbd83fe0fdd97caf18dc0f9bc2937205d4f5b99396d837151",
+    "request_logging.py": "50360b8fc67d59f57adad1906516b2e8859889e877767f114176b990b9795960",
+    "scripts/run_batch.py": "5af1ee60c27ab2373c8fe2e78eb726ad83f20bc5361219c6196de77c22a3f597",
+    "scripts/evaluate_case.py": "d4aaf0c2b2c70e44070c4f727b47bcf4bf5e017e66c5d20f15c8112ac67db177",
+    "scripts/compare_c06_effort.py": "8a6c97c7a21981183274a0cad79b2b7401d407b414ea30d13a14b27401aee659",
+    "scripts/check_report.py": "7749c108b2a9a9543ddbf07b4a89611954d2e07e680003810e431c2b5b1a2364",
+    "config/metric_dictionary.yaml": "a0178e70cf76e5124440de0bd2d8574be2aa49551a1744e1cd2819e13097e08d",
+    "config/business_calendar.yaml": "273dd14d2e9d2bc4af0283c0d1d7520c16664bf93949f216d3d0d55ee6e0aa80",
+    "sql_playbook.py": "36456a477be94912df62098f231119e99dc0025e72c7bc81341d9973b464e424",
+    "scripts/build_cases.py": "2e59e017a837852836c43ae9ae68142990a972b72aeabbc6965b0fa9f8781a54"
+  }
+}

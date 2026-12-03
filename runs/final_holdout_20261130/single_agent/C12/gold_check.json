@@ -1,0 +1,106 @@
+{
+  "folder": "runs\\final_holdout_20261130\\single_agent\\C12",
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ],
+  "gold_fields_passed": 8,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 27004.906249999978,
+      "gold": 27004.90625,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 27319.889999999985,
+      "gold": 27319.89,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 23488.38999999999,
+      "gold": 23488.39,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "channel_traffic_drop",
+      "gold": "channel_traffic_drop",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "traffic_source",
+      "gold": "traffic_source",
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "Facebook",
+      "gold": "Facebook",
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "supported",
+      "gold": "rejected",
+      "passed": false
+    }
+  ],
+  "stats": {
+    "model_calls": 7,
+    "input_tokens": 78911,
+    "output_tokens": 3761,
+    "total_tokens": 82672,
+    "usage_available": true,
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "seconds": 30.93
+  },
+  "prediction": {
+    "conclusion": "The revenue decline in Brazil appears mainly driven by a drop in traffic from the named channel, with a secondary contribution from a weaker conversion on that channel. The overall decline is not explained by a broad, countrywide conversion collapse, but the named channel’s weaker traffic, and its own conversion performance, together account for the week’s revenue drop.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Facebook"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Is it because conversion got worse?",
+      "evidence": "Facebook’s own conversion rate is weaker than its eight‑week baseline and its traffic has fallen sharply, contributing to the revenue decline for Brazil. This indicates that both reduced traffic and softer conversion on that channel contributed to the week’s revenue drop, with the traffic decline being the primary factor for this period.",
+      "verdict": "supported"
+    },
+    "current_period_value": 23488.38999999999,
+    "comparison_period_value": 27319.889999999985,
+    "baseline_8p_mean": 27004.906249999978
+  },
+  "sql_successes": 3,
+  "sql_errors": 0,
+  "case_id": "C12",
+  "snapshot_id": "snapshot_12",
+  "split": "test",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

@@ -1,0 +1,104 @@
+{
+  "folder": "runs\\final_holdout_20261130\\multi_agent\\C52",
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ],
+  "gold_fields_passed": 7,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": false,
+      "gold": false,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 62682.32125000001,
+      "gold": 62682.32125,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 67689.88999999996,
+      "gold": 67689.89,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 61756.539999999986,
+      "gold": 61756.54,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "no_anomaly",
+      "gold": "no_anomaly_calendar_effect",
+      "passed": false
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": null,
+      "gold": null,
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": null,
+      "gold": null,
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "supported",
+      "gold": null,
+      "passed": false,
+      "comparison_note": "Gold hypothesis_check=null means no user hypothesis; accept only not_applicable with empty hypothesis text."
+    }
+  ],
+  "stats": {
+    "model_calls": 7,
+    "input_tokens": 53389,
+    "output_tokens": 3175,
+    "total_tokens": 56564,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 24.93
+  },
+  "prediction": {
+    "conclusion": "The revenue change is not an anomaly. The decomposition shows revenue moved with a modest, mixed change in orders and order metrics, with observed shifts in both units per order and price per unit contributing to the decline without a single dominant channel explanation. The named-channel concern should be evaluated against that channel’s own baseline in a separate check.",
+    "metric": "revenue",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "What went wrong?",
+      "evidence": "Revenue decline occurred alongside a small decrease in orders and modest changes in units_per_order and avg_unit_price, with no single channel driving the drop. Units_per_order and avg_unit_price moved as observed in the revenue decomposition, indicating the mechanism is a mix of order flow and basket/value changes rather than a channel failure.",
+      "verdict": "supported"
+    },
+    "current_period_value": 61756.539999999986,
+    "comparison_period_value": 67689.88999999996,
+    "baseline_8p_mean": 62682.32125000001
+  },
+  "sql_successes": 2,
+  "sql_errors": 0,
+  "case_id": "C52",
+  "snapshot_id": "snapshot_52",
+  "split": "test",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

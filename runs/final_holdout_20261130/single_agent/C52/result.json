@@ -1,0 +1,67 @@
+{
+  "case_id": "C52",
+  "snapshot_id": "snapshot_52",
+  "question": "China's revenue dropped sharply versus last week. What went wrong?",
+  "split": "test",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "model_calls": 4,
+    "input_tokens": 36681,
+    "output_tokens": 1660,
+    "total_tokens": 38341,
+    "usage_available": true,
+    "tool_calls": 2,
+    "max_tool_calls": 15,
+    "seconds": 18.25
+  },
+  "question_target": {
+    "metric": "revenue",
+    "country": "China",
+    "department": null
+  },
+  "prediction": {
+    "conclusion": "The revenue drop in China is a small, multi-channel fluctuation rather than the result of a single channel underperforming. There is no single channel driving the decline, and the change remains modest when compared to the eight-week baseline.",
+    "metric": "revenue",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "What went wrong?",
+      "evidence": "The available data indicate a small decline that is distributed across multiple channels rather than centralized in one named channel; no single channel shows a distinct deviation against its own baseline.",
+      "verdict": "supported"
+    },
+    "current_period_value": 61756.539999999986,
+    "comparison_period_value": 67689.88999999996,
+    "baseline_8p_mean": 62682.32125000001
+  },
+  "model_prediction": {
+    "conclusion": "The revenue drop in China is a small, multi-channel fluctuation rather than the result of a single channel underperforming. There is no single channel driving the decline, and the change remains modest when compared to the eight-week baseline.",
+    "metric": "revenue",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "What went wrong?",
+      "evidence": "The available data indicate a small decline that is distributed across multiple channels rather than centralized in one named channel; no single channel shows a distinct deviation against its own baseline.",
+      "verdict": "supported"
+    }
+  },
+  "final_text": "{\"conclusion\":\"The revenue drop in China is a small, multi-channel fluctuation rather than the result of a single channel underperforming. There is no single channel driving the decline, and the change remains modest when compared to the eight-week baseline.\",\"metric\":\"revenue\",\"root_cause_type\":\"no_anomaly\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\"anomaly_exists\":false,\"main_driver\":null,\"hypothesis_check\":{\"hypothesis\":\"What went wrong?\",\"evidence\":\"The available data indicate a small decline that is distributed across multiple channels rather than centralized in one named channel; no single channel shows a distinct deviation against its own baseline.\",\"verdict\":\"supported\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": true,
+  "report_prose": {
+    "conclusion": "The revenue drop in China is a small, multi-channel fluctuation rather than the result of a single channel underperforming. There is no single channel driving the decline, and the change remains modest when compared to the eight-week baseline.",
+    "hypothesis_evidence": "The available data indicate a small decline that is distributed across multiple channels rather than centralized in one named channel; no single channel shows a distinct deviation against its own baseline.",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prose_checks": []
+}

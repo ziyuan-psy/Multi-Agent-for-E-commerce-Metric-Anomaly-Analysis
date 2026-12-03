@@ -1,0 +1,77 @@
+{
+  "question": "What explains the decline in Brazil's revenue this week?",
+  "target": {
+    "metric": "revenue",
+    "country": "Brasil",
+    "department": null
+  },
+  "status": "completed",
+  "hypotheses": [
+    {
+      "draft": 1,
+      "hypothesis": "What explains the decline in Brazil's revenue this week?",
+      "verdict": "supported",
+      "evidence": ""
+    },
+    {
+      "draft": 2,
+      "hypothesis": "What explains the decline in Brazil's revenue this week?",
+      "verdict": "supported",
+      "evidence": "Units per order declined this week relative to the eight-week baseline, while orders and average unit price show no equivalent decline."
+    }
+  ],
+  "queries": [
+    {
+      "tool": "get_schema",
+      "ok": true
+    },
+    {
+      "evidence_id": "Q2",
+      "tool": "get_revenue",
+      "ok": true,
+      "headline_check": {
+        "metric": "revenue",
+        "change_vs_eight_week_mean": -0.14259987479127056,
+        "threshold": 0.05,
+        "anomaly_exists": true
+      }
+    },
+    {
+      "evidence_id": "Q3",
+      "tool": "get_revenue_decomposition",
+      "ok": true,
+      "factor_changes": {
+        "orders": 0.003933910306844979,
+        "units_per_order": -0.1461384544951546,
+        "avg_unit_price": 0.00020947347477684453
+      }
+    }
+  ],
+  "reviews": [
+    {
+      "decision": "revise",
+      "issues": [
+        "Missing tool result to support a mix-shift cause: get_revenue_decomposition is not in the recorded successful tool results."
+      ],
+      "required_queries": [
+        "get_revenue_decomposition"
+      ]
+    },
+    {
+      "decision": "pass",
+      "issues": [],
+      "required_queries": []
+    }
+  ],
+  "approved_memory_loaded": [],
+  "feedback": [
+    "ORIGINAL QUESTION: What explains the decline in Brazil's revenue this week?\nMake one focused revision to the JSON. Address every issue below:\n- mix_shift concerns ratio denominator weights and is invalid for this additive metric. Read the existing browser period_summary and compare sessions with conversion-rate changes; do not repeat revenue queries.\n- Verifier: Missing tool result to support a mix-shift cause: get_revenue_decomposition is not in the recorded successful tool results.\nVerified overall revenue change versus the eight-week mean: -14.26%; anomaly_exists=true.\nIn model prose, do not say a component accounts for the majority, is the primary/main/largest driver, or compare its importance. State only that units per order or unit price changed as observed; code writes the quantitative contribution.\nRun the missing query before answering: get_revenue_decomposition(country)"
+  ],
+  "issues": [],
+  "budget": {
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "model_calls": 7,
+    "total_tokens": 55921
+  }
+}

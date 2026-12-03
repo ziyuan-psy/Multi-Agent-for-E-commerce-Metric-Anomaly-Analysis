@@ -1,0 +1,80 @@
+{
+  "question": "China's revenue dropped sharply versus last week. What went wrong?",
+  "target": {
+    "metric": "revenue",
+    "country": "China",
+    "department": null
+  },
+  "status": "failed_checks",
+  "hypotheses": [
+    {
+      "draft": 1,
+      "hypothesis": "What went wrong?",
+      "verdict": "supported",
+      "evidence": ""
+    },
+    {
+      "draft": 2,
+      "hypothesis": "What went wrong?",
+      "verdict": "supported",
+      "evidence": "Revenue decline occurred alongside a small decrease in orders and modest changes in units_per_order and avg_unit_price, with no single channel driving the drop. Units_per_order and avg_unit_price moved as observed in the revenue decomposition, indicating the mechanism is a mix of order flow and basket/value changes rather than a channel failure."
+    }
+  ],
+  "queries": [
+    {
+      "tool": "get_schema",
+      "ok": true
+    },
+    {
+      "evidence_id": "Q2",
+      "tool": "get_revenue",
+      "ok": true,
+      "headline_check": {
+        "metric": "revenue",
+        "change_vs_eight_week_mean": -0.014769415547131182,
+        "threshold": 0.05,
+        "anomaly_exists": false
+      }
+    },
+    {
+      "evidence_id": "Q3",
+      "tool": "get_revenue_decomposition",
+      "ok": true,
+      "factor_changes": {
+        "orders": -0.01405112578296941,
+        "units_per_order": -0.010832771404983288,
+        "avg_unit_price": 0.010214900709328623
+      }
+    }
+  ],
+  "reviews": [
+    {
+      "decision": "revise",
+      "issues": [
+        "Missing get_revenue_decomposition tool results to support the claimed mechanism. Need orders, units_per_order, and avg_unit_price to explain revenue decline across channels."
+      ],
+      "required_queries": [
+        "get_revenue_decomposition"
+      ]
+    },
+    {
+      "decision": "pass",
+      "issues": [],
+      "required_queries": []
+    }
+  ],
+  "approved_memory_loaded": [],
+  "feedback": [
+    "ORIGINAL QUESTION: China's revenue dropped sharply versus last week. What went wrong?\nMake one focused revision to the JSON. Address every issue below:\n- Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.\n- Verifier: Missing get_revenue_decomposition tool results to support the claimed mechanism. Need orders, units_per_order, and avg_unit_price to explain revenue decline across channels.\nVerified overall revenue change versus the eight-week mean: -1.48%; anomaly_exists=false.\nThis is NOT an anomaly. Set root_cause_type='no_anomaly' and main_driver=null. Do not attribute the overall change to any channel or compare channel importance. Test the user's named-channel concern separately against that channel's own baseline.\nIn model prose, do not say a component accounts for the majority, is the primary/main/largest driver, or compare its importance. State only that units per order or unit price changed as observed; code writes the quantitative contribution.\nRun the missing query before answering: get_revenue_decomposition(country)",
+    "ORIGINAL QUESTION: China's revenue dropped sharply versus last week. What went wrong?\nMake one focused revision to the JSON. Address every issue below:\n- Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.\nVerified overall revenue change versus the eight-week mean: -1.48%; anomaly_exists=false.\nThis is NOT an anomaly. Set root_cause_type='no_anomaly' and main_driver=null. Do not attribute the overall change to any channel or compare channel importance. Test the user's named-channel concern separately against that channel's own baseline.\nSaved revenue decomposition: orders=-1.41%; units_per_order=-1.08%; avg_unit_price=+1.02%. Largest same-direction component: orders. If selecting a basket/price mechanism, use main_driver.dimension='revenue_decomposition' and main_driver.value='orders', not the derived AOV label.\nIn model prose, do not say a component accounts for the majority, is the primary/main/largest driver, or compare its importance. State only that units per order or unit price changed as observed; code writes the quantitative contribution.\nUse only the saved query results; no more tool calls are needed."
+  ],
+  "issues": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: conclusion. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels."
+  ],
+  "budget": {
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "model_calls": 7,
+    "total_tokens": 56564
+  }
+}

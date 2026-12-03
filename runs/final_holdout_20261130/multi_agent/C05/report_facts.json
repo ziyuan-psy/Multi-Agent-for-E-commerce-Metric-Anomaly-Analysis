@@ -1,0 +1,34 @@
+[
+  {
+    "scope": "Overall question population",
+    "metric": "return_rate",
+    "unit": "%",
+    "current": 0.08207343412526998,
+    "comparison": 0.07625272331154684,
+    "baseline": 0.08188006652431133,
+    "evidence_id": "Q2",
+    "source_evidence": {
+      "current_period_value": "Q2",
+      "comparison_period_value": "Q2",
+      "baseline_8p_mean": "Q2"
+    }
+  },
+  {
+    "scope": "Overall question population",
+    "metric": "returned_items",
+    "unit": "count",
+    "current": 38,
+    "comparison": 35,
+    "baseline": 37.625,
+    "evidence_id": "Q2"
+  },
+  {
+    "scope": "Overall question population",
+    "metric": "non_cancelled_items",
+    "unit": "count",
+    "current": 463,
+    "comparison": 459,
+    "baseline": 459.625,
+    "evidence_id": "Q2"
+  }
+]

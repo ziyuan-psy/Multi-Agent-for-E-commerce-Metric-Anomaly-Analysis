@@ -1,0 +1,14 @@
+[
+  {
+    "author": "investigator",
+    "text": "{\"conclusion\":\"Adwords conversion rate in China did not worsen; its weekly conversion rate stayed essentially flat while the overall drop is explained by mix-shift toward other sources (not a decline in Adwords performance).\",\"metric\":\"conversion_rate\",\"root_cause_type\":\"mix_shift\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"session_source\",\"value\":\"YouTube\"},\"hypothesis_check\":{\"hypothesis\":\"Google Adwords conversion dropped, did Adwords get worse?\",\"evidence\":\"Adwords conversion rate this period is about the same as its eight‑week baseline and shows no meaningful decline; the overall reduction is driven by a shift in shares toward other sources, notably YouTube.\",\"verdict\":\"rejected\"} }",
+    "final": true
+  },
+  {
+    "verifier_review": {
+      "decision": "pass",
+      "issues": [],
+      "required_queries": []
+    }
+  }
+]

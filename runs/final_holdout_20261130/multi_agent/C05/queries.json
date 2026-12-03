@@ -1,0 +1,44 @@
+[
+  {
+    "tool": "get_schema",
+    "ok": true
+  },
+  {
+    "tool": "get_return_rates",
+    "evidence_id": "Q2",
+    "query": "WITH weekly AS (\n  SELECT DATE_TRUNC('week', oi.created_at) AS week_start, 'Overall' AS member,\n         SUM(CASE WHEN oi.status = 'Returned' THEN 1 ELSE 0 END) AS numerator, COUNT(CASE WHEN oi.status <> 'Cancelled' THEN 1 END) AS denominator\n  FROM order_items oi JOIN users u ON u.id = oi.user_id\n  WHERE oi.created_at >= TIMESTAMP '2026-09-07'\n    AND oi.created_at < TIMESTAMP '2026-11-09' AND u.country = ?\n  GROUP BY 1, 2\n), weeks(week_start) AS (VALUES (DATE '2026-09-07'), (DATE '2026-09-14'), (DATE '2026-09-21'), (DATE '2026-09-28'), (DATE '2026-10-05'), (DATE '2026-10-12'), (DATE '2026-10-19'), (DATE '2026-10-26'), (DATE '2026-11-02')), members AS (\n  SELECT DISTINCT member FROM weekly\n), grid AS (\n  SELECT w.week_start, m.member, COALESCE(x.numerator, 0) AS numerator,\n         COALESCE(x.denominator, 0) AS denominator\n  FROM weeks w CROSS JOIN members m LEFT JOIN weekly x\n    ON x.week_start = w.week_start AND x.member = m.member\n), periods AS (\n  SELECT member,\n    SUM(numerator) FILTER (WHERE week_start = DATE '2026-11-02') AS current_numerator,\n    SUM(denominator) FILTER (WHERE week_start = DATE '2026-11-02') AS current_denominator,\n    SUM(numerator) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_numerator,\n    SUM(denominator) FILTER (WHERE week_start = DATE '2026-10-26') AS comparison_denominator,\n    AVG(numerator) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_numerator,\n    AVG(denominator) FILTER (WHERE week_start < DATE '2026-11-02') AS baseline_denominator,\n    AVG(numerator * 1.0 / NULLIF(denominator, 0)) FILTER\n      (WHERE week_start < DATE '2026-11-02') AS baseline_8p_mean\n  FROM grid GROUP BY member\n), rates AS (\n  SELECT *, current_numerator * 1.0 / NULLIF(current_denominator, 0) AS current_value,\n    comparison_numerator * 1.0 / NULLIF(comparison_denominator, 0) AS comparison_value,\n    current_denominator * 1.0 / NULLIF(SUM(current_denominator) OVER (), 0) AS current_weight,\n    comparison_denominator * 1.0 / NULLIF(SUM(comparison_denominator) OVER (), 0) AS comparison_weight,\n    baseline_denominator / NULLIF(SUM(baseline_denominator) OVER (), 0) AS baseline_weight\n  FROM periods\n)\nSELECT member AS scope, current_numerator, current_denominator,\n  comparison_numerator, comparison_denominator, baseline_numerator, baseline_denominator,\n  current_value, comparison_value, baseline_8p_mean, current_weight, comparison_weight, baseline_weight,\n  current_weight * (current_value - baseline_8p_mean) AS rate_effect,\n  (current_weight - baseline_weight) * (baseline_8p_mean - SUM(baseline_weight * baseline_8p_mean) OVER ()) AS mix_effect\nFROM rates ORDER BY member",
+    "parameters": [
+      "Brasil"
+    ],
+    "ok": true,
+    "rows": [
+      {
+        "scope": "Overall",
+        "current_numerator": 38,
+        "current_denominator": 463,
+        "comparison_numerator": 35,
+        "comparison_denominator": 459,
+        "baseline_numerator": 37.625,
+        "baseline_denominator": 459.625,
+        "current_value": 0.08207343412526998,
+        "comparison_value": 0.07625272331154684,
+        "baseline_8p_mean": 0.08188006652431133,
+        "current_weight": 1.0,
+        "comparison_weight": 1.0,
+        "baseline_weight": 1.0,
+        "rate_effect": 0.0001933676009586438,
+        "mix_effect": 0.0
+      }
+    ],
+    "truncated": false,
+    "metric": "return_rate",
+    "scope_country": "Brasil",
+    "dimension": "overall",
+    "headline_check": {
+      "metric": "return_rate",
+      "change_vs_eight_week_mean": 0.002361595552700546,
+      "threshold": 0.05,
+      "anomaly_exists": false
+    }
+  }
+]

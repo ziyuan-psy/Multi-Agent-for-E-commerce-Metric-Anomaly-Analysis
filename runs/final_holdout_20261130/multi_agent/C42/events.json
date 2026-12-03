@@ -1,0 +1,14 @@
+[
+  {
+    "author": "investigator",
+    "text": "{\n  \"conclusion\": \"The week-over-week fall in US conversion rate is explained by a mix_shift: the share of sessions coming from the YouTube channel increased relative to its baseline, while other channels moved in a way that drags the overall rate down. The YouTube channel’s own conversion rate is roughly unchanged, but its larger weight in the denominator tilts the total rate downward.\",\n  \"metric\": \"conversion_rate\",\n  \"root_cause_type\": \"mix_shift\",\n  \"uncertainty\": \"The observed data support this pattern; the underlying operational trigger is not established.\",\n  \"anomaly_exists\": true,\n  \"main_driver\": {\n    \"dimension\": \"session_source\",\n    \"value\": \"YouTube\"\n  },\n  \"hypothesis_check\": {\n    \"hypothesis\": \"\",\n    \"evidence\": \"\",\n    \"verdict\": \"not_applicable\"\n  }\n}",
+    "final": true
+  },
+  {
+    "verifier_review": {
+      "decision": "pass",
+      "issues": [],
+      "required_queries": []
+    }
+  }
+]

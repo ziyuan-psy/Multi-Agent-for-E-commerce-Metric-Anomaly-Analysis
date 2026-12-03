@@ -1,0 +1,57 @@
+{
+  "question": "Why are US orders taking longer to ship this week?",
+  "target": {
+    "metric": "orders",
+    "country": "United States",
+    "department": null
+  },
+  "status": "failed_checks",
+  "hypotheses": [],
+  "queries": [
+    {
+      "tool": "get_schema",
+      "ok": true
+    },
+    {
+      "evidence_id": "Q2",
+      "tool": "get_orders",
+      "ok": true,
+      "headline_check": {
+        "metric": "orders",
+        "change_vs_eight_week_mean": -0.0035732516590096797,
+        "threshold": 0.05,
+        "anomaly_exists": false
+      }
+    }
+  ],
+  "reviews": [
+    {
+      "decision": "revise",
+      "issues": [
+        "Missing analysis of shipping times; need get_shipping_times tool results to confirm if delays correlate with order volumes or other factors."
+      ],
+      "required_queries": []
+    },
+    {
+      "decision": "revise",
+      "issues": [
+        "Missing shipping-time data to test the proposed mechanism: get_shipping_times tool result is not present in the recorded results."
+      ],
+      "required_queries": []
+    }
+  ],
+  "approved_memory_loaded": [],
+  "feedback": [
+    "ORIGINAL QUESTION: Why are US orders taking longer to ship this week?\nMake one focused revision to the JSON. Address every issue below:\n- Verifier: Missing analysis of shipping times; need get_shipping_times tool results to confirm if delays correlate with order volumes or other factors.\nVerified overall orders change versus the eight-week mean: -0.36%; anomaly_exists=false.\nThis is NOT an anomaly. Set root_cause_type='no_anomaly' and main_driver=null. Do not attribute the overall change to any channel or compare channel importance. Test the user's named-channel concern separately against that channel's own baseline.\nUse only the saved query results; no more tool calls are needed.",
+    "ORIGINAL QUESTION: Why are US orders taking longer to ship this week?\nMake one focused revision to the JSON. Address every issue below:\n- Verifier: Missing shipping-time data to test the proposed mechanism: get_shipping_times tool result is not present in the recorded results.\nVerified overall orders change versus the eight-week mean: -0.36%; anomaly_exists=false.\nThis is NOT an anomaly. Set root_cause_type='no_anomaly' and main_driver=null. Do not attribute the overall change to any channel or compare channel importance. Test the user's named-channel concern separately against that channel's own baseline.\nUse only the saved query results; no more tool calls are needed."
+  ],
+  "issues": [
+    "Verifier: Missing shipping-time data to test the proposed mechanism: get_shipping_times tool result is not present in the recorded results."
+  ],
+  "budget": {
+    "tool_calls": 2,
+    "max_tool_calls": 15,
+    "model_calls": 6,
+    "total_tokens": 39771
+  }
+}

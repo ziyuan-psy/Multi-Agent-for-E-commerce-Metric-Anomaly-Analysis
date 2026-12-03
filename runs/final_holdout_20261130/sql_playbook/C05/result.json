@@ -1,0 +1,26 @@
+{
+  "case_id": "C05",
+  "snapshot_id": "snapshot_05",
+  "split": "test",
+  "question": "Returns went up this week. Is Brazil behind the higher return rate?",
+  "method": "sql_playbook",
+  "model": null,
+  "status": "stopped",
+  "checks": [
+    "ValueError: The public question does not identify a supported dictionary metric."
+  ],
+  "stats": {
+    "tool_calls": 0,
+    "max_tool_calls": 15,
+    "model_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "usage_available": true,
+    "seconds": 0.11
+  },
+  "question_target": null,
+  "prediction": null,
+  "model_prediction": null,
+  "report_consistency_passed": false
+}

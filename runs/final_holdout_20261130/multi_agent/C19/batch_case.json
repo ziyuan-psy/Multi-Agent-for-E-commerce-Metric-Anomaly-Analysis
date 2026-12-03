@@ -1,0 +1,25 @@
+{
+  "case_id": "C19",
+  "split": "test",
+  "method": "multi_agent",
+  "run": "runs\\final_holdout_20261130\\multi_agent\\C19",
+  "process_returncode": 1,
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "A channel traffic cause needs current/comparison session and conversion evidence from events for session_source='None', with week_start; country totals are insufficient.",
+    "Verifier: Missing session-level traffic evidence to confirm channel-traffic drop (requires get_sessions for Brasil). The recorded results include get_orders but the corresponding get_sessions data is not available due to the failure/absence of a successful get_sessions query."
+  ],
+  "gold_fields_passed": 6,
+  "gold_fields_total": 9,
+  "report_passed": true,
+  "passed": false,
+  "errors": [],
+  "usage_may_be_incomplete": false,
+  "tool_calls": 4,
+  "model_calls": 8,
+  "input_tokens": 64224,
+  "output_tokens": 3243,
+  "total_tokens": 67467,
+  "seconds": 28.8,
+  "process_seconds": 41.95
+}

@@ -1,0 +1,22 @@
+{
+  "case_id": "C12",
+  "split": "test",
+  "method": "multi_agent",
+  "run": "runs\\final_holdout_20261130\\multi_agent\\C12",
+  "process_returncode": 0,
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "report_passed": true,
+  "passed": true,
+  "errors": [],
+  "usage_may_be_incomplete": false,
+  "tool_calls": 3,
+  "model_calls": 7,
+  "input_tokens": 57100,
+  "output_tokens": 3068,
+  "total_tokens": 60168,
+  "seconds": 24.35,
+  "process_seconds": 38.46
+}

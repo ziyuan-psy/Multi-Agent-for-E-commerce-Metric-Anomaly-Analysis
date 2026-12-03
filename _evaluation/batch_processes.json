@@ -1,0 +1,17 @@
+[
+  {
+    "method": "sql_playbook",
+    "returncode": 1,
+    "seconds": 45.67
+  },
+  {
+    "method": "single_agent",
+    "returncode": 1,
+    "seconds": 534.67
+  },
+  {
+    "method": "multi_agent",
+    "returncode": 1,
+    "seconds": 602.61
+  }
+]

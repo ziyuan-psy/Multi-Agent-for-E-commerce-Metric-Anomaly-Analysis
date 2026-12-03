@@ -1,0 +1,7 @@
+[
+  {
+    "author": "investigator",
+    "text": "{\"conclusion\":\"China's conversion rate fell this week, and the Adwords conversion did not worsen noticeably. The overall drop is explained by a mix-shift: the session mix moved toward channels with lower relative weight, notably YouTube, which pulled down the overall conversion rate even though Adwords stayed flat.\",\"metric\":\"conversion_rate\",\"root_cause_type\":\"mix_shift\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"session_source\",\"value\":\"YouTube\"},\"hypothesis_check\":{\"hypothesis\":\"Did Google search (Adwords) conversion get worse?\",\"evidence\":\"Adwords conversion rate is effectively flat versus its eight-week baseline; there is no deterioration in Adwords performance.\",\"verdict\":\"rejected\"}}",
+    "final": true
+  }
+]

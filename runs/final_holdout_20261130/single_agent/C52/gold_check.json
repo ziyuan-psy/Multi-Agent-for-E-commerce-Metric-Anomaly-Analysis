@@ -1,0 +1,100 @@
+{
+  "folder": "runs\\final_holdout_20261130\\single_agent\\C52",
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [],
+  "gold_fields_passed": 7,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": false,
+      "gold": false,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 62682.32125000001,
+      "gold": 62682.32125,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 67689.88999999996,
+      "gold": 67689.89,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 61756.539999999986,
+      "gold": 61756.54,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "no_anomaly",
+      "gold": "no_anomaly_calendar_effect",
+      "passed": false
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": null,
+      "gold": null,
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": null,
+      "gold": null,
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "supported",
+      "gold": null,
+      "passed": false,
+      "comparison_note": "Gold hypothesis_check=null means no user hypothesis; accept only not_applicable with empty hypothesis text."
+    }
+  ],
+  "stats": {
+    "model_calls": 4,
+    "input_tokens": 36681,
+    "output_tokens": 1660,
+    "total_tokens": 38341,
+    "usage_available": true,
+    "tool_calls": 2,
+    "max_tool_calls": 15,
+    "seconds": 18.25
+  },
+  "prediction": {
+    "conclusion": "The revenue drop in China is a small, multi-channel fluctuation rather than the result of a single channel underperforming. There is no single channel driving the decline, and the change remains modest when compared to the eight-week baseline.",
+    "metric": "revenue",
+    "root_cause_type": "no_anomaly",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": false,
+    "main_driver": null,
+    "hypothesis_check": {
+      "hypothesis": "What went wrong?",
+      "evidence": "The available data indicate a small decline that is distributed across multiple channels rather than centralized in one named channel; no single channel shows a distinct deviation against its own baseline.",
+      "verdict": "supported"
+    },
+    "current_period_value": 61756.539999999986,
+    "comparison_period_value": 67689.88999999996,
+    "baseline_8p_mean": 62682.32125000001
+  },
+  "sql_successes": 1,
+  "sql_errors": 0,
+  "case_id": "C52",
+  "snapshot_id": "snapshot_52",
+  "split": "test",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

@@ -1,0 +1,8 @@
+[tool] get_schema
+[tool] get_revenue
+[tool] run_sql
+[tool] get_sessions
+[check] Revision requested from the same investigator.
+[check] Revision requested from the same investigator.
+{"status": "failed_checks", "model_calls": 7, "input_tokens": 78911, "output_tokens": 3761, "total_tokens": 82672, "usage_available": true, "tool_calls": 4, "max_tool_calls": 15, "seconds": 30.93, "output": "D:\\OneDrive\\文档\\A UTAustin\\26 fall\\agentic\\DA_group project 2\\final_eval_7f30efe\\runs\\final_holdout_20261130\\single_agent\\C12"}
+Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.

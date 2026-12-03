@@ -1,0 +1,103 @@
+{
+  "folder": "runs\\final_holdout_20261130\\single_agent\\C49",
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [],
+  "gold_fields_passed": 1,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "return_rate",
+      "gold": "return_rate",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": false,
+      "passed": false
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 0.1014697626539732,
+      "gold": 0.082226,
+      "passed": false
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 0.08571428571428572,
+      "gold": 0.078371,
+      "passed": false
+    },
+    {
+      "field": "current_period_value",
+      "actual": 0.3333333333333333,
+      "gold": 0.084583,
+      "passed": false
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "category_return_spike",
+      "gold": "no_anomaly",
+      "passed": false
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "category",
+      "gold": null,
+      "passed": false
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "Shorts",
+      "gold": null,
+      "passed": false
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "supported",
+      "gold": null,
+      "passed": false,
+      "comparison_note": "Gold hypothesis_check=null means no user hypothesis; accept only not_applicable with empty hypothesis text."
+    }
+  ],
+  "stats": {
+    "model_calls": 6,
+    "input_tokens": 63606,
+    "output_tokens": 2068,
+    "total_tokens": 65674,
+    "usage_available": true,
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "seconds": 16.14
+  },
+  "prediction": {
+    "conclusion": "The site-wide return rate remains elevated, with the Belgium return rate spike aligning with a broader abnormal pattern at the country level rather than a purely category-driven outlier. The evidence confirms an anomaly in the country-wide return rate and identifies a category showing notable movement that supports why the country rate rose.",
+    "metric": "return_rate",
+    "root_cause_type": "category_return_spike",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "category",
+      "value": "Shorts"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Belgium's return rate jumped this week. Is the site-wide return rate abnormal?",
+      "evidence": "The Belgium return rate shows a clear uptick relative to its eight-week baseline, and the change is reflected in the country-level metric with rate effects driven by the observed category movements. The category evidence indicates one category contributing to the elevated rate, without claiming a product defect.",
+      "verdict": "supported"
+    },
+    "current_period_value": 0.3333333333333333,
+    "comparison_period_value": 0.08571428571428572,
+    "baseline_8p_mean": 0.1014697626539732
+  },
+  "sql_successes": 3,
+  "sql_errors": 0,
+  "case_id": "C49",
+  "snapshot_id": "snapshot_49",
+  "split": "test",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

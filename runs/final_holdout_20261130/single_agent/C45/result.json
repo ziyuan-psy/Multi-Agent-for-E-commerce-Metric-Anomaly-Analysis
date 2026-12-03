@@ -1,0 +1,75 @@
+{
+  "case_id": "C45",
+  "snapshot_id": "snapshot_45",
+  "question": "China's conversion rate dropped this week. Did Google search (Adwords) conversion get worse?",
+  "split": "test",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "model_calls": 4,
+    "input_tokens": 37136,
+    "output_tokens": 1266,
+    "total_tokens": 38402,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 10.48
+  },
+  "question_target": {
+    "metric": "conversion_rate",
+    "country": "China",
+    "department": null
+  },
+  "prediction": {
+    "conclusion": "China's conversion rate fell this week, and the Adwords conversion did not worsen noticeably. The overall drop is explained by a mix-shift: the session mix moved toward channels with lower relative weight, notably YouTube, which pulled down the overall conversion rate even though Adwords stayed flat.",
+    "metric": "conversion_rate",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "session_source",
+      "value": "YouTube"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did Google search (Adwords) conversion get worse?",
+      "evidence": "Adwords conversion rate is effectively flat versus its eight-week baseline; there is no deterioration in Adwords performance.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 0.24853645556146886,
+    "comparison_period_value": 0.2878017789072427,
+    "baseline_8p_mean": 0.28759006125351205
+  },
+  "model_prediction": {
+    "conclusion": "China's conversion rate fell this week, and the Adwords conversion did not worsen noticeably. The overall drop is explained by a mix-shift: the session mix moved toward channels with lower relative weight, notably YouTube, which pulled down the overall conversion rate even though Adwords stayed flat.",
+    "metric": "conversion_rate",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "session_source",
+      "value": "YouTube"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Did Google search (Adwords) conversion get worse?",
+      "evidence": "Adwords conversion rate is effectively flat versus its eight-week baseline; there is no deterioration in Adwords performance.",
+      "verdict": "rejected"
+    }
+  },
+  "final_text": "{\"conclusion\":\"China's conversion rate fell this week, and the Adwords conversion did not worsen noticeably. The overall drop is explained by a mix-shift: the session mix moved toward channels with lower relative weight, notably YouTube, which pulled down the overall conversion rate even though Adwords stayed flat.\",\"metric\":\"conversion_rate\",\"root_cause_type\":\"mix_shift\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"session_source\",\"value\":\"YouTube\"},\"hypothesis_check\":{\"hypothesis\":\"Did Google search (Adwords) conversion get worse?\",\"evidence\":\"Adwords conversion rate is effectively flat versus its eight-week baseline; there is no deterioration in Adwords performance.\",\"verdict\":\"rejected\"}}",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "report_consistency_passed": true,
+  "report_prose": {
+    "conclusion": "YouTube's own conversion rate remained near its eight-week baseline. YouTube increased its share of sessions compared with its eight-week baseline.",
+    "hypothesis_evidence": "No queried session source showed an own-conversion-rate decline beyond the anomaly threshold.",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prose_checks": [
+    "Session share wording must match query evidence: explicitly use source sessions / all sessions. Do not substitute source purchase sessions / all purchase sessions; these use different denominators. Leave converted-session share statements to the code-generated facts."
+  ]
+}

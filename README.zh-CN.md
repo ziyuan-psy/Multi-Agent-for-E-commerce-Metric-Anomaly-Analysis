@@ -2,6 +2,10 @@
 
 [English](README.md) | 中文
 
+**最终 evaluation：**[结果、评分口径与离线复现](reports/final_evaluation/README.md) ·
+[pre 结果表](reports/final_evaluation/pre_results_table.md) ·
+[原始端到端结果](reports/final_evaluation_legacy_end_to_end/README.md)。
+
 本数据集用于 *An Agent for E-commerce Metric Anomaly Analysis* 的评测。它沿用 BigQuery
 `bigquery-public-data.thelook_ecommerce` 中 7 张表的 schema，生成本地 CSV 数据集，注入 **11 种异动类型 × 5 个 case = 55 个 case**，
 并通过 SQL 自动生成 gold 输出（结论 + 详细 markdown 表格 + SQL + SQL 结果 + 结构化标签）。
@@ -241,3 +245,23 @@ validation: [...]                                   # 自检结果
 - `users.traffic_source`（Search/Organic/Facebook/Email/Display）与会话来源 `events.traffic_source`
   （Adwords/Organic/Facebook/Email/YouTube）一一对应；Google = Search = Adwords。
 - `reference/geo.csv` 清洗了少量脏值（如空城市名、被截断的波兰邮编）。
+
+## 最终 holdout evaluation
+
+系统冻结于 `7f30efe2fc2b7407f7869e04438a5dc1fd1c4cdd`。固定 SQL、单 agent、双 agent
+在同一组 17 个 holdout cases 上各运行一次，共 51 次；[所有原始 traces 和失败记录](runs/final_holdout_20261130/README.md)均保留。
+
+[当前报告](reports/final_evaluation/evaluation_report.md)将诊断内容与成功交付分开。
+分项内容评分是在复盘初次结果后，对相同保存输出增加的补充分析，包含未通过交付检查的最终草稿；
+[原始实现层验收结果](reports/final_evaluation_legacy_end_to_end/evaluation_report.md)保持不变。
+Proposal 列出了分项评测指标，并未预先规定“九字段同时正确”的联合验收条件。
+本次最终评测未运行额外的 LLM 叙述评分或 guardrail 实验。
+
+只用已有输出检查或重新生成报告，不需要模型调用、API key、`.env`、DuckDB 或恢复快照：
+
+```bash
+python scripts/score_saved_outputs.py --check  # 验证保存的结果，不写文件
+python scripts/score_saved_outputs.py          # 从保存的 runs 与 gold 重新生成报告
+```
+
+离线脚本仅需 Python 3.10+ 与 PyYAML（已有依赖版本为 `PyYAML==6.0.3`）。所有路径相对 repo 解析，可从其他目录调用脚本。

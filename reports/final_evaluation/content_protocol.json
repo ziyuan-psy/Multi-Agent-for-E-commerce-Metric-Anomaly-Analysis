@@ -1,0 +1,43 @@
+{
+  "version": "post_run_content_v2",
+  "created_at_utc": "2026-11-30T21:39:13.036663+00:00",
+  "frozen_commit": "7f30efe2fc2b7407f7869e04438a5dc1fd1c4cdd",
+  "methods": [
+    "sql_playbook",
+    "single_agent",
+    "multi_agent"
+  ],
+  "cases": [
+    "C03",
+    "C05",
+    "C09",
+    "C12",
+    "C15",
+    "C19",
+    "C22",
+    "C25",
+    "C29",
+    "C33",
+    "C35",
+    "C39",
+    "C42",
+    "C45",
+    "C49",
+    "C52",
+    "C55"
+  ],
+  "timing": "Component rubric adopted after review of the initial holdout results; supplementary offline rescoring of the same frozen outputs.",
+  "selection": "Use saved result.prediction when it is a dict; otherwise use saved final model_prediction when it is a dict; otherwise no diagnostic object. Never select an earlier/best draft or merge fields across objects.",
+  "publication_gate": "None for content metrics: completed/report-pass/exit-code are not prerequisites. Original delivery metrics are retained separately.",
+  "fields": "Required applicable fields are scored independently. Extra keys and unsolicited hypotheses on gold-null-hypothesis cases do not reduce content scores.",
+  "missing": "Missing requested values fail their own field checks. Do not calculate or insert KPI values from SQL traces, decomposition summaries, prose or snapshots.",
+  "numeric_tolerance": "Unchanged per-case expected_values.tolerance from frozen gold.",
+  "detection": "Compare saved anomaly_exists flag directly with gold. Report missing flags as U+/U-, not normal. The flag comparison does not validate metric/population/evidence; show those limitations alongside it.",
+  "cause_type": "Exact root_cause_type on the 14 true-anomaly cases, denominator includes missing predictions.",
+  "driver": "Exact driver dimension AND value on the 14 true-anomaly cases. Cause + driver is reported separately.",
+  "kpi": "Each KPI independently, plus all three values jointly, over all 17 cases.",
+  "hypothesis": "Only the 5 cases with a gold user hypothesis enter the verdict denominator; no-hypothesis cases are not silently counted as correct.",
+  "coverage_reference": "Secondary reference only: all applicable requested fields correct, ignoring extra keys and gold-null-hypothesis content; no publication gate. Not the primary content metric.",
+  "consistency": "Recorded runtime/report failures and simple categorical contradictions remain visible; they do not zero otherwise correct fields.",
+  "no_execution": "No model calls, database queries, solver imports, source modifications or case reruns."
+}

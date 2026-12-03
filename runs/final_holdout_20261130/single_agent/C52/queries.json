@@ -1,0 +1,81 @@
+[
+  {
+    "tool": "get_schema",
+    "ok": true
+  },
+  {
+    "tool": "get_revenue",
+    "evidence_id": "Q2",
+    "query": "WITH weekly AS (\n  SELECT DATE_TRUNC('week', oi.created_at) AS week_start, u.traffic_source,\n         SUM(CASE WHEN oi.status <> 'Cancelled' THEN oi.sale_price ELSE 0 END) AS revenue\n  FROM order_items oi JOIN users u ON u.id = oi.user_id\n  WHERE u.country = ?\n    AND oi.created_at >= TIMESTAMP '2026-09-07'\n    AND oi.created_at < TIMESTAMP '2026-11-09'\n  GROUP BY 1, 2\n), channels AS (\n  SELECT traffic_source,\n         COALESCE(SUM(revenue) FILTER (WHERE week_start = TIMESTAMP '2026-11-02'), 0) AS current_revenue,\n         COALESCE(SUM(revenue) FILTER (WHERE week_start = TIMESTAMP '2026-10-26'), 0) AS comparison_revenue,\n         COALESCE(SUM(revenue) FILTER (WHERE week_start < TIMESTAMP '2026-11-02'), 0)\n           / 8.0 AS baseline_revenue\n  FROM weekly GROUP BY traffic_source\n)\nSELECT traffic_source, current_revenue, comparison_revenue, baseline_revenue,\n       current_revenue - baseline_revenue AS revenue_delta,\n       (current_revenue - baseline_revenue)\n         / NULLIF(SUM(current_revenue - baseline_revenue) OVER (), 0) AS contribution_share,\n       SUM(current_revenue) OVER () AS current_value,\n       SUM(comparison_revenue) OVER () AS comparison_value,\n       SUM(baseline_revenue) OVER () AS baseline_8p_mean\nFROM channels ORDER BY revenue_delta DESC",
+    "parameters": [
+      "China"
+    ],
+    "ok": true,
+    "rows": [
+      {
+        "traffic_source": "Email",
+        "current_revenue": 4327.639999999997,
+        "comparison_revenue": 4774.679999999996,
+        "baseline_revenue": 4369.898749999998,
+        "revenue_delta": -42.25875000000087,
+        "contribution_share": 0.04564658227848065,
+        "current_value": 61756.539999999986,
+        "comparison_value": 67689.88999999996,
+        "baseline_8p_mean": 62682.32125000001
+      },
+      {
+        "traffic_source": "Display",
+        "current_revenue": 3052.7599999999993,
+        "comparison_revenue": 3395.1699999999996,
+        "baseline_revenue": 3128.759999999999,
+        "revenue_delta": -75.99999999999955,
+        "contribution_share": 0.08209282700421658,
+        "current_value": 61756.539999999986,
+        "comparison_value": 67689.88999999996,
+        "baseline_8p_mean": 62682.32125000001
+      },
+      {
+        "traffic_source": "Facebook",
+        "current_revenue": 3045.589999999999,
+        "comparison_revenue": 3318.7999999999993,
+        "baseline_revenue": 3139.418749999999,
+        "revenue_delta": -93.82875000000013,
+        "contribution_share": 0.10135088607594661,
+        "current_value": 61756.539999999986,
+        "comparison_value": 67689.88999999996,
+        "baseline_8p_mean": 62682.32125000001
+      },
+      {
+        "traffic_source": "Organic",
+        "current_revenue": 10454.909999999994,
+        "comparison_revenue": 11576.829999999996,
+        "baseline_revenue": 10659.058749999993,
+        "revenue_delta": -204.14874999999847,
+        "contribution_share": 0.22051510548522413,
+        "current_value": 61756.539999999986,
+        "comparison_value": 67689.88999999996,
+        "baseline_8p_mean": 62682.32125000001
+      },
+      {
+        "traffic_source": "Search",
+        "current_revenue": 40875.63999999999,
+        "comparison_revenue": 44624.409999999974,
+        "baseline_revenue": 41385.18500000002,
+        "revenue_delta": -509.54500000002736,
+        "contribution_share": 0.550394599156132,
+        "current_value": 61756.539999999986,
+        "comparison_value": 67689.88999999996,
+        "baseline_8p_mean": 62682.32125000001
+      }
+    ],
+    "truncated": false,
+    "scope_country": "China",
+    "scope_department": null,
+    "headline_check": {
+      "metric": "revenue",
+      "change_vs_eight_week_mean": -0.014769415547131182,
+      "threshold": 0.05,
+      "anomaly_exists": false
+    }
+  }
+]

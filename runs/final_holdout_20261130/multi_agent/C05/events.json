@@ -1,0 +1,14 @@
+[
+  {
+    "author": "investigator",
+    "text": "{\n  \"conclusion\": \"Brazil does not show a Brazil-specific spike in return rate in this week; the small uptick is within the historically observed range and does not meet the anomaly threshold.\",\n  \"metric\": \"return_rate\",\n  \"root_cause_type\": \"no_anomaly\",\n  \"uncertainty\": \"The observed data support this pattern; the underlying operational trigger is not established.\",\n  \"anomaly_exists\": false,\n  \"main_driver\": null,\n  \"hypothesis_check\": {\n    \"hypothesis\": \"Brazil is behind the higher return rate\",\n    \"evidence\": \"The overall return-rate movement for Brasil is near its eight-week mean and does not exceed the anomaly threshold. A Brazil-specific driver is not evident from the current aggregate results.\",\n    \"verdict\": \"rejected\"\n  }\n}",
+    "final": true
+  },
+  {
+    "verifier_review": {
+      "decision": "pass",
+      "issues": [],
+      "required_queries": []
+    }
+  }
+]

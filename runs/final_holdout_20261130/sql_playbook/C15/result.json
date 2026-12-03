@@ -1,0 +1,26 @@
+{
+  "case_id": "C15",
+  "snapshot_id": "snapshot_15",
+  "split": "test",
+  "question": "Why did the UK's order count fall this week?",
+  "method": "sql_playbook",
+  "model": null,
+  "status": "stopped",
+  "checks": [
+    "ValueError: Anomalous order-count attribution is outside this minimal playbook."
+  ],
+  "stats": {
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "model_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "usage_available": true,
+    "seconds": 0.27
+  },
+  "question_target": null,
+  "prediction": null,
+  "model_prediction": null,
+  "report_consistency_passed": false
+}

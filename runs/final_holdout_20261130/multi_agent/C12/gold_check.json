@@ -1,0 +1,102 @@
+{
+  "folder": "runs\\final_holdout_20261130\\multi_agent\\C12",
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 27004.906249999978,
+      "gold": 27004.90625,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 27319.889999999985,
+      "gold": 27319.89,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 23488.38999999999,
+      "gold": 23488.39,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "channel_traffic_drop",
+      "gold": "channel_traffic_drop",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "traffic_source",
+      "gold": "traffic_source",
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "Facebook",
+      "gold": "Facebook",
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "rejected",
+      "gold": "rejected",
+      "passed": true
+    }
+  ],
+  "stats": {
+    "model_calls": 7,
+    "input_tokens": 57100,
+    "output_tokens": 3068,
+    "total_tokens": 60168,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 24.35
+  },
+  "prediction": {
+    "conclusion": "Revenue decline in Brazil aligns with a drop in Facebook sessions, while conversion rates for Facebook remained roughly flat to slightly worse, suggesting a traffic/attribution issue rather than a broad site-wide conversion deterioration.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Facebook"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Is it because conversion got worse?",
+      "evidence": "Session evidence by channel shows Facebook sessions were lower versus baseline in the current window, and the per-channel conversion rate change for Facebook is small negative but not large enough to fully explain the revenue drop by itself. This supports a traffic-drop mechanism rather than a pure conversion decline across the board.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 23488.38999999999,
+    "comparison_period_value": 27319.889999999985,
+    "baseline_8p_mean": 27004.906249999978
+  },
+  "sql_successes": 2,
+  "sql_errors": 0,
+  "case_id": "C12",
+  "snapshot_id": "snapshot_12",
+  "split": "test",
+  "acceptance_passed": true,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "errors": [],
+  "calendar": {
+    "scope_validated": true,
+    "country": "Brasil",
+    "matched_events": []
+  },
+  "contribution": {
+    "member": "Search",
+    "share": 0.49657303802978436,
+    "delta": -1912.251250000003,
+    "basis": "eight-week mean",
+    "evidence_id": "Q2"
+  },
+  "statements": [
+    "No documented calendar event matches the overall Brasil scope and analysis periods; no calendar attribution is made.",
+    "Search has the largest same-direction revenue contribution versus the eight-week mean: 49.66% of the overall change (Q2)."
+  ],
+  "question_target": {
+    "metric": "revenue",
+    "country": "Brasil",
+    "department": null
+  },
+  "scope": "Country/time-matched calendar statements, code-generated channel contributions, controlled prose and report rendering; not unrestricted semantic judging."
+}

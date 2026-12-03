@@ -1,0 +1,22 @@
+{
+  "case_id": "C05",
+  "split": "test",
+  "method": "single_agent",
+  "run": "runs\\final_holdout_20261130\\single_agent\\C05",
+  "process_returncode": 0,
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "gold_fields_passed": 4,
+  "gold_fields_total": 9,
+  "report_passed": true,
+  "passed": false,
+  "errors": [],
+  "usage_may_be_incomplete": false,
+  "tool_calls": 3,
+  "model_calls": 5,
+  "input_tokens": 47042,
+  "output_tokens": 1445,
+  "total_tokens": 48487,
+  "seconds": 16.15,
+  "process_seconds": 28.12
+}

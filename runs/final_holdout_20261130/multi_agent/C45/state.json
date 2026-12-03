@@ -1,0 +1,56 @@
+{
+  "question": "China's conversion rate dropped this week. Did Google search (Adwords) conversion get worse?",
+  "target": {
+    "metric": "conversion_rate",
+    "country": "China",
+    "department": null
+  },
+  "status": "completed",
+  "hypotheses": [
+    {
+      "draft": 1,
+      "hypothesis": "Google Adwords conversion dropped, did Adwords get worse?",
+      "verdict": "rejected",
+      "evidence": "Adwords conversion rate this period is about the same as its eight‑week baseline and shows no meaningful decline; the overall reduction is driven by a shift in shares toward other sources, notably YouTube."
+    }
+  ],
+  "queries": [
+    {
+      "tool": "get_schema",
+      "ok": true
+    },
+    {
+      "evidence_id": "Q2",
+      "tool": "get_conversion_rates",
+      "ok": true,
+      "headline_check": {
+        "metric": "conversion_rate",
+        "change_vs_eight_week_mean": -0.1357960894817476,
+        "threshold": 0.05,
+        "anomaly_exists": true
+      }
+    },
+    {
+      "evidence_id": "Q3",
+      "tool": "get_conversion_rates",
+      "ok": true,
+      "dominant_member": "YouTube"
+    }
+  ],
+  "reviews": [
+    {
+      "decision": "pass",
+      "issues": [],
+      "required_queries": []
+    }
+  ],
+  "approved_memory_loaded": [],
+  "feedback": [],
+  "issues": [],
+  "budget": {
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "model_calls": 5,
+    "total_tokens": 42202
+  }
+}

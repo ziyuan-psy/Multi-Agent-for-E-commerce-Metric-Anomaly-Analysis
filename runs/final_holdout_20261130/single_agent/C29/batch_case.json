@@ -1,0 +1,22 @@
+{
+  "case_id": "C29",
+  "split": "test",
+  "method": "single_agent",
+  "run": "runs\\final_holdout_20261130\\single_agent\\C29",
+  "process_returncode": 0,
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "gold_fields_passed": 6,
+  "gold_fields_total": 9,
+  "report_passed": true,
+  "passed": false,
+  "errors": [],
+  "usage_may_be_incomplete": false,
+  "tool_calls": 4,
+  "model_calls": 7,
+  "input_tokens": 85942,
+  "output_tokens": 2635,
+  "total_tokens": 88577,
+  "seconds": 21.77,
+  "process_seconds": 35.71
+}

@@ -1,0 +1,102 @@
+{
+  "folder": "runs\\final_holdout_20261130\\multi_agent\\C45",
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [],
+  "gold_fields_passed": 9,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "conversion_rate",
+      "gold": "conversion_rate",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 0.28759006125351205,
+      "gold": 0.28759,
+      "passed": true
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 0.2878017789072427,
+      "gold": 0.287802,
+      "passed": true
+    },
+    {
+      "field": "current_period_value",
+      "actual": 0.24853645556146886,
+      "gold": 0.248536,
+      "passed": true
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "mix_shift",
+      "gold": "mix_shift",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "session_source",
+      "gold": "session_source",
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "YouTube",
+      "gold": "YouTube",
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "rejected",
+      "gold": "rejected",
+      "passed": true
+    }
+  ],
+  "stats": {
+    "model_calls": 5,
+    "input_tokens": 41038,
+    "output_tokens": 1164,
+    "total_tokens": 42202,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 12.84
+  },
+  "prediction": {
+    "conclusion": "Adwords conversion rate in China did not worsen; its weekly conversion rate stayed essentially flat while the overall drop is explained by mix-shift toward other sources (not a decline in Adwords performance).",
+    "metric": "conversion_rate",
+    "root_cause_type": "mix_shift",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "session_source",
+      "value": "YouTube"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Google Adwords conversion dropped, did Adwords get worse?",
+      "evidence": "Adwords conversion rate this period is about the same as its eight‑week baseline and shows no meaningful decline; the overall reduction is driven by a shift in shares toward other sources, notably YouTube.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 0.24853645556146886,
+    "comparison_period_value": 0.2878017789072427,
+    "baseline_8p_mean": 0.28759006125351205
+  },
+  "sql_successes": 2,
+  "sql_errors": 0,
+  "case_id": "C45",
+  "snapshot_id": "snapshot_45",
+  "split": "test",
+  "acceptance_passed": true,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

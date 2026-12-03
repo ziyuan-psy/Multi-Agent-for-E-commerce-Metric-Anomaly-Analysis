@@ -1,0 +1,64 @@
+{
+  "question": "Why did the UK's order count fall this week?",
+  "target": {
+    "metric": "orders",
+    "country": "United Kingdom",
+    "department": null
+  },
+  "status": "failed_checks",
+  "hypotheses": [],
+  "queries": [
+    {
+      "tool": "get_schema",
+      "ok": true
+    },
+    {
+      "evidence_id": "Q2",
+      "tool": "get_orders",
+      "ok": true,
+      "headline_check": {
+        "metric": "orders",
+        "change_vs_eight_week_mean": -0.17948717948717952,
+        "threshold": 0.05,
+        "anomaly_exists": true
+      }
+    },
+    {
+      "evidence_id": "Q3",
+      "tool": "run_sql",
+      "ok": false,
+      "error": "Use get_sessions(country) for session/conversion evidence; its SQL is executed by code."
+    }
+  ],
+  "reviews": [
+    {
+      "decision": "revise",
+      "issues": [
+        "Missing session-level evidence to attribute the UK order drop to traffic vs conversion. Require get_sessions(country) to confirm whether traffic dropped and/or conversion declined. Exact missing tool: get_sessions."
+      ],
+      "required_queries": []
+    },
+    {
+      "decision": "revise",
+      "issues": [
+        "Missing session-level evidence to distinguish traffic vs. conversion. The recorded results do not include get_sessions(country) for United Kingdom; you need session-level data (sessions, purchase_sessions, conversion_rate) by week to support the proposed mechanism."
+      ],
+      "required_queries": []
+    }
+  ],
+  "approved_memory_loaded": [],
+  "feedback": [
+    "ORIGINAL QUESTION: Why did the UK's order count fall this week?\nMake one focused revision to the JSON. Address every issue below:\n- An anomaly report needs a main driver supported by a dimension breakdown; continue investigating.\n- A channel traffic cause needs current/comparison session and conversion evidence from events for session_source=None, with week_start; country totals are insufficient.\n- Verifier: Missing session-level evidence to attribute the UK order drop to traffic vs conversion. Require get_sessions(country) to confirm whether traffic dropped and/or conversion declined. Exact missing tool: get_sessions.\nVerified overall orders change versus the eight-week mean: -17.95%; anomaly_exists=true.\nUse only the saved query results; no more tool calls are needed.",
+    "ORIGINAL QUESTION: Why did the UK's order count fall this week?\nMake one focused revision to the JSON. Address every issue below:\n- A channel traffic cause needs current/comparison session and conversion evidence from events for session_source='None', with week_start; country totals are insufficient.\n- Verifier: Missing session-level evidence to distinguish traffic vs. conversion. The recorded results do not include get_sessions(country) for United Kingdom; you need session-level data (sessions, purchase_sessions, conversion_rate) by week to support the proposed mechanism.\nVerified overall orders change versus the eight-week mean: -17.95%; anomaly_exists=true.\nUse only the saved query results; no more tool calls are needed."
+  ],
+  "issues": [
+    "A channel traffic cause needs current/comparison session and conversion evidence from events for session_source='None', with week_start; country totals are insufficient.",
+    "Verifier: Missing session-level evidence to distinguish traffic vs. conversion. The recorded results do not include get_sessions(country) for United Kingdom; you need session-level data (sessions, purchase_sessions, conversion_rate) by week to support the proposed mechanism."
+  ],
+  "budget": {
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "model_calls": 7,
+    "total_tokens": 51702
+  }
+}

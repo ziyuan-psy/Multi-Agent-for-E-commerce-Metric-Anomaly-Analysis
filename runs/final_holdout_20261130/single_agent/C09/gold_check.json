@@ -1,0 +1,102 @@
+{
+  "folder": "runs\\final_holdout_20261130\\single_agent\\C09",
+  "runtime_status": "completed",
+  "runtime_checks": [],
+  "prediction_present": true,
+  "rechecked_with_current_validator": [],
+  "gold_fields_passed": 6,
+  "gold_fields_total": 9,
+  "gold_checks": [
+    {
+      "field": "metric",
+      "actual": "revenue",
+      "gold": "revenue",
+      "passed": true
+    },
+    {
+      "field": "anomaly_exists",
+      "actual": true,
+      "gold": true,
+      "passed": true
+    },
+    {
+      "field": "baseline_8p_mean",
+      "actual": 62682.32125000001,
+      "gold": 184217.05,
+      "passed": false
+    },
+    {
+      "field": "comparison_period_value",
+      "actual": 67689.88999999996,
+      "gold": 190945.27,
+      "passed": false
+    },
+    {
+      "field": "current_period_value",
+      "actual": 67862.05999999997,
+      "gold": 202827.04,
+      "passed": false
+    },
+    {
+      "field": "root_cause_type",
+      "actual": "channel_traffic_spike",
+      "gold": "channel_traffic_spike",
+      "passed": true
+    },
+    {
+      "field": "main_driver.dimension",
+      "actual": "traffic_source",
+      "gold": "traffic_source",
+      "passed": true
+    },
+    {
+      "field": "main_driver.value",
+      "actual": "Display",
+      "gold": "Display",
+      "passed": true
+    },
+    {
+      "field": "hypothesis_check.verdict",
+      "actual": "rejected",
+      "gold": "rejected",
+      "passed": true
+    }
+  ],
+  "stats": {
+    "model_calls": 5,
+    "input_tokens": 53149,
+    "output_tokens": 2169,
+    "total_tokens": 55318,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 16.19
+  },
+  "prediction": {
+    "conclusion": "Revenue rose this week and within China the growth is driven by a single channel that increased compared to its own baseline. China participates in the rise but is not the sole reason; the main mechanism is a channel-specific surge rather than a country-wide spike.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_spike",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Display"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Is China the reason?",
+      "evidence": "The Display channel in China shows an uptick against its own eight-week baseline, while other channels remain near or below their baselines, indicating channel-driven growth within China rather than a country-wide surge.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 67862.05999999997,
+    "comparison_period_value": 67689.88999999996,
+    "baseline_8p_mean": 62682.32125000001
+  },
+  "sql_successes": 2,
+  "sql_errors": 0,
+  "case_id": "C09",
+  "snapshot_id": "snapshot_09",
+  "split": "test",
+  "acceptance_passed": false,
+  "scope": "Structured gold fields and saved query checks; not a full narrative score.",
+  "token_note": "Reported usage covers returned responses; a failed/in-flight request may have unknown usage."
+}

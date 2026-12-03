@@ -1,0 +1,7 @@
+[
+  {
+    "author": "investigator",
+    "text": "{\"conclusion\":\"The US conversion rate fell this week due to a mix-shift: the mix of session sources changed in a way that reduced overall conversion, driven by YouTube as the driver_candidate. YouTube’s rate remains similar to baseline while its weight in the denominator shifted, contributing to the observed drop in the overall conversion rate. This pattern indicates the change is about traffic composition rather than a broad, uniform drop in every channel’s own performance.\", \"metric\":\"conversion_rate\", \"root_cause_type\":\"mix_shift\", \"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\", \"anomaly_exists\":true, \"main_driver\":{\"dimension\":\"session_source\",\"value\":\"YouTube\"}, \"hypothesis_check\":{\"hypothesis\":\"\",\"evidence\":\"\",\"verdict\":\"not_applicable\"}}",
+    "final": true
+  }
+]

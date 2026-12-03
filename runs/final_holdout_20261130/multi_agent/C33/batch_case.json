@@ -1,0 +1,24 @@
+{
+  "case_id": "C33",
+  "split": "test",
+  "method": "multi_agent",
+  "run": "runs\\final_holdout_20261130\\multi_agent\\C33",
+  "process_returncode": 1,
+  "runtime_status": "failed_checks",
+  "runtime_checks": [
+    "Verifier: Missing shipping-time data to test the proposed mechanism: get_shipping_times tool result is not present in the recorded results."
+  ],
+  "gold_fields_passed": 1,
+  "gold_fields_total": 9,
+  "report_passed": true,
+  "passed": false,
+  "errors": [],
+  "usage_may_be_incomplete": false,
+  "tool_calls": 2,
+  "model_calls": 6,
+  "input_tokens": 37932,
+  "output_tokens": 1839,
+  "total_tokens": 39771,
+  "seconds": 17.61,
+  "process_seconds": 31.23
+}

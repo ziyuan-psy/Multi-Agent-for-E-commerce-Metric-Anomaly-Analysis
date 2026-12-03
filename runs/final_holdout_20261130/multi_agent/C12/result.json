@@ -1,0 +1,90 @@
+{
+  "case_id": "C12",
+  "snapshot_id": "snapshot_12",
+  "question": "Brazil's revenue fell this week. Is it because conversion got worse?",
+  "split": "test",
+  "model": "@30875-fall26-openai/gpt-5-nano",
+  "status": "completed",
+  "checks": [],
+  "stats": {
+    "model_calls": 7,
+    "input_tokens": 57100,
+    "output_tokens": 3068,
+    "total_tokens": 60168,
+    "usage_available": true,
+    "tool_calls": 3,
+    "max_tool_calls": 15,
+    "seconds": 24.35
+  },
+  "question_target": {
+    "metric": "revenue",
+    "country": "Brasil",
+    "department": null
+  },
+  "prediction": {
+    "conclusion": "Revenue decline in Brazil aligns with a drop in Facebook sessions, while conversion rates for Facebook remained roughly flat to slightly worse, suggesting a traffic/attribution issue rather than a broad site-wide conversion deterioration.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Facebook"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Is it because conversion got worse?",
+      "evidence": "Session evidence by channel shows Facebook sessions were lower versus baseline in the current window, and the per-channel conversion rate change for Facebook is small negative but not large enough to fully explain the revenue drop by itself. This supports a traffic-drop mechanism rather than a pure conversion decline across the board.",
+      "verdict": "rejected"
+    },
+    "current_period_value": 23488.38999999999,
+    "comparison_period_value": 27319.889999999985,
+    "baseline_8p_mean": 27004.906249999978
+  },
+  "model_prediction": {
+    "conclusion": "Revenue decline in Brazil aligns with a drop in Facebook sessions, while conversion rates for Facebook remained roughly flat to slightly worse, suggesting a traffic/attribution issue rather than a broad site-wide conversion deterioration.",
+    "metric": "revenue",
+    "root_cause_type": "channel_traffic_drop",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established.",
+    "anomaly_exists": true,
+    "main_driver": {
+      "dimension": "traffic_source",
+      "value": "Facebook"
+    },
+    "hypothesis_check": {
+      "hypothesis": "Is it because conversion got worse?",
+      "evidence": "Session evidence by channel shows Facebook sessions were lower versus baseline in the current window, and the per-channel conversion rate change for Facebook is small negative but not large enough to fully explain the revenue drop by itself. This supports a traffic-drop mechanism rather than a pure conversion decline across the board.",
+      "verdict": "rejected"
+    }
+  },
+  "final_text": "{\"conclusion\":\"Revenue decline in Brazil aligns with a drop in Facebook sessions, while conversion rates for Facebook remained roughly flat to slightly worse, suggesting a traffic/attribution issue rather than a broad site-wide conversion deterioration.\",\"metric\":\"revenue\",\"root_cause_type\":\"channel_traffic_drop\",\"uncertainty\":\"The observed data support this pattern; the underlying operational trigger is not established.\",\"anomaly_exists\":true,\"main_driver\":{\"dimension\":\"traffic_source\",\"value\":\"Facebook\"},\"hypothesis_check\":{\"hypothesis\":\"Is it because conversion got worse?\",\"evidence\":\"Session evidence by channel shows Facebook sessions were lower versus baseline in the current window, and the per-channel conversion rate change for Facebook is small negative but not large enough to fully explain the revenue drop by itself. This supports a traffic-drop mechanism rather than a pure conversion decline across the board.\",\"verdict\":\"rejected\"} }",
+  "packages": {
+    "google-adk": "2.14.1",
+    "litellm": "1.109.1",
+    "duckdb": "2.0.0",
+    "sqlglot": "30.31.0"
+  },
+  "method": "multi_agent",
+  "verifier_reviews": [
+    {
+      "decision": "revise",
+      "issues": [
+        "Missing channel-level session data to confirm traffic drop (need get_sessions to pair revenue with sessions). The current results show per-channel revenue changes but do not prove a traffic/attribution drop without sessions data."
+      ],
+      "required_queries": [
+        "get_sessions"
+      ]
+    },
+    {
+      "decision": "pass",
+      "issues": [],
+      "required_queries": []
+    }
+  ],
+  "report_consistency_passed": true,
+  "report_prose": {
+    "conclusion": "Facebook's revenue was below its eight-week baseline. Facebook's session volume was below its eight-week baseline. Facebook's own conversion rate remained near its eight-week baseline.",
+    "hypothesis_evidence": "Session evidence by channel shows Facebook sessions were lower versus baseline in the current window, and the per-channel conversion rate change for Facebook is small negative but not large enough to fully explain the revenue drop by itself. This supports a traffic-drop mechanism rather than a pure conversion decline across the board.",
+    "uncertainty": "The observed data support this pattern; the underlying operational trigger is not established."
+  },
+  "model_prose_checks": []
+}

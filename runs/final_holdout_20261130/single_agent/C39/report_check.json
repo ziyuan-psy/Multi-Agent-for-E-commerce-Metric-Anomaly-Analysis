@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "errors": [],
+  "calendar": {
+    "scope_validated": true,
+    "country": null,
+    "matched_events": []
+  },
+  "contribution": null,
+  "statements": [
+    "Cancellation rate uses Cancelled orders / all orders, bucketed by order creation week. Baselines average eight complete prior weekly rates; country cancelled/all-order counts are checked against the original overall population.",
+    "No documented calendar event matches the overall all countries scope and analysis periods; no calendar attribution is made."
+  ],
+  "question_target": {
+    "metric": "cancel_rate",
+    "country": null,
+    "department": null
+  },
+  "scope": "Country/time-matched calendar statements, code-generated channel contributions, controlled prose and report rendering; not unrestricted semantic judging."
+}

@@ -1,0 +1,66 @@
+{
+  "question": "Belgium's return rate jumped this week. Is the site-wide return rate abnormal?",
+  "target": {
+    "metric": "return_rate",
+    "country": "Belgium",
+    "department": null
+  },
+  "status": "failed_checks",
+  "hypotheses": [],
+  "queries": [
+    {
+      "tool": "get_schema",
+      "ok": true
+    },
+    {
+      "evidence_id": "Q2",
+      "tool": "get_return_rates",
+      "ok": true,
+      "headline_check": {
+        "metric": "return_rate",
+        "change_vs_eight_week_mean": 2.285050882301252,
+        "threshold": 0.05,
+        "anomaly_exists": true
+      }
+    },
+    {
+      "evidence_id": "Q3",
+      "tool": "get_return_rates",
+      "ok": true,
+      "dominant_member": "Belgium"
+    },
+    {
+      "evidence_id": "Q4",
+      "tool": "get_return_rates",
+      "ok": true,
+      "dominant_member": "Shorts"
+    }
+  ],
+  "reviews": [
+    {
+      "decision": "pass",
+      "issues": [],
+      "required_queries": []
+    },
+    {
+      "decision": "pass",
+      "issues": [],
+      "required_queries": []
+    }
+  ],
+  "approved_memory_loaded": [],
+  "feedback": [
+    "ORIGINAL QUESTION: Belgium's return rate jumped this week. Is the site-wide return rate abnormal?\nMake one focused revision to the JSON. Address every issue below:\n- Missing category return-rate evidence. Call get_return_rates(dimension='category') now; keep the original overall population.\nVerified overall return_rate change versus the eight-week mean: +228.51%; anomaly_exists=true.\nRun the missing query before answering: get_return_rates(dimension='category')",
+    "ORIGINAL QUESTION: Belgium's return rate jumped this week. Is the site-wide return rate abnormal?\nMake one focused revision to the JSON. Address every issue below:\n- Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.\n- Country mix_shift contradicts the observed country rate/mix effects: own-rate changes exceed denominator-weight changes.\nVerified overall return_rate change versus the eight-week mean: +228.51%; anomaly_exists=true.\nUse only the saved query results; no more tool calls are needed."
+  ],
+  "issues": [
+    "Leave channel contribution and ranking statements to code; remove them from model prose. Rewrite these fields: hypothesis explanation. Delete all cross-channel comparisons, including negations such as 'not the primary driver' and 'no channel dominates'. Describe the named member ONLY against its OWN baseline; do not compare its size or role with other channels.",
+    "Country mix_shift contradicts the observed country rate/mix effects: own-rate changes exceed denominator-weight changes."
+  ],
+  "budget": {
+    "tool_calls": 4,
+    "max_tool_calls": 15,
+    "model_calls": 8,
+    "total_tokens": 76283
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "case_id": "C22",
+  "snapshot_id": "snapshot_22",
+  "split": "test",
+  "question": "Why did the average order value in the US drop this week?",
+  "method": "sql_playbook",
+  "model": null,
+  "status": "stopped",
+  "checks": [
+    "ValueError: Fixed attribution is not implemented for metric 'aov'."
+  ],
+  "stats": {
+    "tool_calls": 2,
+    "max_tool_calls": 15,
+    "model_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "usage_available": true,
+    "seconds": 0.23
+  },
+  "question_target": null,
+  "prediction": null,
+  "model_prediction": null,
+  "report_consistency_passed": false
+}

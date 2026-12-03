@@ -9,6 +9,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from reporting import check_report, render_summary_chart  # noqa: E402
+from multi_reporting import check_report as check_multi_report, render_summary_chart as render_multi_chart  # noqa: E402
 
 
 def evaluate_report(folder):
@@ -16,12 +17,13 @@ def evaluate_report(folder):
     trace = json.loads((folder / "queries.json").read_text(encoding="utf-8"))
     calendar = yaml.safe_load((ROOT / "config/business_calendar.yaml").read_text(encoding="utf-8"))
     dictionary = yaml.safe_load((ROOT / "config/metric_dictionary.yaml").read_text(encoding="utf-8"))
-    assessment = check_report(result["question"], result["status"], result.get("prediction"), trace, calendar, dictionary,
+    is_multi = result.get("method") == "multi_agent"
+    assessment = (check_multi_report if is_multi else check_report)(result["question"], result["status"], result.get("prediction"), trace, calendar, dictionary,
                               report_text=(folder / "report.md").read_text(encoding="utf-8"), runtime_errors=result["checks"],
                               method=result.get("method", "single_agent"))
-    if result.get("method") == "multi_agent":
+    if is_multi:
         facts = json.loads((folder / "report_facts.json").read_text(encoding="utf-8"))
-        expected_chart = render_summary_chart(facts)
+        expected_chart = render_multi_chart(facts)
         if expected_chart is not None and ((not (folder / "chart.svg").is_file()) or
                                            (folder / "chart.svg").read_text(encoding="utf-8") != expected_chart):
             assessment["errors"].append("Published KPI chart differs from the checked overall numeric facts.")

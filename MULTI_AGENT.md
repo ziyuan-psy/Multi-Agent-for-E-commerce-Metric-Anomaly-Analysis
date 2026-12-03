@@ -1,8 +1,9 @@
 # Investigator + Verifier
 
-`multi_agent.py` reuses the single-Agent Investigator, SQL tools, metric rules,
-programmatic checks, and report writer. The existing `single_agent.py` command
-remains the comparison baseline.
+`multi_agent.py` uses `multi_investigator.py`, `multi_agent_tools.py`, and
+`multi_reporting.py` for its Investigator, SQL tools, and checks. They started
+from the existing single-Agent implementation; the single-Agent command and
+its original tools/reporting modules remain the comparison baseline.
 
 After each Investigator draft, a separate ADK Verifier reads only the original
 question, draft JSON, and aggregate SQL tool trace. It has no tools and receives
@@ -12,9 +13,13 @@ once in the same case session. Both agents share one `QueryTools` instance and
 the existing 15-call SQL/tool ceiling. Programmatic checks still have final
 authority over numeric and report consistency.
 
-For a revenue question about prices or stable orders, the review also requires
-the revenue decomposition query before it can pass. This rule uses the question
-and saved SQL trace, never the case's gold answer.
+For a revenue question about prices or stable orders/units, the workflow
+requires revenue decomposition evidence. An observed unit-price decline also
+requires a category breakdown before attributing the loss. For a session-count
+question, it requires the headline session count. Missing required evidence is
+queried by code, recorded in the same trace, and charged to the shared 15-call
+budget before the one Investigator revision. These rules use the question and
+saved SQL trace, never the case's gold answer.
 
 Run a train case after restoring its snapshot and configuring `.env`:
 
@@ -102,7 +107,10 @@ commit or push it. The candidate queue stays local and ignored by Git. No
 candidate is automatically approved, and held-out runs neither create nor read
 investigation-memory candidates.
 
-The case CLI and batch runner are unchanged for evaluation. Ad-hoc questions
+The case CLI is unchanged for evaluation. The batch runner records hashes for
+the separate multi-Agent modules and selects the corresponding offline
+validator; single-Agent and fixed-SQL runs keep their original validators.
+Ad-hoc questions
 are not given a case gold answer. The current calendar supports its named
 complete weeks, not arbitrary date-range calculation. The workflow asks for
 clarification rather than silently analyzing an unsupported period.

@@ -88,8 +88,9 @@ class OrdersCalendarTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "get_orders"):
             bind_headline_values(draft, sessions)
         self.fixture()
-        self.assertEqual(missing_query_actions(draft, self.tools.trace, self.question), [])
-        self.assertEqual(revision_tool_mode([], 1), "NONE")
+        self.assertEqual(missing_query_actions(draft, self.tools.trace, self.question),
+                         ["get_sessions(dimension='session_source')", "get_sessions(dimension='browser')"])
+        self.assertEqual(revision_tool_mode(missing_query_actions(draft, self.tools.trace, self.question), 1), "ANY")
 
     def test_baseline_anomaly_and_calendar_country_and_comparison_time(self):
         self.fixture()

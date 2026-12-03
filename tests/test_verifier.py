@@ -14,8 +14,19 @@ RUN = ROOT / "runs/batch/train_extension_19cbca0_20261118_01/C23_single_agent/C2
 
 
 class VerifierContractTest(unittest.TestCase):
+    def test_no_anomaly_without_component_claim_does_not_need_decomposition(self):
+        draft = {"metric": "revenue", "anomaly_exists": False, "root_cause_type": "no_anomaly",
+                 "main_driver": None, "conclusion": "US revenue changed slightly compared with last week.",
+                 "hypothesis_check": {"evidence": "Facebook was near its own baseline."}}
+        review = {"decision": "revise", "issues": ["Missing get_revenue_decomposition for the main drivers."],
+                  "required_queries": ["get_revenue_decomposition"]}
+        self.assertEqual(require_revenue_identity(review, "Is Facebook a problem?", draft, [])["decision"], "pass")
+        draft["conclusion"] = "A basket-size decline explains the revenue fall."
+        self.assertEqual(require_revenue_identity(review, "Is Facebook a problem?", draft, [])["decision"], "revise")
+
     def test_revenue_price_question_and_cause_schema(self):
         self.assertTrue(revenue_identity_question("Why did revenue fall while orders held up? Did we cut prices?"))
+        self.assertTrue(revenue_identity_question("Why is total revenue down when units sold look normal?"))
         strict = output_format(["revenue"], "Did prices fall?", strict_causes=True)
         causes = strict["json_schema"]["schema"]["properties"]["root_cause_type"]["enum"]
         self.assertIn("aov_drop_basket_size", causes)

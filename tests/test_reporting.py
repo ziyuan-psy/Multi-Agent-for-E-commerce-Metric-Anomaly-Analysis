@@ -8,7 +8,7 @@ import unittest
 
 import yaml
 
-from reporting import bind_headline_values, calendar_context, check_report, explanation_errors, question_target, render_report, report_facts, return_evidence_errors
+from multi_reporting import bind_headline_values, calendar_context, check_report, explanation_errors, question_target, render_report, report_facts, return_evidence_errors
 from scripts.check_report import evaluate_report
 
 
@@ -182,7 +182,7 @@ class ReportingTests(unittest.TestCase):
             "comparison_period_value": "Q2", "baseline_8p_mean": "Q3"})
         self.assertEqual(facts[0]["current"], 1110)
 
-        with self.assertRaisesRegex(ValueError, "totals are revenue"):
+        with self.assertRaisesRegex(ValueError, "session-count evidence"):
             bind_headline_values({**self.prediction, "metric": "sessions"}, trace)
 
     def test_split_headlines_do_not_take_values_from_dimension_rows(self):
@@ -300,7 +300,7 @@ class ReportingTests(unittest.TestCase):
         messages = " ".join(checked["errors"])
         self.assertIn("Original question metric", messages)
         self.assertIn("overall scope is all countries", messages)
-        self.assertEqual(question_target("Tell us why the return rate rose", self.dictionary), {"metric":"return_rate", "country":None, "department":None})
+        self.assertEqual(question_target("Tell us why the return rate rose", self.dictionary), {"metric":"return_rate", "country":None, "department":None, "traffic_source":None})
 
     def test_global_return_rate_headline_and_report_scope_stay_separate_from_revenue(self):
         row = {"scope":"Overall", "current_value":.1, "comparison_value":.08, "baseline_8p_mean":.08,

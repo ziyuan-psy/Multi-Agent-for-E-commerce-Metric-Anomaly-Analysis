@@ -55,6 +55,15 @@ class EvaluateCaseTests(unittest.TestCase):
         self.assertEqual(second["gold_fields_passed"], 8)
         self.assertFalse(second["acceptance_passed"])
 
+    def test_multi_agent_is_rechecked_with_its_own_validator(self):
+        self.result["method"] = "multi_agent"
+        self.write_run()
+        with (patch("scripts.compare_c06_effort.check_multi_prediction", return_value=[]) as multi,
+              patch("scripts.compare_c06_effort.check_prediction", side_effect=AssertionError("baseline used"))):
+            assessment = evaluator.evaluate_case("C07", self.folder)
+        self.assertTrue(assessment["acceptance_passed"])
+        multi.assert_called_once()
+
     def test_wrong_case_snapshot_or_question_cannot_be_scored(self):
         for key in ("case_id", "snapshot_id", "question"):
             with self.subTest(key=key):

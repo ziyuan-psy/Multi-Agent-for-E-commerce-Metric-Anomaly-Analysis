@@ -8,9 +8,9 @@ import unittest
 import duckdb
 import yaml
 
-from agent_tools import QueryTools
-from reporting import bind_headline_values, check_report, render_report, report_facts, report_view
-from single_agent import check_prediction, missing_query_actions, revision_tool_mode
+from multi_agent_tools import QueryTools
+from multi_reporting import bind_headline_values, check_report, render_report, report_facts, report_view
+from multi_investigator import check_prediction, missing_query_actions, revision_tool_mode
 
 
 class CancellationTests(unittest.TestCase):
@@ -29,7 +29,7 @@ class CancellationTests(unittest.TestCase):
                      (9002, 1, "Cancelled", datetime(2026, 11, 9))])
         items = [(order, status) for order, _, status, _ in rows for _ in range(8 if status == "Cancelled" else 1)]
         with duckdb.connect(str(path), config={"threads": 1}) as con:
-            con.execute("CREATE TABLE users AS SELECT * FROM (VALUES (1, 'Country A'), (2, 'Country B')) t(id, country)")
+            con.execute("CREATE TABLE users AS SELECT * FROM (VALUES (1, 'Country A', 'Search'), (2, 'Country B', 'Facebook')) t(id, country, traffic_source)")
             con.execute("CREATE TABLE orders(order_id INTEGER, user_id INTEGER, status VARCHAR, created_at TIMESTAMP)")
             con.executemany("INSERT INTO orders VALUES (?, ?, ?, ?)", rows)
             con.execute("CREATE TABLE order_items(order_id INTEGER, status VARCHAR)")
@@ -78,6 +78,18 @@ class CancellationTests(unittest.TestCase):
         self.assertEqual(country["parameters"], ["Country A"])
         self.assertFalse(self.tools.get_cancel_rates("category")["ok"])
         self.assertEqual(self.tools.calls, 4)
+
+    def test_channel_scope_is_applied_to_headline_and_country_breakdown(self):
+        overall = self.tools.get_cancel_rates(traffic_source="Search")
+        countries = self.tools.get_cancel_rates("country", traffic_source="Search")
+        self.assertTrue(overall["ok"] and countries["ok"])
+        self.assertEqual(overall["scope_traffic_source"], "Search")
+        self.assertEqual(countries["scope_traffic_source"], "Search")
+        self.assertEqual(overall["rows"][0]["current_denominator"], 10)
+        self.assertEqual(overall["rows"][0]["current_numerator"], 5)
+        self.assertEqual(overall["rows"][0]["current_value"], .5)
+        self.assertEqual([row["country"] for row in countries["rows"]], ["Country A"])
+        self.assertEqual(countries["parameters"], ["Search"])
 
     def test_missing_cancel_evidence_requires_queries_even_for_no_anomaly_draft(self):
         draft = {"metric": "cancel_rate", "anomaly_exists": False}

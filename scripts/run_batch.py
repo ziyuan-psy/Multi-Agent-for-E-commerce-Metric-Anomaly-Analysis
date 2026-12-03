@@ -78,7 +78,7 @@ def run_batch(cases, output, split="train", method="single_agent"):
     if method == "sql_playbook":
         files += ["sql_playbook.py", "scripts/build_cases.py"]
     if method == "multi_agent":
-        files += ["multi_agent.py", "verifier.py"]
+        files += ["multi_agent.py", "multi_investigator.py", "multi_agent_tools.py", "multi_reporting.py", "verifier.py"]
     write_json(output / "manifest.json", {"created_at_utc": datetime.now(timezone.utc).isoformat(), "method": method, "split": split, "cases": cases,
                "python": sys.executable, "source_sha256": {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in files}})
     started, rows = time.perf_counter(), []

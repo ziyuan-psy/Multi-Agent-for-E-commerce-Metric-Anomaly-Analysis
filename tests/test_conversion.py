@@ -8,9 +8,9 @@ import unittest
 import duckdb
 import yaml
 
-from agent_tools import QueryTools
-from reporting import bind_headline_values, check_report, conversion_evidence_errors, explanation_errors, render_report, report_facts, report_view
-from single_agent import check_prediction, conversion_model_result, missing_query_actions, output_format, revision_tool_mode
+from multi_agent_tools import QueryTools
+from multi_reporting import bind_headline_values, check_report, conversion_evidence_errors, explanation_errors, render_report, report_facts, report_view
+from multi_investigator import check_prediction, conversion_model_result, missing_query_actions, output_format, revision_tool_mode
 
 
 class ConversionTests(unittest.TestCase):
@@ -85,7 +85,7 @@ class ConversionTests(unittest.TestCase):
         self.assertEqual(country["rows"][0]["current_denominator"], 50)
         self.assertEqual(country["scope_country"], "Brasil")
         self.assertEqual(country["parameters"], ["Brasil"])
-        self.assertFalse(self.tools.get_conversion_rates("browser")["ok"])
+        self.assertTrue(self.tools.get_conversion_rates("browser")["ok"])
         self.assertEqual(self.tools.calls, 4)
 
     def test_own_rate_decline_is_not_mix_and_wrong_mechanism_or_hypothesis_fails(self):
@@ -94,6 +94,7 @@ class ConversionTests(unittest.TestCase):
         self.assertEqual(channels["dominant_member"], "Search")
         self.assertEqual(channels["own_rate_declines"], ["Search"])
         self.assertAlmostEqual(channels["mix_effect"], 0)
+        self.assertTrue(self.tools.get_conversion_rates("browser")["ok"])
         prediction = self.prediction(channels)
         self.assertEqual(check_prediction(prediction, self.tools.trace), [])
         prediction["root_cause_type"] = "mix_shift"

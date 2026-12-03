@@ -233,14 +233,15 @@ SELECT *, current_avg_unit_price / NULLIF(baseline_avg_unit_price, 0) - 1 AS pri
 FROM prices ORDER BY revenue_delta, category"""
         return self._revenue_query(query, "get_category_revenue", country, department)
 
-    def get_return_rates(self, dimension: str = "overall", country: str = "") -> dict:
+    def get_return_rates(self, dimension: str = "overall", country: str = "",
+                         department: str = "") -> dict:
         """Query return rates for the overall population, categories or countries.
 
         Returns are Returned items divided by non-Cancelled items, by item week.
         Baselines average the eight prior weekly rates, excluding the current week.
         Each call executes one read-only query and shares the fifteen-call budget.
         """
-        return self._get_rates("return_rate", dimension, country)
+        return self._get_rates("return_rate", dimension, country, department)
 
     def get_conversion_rates(self, dimension: str = "overall", country: str = "") -> dict:
         """Query overall or session_source conversion, sessions and traffic weights.
@@ -268,36 +269,45 @@ FROM prices ORDER BY revenue_delta, category"""
         values. The dictionary fixes order grain, status and creation timestamps.
         One read-only query consumes one tool call; week-over-week is descriptive.
         """
+        return self._get_counts("orders", country)
+
+    def get_units(self, country: str = "") -> dict:
+        """Query non-cancelled sold item counts in the original population."""
+        return self._get_counts("units", country)
+
+    def _get_counts(self, metric: str, country: str) -> dict:
+        if metric not in ("orders", "units"):
+            raise ValueError("Unsupported count metric.")
         info = self._schema_info()
         dictionary = yaml.safe_load((Path(__file__).parent / "config/metric_dictionary.yaml").read_text(encoding="utf-8"))
-        definition = dictionary["metrics"]["orders"]
+        definition = dictionary["metrics"][metric]
         grain, periods = info["grains"][definition["grain"]], info["periods"]
         country = info["glossary"]["countries"]["aliases"].get(country, country)
         start = date.fromisoformat(periods["baseline"]["start"])
         weeks = ", ".join(f"(DATE '{start + timedelta(weeks=i)}')" for i in range(9))
         query = f"""WITH weekly AS (
   SELECT DATE_TRUNC('week', {grain['time_column']}) AS week_start,
-    {definition['numerator']} AS orders
+    {definition['numerator']} AS {metric}
   FROM {grain['from']}
   WHERE {grain['time_column']} >= TIMESTAMP '{periods['baseline']['start']}'
     AND {grain['time_column']} < TIMESTAMP '{periods['current_period']['end_exclusive']}'
     {'AND u.country = ?' if country else ''}
   GROUP BY 1
 ), weeks(week_start) AS (VALUES {weeks}), grid AS (
-  SELECT w.week_start, COALESCE(x.orders, 0) AS orders FROM weeks w LEFT JOIN weekly x USING (week_start)
+  SELECT w.week_start, COALESCE(x.{metric}, 0) AS {metric} FROM weeks w LEFT JOIN weekly x USING (week_start)
 )
-SELECT week_start, orders,
-  MAX(orders) FILTER (WHERE week_start = DATE '{periods['current_period']['start']}') OVER () AS current_value,
-  MAX(orders) FILTER (WHERE week_start = DATE '{periods['comparison_period']['start']}') OVER () AS comparison_value,
-  AVG(orders) FILTER (WHERE week_start < DATE '{periods['current_period']['start']}') OVER () AS baseline_8p_mean
+SELECT week_start, {metric},
+  MAX({metric}) FILTER (WHERE week_start = DATE '{periods['current_period']['start']}') OVER () AS current_value,
+  MAX({metric}) FILTER (WHERE week_start = DATE '{periods['comparison_period']['start']}') OVER () AS comparison_value,
+  AVG({metric}) FILTER (WHERE week_start < DATE '{periods['current_period']['start']}') OVER () AS baseline_8p_mean
 FROM grid ORDER BY week_start"""
-        result = self._execute_sql(query, "get_orders", [country] if country else [])
-        metadata = {"metric": "orders", "scope_country": country or None, "dimension": "overall"}
+        result = self._execute_sql(query, f"get_{metric}", [country] if country else [])
+        metadata = {"metric": metric, "scope_country": country or None, "dimension": "overall"}
         if result["ok"] and result["rows"] and result["rows"][0]["baseline_8p_mean"] > 0:
             row = result["rows"][0]
             change = row["current_value"] / row["baseline_8p_mean"] - 1
             threshold = dictionary["anomaly_definition"]["threshold"]
-            metadata["headline_check"] = {"metric": "orders", "change_vs_eight_week_mean": change,
+            metadata["headline_check"] = {"metric": metric, "change_vs_eight_week_mean": change,
                                           "threshold": threshold, "anomaly_exists": abs(change) > threshold}
         result.update(metadata)
         self.trace[-1].update(metadata)
@@ -312,12 +322,28 @@ FROM grid ORDER BY week_start"""
         """
         return self._get_rates("cancel_rate", dimension, country)
 
-    def _get_rates(self, metric, dimension, country):
+    def get_aov(self, country: str = "") -> dict:
+        """Query weekly average order value for the original country population."""
+        return self._get_rates("aov", "overall", country)
+
+    def get_delivery_times(self, dimension: str = "overall", country: str = "") -> dict:
+        """Query delivery days overall or by distribution center."""
+        return self._get_rates("avg_delivery_days", dimension, country)
+
+    def _get_rates(self, metric, dimension, country, department=""):
         conversion = metric == "conversion_rate"
-        shipping = metric == "avg_ship_days"
+        shipping = metric in ("avg_ship_days", "avg_delivery_days")
         cancellation = metric == "cancel_rate"
-        tool = "get_cancel_rates" if cancellation else "get_shipping_times" if shipping else "get_conversion_rates" if conversion else "get_return_rates"
-        dimensions = ("overall", "country") if cancellation else ("overall", "distribution_center") if shipping else ("overall", "session_source") if conversion else ("overall", "category", "country")
+        aov = metric == "aov"
+        tool = ("get_cancel_rates" if cancellation else
+                "get_delivery_times" if metric == "avg_delivery_days" else
+                "get_shipping_times" if shipping else "get_aov" if aov else
+                "get_conversion_rates" if conversion else "get_return_rates")
+        dimensions = (("overall", "country") if cancellation else
+                      ("overall", "distribution_center") if shipping else
+                      ("overall",) if aov else
+                      ("overall", "session_source") if conversion else
+                      ("overall", "category", "country"))
         if dimension not in dimensions:
             self._reserve()
             record = {"tool": tool, "evidence_id": f"Q{self.calls}", "ok": False,
@@ -330,10 +356,11 @@ FROM grid ORDER BY week_start"""
         start = date.fromisoformat(periods["baseline"]["start"])
         weeks = ", ".join(f"(DATE '{start + timedelta(weeks=i)}')" for i in range(9))
         member = {"overall": "'Overall'", "category": "p.category", "country": "u.country", "session_source": "s.session_source", "distribution_center": "dc.name"}[dimension]
-        joins = " JOIN products p ON p.id = oi.product_id" if dimension == "category" else ""
+        joins = " JOIN products p ON p.id = oi.product_id" if dimension == "category" or department else ""
         if country or dimension == "country":
             joins += " JOIN users u ON u.id = oi.user_id"
         country_filter = " AND u.country = ?" if country else ""
+        department_filter = " AND p.department = ?" if department else ""
         column = "scope" if dimension == "overall" else dimension
         source = "order_items oi" + joins
         time_column = "oi.created_at"
@@ -342,10 +369,10 @@ FROM grid ORDER BY week_start"""
         if conversion:
             source = info["grains"]["session"]["from"]
             time_column, numerator, denominator = "s.session_start", "SUM(s.has_purchase)", "COUNT(*)"
-        if shipping or cancellation:
+        if shipping or cancellation or aov:
             definition = yaml.safe_load((Path(__file__).parent / "config/metric_dictionary.yaml").read_text(encoding="utf-8"))["metrics"][metric]
             grain = info["grains"][definition["grain"]]
-            source, time_column = grain["from"], grain["time_column"]
+            source, time_column = ("order_items oi" + joins, "oi.created_at") if aov else (grain["from"], grain["time_column"])
             numerator, denominator = definition["numerator"], definition["denominator"]
         coverage = (f", COUNT(*) FILTER (WHERE week_start < DATE '{periods['current_period']['start']}' AND denominator > 0) AS baseline_observed_weeks"
                     if shipping or cancellation else "")
@@ -354,7 +381,7 @@ FROM grid ORDER BY week_start"""
          {numerator} AS numerator, {denominator} AS denominator
   FROM {source}
   WHERE {time_column} >= TIMESTAMP '{periods['baseline']['start']}'
-    AND {time_column} < TIMESTAMP '{periods['current_period']['end_exclusive']}'{country_filter}
+    AND {time_column} < TIMESTAMP '{periods['current_period']['end_exclusive']}'{country_filter}{department_filter}
   GROUP BY 1, 2
 ), weeks(week_start) AS (VALUES {weeks}), members AS (
   SELECT DISTINCT member FROM weekly
@@ -388,8 +415,9 @@ SELECT member AS {column}, current_numerator, current_denominator,
   current_weight * (current_value - baseline_8p_mean) AS rate_effect,
   (current_weight - baseline_weight) * (baseline_8p_mean - SUM(baseline_weight * baseline_8p_mean) OVER ()) AS mix_effect
 FROM rates ORDER BY member"""
-        result = self._execute_sql(query, tool, [country] if country else [])
-        metadata = {"metric": metric, "scope_country": country or None, "dimension": dimension}
+        result = self._execute_sql(query, tool, ([country] if country else []) + ([department] if department else []))
+        metadata = {"metric": metric, "scope_country": country or None,
+                    "scope_department": department or None, "dimension": dimension}
         result.update(metadata)
         self.trace[-1].update(metadata)
         if result["ok"] and result["rows"]:

@@ -19,3 +19,5 @@ __pycache__/
 
 # Local audit memory. It is not trusted prompt context or source code.
 runs/memory/
+runs/ui/
+runs/threads/

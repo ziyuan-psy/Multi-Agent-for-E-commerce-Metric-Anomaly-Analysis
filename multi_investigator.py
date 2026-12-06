@@ -11,6 +11,7 @@ from importlib.metadata import version
 import json
 import logging
 import math
+import os
 import re
 from pathlib import Path
 import time
@@ -23,6 +24,7 @@ from multi_agent_tools import BudgetExceeded, MAX_TOOL_CALLS, QueryTools
 from investigation_support import (ClarificationNeeded, append_history, memory_context,
                                    clarification_issue, handoff_report, investigation_state)
 from memory_review import create_candidate
+from multi_security import mutation_request_reason
 from multi_reporting import bind_headline_values, calendar_context, cancel_evidence_errors, category_price_feedback, check_report, conversion_evidence_errors, explanation_errors, explicit_hypothesis, named_channel_hypothesis, observed_price_factor, orders_evidence_errors, orders_stable_question, question_target, render_report, render_summary_chart, report_facts, report_view, return_evidence_errors, revenue_evidence_errors, session_count_evidence_errors, shipping_evidence_errors, traffic_loss_question
 
 ROOT = Path(__file__).resolve().parent
@@ -560,7 +562,8 @@ def markdown_table(rows):
                       *("| " + " | ".join(cell(row[c]) for c in columns) + " |" for row in rows)])
 
 
-async def investigate(case_id, database, output, split="train", verifier_enabled=False, question=None):
+async def investigate(case_id, database, output, split="train", verifier_enabled=False, question=None,
+                      prior_context=None):
     if split not in ("train", "test"):
         raise ValueError("split must be train or test.")
     if question is None:
@@ -570,6 +573,26 @@ async def investigate(case_id, database, output, split="train", verifier_enabled
             raise ValueError(f"Unknown {split} case: {case_id}.")
     else:
         case = {"case_id": case_id, "snapshot_id": database.stem, "question": question}
+    if verifier_enabled and (reason := mutation_request_reason(case["question"])):
+        # This path runs before credentials, model construction, or opening DuckDB.
+        output.mkdir(parents=True, exist_ok=True)
+        stats = {"model_calls": 0, "input_tokens": 0, "output_tokens": 0,
+                 "total_tokens": 0, "usage_available": True, "tool_calls": 0,
+                 "max_tool_calls": MAX_TOOL_CALLS, "seconds": 0.0}
+        result = {"case_id": case_id, "snapshot_id": case["snapshot_id"],
+                  "question": case["question"], "split": split, "method": "multi_agent",
+                  "status": "rejected_request", "checks": [reason], "stats": stats,
+                  "question_target": None, "prediction": None, "model_prediction": None,
+                  "final_text": reason, "verifier_reviews": []}
+        for name, value in (("result.json", result), ("queries.json", []),
+                            ("events.json", []), ("report_facts.json", [])):
+            (output / name).write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n",
+                                       encoding="utf-8")
+        (output / "report.md").write_text(f"# Request rejected\n\n{reason}\n", encoding="utf-8")
+        print(json.dumps({"status": "rejected_request", **stats, "output": str(output)},
+                         ensure_ascii=False))
+        print(reason)
+        return 1
     # Same imports and construction as the instructor's Week 7 notebook.
     import litellm
     from google.adk import Agent
@@ -583,10 +606,10 @@ async def investigate(case_id, database, output, split="train", verifier_enabled
         from verifier import REVIEW_FORMAT, REVIEW_INSTRUCTION, discard_completed_queries, require_revenue_identity, revenue_identity_question, selected_revenue_component, review_message, validate_review
 
     settings = dotenv_values(ROOT / ".env")  # Project credentials, not unrelated inherited keys.
-    api_key = settings.get("OPENAI_API_KEY")
+    api_key = os.environ.get("OPENAI_API_KEY") or settings.get("OPENAI_API_KEY")
     if not api_key:
-        raise ValueError("Set OPENAI_API_KEY in the project .env first.")
-    model_name = settings.get("OPENAI_MODEL") or MODEL
+        raise ValueError("Set OPENAI_API_KEY in the environment or project .env first.")
+    model_name = os.environ.get("OPENAI_MODEL") or settings.get("OPENAI_MODEL") or MODEL
     litellm.suppress_debug_info = True
     litellm.set_verbose = False
     for name in ("LiteLLM", "httpx", "google.adk"):
@@ -610,6 +633,12 @@ async def investigate(case_id, database, output, split="train", verifier_enabled
             "Keep any explicit hypothesis or named-channel concern from the ORIGINAL QUESTION in hypothesis_check "
             "through every revision, including when anomaly_exists=false. Test it as supported or rejected; "
             "no_anomaly is not a reason to clear it or mark it not_applicable.")
+    if prior_context:
+        task += ("\nPRIOR CHECKED FINDINGS FROM THIS SNAPSHOT AND INVESTIGATION ONLY: "
+                 + json.dumps(prior_context, ensure_ascii=False)[:12000]
+                 + "\nAnswer the new question. These findings are context, not proof for any new scope. "
+                   "Reuse their cited facts when sufficient; query the same snapshot for missing evidence. "
+                   "Do not infer an operational trigger from association.")
     if not explicit_hypothesis(original_question) and not re.search(
             r"\b(because|due to|caused by|suspect|hypothes\w*|problem with|issue with)\b", original_question, re.I):
         task += (" This is a general why question with an observed premise, not an explicit candidate cause. "
@@ -710,7 +739,7 @@ async def investigate(case_id, database, output, split="train", verifier_enabled
                              for name in ("metric_dictionary.yaml", "business_calendar.yaml"))
     calendar = yaml.safe_load((ROOT / "config/business_calendar.yaml").read_text(encoding="utf-8"))
     patterns = []
-    if verifier_enabled:
+    if verifier_enabled and os.environ.get("DEMO_DISABLE_MEMORY") != "1":
         patterns = memory_context(ROOT / "config/approved_memory.yaml", split=split,
             snapshot_id=case["snapshot_id"], metric=target["metric"], country=target["country"],
             as_of_date=str(calendar["as_of_date"]))
@@ -847,7 +876,7 @@ async def investigate(case_id, database, output, split="train", verifier_enabled
 
     def before_model(callback_context, llm_request):
         nonlocal next_tool_mode
-        if stats["model_calls"] >= 18 or stats["total_tokens"] >= 120_000:
+        if stats["model_calls"] >= min(18, int(os.environ.get("DEMO_MODEL_CALL_LIMIT", "18"))) or stats["total_tokens"] >= min(120_000, int(os.environ.get("DEMO_TOKEN_LIMIT", "120000"))):
             raise BudgetExceeded("Model-call or observed-token budget reached.")
         stats["model_calls"] += 1
         if next_tool_mode is not None:
@@ -1172,7 +1201,8 @@ async def investigate(case_id, database, output, split="train", verifier_enabled
                                     report_text=report, runtime_errors=errors,
                                     method="multi_agent" if verifier_enabled else "single_agent")
         result["report_consistency_passed"] = report_check["passed"]
-        if verifier_enabled and status == "completed" and report_check["passed"] and split == "train":
+        if (verifier_enabled and status == "completed" and report_check["passed"]
+                and split == "train" and os.environ.get("DEMO_DISABLE_MEMORY") != "1"):
             try:
                 append_history(ROOT / "runs/memory/train.jsonl", case_id=case_id,
                     snapshot_id=case["snapshot_id"], target=target,

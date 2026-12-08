@@ -511,7 +511,11 @@ def main():
     if DEMO_PUBLIC:
         if len(DEMO_PASSWORD) < 16 or not os.environ.get("OPENAI_API_KEY"):
             parser.error("Shared demo requires a 16+ character DEMO_ACCESS_PASSWORD and OPENAI_API_KEY.")
-        if not os.environ.get("DEMO_STATE_DIR") or not STATE_DIR.is_dir():
+        if not os.environ.get("DEMO_STATE_DIR"):
+            parser.error("Shared demo requires DEMO_STATE_DIR.")
+        if os.environ.get("DEMO_EPHEMERAL_STATE") == "1":
+            STATE_DIR.mkdir(parents=True, exist_ok=True)
+        elif not STATE_DIR.is_dir():
             parser.error("Shared demo requires an existing persistent DEMO_STATE_DIR.")
         if (DEMO_MAX_RUNS < 1 or not DEMO_CASES or not SNAPSHOTS
                 or not all(path.is_file() for path in SNAPSHOTS.values())):

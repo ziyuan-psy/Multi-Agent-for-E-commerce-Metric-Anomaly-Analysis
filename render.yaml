@@ -2,7 +2,7 @@ services:
   - type: web
     name: look-signal-live
     runtime: docker
-    plan: starter
+    plan: free
     healthCheckPath: /healthz
     envVars:
       - key: DEMO_PUBLIC
@@ -11,15 +11,13 @@ services:
         value: "1"
       - key: DEMO_STATE_DIR
         value: /var/data
+      - key: DEMO_EPHEMERAL_STATE
+        value: "1"
       - key: DEMO_SNAPSHOTS
         value: C01,C13,C17,C23,C27,C32,C36,C41,C46,C53
       - key: DEMO_MAX_RUNS
-        value: "8"
+        value: "4"
       - key: DEMO_ACCESS_PASSWORD
         sync: false
       - key: OPENAI_API_KEY
         sync: false
-    disk:
-      name: live-demo-state
-      mountPath: /var/data
-      sizeGB: 1

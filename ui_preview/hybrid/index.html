@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111111">
-  <meta name="description" content="Explore three injected e-commerce anomaly cases in a fixed analysis week.">
+  <meta name="description" content="Explore e-commerce KPI changes across ten training snapshots.">
   <title>LOOK / SIGNAL — Investigation Demo</title>
-  <link rel="stylesheet" href="styles.css">
-  <script defer src="app.js?v=live2"></script>
+  <link rel="stylesheet" href="styles.css?v=live3">
+  <script defer src="app.js?v=live3"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -32,9 +32,22 @@
 
       <section class="page is-visible" id="page-overview" aria-labelledby="overview-title">
         <section class="hero-panel">
-          <div class="hero-copy"><h1 id="overview-title">One week.<br><em>Many questions.</em></h1><p class="hero-sub">The analysis week is Nov 2–8, 2026. Each case is a separate copy of TheLook data; the live cases cover different KPI changes and normal controls.</p><button type="button" class="button button-orange" data-go="investigate">Explore cases</button></div>
+          <div class="hero-copy"><h1 id="overview-title">One week.<br><em>Many questions.</em></h1><p class="hero-sub">The analysis week is Nov 2–8, 2026. Each case is a separate copy of TheLook data; the live cases cover different KPI changes and normal controls.</p><button type="button" class="button button-orange" id="overview-jump">Choose a case</button></div>
         </section>
-        <div class="section-title-row"><h2>Injected cases</h2></div>
+        <div class="section-title-row" id="case-dashboard-heading"><h2>Choose a case</h2><span>LIVE TRAINING SNAPSHOTS</span></div>
+        <div class="case-dashboard">
+          <div class="case-list" id="case-list" aria-label="Training cases"></div>
+          <section class="case-detail" aria-labelledby="case-detail-title">
+            <div class="case-detail-top"><span id="case-detail-code">C23</span><span id="case-detail-scope">SITE-WIDE · NOV 2–8, 2026</span></div>
+            <h3 id="case-detail-title">Revenue</h3>
+            <div class="case-headline"><strong id="case-detail-value">—</strong><span id="case-detail-change">—</span></div>
+            <p class="case-comparison-caption">CURRENT WEEK VS EIGHT-WEEK MEAN</p>
+            <div class="case-compare" id="case-compare" aria-label="KPI comparison"></div>
+            <div class="case-prompt"><span>START WITH THIS QUESTION</span><p id="case-detail-question"></p></div>
+            <button type="button" class="button button-ink" id="case-investigate">Investigate this case</button>
+          </section>
+        </div>
+        <div class="section-title-row"><h2>Recent investigations</h2></div>
         <div class="overview-runs" id="overview-runs"><p>No investigations yet.</p></div>
       </section>
 

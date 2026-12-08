@@ -8,6 +8,8 @@ const byId = id => document.getElementById(id);
 let selectedSnapshot = 'C01';
 let mode = 'saved';
 let liveSnapshots = [];
+let overviewCases = [];
+let selectedOverviewCase = 'C23';
 let currentRun = null;
 let selectedCandidate = null;
 let running = false;
@@ -25,6 +27,10 @@ function rememberThread(id) {
 
 const archivePromise=fetch('saved.json').then(response=>{
   if(!response.ok) throw new Error('Saved reports could not be loaded.');
+  return response.json();
+});
+const overviewPromise=fetch('overview.json').then(response=>{
+  if(!response.ok) throw new Error('Case overview could not be loaded.');
   return response.json();
 });
 const reviewId = id => 'sample-'+id.toLowerCase();
@@ -75,6 +81,54 @@ function notify(message) {
   const box=byId('toast'); box.textContent=message; box.hidden=false;
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>box.hidden=true,4500);
 }
+function dashboardValue(value,unit) {
+  if(unit==='percent') return (value*100).toFixed(1)+'%';
+  if(unit==='money') return '$'+Math.round(value).toLocaleString('en-US');
+  if(unit==='days') return value.toFixed(2)+' days';
+  return Math.round(value).toLocaleString('en-US');
+}
+function renderCaseDashboard(id) {
+  const item=overviewCases.find(row=>row.id===id);
+  if(!item) return;
+  selectedOverviewCase=id;
+  document.querySelectorAll('.case-list-item').forEach(button=>{
+    const active=button.dataset.case===id;
+    button.classList.toggle('is-active',active);
+    button.setAttribute('aria-pressed',String(active));
+  });
+  byId('case-detail-code').textContent=id;
+  byId('case-detail-scope').textContent=item.scope.toUpperCase()+' · NOV 2–8, 2026';
+  byId('case-detail-title').textContent=item.label;
+  byId('case-detail-value').textContent=dashboardValue(item.current,item.unit);
+  byId('case-detail-change').textContent=(item.change_percent>=0?'+':'−')+Math.abs(item.change_percent).toFixed(1)+'%';
+  byId('case-detail-question').textContent=item.question;
+  const compare=byId('case-compare');compare.replaceChildren();
+  const max=Math.max(item.previous,item.baseline,item.current,1);
+  [['Previous week',item.previous],['Eight-week mean',item.baseline],['Current week',item.current]].forEach(([label,value])=>{
+    const row=document.createElement('div');row.className='case-compare-row';
+    const caption=document.createElement('span');caption.textContent=label;
+    const track=document.createElement('div');track.className='case-compare-track';
+    const bar=document.createElement('div');bar.className='case-compare-bar';
+    bar.style.width=Math.max(4,value/max*100)+'%';track.append(bar);
+    const number=document.createElement('strong');number.textContent=dashboardValue(value,item.unit);
+    row.append(caption,track,number);compare.append(row);
+  });
+  compare.setAttribute('aria-label',`${item.label}: previous ${dashboardValue(item.previous,item.unit)}, eight-week mean ${dashboardValue(item.baseline,item.unit)}, current ${dashboardValue(item.current,item.unit)}`);
+}
+overviewPromise.then(data=>{
+  overviewCases=data.cases||[];
+  const list=byId('case-list');list.replaceChildren();
+  overviewCases.forEach(item=>{
+    const button=document.createElement('button');button.type='button';button.className='case-list-item';
+    button.dataset.case=item.id;
+    const code=document.createElement('span');code.textContent=item.id;
+    const name=document.createElement('strong');name.textContent=item.label;
+    const change=document.createElement('span');change.textContent=(item.change_percent>=0?'+':'−')+Math.abs(item.change_percent).toFixed(1)+'%';
+    button.append(code,name,change);
+    button.addEventListener('click',()=>renderCaseDashboard(item.id));list.append(button);
+  });
+  renderCaseDashboard(mode==='live'?selectedSnapshot:selectedOverviewCase);
+}).catch(error=>notify(error.message));
 function showPage(name) {
   if (!labels[name]) return;
   document.querySelectorAll('.page').forEach(page=>{const show=page.id==='page-'+name;page.hidden=!show;page.classList.toggle('is-visible',show)});
@@ -105,6 +159,7 @@ function setSelectedCase(id) {
 function selectLiveCase(id, restoring=false) {
   if(running || !liveSnapshots.includes(id)) return;
   mode='live';selectedSnapshot=id;
+  renderCaseDashboard(id);
   liveThreadId=null;
   if(!restoring) localStorage.removeItem('lookSignalCurrentThread');
   byId('snapshot-select').value='live:'+id;
@@ -395,6 +450,14 @@ async function submitReview(action) {
 
 document.querySelectorAll('.nav-link').forEach(button=>button.addEventListener('click',()=>showPage(button.dataset.page)));
 document.querySelectorAll('[data-go]').forEach(button=>button.addEventListener('click',()=>showPage(button.dataset.go)));
+byId('overview-jump').addEventListener('click',()=>byId('case-dashboard-heading').scrollIntoView({behavior:'smooth'}));
+byId('case-investigate').addEventListener('click',()=>{
+  const item=overviewCases.find(row=>row.id===selectedOverviewCase);
+  if(!item||!liveSnapshots.includes(item.id)) {notify('This live case is unavailable.');return}
+  selectLiveCase(item.id);
+  byId('question-input').value=item.question;
+  showPage('investigate');
+});
 document.querySelectorAll('.example-option[data-case]').forEach(button=>button.addEventListener('click',()=>setSelectedCase(button.dataset.case)));
 byId('snapshot-select').addEventListener('change',event=>{
   const [kind,id]=event.target.value.split(':');

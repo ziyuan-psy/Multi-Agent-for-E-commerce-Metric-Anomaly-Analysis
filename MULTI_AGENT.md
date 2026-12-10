@@ -52,6 +52,11 @@ Do not run the held-out test split while developing or tuning the workflow.
   disabled and private columns removed. Its multi-agent per-run SQL cache avoids
   repeating identical successful SQL, but every cache hit still consumes one of
   the shared 15 tool calls. SQL errors and rejected calls also count.
+- The two-agent entry point rejects explicit requests to insert, delete, or
+  change database records or schema before opening the snapshot or calling a
+  model. It records `rejected_request` and zero model/tool calls. The SQL tool
+  independently accepts only a single read-only SELECT/CTE statement, including
+  if a malicious instruction reaches the Investigator through text.
 - Each two-agent run has a fresh ADK session. A successful train run appends a
   compact record to the local, ignored `runs/memory/train.jsonl` audit log.
   It also creates a **pending** candidate in `runs/memory/candidates/` with the
@@ -81,6 +86,12 @@ For an ad-hoc question on an existing DuckDB snapshot:
 ```powershell
 .\.venv\Scripts\python.exe multi_agent.py --question "Why did revenue fall this week?" --database snap23.duckdb
 ```
+
+For the local web UI, run `.\.venv\Scripts\python.exe ui_server.py` and open
+`http://127.0.0.1:8767/`. The UI accepts a free-text question on any available
+training snapshot; C27 and C53 are quick-fill examples. Reports and history come from saved two-agent runs.
+It never serves held-out cases or gold labels. Human review reads pending
+training candidates and requires a reviewer name and human-written rule.
 
 For a terminal conversation, add `--interactive`. A missing KPI prompts for
 the KPI; the program then continues with the clarified question. A more complex

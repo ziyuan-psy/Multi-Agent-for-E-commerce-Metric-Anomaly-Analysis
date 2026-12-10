@@ -1,0 +1,125 @@
+{
+  "week": "Nov 2–8, 2026",
+  "cases": [
+    {
+      "id": "C01",
+      "metric": "return_rate",
+      "label": "Return rate",
+      "unit": "percent",
+      "scope": "Site-wide",
+      "current": 0.10884136610277689,
+      "previous": 0.07837087318728787,
+      "baseline": 0.08222568099903642,
+      "change_percent": 32.36906618511603,
+      "question": "Why did the return rate rise noticeably this week compared with last week?"
+    },
+    {
+      "id": "C13",
+      "metric": "orders",
+      "label": "Orders",
+      "unit": "count",
+      "scope": "Site-wide",
+      "current": 1966.0,
+      "previous": 2248.0,
+      "baseline": 2169.875,
+      "change_percent": -9.39570251742612,
+      "question": "Total orders dropped this week. Is China the main reason?"
+    },
+    {
+      "id": "C17",
+      "metric": "conversion_rate",
+      "label": "Conversion rate",
+      "unit": "percent",
+      "scope": "Site-wide",
+      "current": 0.26069410815173527,
+      "previous": 0.28371473005998665,
+      "baseline": 0.28340170012926147,
+      "change_percent": -8.012510851970578,
+      "question": "Why did the site-wide conversion rate fall this week?"
+    },
+    {
+      "id": "C23",
+      "metric": "revenue",
+      "label": "Revenue",
+      "unit": "money",
+      "scope": "Site-wide",
+      "current": 159791.20000000027,
+      "previous": 190945.27000000057,
+      "baseline": 184217.05000000042,
+      "change_percent": -13.259277575012785,
+      "question": "Total revenue dropped this week while orders held up. Did we cut prices?"
+    },
+    {
+      "id": "C27",
+      "metric": "revenue",
+      "label": "Revenue",
+      "unit": "money",
+      "scope": "Site-wide",
+      "current": 165971.16000000038,
+      "previous": 190945.27000000057,
+      "baseline": 184217.05000000042,
+      "change_percent": -9.904560951334307,
+      "question": "Why is total revenue down this week when units sold look normal?"
+    },
+    {
+      "id": "C32",
+      "metric": "avg_delivery_days",
+      "label": "Delivery time",
+      "unit": "days",
+      "scope": "Site-wide",
+      "current": 4.446716974914589,
+      "previous": 4.001366265698744,
+      "baseline": 4.001770730985287,
+      "change_percent": 11.118734026518084,
+      "question": "Customers are waiting longer for their packages this week. Why did delivery time go up?"
+    },
+    {
+      "id": "C36",
+      "metric": "cancel_rate",
+      "label": "Cancellation rate",
+      "unit": "percent",
+      "scope": "Site-wide",
+      "current": 0.14047231270358307,
+      "previous": 0.11981205951448708,
+      "baseline": 0.11990495938878162,
+      "change_percent": 17.153046395782145,
+      "question": "Why did the order cancellation rate rise this week?"
+    },
+    {
+      "id": "C41",
+      "metric": "conversion_rate",
+      "label": "Conversion rate",
+      "unit": "percent",
+      "scope": "Site-wide",
+      "current": 0.23848987108655617,
+      "previous": 0.28371473005998665,
+      "baseline": 0.28340170012926147,
+      "change_percent": -15.847409885763108,
+      "question": "Why did the site-wide conversion rate drop this week? Did one channel's conversion get worse?"
+    },
+    {
+      "id": "C46",
+      "metric": "revenue",
+      "label": "Revenue",
+      "unit": "money",
+      "scope": "United States",
+      "current": 41206.31000000005,
+      "previous": 42195.440000000046,
+      "baseline": 41619.68625000006,
+      "change_percent": -0.9932228886036065,
+      "question": "Why did US revenue decline compared with last week? Is something wrong with the Facebook channel?"
+    },
+    {
+      "id": "C53",
+      "metric": "sessions",
+      "label": "Sessions",
+      "unit": "count",
+      "scope": "China",
+      "current": 2882.0,
+      "previous": 3148.0,
+      "baseline": 2918.625,
+      "change_percent": -1.2548717289819655,
+      "question": "Traffic from China fell a lot compared with last week. Is something broken?"
+    }
+  ]
+}

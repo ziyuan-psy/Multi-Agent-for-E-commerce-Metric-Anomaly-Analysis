@@ -4,6 +4,7 @@ from __future__ import annotations
 from copy import deepcopy
 from datetime import date, datetime, timedelta
 import json
+import os
 from pathlib import Path
 from threading import Timer
 
@@ -12,7 +13,7 @@ import sqlglot
 from sqlglot import exp
 import yaml
 
-MAX_TOOL_CALLS = 15
+MAX_TOOL_CALLS = max(0, min(15, int(os.environ.get("DEMO_TOOL_LIMIT", "15"))))
 PRIVATE_COLUMNS = {
     "first_name", "last_name", "email", "street_address", "postal_code",
     "ip_address", "user_geom", "distribution_center_geom", "latitude", "longitude",
@@ -46,7 +47,7 @@ class QueryTools:
 
     def _reserve(self):
         if self.calls >= MAX_TOOL_CALLS:
-            raise BudgetExceeded("15 tool calls reached; return partial findings.")
+            raise BudgetExceeded("Tool-call budget reached; return partial findings.")
         self.calls += 1  # Schema calls, SQL errors and rejected SQL all consume a slot.
 
     def get_schema(self) -> dict:

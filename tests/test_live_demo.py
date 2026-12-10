@@ -133,6 +133,29 @@ class LiveDemoTest(unittest.TestCase):
                     server.server_close()
                     thread.join(timeout=3)
 
+    def test_open_demo_loads_without_credentials_and_keeps_memory_closed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with (patch.object(ui_server, "DEMO_PUBLIC", True),
+                  patch.object(ui_server, "DEMO_OPEN_ACCESS", True),
+                  patch.object(ui_server, "DEMO_PASSWORD", ""),
+                  patch.object(ui_server, "STATIC", ui_server.ROOT / "ui_preview" / "hybrid"),
+                  patch.object(ui_server, "QUOTA_DB", Path(directory) / "quota.sqlite3")):
+                server = ThreadingHTTPServer(("127.0.0.1", 0), ui_server.Handler)
+                thread = Thread(target=server.serve_forever, daemon=True)
+                thread.start()
+                base = f"http://127.0.0.1:{server.server_port}"
+                try:
+                    with urlopen(base + "/") as response:
+                        self.assertEqual(response.status, 200)
+                    with urlopen(base + "/saved.json") as response:
+                        self.assertEqual(set(json.load(response)["runs"]), {"C01", "C23", "C32"})
+                    with self.assertRaises(HTTPError) as blocked:
+                        urlopen(base + "/api/memory")
+                    self.assertEqual(blocked.exception.code, 403)
+                    self.assertEqual(ui_server._quota_used(), 0)
+                finally:
+                    server.shutdown(); server.server_close(); thread.join(timeout=3)
+
     def test_one_live_submission_uses_quota_and_next_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

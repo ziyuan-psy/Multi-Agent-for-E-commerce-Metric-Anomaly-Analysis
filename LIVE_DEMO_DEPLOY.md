@@ -1,7 +1,7 @@
-# Protected live demo
+# Open live demo
 
 The existing GitHub Pages link remains a recorded, static demo. This deployment
-creates a **separate protected link** with the same three recorded cases plus a
+creates a **separate public link** with the same three recorded cases plus a
 **Live question** option. Recorded C01, C23, and C32 reports and their preset
 follow-ups read `ui_preview/hybrid/saved.json` in the browser. They never call
 the model or consume the live quota. A live investigation runs the actual two-agent
@@ -23,13 +23,11 @@ or gold answers.
    on `feature/live-multiturn-demo`. This configuration uses a Free web service
    with temporary local state and no persistent disk; it should not require
    payment details for Render compute.
-2. Enter `OPENAI_API_KEY` and a unique, 16+ character
-   `DEMO_ACCESS_PASSWORD` in Render's secret prompts. Do not put either value
-   in GitHub, a URL, or browser JavaScript. Share the demo password only with
-   the intended viewers. The HTTP Basic username is `demo`.
+2. Enter `OPENAI_API_KEY` in Render's secret prompt. Do not put it in GitHub,
+   a URL, or browser JavaScript. `DEMO_OPEN_ACCESS=1` makes the site and live
+   question endpoint public; an existing `DEMO_ACCESS_PASSWORD` is ignored.
 3. Wait for a successful deploy and open the new `onrender.com` link over HTTPS.
-   `GET /healthz` is intentionally public for health checks; all pages and
-   investigation endpoints require the password.
+   `GET /healthz`, pages, and investigation endpoints are public.
 
 The configured **four model-backed turns are a per-process total**, shared by
 all viewers. The count and investigation history reset whenever Render restarts
@@ -59,7 +57,8 @@ does not load past investigation memory.
 
 The free service sleeps after 15 minutes without traffic; waking it can take
 about a minute. Its local files, run history, and quota counter are not durable.
-Keep the password limited to intended viewers and set a spending cap with the
-model-key provider if available. The model key may incur separate charges even
-though Render compute is Free. The recorded GitHub Pages demo remains available
-without the Python service.
+The quota resets when this free service restarts, so it is not a durable spending
+limit. Set a spending cap with the model-key provider if available and turn off
+`DEMO_OPEN_ACCESS` after the presentation if you no longer want anonymous live
+questions. The model key may incur separate charges even though Render compute
+is Free. The recorded GitHub Pages demo remains available without Python.

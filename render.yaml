@@ -7,6 +7,8 @@ services:
     envVars:
       - key: DEMO_PUBLIC
         value: "1"
+      - key: DEMO_OPEN_ACCESS
+        value: "1"
       - key: DEMO_DISABLE_MEMORY
         value: "1"
       - key: DEMO_STATE_DIR

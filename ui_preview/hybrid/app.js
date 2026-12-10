@@ -498,7 +498,7 @@ api('/api/config').then(async config=>{
   } else setSelectedCase('C01');
   byId('live-remaining').textContent=config.runs_remaining+' live investigations remaining';
   byId('live-option').disabled=!config.ready||!config.runs_remaining||!liveSnapshots.length;
-  byId('connection-state').textContent='RECORDED + LIVE · PROTECTED';
+  byId('connection-state').textContent='RECORDED + LIVE';
 }).catch(()=>{
   const select=byId('snapshot-select');select.replaceChildren();
   for(const id of Object.keys(examples)) {

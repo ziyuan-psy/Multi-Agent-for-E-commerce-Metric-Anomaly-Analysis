@@ -37,6 +37,7 @@ TRAIN_CASES = [row["case_id"] for row in PUBLIC_CASES]
 CASE_METRICS = {row["case_id"]: question_target(row["question"], metric_dictionary(ROOT))["metric"]
                 for row in PUBLIC_CASES}
 DEMO_PASSWORD = os.environ.get("DEMO_ACCESS_PASSWORD", "") if DEMO_PUBLIC else ""
+DEMO_OPEN_ACCESS = os.environ.get("DEMO_OPEN_ACCESS") == "1"
 DEMO_MAX_RUNS = int(os.environ.get("DEMO_MAX_RUNS", "8"))
 DEMO_CASES = {case.strip() for case in os.environ.get("DEMO_SNAPSHOTS", "").split(",") if case.strip()}
 SNAPSHOTS = {case_id: ROOT / f"snap{case_id[1:]}.duckdb" for case_id in TRAIN_CASES
@@ -288,7 +289,7 @@ class Handler(SimpleHTTPRequestHandler):
         return data
 
     def _authorized(self):
-        if not DEMO_PUBLIC:
+        if not DEMO_PUBLIC or DEMO_OPEN_ACCESS:
             return True
         header = self.headers.get("Authorization", "")
         try:
@@ -509,8 +510,10 @@ def main():
     parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8767")))
     args = parser.parse_args()
     if DEMO_PUBLIC:
-        if len(DEMO_PASSWORD) < 16 or not os.environ.get("OPENAI_API_KEY"):
-            parser.error("Shared demo requires a 16+ character DEMO_ACCESS_PASSWORD and OPENAI_API_KEY.")
+        if not os.environ.get("OPENAI_API_KEY"):
+            parser.error("Shared demo requires OPENAI_API_KEY.")
+        if not DEMO_OPEN_ACCESS and len(DEMO_PASSWORD) < 16:
+            parser.error("Protected demo requires a 16+ character DEMO_ACCESS_PASSWORD.")
         if not os.environ.get("DEMO_STATE_DIR"):
             parser.error("Shared demo requires DEMO_STATE_DIR.")
         if os.environ.get("DEMO_EPHEMERAL_STATE") == "1":
